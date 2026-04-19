@@ -243,4 +243,13 @@ GEMINI.md
 .remote-cache/
 .alef/
 .gemini/
-GEMINI.md
+*.pyd
+.gems/
+vendor/bundle/
+*.h.bak
+*.test
+*.class
+bin/
+obj/
+*.nupkg
+pkg/
