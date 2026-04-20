@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Configuration for email extraction.
+ */
 public class EmailConfigBuilder {
 
     private Optional<Integer> msgFallbackCodepage = Optional.empty();

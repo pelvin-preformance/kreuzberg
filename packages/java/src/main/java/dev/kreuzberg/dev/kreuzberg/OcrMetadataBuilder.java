@@ -3,6 +3,11 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * OCR processing metadata.
+ *
+ * Captures information about OCR processing configuration and results.
+ */
 public class OcrMetadataBuilder {
 
     private String language = "";

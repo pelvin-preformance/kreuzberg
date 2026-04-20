@@ -8,8 +8,8 @@ async fn test_extractors_clear() {
     // Clear all document extractors and verify list is empty
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await;
     assert!(result.result.is_empty(), "expected empty value");
 }
 
@@ -18,8 +18,8 @@ async fn test_extractors_list() {
     // List all registered document extractors
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let _ = extract_file(&path, &mime_type, &config).await.expect("should succeed");
 }
 
 #[tokio::test]
@@ -27,6 +27,6 @@ async fn test_extractors_unregister() {
     // Unregister nonexistent document extractor gracefully
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let _ = extract_file(&path, &mime_type, &config).await.expect("should succeed");
 }

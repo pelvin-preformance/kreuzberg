@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Fully resolved (flattened) style after walking the inheritance chain.
+ */
 public record ResolvedStyle(
     @JsonProperty("paragraph_properties") String paragraphProperties,
     @JsonProperty("run_properties") String runProperties

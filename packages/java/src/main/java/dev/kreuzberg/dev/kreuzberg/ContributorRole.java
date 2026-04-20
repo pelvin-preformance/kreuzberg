@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * JATS contributor with role.
+ */
 public record ContributorRole(String name, Optional<String> role) {
 }

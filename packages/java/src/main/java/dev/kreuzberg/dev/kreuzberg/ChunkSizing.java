@@ -6,6 +6,16 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.Optional;
 
+/**
+ * How chunk size is measured.
+ *
+ * Defaults to {@code Characters} (Unicode character count). When using token-based sizing,
+ * chunks are sized by token count according to the specified tokenizer.
+ *
+ * Token-based sizing uses HuggingFace tokenizers loaded at runtime. Any tokenizer
+ * available on HuggingFace Hub can be used, including OpenAI-compatible tokenizers
+ * (e.g., {@code Xenova/gpt-4o}, {@code Xenova/cl100k_base}).
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = ChunkSizing.Characters.class, name = "characters"),
@@ -13,9 +23,11 @@ import java.util.Optional;
 })
 public sealed interface ChunkSizing {
 
+    /** Size measured in Unicode characters (default). */
     record Characters() implements ChunkSizing {
     }
 
+    /** Size measured in tokens from a HuggingFace tokenizer. */
     record Tokenizer(
         @JsonProperty("model") String model,
         @JsonProperty("cache_dir") Optional<java.nio.file.Path> cacheDir

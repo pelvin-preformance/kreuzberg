@@ -3,6 +3,13 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Tesseract OCR configuration.
+ *
+ * Provides fine-grained control over Tesseract OCR engine parameters.
+ * Most users can use the defaults, but these settings allow optimization
+ * for specific document types (invoices, handwriting, etc.).
+ */
 public class TesseractConfigBuilder {
 
     private String language = "";

@@ -2,6 +2,13 @@
 package dev.kreuzberg;
 
 
+/**
+ * Image preprocessing configuration for OCR.
+ *
+ * These settings control how images are preprocessed before OCR to improve
+ * text recognition quality. Different preprocessing strategies work better
+ * for different document types.
+ */
 public class ImagePreprocessingConfigBuilder {
 
     private int targetDpi = 0;

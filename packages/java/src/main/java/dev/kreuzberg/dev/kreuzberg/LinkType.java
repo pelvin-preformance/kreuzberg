@@ -4,12 +4,21 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Link type classification.
+ */
 public enum LinkType {
+    /** Anchor link (#section) */
     Anchor("anchor"),
+    /** Internal link (same domain) */
     Internal("internal"),
+    /** External link (different domain) */
     External("external"),
+    /** Email link (mailto:) */
     Email("email"),
+    /** Phone link (tel:) */
     Phone("phone"),
+    /** Other link type */
     Other("other");
 
     private final String value;

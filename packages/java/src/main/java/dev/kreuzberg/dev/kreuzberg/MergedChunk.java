@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * A merged chunk produced by [{@code merge_segments}].
+ */
 public record MergedChunk(
     String text,
     @JsonProperty("byte_start") long byteStart,

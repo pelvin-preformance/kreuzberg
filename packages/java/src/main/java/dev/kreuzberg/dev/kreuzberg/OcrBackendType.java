@@ -4,10 +4,17 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * OCR backend types.
+ */
 public enum OcrBackendType {
+    /** Tesseract OCR (native Rust binding) */
     Tesseract("tesseract"),
+    /** EasyOCR (Python-based, via FFI) */
     EasyOCR("easyocr"),
+    /** PaddleOCR (Python-based, via FFI) */
     PaddleOCR("paddleocr"),
+    /** Custom/third-party OCR backend */
     Custom("custom");
 
     private final String value;

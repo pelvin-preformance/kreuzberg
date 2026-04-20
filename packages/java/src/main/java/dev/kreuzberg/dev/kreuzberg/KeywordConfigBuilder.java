@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Keyword extraction configuration.
+ */
 public class KeywordConfigBuilder {
 
     private KeywordAlgorithm algorithm = null;

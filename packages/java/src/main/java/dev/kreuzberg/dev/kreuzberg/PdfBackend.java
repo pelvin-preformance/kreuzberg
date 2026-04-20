@@ -4,9 +4,20 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * PDF extraction backend selection.
+ *
+ * Controls which PDF library is used for text extraction:
+ * - {@code Pdfium}: pdfium-render (default, C++ based, mature)
+ * - {@code PdfOxide}: pdf_oxide (pure Rust, faster, requires {@code pdf-oxide} feature)
+ * - {@code Auto}: automatically select based on available features
+ */
 public enum PdfBackend {
+    /** Use pdfium-render backend (default). */
     Pdfium("pdfium"),
+    /** Use pdf_oxide backend (pure Rust). Requires {@code pdf-oxide} feature. */
     PdfOxide("pdfoxide"),
+    /** Automatically select the best available backend. */
     Auto("auto");
 
     private final String value;

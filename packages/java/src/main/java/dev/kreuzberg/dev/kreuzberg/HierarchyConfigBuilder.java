@@ -3,6 +3,13 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Hierarchy extraction configuration for PDF text structure analysis.
+ *
+ * Enables extraction of document hierarchy levels (H1-H6) based on font size
+ * clustering and semantic analysis. When enabled, hierarchical blocks are
+ * included in page content.
+ */
 public class HierarchyConfigBuilder {
 
     private boolean enabled = false;

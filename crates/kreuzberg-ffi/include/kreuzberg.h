@@ -2032,6 +2032,24 @@ KREUZBERGChunkingConfig *kreuzberg_chunking_config_with_topic_threshold(KREUZBER
                                                                         float threshold);
 
 /**
+ * Resolve a preset name into concrete chunking and embedding configuration.
+ *
+ * When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+ * `overlap` from the preset definition, and configures the embedding model if
+ * no embedding config was explicitly provided.
+ *
+ * If the preset name is not recognized, a warning is logged and the config
+ * is returned unchanged.
+ *
+ * Requires the `embeddings` feature. Without it, this is a no-op that returns
+ * the config unchanged.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGChunkingConfig *kreuzberg_chunking_config_resolve_preset(const KREUZBERGChunkingConfig *this_);
+
+/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -9670,6 +9688,22 @@ KREUZBERGRakeParams *kreuzberg_keyword_config_rake_params(const KREUZBERGKeyword
 KREUZBERGKeywordConfig *kreuzberg_keyword_config_default(void);
 
 /**
+ * Create a new configuration with YAKE algorithm.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGKeywordConfig *kreuzberg_keyword_config_yake(void);
+
+/**
+ * Create a new configuration with RAKE algorithm.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGKeywordConfig *kreuzberg_keyword_config_rake(void);
+
+/**
  * Set maximum number of keywords to extract.
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
@@ -9705,6 +9739,24 @@ KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_ngram_range(KREUZBERGKeywo
  */
 KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_language(KREUZBERGKeywordConfig *this_,
                                                                const char *lang);
+
+/**
+ * Set YAKE-specific parameters.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_yake_params(KREUZBERGKeywordConfig *this_,
+                                                                  const KREUZBERGYakeParams *params);
+
+/**
+ * Set RAKE-specific parameters.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_rake_params(KREUZBERGKeywordConfig *this_,
+                                                                  const KREUZBERGRakeParams *params);
 
 /**
  * Create a `Keyword` from a JSON string. Returns null on failure.
@@ -9840,6 +9892,28 @@ char *kreuzberg_tessdata_manager_cache_dir(const KREUZBERGTessdataManager *this_
  */
 int32_t kreuzberg_tessdata_manager_is_language_cached(const KREUZBERGTessdataManager *this_,
                                                       const char *lang);
+
+/**
+ * Returns the manifest of all tessdata files.
+ *
+ * Paths are relative to the cache root (prefixed with "tessdata/").
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_tessdata_manager_manifest(void);
+
+/**
+ * Downloads all tessdata_fast traineddata files to the cache directory.
+ *
+ * Skips files that already exist. Returns the count of newly downloaded files.
+ *
+ * Requires the `paddle-ocr` feature for HTTP download support (ureq).
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+uintptr_t kreuzberg_tessdata_manager_ensure_all_languages(const KREUZBERGTessdataManager *this_);
 
 /**
  * Create a `PaddleOcrConfig` from a JSON string. Returns null on failure.
@@ -12155,6 +12229,267 @@ char *kreuzberg_get_pool_sizing_hint(uint64_t _file_size,
                                      const char *_mime_type);
 
 /**
+ * Synchronous wrapper for `extract_file`.
+ *
+ * This is a convenience function that blocks the current thread until extraction completes.
+ * For async code, use `extract_file` directly.
+ *
+ * Uses the global Tokio runtime for 100x+ performance improvement over creating
+ * a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+ *
+ * This function is only available with the `tokio-runtime` feature. For WASM targets,
+ * use a truly synchronous extraction approach instead.
+ *
+ * # Example
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::extract_file_sync;
+ * use kreuzberg::core::config::ExtractionConfig;
+ *
+ * let config = ExtractionConfig::default();
+ * let result = extract_file_sync("document.pdf", None, &config)?;
+ * println!("Content: {}", result.content);
+ * # Ok::<(), kreuzberg::KreuzbergError>(())
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGExtractionResult *kreuzberg_extract_file_sync(const char *_path,
+                                                       const char *_mime_type,
+                                                       const KREUZBERGExtractionConfig *_config);
+
+/**
+ * Synchronous wrapper for `extract_bytes`.
+ *
+ * Uses the global Tokio runtime for 100x+ performance improvement over creating
+ * a new runtime per call.
+ *
+ * With the `tokio-runtime` feature, this blocks the current thread using the global
+ * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+ *
+ * # Example
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::extract_bytes_sync;
+ * use kreuzberg::core::config::ExtractionConfig;
+ *
+ * let config = ExtractionConfig::default();
+ * let bytes = b"Hello, world!";
+ * let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+ * println!("Content: {}", result.content);
+ * # Ok::<(), kreuzberg::KreuzbergError>(())
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGExtractionResult *kreuzberg_extract_bytes_sync(const uint8_t *content,
+                                                        uintptr_t content_len,
+                                                        const char *mime_type,
+                                                        const KREUZBERGExtractionConfig *config);
+
+/**
+ * Synchronous wrapper for `batch_extract_file`.
+ *
+ * Uses the global Tokio runtime for optimal performance.
+ * Only available with `tokio-runtime` (WASM has no filesystem).
+ *
+ * # Example
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_file_sync;
+ * use kreuzberg::core::config::ExtractionConfig;
+ * use kreuzberg::FileExtractionConfig;
+ * use std::path::PathBuf;
+ *
+ * let config = ExtractionConfig::default();
+ * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+ *     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+ *     ("doc2.pdf".into(), None),
+ * ];
+ * let results = batch_extract_file_sync(items, &config)?;
+ * # Ok::<(), kreuzberg::KreuzbergError>(())
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_batch_extract_file_sync(const char *_items,
+                                        const KREUZBERGExtractionConfig *_config);
+
+/**
+ * Synchronous wrapper for `batch_extract_bytes`.
+ *
+ * Uses the global Tokio runtime for optimal performance.
+ * With the `tokio-runtime` feature, this blocks the current thread using the global
+ * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+ * that iterates through items and calls `extract_bytes_sync()`.
+ *
+ * # Example
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_bytes_sync;
+ * use kreuzberg::core::config::ExtractionConfig;
+ * use kreuzberg::FileExtractionConfig;
+ *
+ * let config = ExtractionConfig::default();
+ * let items = vec![
+ *     (b"content".to_vec(), "text/plain".to_string(), None),
+ *     (b"other".to_vec(), "text/plain".to_string(),
+ *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+ * ];
+ * let results = batch_extract_bytes_sync(items, &config)?;
+ * # Ok::<(), kreuzberg::KreuzbergError>(())
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_batch_extract_bytes_sync(const char *_items,
+                                         const KREUZBERGExtractionConfig *_config);
+
+/**
+ * Extract content from multiple files concurrently.
+ *
+ * This function processes multiple files in parallel, automatically managing
+ * concurrency to prevent resource exhaustion. The concurrency limit can be
+ * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+ * to `(num_cpus * 1.5).ceil()`.
+ *
+ * Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+ * fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+ * Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+ * taken from the batch-level `config`.
+ *
+ * # Arguments
+ *
+ * * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+ *   config to use the batch-level defaults for that file.
+ * * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+ *
+ * # Returns
+ *
+ * A vector of `ExtractionResult` in the same order as the input items.
+ *
+ * # Errors
+ *
+ * Individual file errors are captured in the result metadata. System errors
+ * (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+ *
+ * # Examples
+ *
+ * Simple usage with no per-file overrides:
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_file;
+ * use kreuzberg::core::config::ExtractionConfig;
+ * use std::path::PathBuf;
+ *
+ * # async fn example() -> kreuzberg::Result<()> {
+ * let config = ExtractionConfig::default();
+ * let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+ *     ("doc1.pdf".into(), None),
+ *     ("doc2.pdf".into(), None),
+ * ];
+ * let results = batch_extract_file(items, &config).await?;
+ * println!("Processed {} files", results.len());
+ * # Ok(())
+ * # }
+ * ```
+ *
+ * Per-file configuration overrides:
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_file;
+ * use kreuzberg::core::config::ExtractionConfig;
+ * use kreuzberg::FileExtractionConfig;
+ * use std::path::PathBuf;
+ *
+ * # async fn example() -> kreuzberg::Result<()> {
+ * let config = ExtractionConfig::default();
+ * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+ *     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+ *     ("notes.txt".into(), None),
+ * ];
+ * let results = batch_extract_file(items, &config).await?;
+ * # Ok(())
+ * # }
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_batch_extract_file(const char *_items,
+                                   const KREUZBERGExtractionConfig *_config);
+
+/**
+ * Extract content from multiple byte arrays concurrently.
+ *
+ * This function processes multiple byte arrays in parallel, automatically managing
+ * concurrency to prevent resource exhaustion. The concurrency limit can be
+ * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+ * to `(num_cpus * 1.5).ceil()`.
+ *
+ * Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+ * fields from the batch-level `config`. Pass `None` as the config to use
+ * the batch-level defaults for that item.
+ *
+ * # Arguments
+ *
+ * * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+ * * `config` - Batch-level extraction configuration
+ *
+ * # Returns
+ *
+ * A vector of `ExtractionResult` in the same order as the input items.
+ *
+ * # Examples
+ *
+ * Simple usage with no per-item overrides:
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_bytes;
+ * use kreuzberg::core::config::ExtractionConfig;
+ *
+ * # async fn example() -> kreuzberg::Result<()> {
+ * let config = ExtractionConfig::default();
+ * let items = vec![
+ *     (b"content 1".to_vec(), "text/plain".to_string(), None),
+ *     (b"content 2".to_vec(), "text/plain".to_string(), None),
+ * ];
+ * let results = batch_extract_bytes(items, &config).await?;
+ * println!("Processed {} items", results.len());
+ * # Ok(())
+ * # }
+ * ```
+ *
+ * Per-item configuration overrides:
+ *
+ * ```rust,no_run
+ * use kreuzberg::core::extractor::batch_extract_bytes;
+ * use kreuzberg::core::config::ExtractionConfig;
+ * use kreuzberg::FileExtractionConfig;
+ *
+ * # async fn example() -> kreuzberg::Result<()> {
+ * let config = ExtractionConfig::default();
+ * let items = vec![
+ *     (b"content".to_vec(), "text/plain".to_string(), None),
+ *     (b"<html>test</html>".to_vec(), "text/html".to_string(),
+ *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+ * ];
+ * let results = batch_extract_bytes(items, &config).await?;
+ * # Ok(())
+ * # }
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_batch_extract_bytes(const char *_items,
+                                    const KREUZBERGExtractionConfig *_config);
+
+/**
  * Validates whether a field name is in the known formats registry.
  *
  * This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -12201,6 +12536,26 @@ int32_t kreuzberg_is_valid_format_field(const char *field);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_open_file_bytes(const char *_path);
+
+/**
+ * Read a file asynchronously.
+ *
+ * # Arguments
+ *
+ * * `path` - Path to the file to read
+ *
+ * # Returns
+ *
+ * The file contents as bytes.
+ *
+ * # Errors
+ *
+ * Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+uint8_t *kreuzberg_read_file_async(const char *_path);
 
 /**
  * Read a file synchronously.
@@ -12453,6 +12808,40 @@ KREUZBERGExtractionResult *kreuzberg_apply_output_format(const KREUZBERGExtracti
                                                          const char *_output_format);
 
 /**
+ * Run the post-processing pipeline synchronously (WASM-compatible version).
+ *
+ * This is a synchronous implementation for WASM and non-async contexts.
+ * It performs a subset of the full async pipeline, excluding async post-processors
+ * and validators.
+ *
+ * # Arguments
+ *
+ * * `doc` - The internal document produced by the extractor
+ * * `config` - Extraction configuration
+ *
+ * # Returns
+ *
+ * The processed extraction result.
+ *
+ * # Notes
+ *
+ * This function is only available when the `tokio-runtime` feature is disabled.
+ * It handles:
+ * - Quality processing (if enabled)
+ * - Chunking (if enabled)
+ * - Language detection (if enabled)
+ *
+ * It does NOT handle:
+ * - Async post-processors
+ * - Async validators
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGExtractionResult *kreuzberg_run_pipeline_sync(const char *_doc,
+                                                       const KREUZBERGExtractionConfig *_config);
+
+/**
  * Determine if a page's text content indicates a blank page.
  *
  * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -12685,6 +13074,20 @@ char *kreuzberg_extract_hwp_text(const uint8_t *bytes,
                                  uintptr_t bytes_len);
 
 /**
+ * Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+ *
+ * The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+ * This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+ * / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+ * for all other formats.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_load_image_for_ocr(const uint8_t *_image_bytes,
+                                   uintptr_t _image_bytes_len);
+
+/**
  * Extract metadata from image bytes.
  *
  * Extracts dimensions, format, and EXIF data from the image.
@@ -12696,6 +13099,33 @@ char *kreuzberg_extract_hwp_text(const uint8_t *bytes,
  */
 char *kreuzberg_extract_image_metadata(const uint8_t *_bytes,
                                        uintptr_t _bytes_len);
+
+/**
+ * Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+ *
+ * This function:
+ * - Detects if the image is a multi-frame TIFF
+ * - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+ * - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+ * - Returns (content, boundaries, page_contents) tuple
+ *
+ * # Arguments
+ * * `bytes` - Image file bytes
+ * * `mime_type` - MIME type (e.g., "image/tiff")
+ * * `ocr_result` - OCR backend result containing the text
+ * * `page_config` - Optional page configuration for boundary tracking
+ *
+ * # Returns
+ * ImageOcrResult with content and optional boundaries for pagination
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGImageOcrResult *kreuzberg_extract_text_from_image_with_ocr(const uint8_t *bytes,
+                                                                    uintptr_t bytes_len,
+                                                                    const char *mime_type,
+                                                                    const char *ocr_result,
+                                                                    const KREUZBERGPageConfig *page_config);
 
 /**
  * Estimate the capacity needed for content extracted from a file.
@@ -13164,6 +13594,31 @@ KREUZBERGEmailExtractionResult *kreuzberg_extract_email_content(const uint8_t *d
 char *kreuzberg_build_email_text_output(const KREUZBERGEmailExtractionResult *result);
 
 /**
+ * Extract all email messages from a PST file.
+ *
+ * Opens the PST file and traverses the full folder hierarchy, extracting
+ * every message including subject, sender, recipients, and body text.
+ *
+ * # Arguments
+ *
+ * * `pst_data` - Raw bytes of the PST file
+ *
+ * # Returns
+ *
+ * A vector of `EmailExtractionResult`, one per message found.
+ *
+ * # Errors
+ *
+ * Returns an error if the PST data cannot be written to a temporary file,
+ * or if the PST format is invalid.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_extract_pst_messages(const uint8_t *_pst_data,
+                                     uintptr_t _pst_data_len);
+
+/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -13521,6 +13976,33 @@ char *kreuzberg_extract_ooxml_embedded_objects(const uint8_t *_zip_bytes,
  */
 char *kreuzberg_detect_image_format(const uint8_t *_data,
                                     uintptr_t _data_len);
+
+/**
+ * Process extracted images with OCR if configured.
+ *
+ * For each image, spawns a blocking OCR task and stores the result
+ * in `image.ocr_result`. If OCR is not configured or fails for an
+ * individual image, that image's `ocr_result` remains `None`.
+ *
+ * This function is the single shared implementation used by all
+ * document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+ *
+ * # Recursion Safety
+ *
+ * The produced `ExtractionResult` for each image explicitly sets
+ * `images: None`, preventing further image extraction cycles when
+ * OCR results are consumed by archive or recursive extraction paths.
+ *
+ * # Concurrency
+ *
+ * Concurrency is bounded by the configured thread budget
+ * using a semaphore to prevent resource exhaustion.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_process_images_with_ocr(const char *images,
+                                        const KREUZBERGExtractionConfig *config);
 
 /**
  * Extract text from PPT bytes.
@@ -13979,6 +14461,28 @@ KREUZBERGMetadata *kreuzberg_extract_metadata_from_zip(const uint8_t *content,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_dedup_text(const char *texts);
+
+/**
+ * Evaluates native PDF text quality to determine if OCR fallback is needed.
+ *
+ * Uses the provided quality thresholds (or defaults) to make the decision.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGOcrFallbackDecision *kreuzberg_evaluate_native_text_for_ocr(const char *native_text,
+                                                                     uintptr_t page_count,
+                                                                     const KREUZBERGOcrQualityThresholds *thresholds);
+
+/**
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGOcrFallbackDecision *kreuzberg_evaluate_per_page_ocr(const char *native_text,
+                                                              const char *boundaries,
+                                                              uintptr_t page_count,
+                                                              const KREUZBERGOcrQualityThresholds *thresholds);
 
 /**
  * Convert a hex digit character to its numeric value.
@@ -15519,6 +16023,25 @@ char *kreuzberg_table_to_markdown(const char *table);
 KREUZBERGServerConfig *kreuzberg_load_server_config(const char *config_path);
 
 /**
+ * Generate OpenAPI JSON schema.
+ *
+ * Returns the complete OpenAPI 3.1 specification as a JSON string.
+ *
+ * # Examples
+ *
+ * ```no_run
+ * use kreuzberg::api::openapi::openapi_json;
+ *
+ * let schema = openapi_json();
+ * println!("{}", schema);
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_openapi_json(void);
+
+/**
  * Create the API router with all routes configured.
  *
  * This is public to allow users to embed the router in their own applications.
@@ -15822,6 +16345,67 @@ int32_t kreuzberg_start_mcp_server(void);
  * Returned pointers must be freed with the appropriate free function.
  */
 int32_t kreuzberg_start_mcp_server_with_config(const KREUZBERGExtractionConfig *config);
+
+/**
+ * Start MCP server with HTTP Stream transport.
+ *
+ * Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+ *
+ * # Arguments
+ *
+ * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+ * * `port` - Port number (e.g., 8001)
+ *
+ * # Example
+ *
+ * ```no_run
+ * use kreuzberg::mcp::start_mcp_server_http;
+ *
+ * #[tokio::main]
+ * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+ *     start_mcp_server_http("127.0.0.1", 8001).await?;
+ *     Ok(())
+ * }
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+int32_t kreuzberg_start_mcp_server_http(const char *_host,
+                                        uint16_t _port);
+
+/**
+ * Start MCP HTTP server with custom extraction config.
+ *
+ * This variant allows specifying a custom extraction configuration
+ * while using HTTP Stream transport.
+ *
+ * # Arguments
+ *
+ * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+ * * `port` - Port number (e.g., 8001)
+ * * `config` - Custom extraction configuration
+ *
+ * # Example
+ *
+ * ```no_run
+ * use kreuzberg::mcp::start_mcp_server_http_with_config;
+ * use kreuzberg::ExtractionConfig;
+ *
+ * #[tokio::main]
+ * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+ *     let config = ExtractionConfig::default();
+ *     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+ *     Ok(())
+ * }
+ * ```
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+int32_t kreuzberg_start_mcp_server_http_with_config(const char *_host,
+                                                    uint16_t _port,
+                                                    const KREUZBERGExtractionConfig *_config);
 
 /**
  * Validates the consistency and correctness of page boundaries.
@@ -16485,6 +17069,63 @@ char *kreuzberg_extract_keywords(const char *text,
                                  const KREUZBERGKeywordConfig *config);
 
 /**
+ * Convert a PaddleOCR TextBlock to a unified OcrElement.
+ *
+ * Preserves all spatial information including:
+ * - 4-point quadrilateral bounding box
+ * - Detection and recognition confidence scores
+ * - Rotation angle and confidence
+ *
+ * # Arguments
+ *
+ * * `block` - PaddleOCR TextBlock containing OCR results
+ * * `page_number` - 1-indexed page number
+ *
+ * # Returns
+ *
+ * A fully populated `OcrElement` with all available metadata.
+ *
+ * # Errors
+ *
+ * Returns an error if:
+ * - `box_points` has fewer than 4 points (malformed detection)
+ * - `angle_index` is outside the valid range (0-3)
+ *
+ * Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGOcrElement *kreuzberg_text_block_to_element(const char *_block,
+                                                     uintptr_t _page_number);
+
+/**
+ * Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+ *
+ * Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+ * this populates font attributes (bold, italic, monospace, pointsize) and
+ * block/paragraph context from the Tesseract layout analysis.
+ *
+ * # Arguments
+ *
+ * * `word` - WordData from the Tesseract result iterator
+ * * `block_type` - Optional block type from Tesseract layout analysis
+ * * `para_info` - Optional paragraph metadata (justification, list item flag)
+ * * `page_number` - 1-indexed page number
+ *
+ * # Returns
+ *
+ * An `OcrElement` at `Word` level with all available font and layout metadata.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+KREUZBERGOcrElement *kreuzberg_iterator_word_to_element(const char *_word,
+                                                        const char *_block_type,
+                                                        const char *_para_info,
+                                                        uintptr_t _page_number);
+
+/**
  * Convert an OcrElement to an HocrWord for table reconstruction.
  *
  * This enables reuse of the existing table detection algorithms from
@@ -16623,6 +17264,20 @@ int32_t kreuzberg_validate_tesseract_version(uint32_t version);
  * Returned pointers must be freed with the appropriate free function.
  */
 void kreuzberg_ensure_ort_available(void);
+
+/**
+ * Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+ *
+ * Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+ * ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+ *
+ * [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_apply_execution_providers(const char *_builder,
+                                          const KREUZBERGAccelerationConfig *_accel);
 
 /**
  * Check if a language code is supported by PaddleOCR.
@@ -17234,6 +17889,20 @@ char *kreuzberg_extract_images_from_pdf(const uint8_t *pdf_bytes,
 char *kreuzberg_extract_images_from_pdf_with_password(const uint8_t *pdf_bytes,
                                                       uintptr_t pdf_bytes_len,
                                                       const char *password);
+
+/**
+ * Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+ * rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+ * chains internally.
+ *
+ * Returns the number of images successfully re-extracted.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+uint32_t kreuzberg_reextract_raw_images_via_pdfium(const uint8_t *pdf_bytes,
+                                                   uintptr_t pdf_bytes_len,
+                                                   const char *images);
 
 /**
  * Run layout detection on all pages of a PDF document.

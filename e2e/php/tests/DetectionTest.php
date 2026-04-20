@@ -15,62 +15,62 @@ final class DetectionTest extends TestCase
     public function test_detect_image_png(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_image_format("images/hello_world.png");
     }
 
     /** Detect English language in text */
     public function test_detect_lang_english(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_languages("The quick brown fox jumps over the lazy dog.");
     }
 
     /** Detect French language in text */
     public function test_detect_lang_french(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_languages("Bonjour le monde, comment allez-vous aujourd'hui?");
     }
 
     /** Detect mixed languages in text */
     public function test_detect_lang_mixed(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_languages("Hello world. Bonjour le monde. Hallo Welt.");
     }
 
     /** Detect PDF MIME type from bytes */
     public function test_detect_mime_bytes_pdf(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_mime_type_from_bytes("pdf/fake_memo.pdf");
     }
 
     /** Detect PNG MIME type from bytes */
     public function test_detect_mime_bytes_png(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::detect_mime_type_from_bytes("images/hello_world.png");
     }
 
     /** Detect DOCX MIME type from extension */
     public function test_detect_mime_docx(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("document.docx");
+        $result = Kreuzberg\Kreuzberg::detect_mime_type("document.docx");
     }
 
     /** Detect HTML MIME type from extension */
     public function test_detect_mime_html(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("page.html");
+        $result = Kreuzberg\Kreuzberg::detect_mime_type("page.html");
     }
 
     /** Detect PDF MIME type from extension */
     public function test_detect_mime_pdf(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("test.pdf");
+        $result = Kreuzberg\Kreuzberg::detect_mime_type("test.pdf");
     }
 }

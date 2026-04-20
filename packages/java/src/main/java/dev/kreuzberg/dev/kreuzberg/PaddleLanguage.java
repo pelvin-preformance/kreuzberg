@@ -4,22 +4,43 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Supported languages in PaddleOCR.
+ *
+ * Maps user-friendly language codes to paddle-ocr-rs language identifiers.
+ */
 public enum PaddleLanguage {
+    /** English */
     English("english"),
+    /** Simplified Chinese */
     Chinese("chinese"),
+    /** Japanese */
     Japanese("japanese"),
+    /** Korean */
     Korean("korean"),
+    /** German */
     German("german"),
+    /** French */
     French("french"),
+    /** Latin script (covers most European languages) */
     Latin("latin"),
+    /** Cyrillic (Russian and related) */
     Cyrillic("cyrillic"),
+    /** Traditional Chinese */
     TraditionalChinese("traditionalchinese"),
+    /** Thai */
     Thai("thai"),
+    /** Greek */
     Greek("greek"),
+    /** East Slavic (Russian, Ukrainian, Belarusian) */
     EastSlavic("eastslavic"),
+    /** Arabic (Arabic, Persian, Urdu) */
     Arabic("arabic"),
+    /** Devanagari (Hindi, Marathi, Sanskrit, Nepali) */
     Devanagari("devanagari"),
+    /** Tamil */
     Tamil("tamil"),
+    /** Telugu */
     Telugu("telugu");
 
     private final String value;

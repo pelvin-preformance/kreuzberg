@@ -14,24 +14,24 @@ fn test_detect_image_png() {
 fn test_detect_lang_english() {
     // Detect English language in text
     let text = r#"The quick brown fox jumps over the lazy dog."#;
-    let config = None;
-    let _ = detect_languages(&text, config).expect("should succeed");
+    let config = Default::default();
+    let _ = detect_languages(&text, &config).expect("should succeed");
 }
 
 #[test]
 fn test_detect_lang_french() {
     // Detect French language in text
     let text = r#"Bonjour le monde, comment allez-vous aujourd'hui?"#;
-    let config = None;
-    let _ = detect_languages(&text, config).expect("should succeed");
+    let config = Default::default();
+    let _ = detect_languages(&text, &config).expect("should succeed");
 }
 
 #[test]
 fn test_detect_lang_mixed() {
     // Detect mixed languages in text
     let text = r#"Hello world. Bonjour le monde. Hallo Welt."#;
-    let config = None;
-    let _ = detect_languages(&text, config).expect("should succeed");
+    let config = Default::default();
+    let _ = detect_languages(&text, &config).expect("should succeed");
 }
 
 #[test]

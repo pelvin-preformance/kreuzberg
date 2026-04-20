@@ -3,10 +3,17 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * Embedding response containing generated embeddings.
+ */
 public record EmbedResponse(
+    /** Generated embeddings (one per input text) */
     List<List<Float>> embeddings,
+    /** Model used for embedding generation */
     String model,
+    /** Dimensionality of the embeddings */
     long dimensions,
+    /** Number of embeddings generated */
     long count
 ) {
 }

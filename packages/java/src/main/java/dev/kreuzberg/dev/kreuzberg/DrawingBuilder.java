@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * A drawing object extracted from {@code <w:drawing>}.
+ */
 public class DrawingBuilder {
 
     private String drawingType = "";

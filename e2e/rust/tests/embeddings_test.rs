@@ -10,7 +10,7 @@ fn test_embedding_disabled() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"max_chars": 500, "max_overlap": 50}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,

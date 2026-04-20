@@ -4,13 +4,23 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Type of PDF annotation.
+ */
 public enum PdfAnnotationType {
+    /** Sticky note / text annotation */
     Text("text"),
+    /** Highlighted text region */
     Highlight("highlight"),
+    /** Hyperlink annotation */
     Link("link"),
+    /** Rubber stamp annotation */
     Stamp("stamp"),
+    /** Underline text markup */
     Underline("underline"),
+    /** Strikeout text markup */
     StrikeOut("strike_out"),
+    /** Any other annotation type */
     Other("other");
 
     private final String value;

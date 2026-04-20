@@ -2,6 +2,12 @@
 package dev.kreuzberg;
 
 
+/**
+ * Quality thresholds for OCR fallback decisions and pipeline quality gating.
+ *
+ * All fields default to the values that match the previous hardcoded behavior,
+ * so {@code OcrQualityThresholds::default()} preserves existing semantics exactly.
+ */
 public class OcrQualityThresholdsBuilder {
 
     private long minTotalNonWhitespace = 0;

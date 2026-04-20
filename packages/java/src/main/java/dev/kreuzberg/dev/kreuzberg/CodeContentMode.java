@@ -4,9 +4,18 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Content rendering mode for code extraction.
+ *
+ * Controls how extracted code content is represented in the {@code content} field
+ * of {@code ExtractionResult}.
+ */
 public enum CodeContentMode {
+    /** Use TSLP semantic chunks as content (default). */
     Chunks("chunks"),
+    /** Use raw source code as content. */
     Raw("raw"),
+    /** Emit function/class headings + docstrings (no code bodies). */
     Structure("structure");
 
     private final String value;

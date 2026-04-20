@@ -2,6 +2,9 @@
 package dev.kreuzberg;
 
 
+/**
+ * YAKE-specific parameters.
+ */
 public class YakeParamsBuilder {
 
     private long windowSize = 0;

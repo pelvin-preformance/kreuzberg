@@ -15,13 +15,13 @@ final class BatchTest extends TestCase
     public function test_batch_file_async_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::batch_extract_file_async(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
     }
 
     /** Extract text from multiple files synchronously */
     public function test_batch_file_sync_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::batch_extract_file_sync(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
     }
 }

@@ -1130,6 +1130,371 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Synchronous wrapper for `extract_file`.
+    ///
+    /// This is a convenience function that blocks the current thread until extraction completes.
+    /// For async code, use `extract_file` directly.
+    ///
+    /// Uses the global Tokio runtime for 100x+ performance improvement over creating
+    /// a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+    ///
+    /// This function is only available with the `tokio-runtime` feature. For WASM targets,
+    /// use a truly synchronous extraction approach instead.
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::extract_file_sync;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    ///
+    /// let config = ExtractionConfig::default();
+    /// let result = extract_file_sync("document.pdf", None, &config)?;
+    /// println!("Content: {}", result.content);
+    /// # Ok::<(), kreuzberg::KreuzbergError>(())
+    /// ```
+    /// </summary>
+    /// <param name="path"></param>
+    /// <param name="mimeType">Optional.</param>
+    /// <param name="config"></param>
+    public static ExtractionResult ExtractFileSync(string path, string? mimeType, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(config);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        var result = NativeMethods.ExtractFileSync(
+            path,
+            mimeType!,
+            configHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.ExtractionResultToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.ExtractionResultFree(result);
+        var returnValue = JsonSerializer.Deserialize<ExtractionResult>(json ?? "null", JsonOptions)!;
+        NativeMethods.ExtractionConfigFree(configHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Synchronous wrapper for `extract_bytes`.
+    ///
+    /// Uses the global Tokio runtime for 100x+ performance improvement over creating
+    /// a new runtime per call.
+    ///
+    /// With the `tokio-runtime` feature, this blocks the current thread using the global
+    /// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::extract_bytes_sync;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    ///
+    /// let config = ExtractionConfig::default();
+    /// let bytes = b"Hello, world!";
+    /// let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+    /// println!("Content: {}", result.content);
+    /// # Ok::<(), kreuzberg::KreuzbergError>(())
+    /// ```
+    /// </summary>
+    /// <param name="content"></param>
+    /// <param name="mimeType"></param>
+    /// <param name="config"></param>
+    public static ExtractionResult ExtractBytesSync(byte[] content, string mimeType, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(mimeType);
+        ArgumentNullException.ThrowIfNull(config);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        var result = NativeMethods.ExtractBytesSync(
+            content,
+            mimeType,
+            configHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.ExtractionResultToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.ExtractionResultFree(result);
+        var returnValue = JsonSerializer.Deserialize<ExtractionResult>(json ?? "null", JsonOptions)!;
+        NativeMethods.ExtractionConfigFree(configHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Synchronous wrapper for `batch_extract_file`.
+    ///
+    /// Uses the global Tokio runtime for optimal performance.
+    /// Only available with `tokio-runtime` (WASM has no filesystem).
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_file_sync;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    /// use kreuzberg::FileExtractionConfig;
+    /// use std::path::PathBuf;
+    ///
+    /// let config = ExtractionConfig::default();
+    /// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+    ///     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+    ///     ("doc2.pdf".into(), None),
+    /// ];
+    /// let results = batch_extract_file_sync(items, &config)?;
+    /// # Ok::<(), kreuzberg::KreuzbergError>(())
+    /// ```
+    /// </summary>
+    /// <param name="items"></param>
+    /// <param name="config"></param>
+    public static List<ExtractionResult> BatchExtractFileSync(List<string> items, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var itemsJson = JsonSerializer.Serialize(items, JsonOptions);
+        var itemsHandle = Marshal.StringToHGlobalAnsi(itemsJson);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        var result = NativeMethods.BatchExtractFileSync(
+            itemsHandle,
+            configHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var json = Marshal.PtrToStringUTF8(result);
+        NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<List<ExtractionResult>>(json ?? "null", JsonOptions)!;
+        Marshal.FreeHGlobal(itemsHandle);
+        NativeMethods.ExtractionConfigFree(configHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Synchronous wrapper for `batch_extract_bytes`.
+    ///
+    /// Uses the global Tokio runtime for optimal performance.
+    /// With the `tokio-runtime` feature, this blocks the current thread using the global
+    /// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+    /// that iterates through items and calls `extract_bytes_sync()`.
+    ///
+    /// # Example
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_bytes_sync;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    /// use kreuzberg::FileExtractionConfig;
+    ///
+    /// let config = ExtractionConfig::default();
+    /// let items = vec![
+    ///     (b"content".to_vec(), "text/plain".to_string(), None),
+    ///     (b"other".to_vec(), "text/plain".to_string(),
+    ///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+    /// ];
+    /// let results = batch_extract_bytes_sync(items, &config)?;
+    /// # Ok::<(), kreuzberg::KreuzbergError>(())
+    /// ```
+    /// </summary>
+    /// <param name="items"></param>
+    /// <param name="config"></param>
+    public static List<ExtractionResult> BatchExtractBytesSync(List<string> items, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var itemsJson = JsonSerializer.Serialize(items, JsonOptions);
+        var itemsHandle = Marshal.StringToHGlobalAnsi(itemsJson);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        var result = NativeMethods.BatchExtractBytesSync(
+            itemsHandle,
+            configHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var json = Marshal.PtrToStringUTF8(result);
+        NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<List<ExtractionResult>>(json ?? "null", JsonOptions)!;
+        Marshal.FreeHGlobal(itemsHandle);
+        NativeMethods.ExtractionConfigFree(configHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Extract content from multiple files concurrently.
+    ///
+    /// This function processes multiple files in parallel, automatically managing
+    /// concurrency to prevent resource exhaustion. The concurrency limit can be
+    /// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+    /// to `(num_cpus * 1.5).ceil()`.
+    ///
+    /// Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+    /// fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+    /// Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+    /// taken from the batch-level `config`.
+    ///
+    /// # Arguments
+    ///
+    /// * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+    ///   config to use the batch-level defaults for that file.
+    /// * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+    ///
+    /// # Returns
+    ///
+    /// A vector of `ExtractionResult` in the same order as the input items.
+    ///
+    /// # Errors
+    ///
+    /// Individual file errors are captured in the result metadata. System errors
+    /// (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+    ///
+    /// # Examples
+    ///
+    /// Simple usage with no per-file overrides:
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_file;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    /// use std::path::PathBuf;
+    ///
+    /// # async fn example() -> kreuzberg::Result<()> {
+    /// let config = ExtractionConfig::default();
+    /// let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+    ///     ("doc1.pdf".into(), None),
+    ///     ("doc2.pdf".into(), None),
+    /// ];
+    /// let results = batch_extract_file(items, &config).await?;
+    /// println!("Processed {} files", results.len());
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// Per-file configuration overrides:
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_file;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    /// use kreuzberg::FileExtractionConfig;
+    /// use std::path::PathBuf;
+    ///
+    /// # async fn example() -> kreuzberg::Result<()> {
+    /// let config = ExtractionConfig::default();
+    /// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+    ///     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+    ///     ("notes.txt".into(), None),
+    /// ];
+    /// let results = batch_extract_file(items, &config).await?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    /// </summary>
+    /// <param name="items"></param>
+    /// <param name="config"></param>
+    public static async Task<List<ExtractionResult>> BatchExtractFile(List<string> items, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var itemsJson = JsonSerializer.Serialize(items, JsonOptions);
+        var itemsHandle = Marshal.StringToHGlobalAnsi(itemsJson);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        return await Task.Run(() =>
+        {
+            var result = NativeMethods.BatchExtractFile(
+                itemsHandle,
+                configHandle
+            );
+            if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+            var json = Marshal.PtrToStringUTF8(result);
+            NativeMethods.FreeString(result);
+            var returnValue = JsonSerializer.Deserialize<List<ExtractionResult>>(json ?? "null", JsonOptions)!;
+            Marshal.FreeHGlobal(itemsHandle);
+            NativeMethods.ExtractionConfigFree(configHandle);
+            return returnValue;
+        });
+    }
+
+    /// <summary>
+    /// Extract content from multiple byte arrays concurrently.
+    ///
+    /// This function processes multiple byte arrays in parallel, automatically managing
+    /// concurrency to prevent resource exhaustion. The concurrency limit can be
+    /// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+    /// to `(num_cpus * 1.5).ceil()`.
+    ///
+    /// Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+    /// fields from the batch-level `config`. Pass `None` as the config to use
+    /// the batch-level defaults for that item.
+    ///
+    /// # Arguments
+    ///
+    /// * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+    /// * `config` - Batch-level extraction configuration
+    ///
+    /// # Returns
+    ///
+    /// A vector of `ExtractionResult` in the same order as the input items.
+    ///
+    /// # Examples
+    ///
+    /// Simple usage with no per-item overrides:
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_bytes;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    ///
+    /// # async fn example() -> kreuzberg::Result<()> {
+    /// let config = ExtractionConfig::default();
+    /// let items = vec![
+    ///     (b"content 1".to_vec(), "text/plain".to_string(), None),
+    ///     (b"content 2".to_vec(), "text/plain".to_string(), None),
+    /// ];
+    /// let results = batch_extract_bytes(items, &config).await?;
+    /// println!("Processed {} items", results.len());
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// Per-item configuration overrides:
+    ///
+    /// ```rust,no_run
+    /// use kreuzberg::core::extractor::batch_extract_bytes;
+    /// use kreuzberg::core::config::ExtractionConfig;
+    /// use kreuzberg::FileExtractionConfig;
+    ///
+    /// # async fn example() -> kreuzberg::Result<()> {
+    /// let config = ExtractionConfig::default();
+    /// let items = vec![
+    ///     (b"content".to_vec(), "text/plain".to_string(), None),
+    ///     (b"<html>test</html>".to_vec(), "text/html".to_string(),
+    ///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+    /// ];
+    /// let results = batch_extract_bytes(items, &config).await?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    /// </summary>
+    /// <param name="items"></param>
+    /// <param name="config"></param>
+    public static async Task<List<ExtractionResult>> BatchExtractBytes(List<string> items, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var itemsJson = JsonSerializer.Serialize(items, JsonOptions);
+        var itemsHandle = Marshal.StringToHGlobalAnsi(itemsJson);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        return await Task.Run(() =>
+        {
+            var result = NativeMethods.BatchExtractBytes(
+                itemsHandle,
+                configHandle
+            );
+            if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+            var json = Marshal.PtrToStringUTF8(result);
+            NativeMethods.FreeString(result);
+            var returnValue = JsonSerializer.Deserialize<List<ExtractionResult>>(json ?? "null", JsonOptions)!;
+            Marshal.FreeHGlobal(itemsHandle);
+            NativeMethods.ExtractionConfigFree(configHandle);
+            return returnValue;
+        });
+    }
+
+    /// <summary>
     /// Validates whether a field name is in the known formats registry.
     ///
     /// This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -1189,6 +1554,38 @@ public static class KreuzbergLib
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
         return returnValue;
+    }
+
+    /// <summary>
+    /// Read a file asynchronously.
+    ///
+    /// # Arguments
+    ///
+    /// * `path` - Path to the file to read
+    ///
+    /// # Returns
+    ///
+    /// The file contents as bytes.
+    ///
+    /// # Errors
+    ///
+    /// Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+    /// </summary>
+    /// <param name="path"></param>
+    public static async Task<byte[]> ReadFileAsync(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return await Task.Run(() =>
+        {
+            var result = NativeMethods.ReadFileAsync(
+                path
+            );
+            if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+            var json = Marshal.PtrToStringUTF8(result);
+            NativeMethods.FreeString(result);
+            var returnValue = JsonSerializer.Deserialize<byte[]>(json ?? "null", JsonOptions)!;
+            return returnValue;
+        });
     }
 
     /// <summary>
@@ -1532,6 +1929,56 @@ public static class KreuzbergLib
         NativeMethods.ExtractionResultFree(result);
         var returnValue = JsonSerializer.Deserialize<ExtractionResult>(json ?? "null", JsonOptions)!;
         NativeMethods.ExtractionResultFree(resultHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Run the post-processing pipeline synchronously (WASM-compatible version).
+    ///
+    /// This is a synchronous implementation for WASM and non-async contexts.
+    /// It performs a subset of the full async pipeline, excluding async post-processors
+    /// and validators.
+    ///
+    /// # Arguments
+    ///
+    /// * `doc` - The internal document produced by the extractor
+    /// * `config` - Extraction configuration
+    ///
+    /// # Returns
+    ///
+    /// The processed extraction result.
+    ///
+    /// # Notes
+    ///
+    /// This function is only available when the `tokio-runtime` feature is disabled.
+    /// It handles:
+    /// - Quality processing (if enabled)
+    /// - Chunking (if enabled)
+    /// - Language detection (if enabled)
+    ///
+    /// It does NOT handle:
+    /// - Async post-processors
+    /// - Async validators
+    /// </summary>
+    /// <param name="doc"></param>
+    /// <param name="config"></param>
+    public static ExtractionResult RunPipelineSync(string doc, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        ArgumentNullException.ThrowIfNull(config);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        var result = NativeMethods.RunPipelineSync(
+            doc,
+            configHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.ExtractionResultToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.ExtractionResultFree(result);
+        var returnValue = JsonSerializer.Deserialize<ExtractionResult>(json ?? "null", JsonOptions)!;
+        NativeMethods.ExtractionConfigFree(configHandle);
         return returnValue;
     }
 
@@ -1891,6 +2338,27 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+    ///
+    /// The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+    /// This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+    /// / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+    /// for all other formats.
+    /// </summary>
+    /// <param name="imageBytes"></param>
+    public static string LoadImageForOcr(byte[] imageBytes)
+    {
+        ArgumentNullException.ThrowIfNull(imageBytes);
+        var result = NativeMethods.LoadImageForOcr(
+            imageBytes
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        NativeMethods.FreeString(result);
+        return returnValue;
+    }
+
+    /// <summary>
     /// Extract metadata from image bytes.
     ///
     /// Extracts dimensions, format, and EXIF data from the image.
@@ -1907,6 +2375,51 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+    ///
+    /// This function:
+    /// - Detects if the image is a multi-frame TIFF
+    /// - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+    /// - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+    /// - Returns (content, boundaries, page_contents) tuple
+    ///
+    /// # Arguments
+    /// * `bytes` - Image file bytes
+    /// * `mime_type` - MIME type (e.g., "image/tiff")
+    /// * `ocr_result` - OCR backend result containing the text
+    /// * `page_config` - Optional page configuration for boundary tracking
+    ///
+    /// # Returns
+    /// ImageOcrResult with content and optional boundaries for pagination
+    /// </summary>
+    /// <param name="bytes"></param>
+    /// <param name="mimeType"></param>
+    /// <param name="ocrResult"></param>
+    /// <param name="pageConfig">Optional.</param>
+    public static ImageOcrResult ExtractTextFromImageWithOcr(byte[] bytes, string mimeType, string ocrResult, PageConfig? pageConfig)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        ArgumentNullException.ThrowIfNull(mimeType);
+        ArgumentNullException.ThrowIfNull(ocrResult);
+        var pageConfigJson = pageConfig != null ? JsonSerializer.Serialize(pageConfig, JsonOptions) : "null";
+        var pageConfigHandle = NativeMethods.PageConfigFromJson(pageConfigJson);
+        var result = NativeMethods.ExtractTextFromImageWithOcr(
+            bytes,
+            mimeType,
+            ocrResult,
+            pageConfigHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.ImageOcrResultToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.ImageOcrResultFree(result);
+        var returnValue = JsonSerializer.Deserialize<ImageOcrResult>(json ?? "null", JsonOptions)!;
+        NativeMethods.PageConfigFree(pageConfigHandle);
         return returnValue;
     }
 
@@ -2593,6 +3106,38 @@ public static class KreuzbergLib
         return returnValue;
     }
 
+    /// <summary>
+    /// Extract all email messages from a PST file.
+    ///
+    /// Opens the PST file and traverses the full folder hierarchy, extracting
+    /// every message including subject, sender, recipients, and body text.
+    ///
+    /// # Arguments
+    ///
+    /// * `pst_data` - Raw bytes of the PST file
+    ///
+    /// # Returns
+    ///
+    /// A vector of `EmailExtractionResult`, one per message found.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the PST data cannot be written to a temporary file,
+    /// or if the PST format is invalid.
+    /// </summary>
+    /// <param name="pstData"></param>
+    public static string ExtractPstMessages(byte[] pstData)
+    {
+        ArgumentNullException.ThrowIfNull(pstData);
+        var result = NativeMethods.ExtractPstMessages(
+            pstData
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        NativeMethods.FreeString(result);
+        return returnValue;
+    }
+
     public static ExcelWorkbook ReadExcelFile(string filePath)
     {
         ArgumentNullException.ThrowIfNull(filePath);
@@ -3166,6 +3711,52 @@ public static class KreuzbergLib
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
         return returnValue;
+    }
+
+    /// <summary>
+    /// Process extracted images with OCR if configured.
+    ///
+    /// For each image, spawns a blocking OCR task and stores the result
+    /// in `image.ocr_result`. If OCR is not configured or fails for an
+    /// individual image, that image's `ocr_result` remains `None`.
+    ///
+    /// This function is the single shared implementation used by all
+    /// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+    ///
+    /// # Recursion Safety
+    ///
+    /// The produced `ExtractionResult` for each image explicitly sets
+    /// `images: None`, preventing further image extraction cycles when
+    /// OCR results are consumed by archive or recursive extraction paths.
+    ///
+    /// # Concurrency
+    ///
+    /// Concurrency is bounded by the configured thread budget
+    /// using a semaphore to prevent resource exhaustion.
+    /// </summary>
+    /// <param name="images"></param>
+    /// <param name="config"></param>
+    public static async Task<List<ExtractedImage>> ProcessImagesWithOcr(List<ExtractedImage> images, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var imagesJson = JsonSerializer.Serialize(images, JsonOptions);
+        var imagesHandle = Marshal.StringToHGlobalAnsi(imagesJson);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        return await Task.Run(() =>
+        {
+            var result = NativeMethods.ProcessImagesWithOcr(
+                imagesHandle,
+                configHandle
+            );
+            if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+            var json = Marshal.PtrToStringUTF8(result);
+            NativeMethods.FreeString(result);
+            var returnValue = JsonSerializer.Deserialize<List<ExtractedImage>>(json ?? "null", JsonOptions)!;
+            Marshal.FreeHGlobal(imagesHandle);
+            NativeMethods.ExtractionConfigFree(configHandle);
+            return returnValue;
+        });
     }
 
     /// <summary>
@@ -3885,6 +4476,60 @@ public static class KreuzbergLib
         NativeMethods.FreeString(result);
         var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
         Marshal.FreeHGlobal(textsHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Evaluates native PDF text quality to determine if OCR fallback is needed.
+    ///
+    /// Uses the provided quality thresholds (or defaults) to make the decision.
+    /// </summary>
+    /// <param name="nativeText"></param>
+    /// <param name="pageCount">Optional.</param>
+    /// <param name="thresholds"></param>
+    public static OcrFallbackDecision EvaluateNativeTextForOcr(string nativeText, ulong? pageCount, OcrQualityThresholds thresholds)
+    {
+        ArgumentNullException.ThrowIfNull(nativeText);
+        ArgumentNullException.ThrowIfNull(thresholds);
+        var thresholdsJson = JsonSerializer.Serialize(thresholds, JsonOptions);
+        var thresholdsHandle = NativeMethods.OcrQualityThresholdsFromJson(thresholdsJson);
+        var result = NativeMethods.EvaluateNativeTextForOcr(
+            nativeText,
+            pageCount.Value,
+            thresholdsHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.OcrFallbackDecisionToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.OcrFallbackDecisionFree(result);
+        var returnValue = JsonSerializer.Deserialize<OcrFallbackDecision>(json ?? "null", JsonOptions)!;
+        NativeMethods.OcrQualityThresholdsFree(thresholdsHandle);
+        return returnValue;
+    }
+
+    public static OcrFallbackDecision EvaluatePerPageOcr(string nativeText, List<PageBoundary>? boundaries, ulong? pageCount, OcrQualityThresholds thresholds)
+    {
+        ArgumentNullException.ThrowIfNull(nativeText);
+        ArgumentNullException.ThrowIfNull(thresholds);
+        var boundariesJson = JsonSerializer.Serialize(boundaries, JsonOptions);
+        var boundariesHandle = Marshal.StringToHGlobalAnsi(boundariesJson);
+        var thresholdsJson = JsonSerializer.Serialize(thresholds, JsonOptions);
+        var thresholdsHandle = NativeMethods.OcrQualityThresholdsFromJson(thresholdsJson);
+        var result = NativeMethods.EvaluatePerPageOcr(
+            nativeText,
+            boundariesHandle,
+            pageCount.Value,
+            thresholdsHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.OcrFallbackDecisionToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.OcrFallbackDecisionFree(result);
+        var returnValue = JsonSerializer.Deserialize<OcrFallbackDecision>(json ?? "null", JsonOptions)!;
+        Marshal.FreeHGlobal(boundariesHandle);
+        NativeMethods.OcrQualityThresholdsFree(thresholdsHandle);
         return returnValue;
     }
 
@@ -6077,6 +6722,29 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Generate OpenAPI JSON schema.
+    ///
+    /// Returns the complete OpenAPI 3.1 specification as a JSON string.
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use kreuzberg::api::openapi::openapi_json;
+    ///
+    /// let schema = openapi_json();
+    /// println!("{}", schema);
+    /// ```
+    /// </summary>
+    public static string OpenapiJson()
+    {
+        var result = NativeMethods.OpenapiJson();
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        NativeMethods.FreeString(result);
+        return returnValue;
+    }
+
+    /// <summary>
     /// Create the API router with all routes configured.
     ///
     /// This is public to allow users to embed the router in their own applications.
@@ -6477,6 +7145,88 @@ public static class KreuzbergLib
         return await Task.Run(() =>
         {
             NativeMethods.StartMcpServerWithConfig(
+                configHandle
+            );
+            NativeMethods.ExtractionConfigFree(configHandle);
+        });
+    }
+
+    /// <summary>
+    /// Start MCP server with HTTP Stream transport.
+    ///
+    /// Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+    ///
+    /// # Arguments
+    ///
+    /// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+    /// * `port` - Port number (e.g., 8001)
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use kreuzberg::mcp::start_mcp_server_http;
+    ///
+    /// #[tokio::main]
+    /// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    ///     start_mcp_server_http("127.0.0.1", 8001).await?;
+    ///     Ok(())
+    /// }
+    /// ```
+    /// </summary>
+    /// <param name="host"></param>
+    /// <param name="port"></param>
+    public static async Task StartMcpServerHttp(string host, ushort port)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        return await Task.Run(() =>
+        {
+            NativeMethods.StartMcpServerHttp(
+                host,
+                port
+            );
+        });
+    }
+
+    /// <summary>
+    /// Start MCP HTTP server with custom extraction config.
+    ///
+    /// This variant allows specifying a custom extraction configuration
+    /// while using HTTP Stream transport.
+    ///
+    /// # Arguments
+    ///
+    /// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+    /// * `port` - Port number (e.g., 8001)
+    /// * `config` - Custom extraction configuration
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use kreuzberg::mcp::start_mcp_server_http_with_config;
+    /// use kreuzberg::ExtractionConfig;
+    ///
+    /// #[tokio::main]
+    /// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    ///     let config = ExtractionConfig::default();
+    ///     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+    ///     Ok(())
+    /// }
+    /// ```
+    /// </summary>
+    /// <param name="host"></param>
+    /// <param name="port"></param>
+    /// <param name="config"></param>
+    public static async Task StartMcpServerHttpWithConfig(string host, ushort port, ExtractionConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(config);
+        var configJson = JsonSerializer.Serialize(config, JsonOptions);
+        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
+        return await Task.Run(() =>
+        {
+            NativeMethods.StartMcpServerHttpWithConfig(
+                host,
+                port,
                 configHandle
             );
             NativeMethods.ExtractionConfigFree(configHandle);
@@ -7435,6 +8185,87 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Convert a PaddleOCR TextBlock to a unified OcrElement.
+    ///
+    /// Preserves all spatial information including:
+    /// - 4-point quadrilateral bounding box
+    /// - Detection and recognition confidence scores
+    /// - Rotation angle and confidence
+    ///
+    /// # Arguments
+    ///
+    /// * `block` - PaddleOCR TextBlock containing OCR results
+    /// * `page_number` - 1-indexed page number
+    ///
+    /// # Returns
+    ///
+    /// A fully populated `OcrElement` with all available metadata.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if:
+    /// - `box_points` has fewer than 4 points (malformed detection)
+    /// - `angle_index` is outside the valid range (0-3)
+    ///
+    /// Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+    /// </summary>
+    /// <param name="block"></param>
+    /// <param name="pageNumber"></param>
+    public static OcrElement? TextBlockToElement(string block, ulong pageNumber)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        var result = NativeMethods.TextBlockToElement(
+            block,
+            pageNumber
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var json = Marshal.PtrToStringUTF8(result);
+        NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<OcrElement?>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+    ///
+    /// Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+    /// this populates font attributes (bold, italic, monospace, pointsize) and
+    /// block/paragraph context from the Tesseract layout analysis.
+    ///
+    /// # Arguments
+    ///
+    /// * `word` - WordData from the Tesseract result iterator
+    /// * `block_type` - Optional block type from Tesseract layout analysis
+    /// * `para_info` - Optional paragraph metadata (justification, list item flag)
+    /// * `page_number` - 1-indexed page number
+    ///
+    /// # Returns
+    ///
+    /// An `OcrElement` at `Word` level with all available font and layout metadata.
+    /// </summary>
+    /// <param name="word"></param>
+    /// <param name="blockType">Optional.</param>
+    /// <param name="paraInfo">Optional.</param>
+    /// <param name="pageNumber"></param>
+    public static OcrElement IteratorWordToElement(string word, string? blockType, string? paraInfo, ulong pageNumber)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+        var result = NativeMethods.IteratorWordToElement(
+            word,
+            blockType!,
+            paraInfo!,
+            pageNumber
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var jsonPtr = NativeMethods.OcrElementToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.OcrElementFree(result);
+        var returnValue = JsonSerializer.Deserialize<OcrElement>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
     /// Convert an OcrElement to an HocrWord for table reconstruction.
     ///
     /// This enables reuse of the existing table detection algorithms from
@@ -7661,6 +8492,32 @@ public static class KreuzbergLib
     public static void EnsureOrtAvailable()
     {
         NativeMethods.EnsureOrtAvailable();
+    }
+
+    /// <summary>
+    /// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+    ///
+    /// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+    /// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+    ///
+    /// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+    /// </summary>
+    /// <param name="builder"></param>
+    /// <param name="accel">Optional.</param>
+    public static string ApplyExecutionProviders(string builder, AccelerationConfig? accel)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var accelJson = accel != null ? JsonSerializer.Serialize(accel, JsonOptions) : "null";
+        var accelHandle = NativeMethods.AccelerationConfigFromJson(accelJson);
+        var result = NativeMethods.ApplyExecutionProviders(
+            builder,
+            accelHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        NativeMethods.FreeString(result);
+        NativeMethods.AccelerationConfigFree(accelHandle);
+        return returnValue;
     }
 
     /// <summary>
@@ -8590,6 +9447,30 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+    /// rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+    /// chains internally.
+    ///
+    /// Returns the number of images successfully re-extracted.
+    /// </summary>
+    /// <param name="pdfBytes"></param>
+    /// <param name="images"></param>
+    public static uint ReextractRawImagesViaPdfium(byte[] pdfBytes, List<PdfImage> images)
+    {
+        ArgumentNullException.ThrowIfNull(pdfBytes);
+        var imagesJson = JsonSerializer.Serialize(images, JsonOptions);
+        var imagesHandle = Marshal.StringToHGlobalAnsi(imagesJson);
+        var result = NativeMethods.ReextractRawImagesViaPdfium(
+            pdfBytes,
+            imagesHandle
+        );
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = result;
+        Marshal.FreeHGlobal(imagesHandle);
+        return returnValue;
+    }
+
+    /// <summary>
     /// Run layout detection on all pages of a PDF document.
     ///
     /// Under the hood, this uses batched layout detection to prevent holding too many
@@ -9395,6 +10276,30 @@ public static class KreuzbergLib
         var result = NativeMethods.ChunkingConfigWithTopicThreshold(
             threshold
         );
+        var jsonPtr = NativeMethods.ChunkingConfigToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.ChunkingConfigFree(result);
+        var returnValue = JsonSerializer.Deserialize<ChunkingConfig>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Resolve a preset name into concrete chunking and embedding configuration.
+    ///
+    /// When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+    /// `overlap` from the preset definition, and configures the embedding model if
+    /// no embedding config was explicitly provided.
+    ///
+    /// If the preset name is not recognized, a warning is logged and the config
+    /// is returned unchanged.
+    ///
+    /// Requires the `embeddings` feature. Without it, this is a no-op that returns
+    /// the config unchanged.
+    /// </summary>
+    public static ChunkingConfig ChunkingConfigResolvePreset()
+    {
+        var result = NativeMethods.ChunkingConfigResolvePreset();
         var jsonPtr = NativeMethods.ChunkingConfigToJson(result);
         var json = Marshal.PtrToStringUTF8(jsonPtr);
         NativeMethods.FreeString(jsonPtr);
@@ -10291,6 +11196,34 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Create a new configuration with YAKE algorithm.
+    /// </summary>
+    public static KeywordConfig KeywordConfigYake()
+    {
+        var result = NativeMethods.KeywordConfigYake();
+        var jsonPtr = NativeMethods.KeywordConfigToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.KeywordConfigFree(result);
+        var returnValue = JsonSerializer.Deserialize<KeywordConfig>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Create a new configuration with RAKE algorithm.
+    /// </summary>
+    public static KeywordConfig KeywordConfigRake()
+    {
+        var result = NativeMethods.KeywordConfigRake();
+        var jsonPtr = NativeMethods.KeywordConfigToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.KeywordConfigFree(result);
+        var returnValue = JsonSerializer.Deserialize<KeywordConfig>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
     /// Set maximum number of keywords to extract.
     /// </summary>
     /// <param name="max"></param>
@@ -10358,6 +11291,48 @@ public static class KreuzbergLib
         NativeMethods.FreeString(jsonPtr);
         NativeMethods.KeywordConfigFree(result);
         var returnValue = JsonSerializer.Deserialize<KeywordConfig>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Set YAKE-specific parameters.
+    /// </summary>
+    /// <param name="params"></param>
+    public static KeywordConfig KeywordConfigWithYakeParams(YakeParams params)
+    {
+        ArgumentNullException.ThrowIfNull(params);
+        var paramsJson = JsonSerializer.Serialize(params, JsonOptions);
+        var paramsHandle = NativeMethods.YakeParamsFromJson(paramsJson);
+        var result = NativeMethods.KeywordConfigWithYakeParams(
+            paramsHandle
+        );
+        var jsonPtr = NativeMethods.KeywordConfigToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.KeywordConfigFree(result);
+        var returnValue = JsonSerializer.Deserialize<KeywordConfig>(json ?? "null", JsonOptions)!;
+        NativeMethods.YakeParamsFree(paramsHandle);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Set RAKE-specific parameters.
+    /// </summary>
+    /// <param name="params"></param>
+    public static KeywordConfig KeywordConfigWithRakeParams(RakeParams params)
+    {
+        ArgumentNullException.ThrowIfNull(params);
+        var paramsJson = JsonSerializer.Serialize(params, JsonOptions);
+        var paramsHandle = NativeMethods.RakeParamsFromJson(paramsJson);
+        var result = NativeMethods.KeywordConfigWithRakeParams(
+            paramsHandle
+        );
+        var jsonPtr = NativeMethods.KeywordConfigToJson(result);
+        var json = Marshal.PtrToStringUTF8(jsonPtr);
+        NativeMethods.FreeString(jsonPtr);
+        NativeMethods.KeywordConfigFree(result);
+        var returnValue = JsonSerializer.Deserialize<KeywordConfig>(json ?? "null", JsonOptions)!;
+        NativeMethods.RakeParamsFree(paramsHandle);
         return returnValue;
     }
 

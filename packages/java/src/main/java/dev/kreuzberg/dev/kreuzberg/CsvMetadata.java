@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * CSV/TSV file metadata.
+ */
 public record CsvMetadata(
     @JsonProperty("row_count") long rowCount,
     @JsonProperty("column_count") long columnCount,

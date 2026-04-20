@@ -14,28 +14,28 @@ final class MarkupTest extends TestCase
     /** Create bold markdown formatting */
     public function test_bold_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::bold("important");
         $this->assertStringContainsString("important", $result->result);
     }
 
     /** Create inline code formatting */
     public function test_code_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::code("variable");
         $this->assertStringContainsString("variable", $result->result);
     }
 
     /** Create italic markdown formatting */
     public function test_italic_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::italic("emphasis");
         $this->assertStringContainsString("emphasis", $result->result);
     }
 
     /** Create markdown link with text and URL */
     public function test_link_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::link("Click here", "https://example.com");
         $this->assertStringContainsString("Click here", $result->result);
         $this->assertStringContainsString("example.com", $result->result);
     }
@@ -43,21 +43,21 @@ final class MarkupTest extends TestCase
     /** Create markdown link with empty text */
     public function test_link_empty_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::link("", "https://example.com");
         $this->assertStringContainsString("example.com", $result->result);
     }
 
     /** Create strikethrough formatting */
     public function test_strikethrough_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::strikethrough("deleted");
         $this->assertStringContainsString("deleted", $result->result);
     }
 
     /** Create underline formatting */
     public function test_underline_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::underline("underlined");
         $this->assertStringContainsString("underlined", $result->result);
     }
 }

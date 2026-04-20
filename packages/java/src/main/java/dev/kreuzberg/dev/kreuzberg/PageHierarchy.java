@@ -4,8 +4,16 @@ package dev.kreuzberg;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Page hierarchy structure containing heading levels and block information.
+ *
+ * Used when PDF text hierarchy extraction is enabled. Contains hierarchical
+ * blocks with heading levels (H1-H6) for semantic document structure.
+ */
 public record PageHierarchy(
+    /** Number of hierarchy blocks on this page */
     @JsonProperty("block_count") long blockCount,
+    /** Hierarchical blocks with heading levels */
     List<HierarchicalBlock> blocks
 ) {
 }

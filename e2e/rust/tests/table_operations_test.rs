@@ -8,7 +8,7 @@ fn test_cells_markdown_basic() {
     // Convert basic 2D cell array to markdown table format
     let cells_json = serde_json::json!("[[\"Name\",\"Age\"],[\"Alice\",\"30\"],[\"Bob\",\"25\"]]");
     let cells = serde_json::from_value(cells_json).unwrap();
-    let result = cells_to_markdown(cells).expect("should succeed");
+    let result = cells_to_markdown(&cells).expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"|"#),
         "expected to contain: {}",
@@ -21,7 +21,7 @@ fn test_cells_markdown_single() {
     // Convert single-column cell array to markdown table
     let cells_json = serde_json::json!("[[\"Header\"],[\"Value\"]]");
     let cells = serde_json::from_value(cells_json).unwrap();
-    let _ = cells_to_markdown(cells).expect("should succeed");
+    let _ = cells_to_markdown(&cells).expect("should succeed");
 }
 
 #[test]
@@ -29,7 +29,7 @@ fn test_cells_text_basic() {
     // Convert basic 2D cell array to space-separated text
     let cells_json = serde_json::json!("[[\"Name\",\"Age\"],[\"Alice\",\"30\"],[\"Bob\",\"25\"]]");
     let cells = serde_json::from_value(cells_json).unwrap();
-    let result = cells_to_text(cells).expect("should succeed");
+    let result = cells_to_text(&cells).expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"Alice"#),
         "expected to contain: {}",
@@ -42,7 +42,7 @@ fn test_cells_text_single() {
     // Convert simple 2x2 cell array to text
     let cells_json = serde_json::json!("[[\"A\",\"B\"],[\"1\",\"2\"]]");
     let cells = serde_json::from_value(cells_json).unwrap();
-    let _ = cells_to_text(cells).expect("should succeed");
+    let _ = cells_to_text(&cells).expect("should succeed");
 }
 
 #[test]
@@ -52,7 +52,7 @@ fn test_excel_to_markdown_basic() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(
         format!("{:?}", content).contains(r#"|"#),
@@ -68,7 +68,7 @@ fn test_excel_to_text_basic() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "plain"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",

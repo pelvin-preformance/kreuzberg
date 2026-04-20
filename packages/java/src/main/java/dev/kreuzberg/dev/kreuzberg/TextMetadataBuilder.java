@@ -4,6 +4,12 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Text/Markdown metadata.
+ *
+ * Extracted from plain text and Markdown files. Includes word counts and,
+ * for Markdown, structural elements like headers and links.
+ */
 public class TextMetadataBuilder {
 
     private long lineCount = 0;

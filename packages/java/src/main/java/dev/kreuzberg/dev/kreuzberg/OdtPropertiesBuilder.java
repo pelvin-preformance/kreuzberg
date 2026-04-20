@@ -3,6 +3,12 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * OpenDocument metadata from meta.xml
+ *
+ * Contains metadata fields defined by the OASIS OpenDocument Format standard.
+ * Uses Dublin Core elements (dc:) and OpenDocument meta elements (meta:).
+ */
 public class OdtPropertiesBuilder {
 
     private Optional<String> title = Optional.empty();

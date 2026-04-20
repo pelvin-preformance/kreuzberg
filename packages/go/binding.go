@@ -1872,7 +1872,7 @@ func NewLlmConfig(opts ...LlmConfigOption) *LlmConfig {
 // ```
 type StructuredExtractionConfig struct {
     // JSON Schema defining the desired output structure.
-    Schema map[string]interface{} `json:"schema"`
+    Schema json.RawMessage `json:"schema"`
     // Schema name passed to the LLM's structured output mode.
     SchemaName string `json:"schema_name"`
     // Optional schema description for the LLM.
@@ -2055,7 +2055,7 @@ type OcrPipelineStage struct {
     // Tesseract-specific config override for this stage.
     TesseractConfig *TesseractConfig `json:"tesseract_config,omitempty"`
     // PaddleOCR-specific config for this stage.
-    PaddleOcrConfig *map[string]interface{} `json:"paddle_ocr_config,omitempty"`
+    PaddleOcrConfig *json.RawMessage `json:"paddle_ocr_config,omitempty"`
     // VLM config override for this pipeline stage.
     VlmConfig *LlmConfig `json:"vlm_config,omitempty"`
 }
@@ -2093,7 +2093,7 @@ type OcrConfig struct {
     // Output format for OCR results (optional, for format conversion)
     OutputFormat *string `json:"output_format,omitempty"`
     // PaddleOCR-specific configuration (optional, JSON passthrough)
-    PaddleOcrConfig *map[string]interface{} `json:"paddle_ocr_config,omitempty"`
+    PaddleOcrConfig *json.RawMessage `json:"paddle_ocr_config,omitempty"`
     // OCR element extraction configuration
     ElementConfig *OcrElementConfig `json:"element_config,omitempty"`
     // Quality thresholds for the native-text-to-OCR fallback decision.
@@ -2152,7 +2152,7 @@ func WithOcrConfigOutputFormat(v string) OcrConfigOption {
 }
 
 // WithOcrConfigPaddleOcrConfig sets the paddle_ocr_config field.
-func WithOcrConfigPaddleOcrConfig(v map[string]interface{}) OcrConfigOption {
+func WithOcrConfigPaddleOcrConfig(v json.RawMessage) OcrConfigOption {
     return func(c *OcrConfig) { c.PaddleOcrConfig = &v }
 }
 
@@ -4319,7 +4319,7 @@ type ExtractionResult struct {
     // When `structured_extraction` is configured in `ExtractionConfig`, the
     // extracted document content is sent to a VLM with the provided JSON schema.
     // The response is parsed and stored here as a JSON value matching the schema.
-    StructuredOutput *map[string]interface{} `json:"structured_output,omitempty"`
+    StructuredOutput *json.RawMessage `json:"structured_output,omitempty"`
     // Code intelligence results from tree-sitter analysis.
     //
     // Populated when extracting source code files with the `tree-sitter` feature.
@@ -4438,7 +4438,7 @@ func WithExtractionResultUris(v []Uri) ExtractionResultOption {
 }
 
 // WithExtractionResultStructuredOutput sets the structured_output field.
-func WithExtractionResultStructuredOutput(v map[string]interface{}) ExtractionResultOption {
+func WithExtractionResultStructuredOutput(v json.RawMessage) ExtractionResultOption {
     return func(c *ExtractionResult) { c.StructuredOutput = &v }
 }
 
@@ -4911,7 +4911,7 @@ type OcrExtractionResult struct {
     // Original MIME type of the processed image
     MimeType string `json:"mime_type"`
     // OCR processing metadata (confidence scores, language, etc.)
-    Metadata map[string]map[string]interface{} `json:"metadata,omitempty"`
+    Metadata map[string]json.RawMessage `json:"metadata,omitempty"`
     // Tables detected and extracted via OCR
     Tables []OcrTable `json:"tables,omitempty"`
     // Structured OCR elements with bounding boxes and confidence scores.
@@ -5302,7 +5302,7 @@ type Metadata struct {
     // Image preprocessing metadata (when OCR preprocessing was applied)
     ImagePreprocessing *ImagePreprocessingMetadata `json:"image_preprocessing,omitempty"`
     // JSON schema (for structured data extraction)
-    JsonSchema *map[string]interface{} `json:"json_schema,omitempty"`
+    JsonSchema *json.RawMessage `json:"json_schema,omitempty"`
     // Error metadata (for batch operations)
     Error *ErrorMetadata `json:"error,omitempty"`
     // Extraction duration in milliseconds (for benchmarking).
@@ -5401,7 +5401,7 @@ func WithMetadataImagePreprocessing(v ImagePreprocessingMetadata) MetadataOption
 }
 
 // WithMetadataJsonSchema sets the json_schema field.
-func WithMetadataJsonSchema(v map[string]interface{}) MetadataOption {
+func WithMetadataJsonSchema(v json.RawMessage) MetadataOption {
     return func(c *Metadata) { c.JsonSchema = &v }
 }
 
@@ -6111,7 +6111,7 @@ type DocxMetadata struct {
     //
     // Contains key-value pairs defined by users or applications.
     // Values can be strings, numbers, booleans, or dates.
-    CustomProperties *map[string]map[string]interface{} `json:"custom_properties,omitempty"`
+    CustomProperties *map[string]json.RawMessage `json:"custom_properties,omitempty"`
 }
 
 
@@ -6129,7 +6129,7 @@ func WithDocxMetadataAppProperties(v string) DocxMetadataOption {
 }
 
 // WithDocxMetadataCustomProperties sets the custom_properties field.
-func WithDocxMetadataCustomProperties(v map[string]map[string]interface{}) DocxMetadataOption {
+func WithDocxMetadataCustomProperties(v map[string]json.RawMessage) DocxMetadataOption {
     return func(c *DocxMetadata) { c.CustomProperties = &v }
 }
 
@@ -6626,7 +6626,7 @@ type OcrElement struct {
     // Only used for Tesseract output which has word -> line -> block hierarchy.
     ParentId *string `json:"parent_id,omitempty"`
     // Backend-specific metadata that doesn't fit the unified schema.
-    BackendMetadata map[string]map[string]interface{} `json:"backend_metadata,omitempty"`
+    BackendMetadata map[string]json.RawMessage `json:"backend_metadata,omitempty"`
 }
 
 
@@ -6669,7 +6669,7 @@ func WithOcrElementParentId(v string) OcrElementOption {
 }
 
 // WithOcrElementBackendMetadata sets the backend_metadata field.
-func WithOcrElementBackendMetadata(v map[string]map[string]interface{}) OcrElementOption {
+func WithOcrElementBackendMetadata(v map[string]json.RawMessage) OcrElementOption {
     return func(c *OcrElement) { c.BackendMetadata = v }
 }
 
@@ -7264,7 +7264,7 @@ type WarmResponse struct {
 // Response from structured extraction endpoint.
 type StructuredExtractionResponse struct {
     // Structured data conforming to the provided JSON schema
-    StructuredOutput map[string]interface{} `json:"structured_output"`
+    StructuredOutput json.RawMessage `json:"structured_output"`
     // Extracted document text content
     Content string `json:"content"`
     // Detected MIME type of the input file
@@ -7301,7 +7301,7 @@ type ExtractFileParams struct {
     // Optional MIME type hint (auto-detected if not provided)
     MimeType *string `json:"mime_type,omitempty"`
     // Extraction configuration (JSON object)
-    Config *map[string]interface{} `json:"config,omitempty"`
+    Config *json.RawMessage `json:"config,omitempty"`
     // Password for encrypted PDFs
     PdfPassword *string `json:"pdf_password,omitempty"`
     // Wire format for the response: "json" (default) or "toon"
@@ -7316,7 +7316,7 @@ type ExtractBytesParams struct {
     // Optional MIME type hint (auto-detected if not provided)
     MimeType *string `json:"mime_type,omitempty"`
     // Extraction configuration (JSON object)
-    Config *map[string]interface{} `json:"config,omitempty"`
+    Config *json.RawMessage `json:"config,omitempty"`
     // Password for encrypted PDFs
     PdfPassword *string `json:"pdf_password,omitempty"`
     // Wire format for the response: "json" (default) or "toon"
@@ -7329,12 +7329,12 @@ type BatchExtractFilesParams struct {
     // Paths to files to extract
     Paths []string `json:"paths,omitempty"`
     // Extraction configuration (JSON object)
-    Config *map[string]interface{} `json:"config,omitempty"`
+    Config *json.RawMessage `json:"config,omitempty"`
     // Password for encrypted PDFs
     PdfPassword *string `json:"pdf_password,omitempty"`
     // Per-file extraction configuration overrides (parallel array to paths).
     // Each entry is either null (use default) or a FileExtractionConfig JSON object.
-    FileConfigs *[]*map[string]interface{} `json:"file_configs,omitempty"`
+    FileConfigs *[]*json.RawMessage `json:"file_configs,omitempty"`
     // Wire format for the response: "json" (default) or "toon"
     ResponseFormat *string `json:"response_format,omitempty"`
 }
@@ -7377,7 +7377,7 @@ type ExtractStructuredParams struct {
     // File path to extract from
     Path string `json:"path"`
     // JSON schema for structured output
-    Schema map[string]interface{} `json:"schema"`
+    Schema json.RawMessage `json:"schema"`
     // LLM model (e.g., "openai/gpt-4o")
     Model string `json:"model"`
     // Schema name (default: "extraction")
@@ -8908,7 +8908,7 @@ func ValidateVlmBackendConfig(backend string, vlm_config *LlmConfig) error {
 // let valid = serde_json::json!({"type": "object", "properties": {}});
 // assert!(validate_structured_extraction_schema(&valid, "").is_err());
 // ```
-func ValidateStructuredExtractionSchema(schema map[string]interface{}, llm_model string) error {
+func ValidateStructuredExtractionSchema(schema json.RawMessage, llm_model string) error {
     cLlmModel := C.CString(llm_model)
     defer C.free(unsafe.Pointer(cLlmModel))
 
@@ -9076,6 +9076,412 @@ func GetPoolSizingHint(file_size uint64, mime_type string) *string {
 }
 
 
+// Synchronous wrapper for `extract_file`.
+//
+// This is a convenience function that blocks the current thread until extraction completes.
+// For async code, use `extract_file` directly.
+//
+// Uses the global Tokio runtime for 100x+ performance improvement over creating
+// a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+//
+// This function is only available with the `tokio-runtime` feature. For WASM targets,
+// use a truly synchronous extraction approach instead.
+//
+// # Example
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::extract_file_sync;
+// use kreuzberg::core::config::ExtractionConfig;
+//
+// let config = ExtractionConfig::default();
+// let result = extract_file_sync("document.pdf", None, &config)?;
+// println!("Content: {}", result.content);
+// # Ok::<(), kreuzberg::KreuzbergError>(())
+// ```
+func ExtractFileSync(path string, mime_type *string, config ExtractionConfig) (*ExtractionResult, error) {
+    cPath := C.CString(path)
+    defer C.free(unsafe.Pointer(cPath))
+
+    var cMimeType *C.char
+    if mime_type != nil {
+        cMimeType = C.CString(*mime_type)
+        defer C.free(unsafe.Pointer(cMimeType))
+    }
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_extract_file_sync(cPath, cMimeType, cConfig)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_extraction_result_free(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_extraction_result_free(ptr)
+    return func() *ExtractionResult {
+	jsonPtr := C.kreuzberg_extraction_result_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Synchronous wrapper for `extract_bytes`.
+//
+// Uses the global Tokio runtime for 100x+ performance improvement over creating
+// a new runtime per call.
+//
+// With the `tokio-runtime` feature, this blocks the current thread using the global
+// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+//
+// # Example
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::extract_bytes_sync;
+// use kreuzberg::core::config::ExtractionConfig;
+//
+// let config = ExtractionConfig::default();
+// let bytes = b"Hello, world!";
+// let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+// println!("Content: {}", result.content);
+// # Ok::<(), kreuzberg::KreuzbergError>(())
+// ```
+func ExtractBytesSync(content []byte, mime_type string, config ExtractionConfig) (*ExtractionResult, error) {
+    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+
+    cMimeType := C.CString(mime_type)
+    defer C.free(unsafe.Pointer(cMimeType))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_extract_bytes_sync(cContent, cMimeType, cConfig)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_extraction_result_free(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_extraction_result_free(ptr)
+    return func() *ExtractionResult {
+	jsonPtr := C.kreuzberg_extraction_result_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Synchronous wrapper for `batch_extract_file`.
+//
+// Uses the global Tokio runtime for optimal performance.
+// Only available with `tokio-runtime` (WASM has no filesystem).
+//
+// # Example
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_file_sync;
+// use kreuzberg::core::config::ExtractionConfig;
+// use kreuzberg::FileExtractionConfig;
+// use std::path::PathBuf;
+//
+// let config = ExtractionConfig::default();
+// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+// ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+// ("doc2.pdf".into(), None),
+// ];
+// let results = batch_extract_file_sync(items, &config)?;
+// # Ok::<(), kreuzberg::KreuzbergError>(())
+// ```
+func BatchExtractFileSync(items []string, config ExtractionConfig) (*[]ExtractionResult, error) {
+    jsonBytescItems, err := json.Marshal(items)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cItems := C.CString(string(jsonBytescItems))
+    defer C.free(unsafe.Pointer(cItems))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_batch_extract_file_sync(cItems, cConfig)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]ExtractionResult {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Synchronous wrapper for `batch_extract_bytes`.
+//
+// Uses the global Tokio runtime for optimal performance.
+// With the `tokio-runtime` feature, this blocks the current thread using the global
+// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+// that iterates through items and calls `extract_bytes_sync()`.
+//
+// # Example
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_bytes_sync;
+// use kreuzberg::core::config::ExtractionConfig;
+// use kreuzberg::FileExtractionConfig;
+//
+// let config = ExtractionConfig::default();
+// let items = vec![
+// (b"content".to_vec(), "text/plain".to_string(), None),
+// (b"other".to_vec(), "text/plain".to_string(),
+// Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+// ];
+// let results = batch_extract_bytes_sync(items, &config)?;
+// # Ok::<(), kreuzberg::KreuzbergError>(())
+// ```
+func BatchExtractBytesSync(items []string, config ExtractionConfig) (*[]ExtractionResult, error) {
+    jsonBytescItems, err := json.Marshal(items)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cItems := C.CString(string(jsonBytescItems))
+    defer C.free(unsafe.Pointer(cItems))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_batch_extract_bytes_sync(cItems, cConfig)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]ExtractionResult {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Extract content from multiple files concurrently.
+//
+// This function processes multiple files in parallel, automatically managing
+// concurrency to prevent resource exhaustion. The concurrency limit can be
+// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+// to `(num_cpus * 1.5).ceil()`.
+//
+// Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+// fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+// Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+// taken from the batch-level `config`.
+//
+// # Arguments
+//
+// * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+// config to use the batch-level defaults for that file.
+// * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+//
+// # Returns
+//
+// A vector of `ExtractionResult` in the same order as the input items.
+//
+// # Errors
+//
+// Individual file errors are captured in the result metadata. System errors
+// (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+//
+// # Examples
+//
+// Simple usage with no per-file overrides:
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_file;
+// use kreuzberg::core::config::ExtractionConfig;
+// use std::path::PathBuf;
+//
+// # async fn example() -> kreuzberg::Result<()> {
+// let config = ExtractionConfig::default();
+// let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+// ("doc1.pdf".into(), None),
+// ("doc2.pdf".into(), None),
+// ];
+// let results = batch_extract_file(items, &config).await?;
+// println!("Processed {} files", results.len());
+// # Ok(())
+// # }
+// ```
+//
+// Per-file configuration overrides:
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_file;
+// use kreuzberg::core::config::ExtractionConfig;
+// use kreuzberg::FileExtractionConfig;
+// use std::path::PathBuf;
+//
+// # async fn example() -> kreuzberg::Result<()> {
+// let config = ExtractionConfig::default();
+// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+// ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+// ("notes.txt".into(), None),
+// ];
+// let results = batch_extract_file(items, &config).await?;
+// # Ok(())
+// # }
+// ```
+func BatchExtractFile(items []string, config ExtractionConfig) (*[]ExtractionResult, error) {
+    jsonBytescItems, err := json.Marshal(items)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cItems := C.CString(string(jsonBytescItems))
+    defer C.free(unsafe.Pointer(cItems))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_batch_extract_file(cItems, cConfig)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]ExtractionResult {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Extract content from multiple byte arrays concurrently.
+//
+// This function processes multiple byte arrays in parallel, automatically managing
+// concurrency to prevent resource exhaustion. The concurrency limit can be
+// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+// to `(num_cpus * 1.5).ceil()`.
+//
+// Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+// fields from the batch-level `config`. Pass `None` as the config to use
+// the batch-level defaults for that item.
+//
+// # Arguments
+//
+// * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+// * `config` - Batch-level extraction configuration
+//
+// # Returns
+//
+// A vector of `ExtractionResult` in the same order as the input items.
+//
+// # Examples
+//
+// Simple usage with no per-item overrides:
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_bytes;
+// use kreuzberg::core::config::ExtractionConfig;
+//
+// # async fn example() -> kreuzberg::Result<()> {
+// let config = ExtractionConfig::default();
+// let items = vec![
+// (b"content 1".to_vec(), "text/plain".to_string(), None),
+// (b"content 2".to_vec(), "text/plain".to_string(), None),
+// ];
+// let results = batch_extract_bytes(items, &config).await?;
+// println!("Processed {} items", results.len());
+// # Ok(())
+// # }
+// ```
+//
+// Per-item configuration overrides:
+//
+// ```rust,no_run
+// use kreuzberg::core::extractor::batch_extract_bytes;
+// use kreuzberg::core::config::ExtractionConfig;
+// use kreuzberg::FileExtractionConfig;
+//
+// # async fn example() -> kreuzberg::Result<()> {
+// let config = ExtractionConfig::default();
+// let items = vec![
+// (b"content".to_vec(), "text/plain".to_string(), None),
+// (b"<html>test</html>".to_vec(), "text/html".to_string(),
+// Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+// ];
+// let results = batch_extract_bytes(items, &config).await?;
+// # Ok(())
+// # }
+// ```
+func BatchExtractBytes(items []string, config ExtractionConfig) (*[]ExtractionResult, error) {
+    jsonBytescItems, err := json.Marshal(items)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cItems := C.CString(string(jsonBytescItems))
+    defer C.free(unsafe.Pointer(cItems))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_batch_extract_bytes(cItems, cConfig)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]ExtractionResult {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
 // Validates whether a field name is in the known formats registry.
 //
 // This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -9132,6 +9538,35 @@ func OpenFileBytes(path string) (*string, error) {
     }
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
+}
+
+
+// Read a file asynchronously.
+//
+// # Arguments
+//
+// * `path` - Path to the file to read
+//
+// # Returns
+//
+// The file contents as bytes.
+//
+// # Errors
+//
+// Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+func ReadFileAsync(path string) (*[]byte, error) {
+    cPath := C.CString(path)
+    defer C.free(unsafe.Pointer(cPath))
+
+    ptr := C.kreuzberg_read_file_async(cPath)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_free_string(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_free_string(ptr)
+    return unmarshalBytes(ptr), nil
 }
 
 
@@ -9472,6 +9907,64 @@ func ApplyOutputFormat(result ExtractionResult, output_format string) (*Extracti
     defer C.free(unsafe.Pointer(cOutputFormat))
 
     ptr := C.kreuzberg_apply_output_format(cResult, cOutputFormat)
+    defer C.kreuzberg_extraction_result_free(ptr)
+    return func() *ExtractionResult {
+	jsonPtr := C.kreuzberg_extraction_result_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result ExtractionResult
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Run the post-processing pipeline synchronously (WASM-compatible version).
+//
+// This is a synchronous implementation for WASM and non-async contexts.
+// It performs a subset of the full async pipeline, excluding async post-processors
+// and validators.
+//
+// # Arguments
+//
+// * `doc` - The internal document produced by the extractor
+// * `config` - Extraction configuration
+//
+// # Returns
+//
+// The processed extraction result.
+//
+// # Notes
+//
+// This function is only available when the `tokio-runtime` feature is disabled.
+// It handles:
+// - Quality processing (if enabled)
+// - Chunking (if enabled)
+// - Language detection (if enabled)
+//
+// It does NOT handle:
+// - Async post-processors
+// - Async validators
+func RunPipelineSync(doc string, config ExtractionConfig) (*ExtractionResult, error) {
+    cDoc := C.CString(doc)
+    defer C.free(unsafe.Pointer(cDoc))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_run_pipeline_sync(cDoc, cConfig)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_extraction_result_free(ptr)
+        }
+        return nil, err
+    }
     defer C.kreuzberg_extraction_result_free(ptr)
     return func() *ExtractionResult {
 	jsonPtr := C.kreuzberg_extraction_result_to_json(ptr)
@@ -9877,6 +10370,27 @@ func ExtractHwpText(bytes []byte) (*string, error) {
 }
 
 
+// Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+//
+// The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+// This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+// / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+// for all other formats.
+func LoadImageForOcr(image_bytes []byte) (*string, error) {
+    cImageBytes := (*C.uchar)(unsafe.Pointer(&image_bytes[0]))
+
+    ptr := C.kreuzberg_load_image_for_ocr(cImageBytes)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_free_string(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
+}
+
+
 // Extract metadata from image bytes.
 //
 // Extracts dimensions, format, and EXIF data from the image.
@@ -9894,6 +10408,59 @@ func ExtractImageMetadata(bytes []byte) (*string, error) {
     }
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
+}
+
+
+// Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+//
+// This function:
+// - Detects if the image is a multi-frame TIFF
+// - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+// - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+// - Returns (content, boundaries, page_contents) tuple
+//
+// # Arguments
+// * `bytes` - Image file bytes
+// * `mime_type` - MIME type (e.g., "image/tiff")
+// * `ocr_result` - OCR backend result containing the text
+// * `page_config` - Optional page configuration for boundary tracking
+//
+// # Returns
+// ImageOcrResult with content and optional boundaries for pagination
+func ExtractTextFromImageWithOcr(bytes []byte, mime_type string, ocr_result string, page_config *PageConfig) (*ImageOcrResult, error) {
+    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+
+    cMimeType := C.CString(mime_type)
+    defer C.free(unsafe.Pointer(cMimeType))
+
+    cOcrResult := C.CString(ocr_result)
+    defer C.free(unsafe.Pointer(cOcrResult))
+
+    jsonBytescPageConfig, err := json.Marshal(page_config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcPageConfig := C.CString(string(jsonBytescPageConfig))
+    cPageConfig := C.kreuzberg_page_config_from_json(tmpStrcPageConfig)
+    C.free(unsafe.Pointer(tmpStrcPageConfig))
+    defer C.kreuzberg_page_config_free(cPageConfig)
+
+    ptr := C.kreuzberg_extract_text_from_image_with_ocr(cBytes, cMimeType, cOcrResult, cPageConfig)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_image_ocr_result_free(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_image_ocr_result_free(ptr)
+    return func() *ImageOcrResult {
+	jsonPtr := C.kreuzberg_image_ocr_result_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result ImageOcrResult
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -10574,6 +11141,38 @@ func BuildEmailTextOutput(result EmailExtractionResult) (*string, error) {
 }
 
 
+// Extract all email messages from a PST file.
+//
+// Opens the PST file and traverses the full folder hierarchy, extracting
+// every message including subject, sender, recipients, and body text.
+//
+// # Arguments
+//
+// * `pst_data` - Raw bytes of the PST file
+//
+// # Returns
+//
+// A vector of `EmailExtractionResult`, one per message found.
+//
+// # Errors
+//
+// Returns an error if the PST data cannot be written to a temporary file,
+// or if the PST format is invalid.
+func ExtractPstMessages(pst_data []byte) (*string, error) {
+    cPstData := (*C.uchar)(unsafe.Pointer(&pst_data[0]))
+
+    ptr := C.kreuzberg_extract_pst_messages(cPstData)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_free_string(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
+}
+
+
 // ReadExcelFile calls the FFI function.
 func ReadExcelFile(file_path string) (*ExcelWorkbook, error) {
     cFilePath := C.CString(file_path)
@@ -11159,6 +11758,56 @@ func DetectImageFormat(data []byte) *string {
     ptr := C.kreuzberg_detect_image_format(cData)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
+}
+
+
+// Process extracted images with OCR if configured.
+//
+// For each image, spawns a blocking OCR task and stores the result
+// in `image.ocr_result`. If OCR is not configured or fails for an
+// individual image, that image's `ocr_result` remains `None`.
+//
+// This function is the single shared implementation used by all
+// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+//
+// # Recursion Safety
+//
+// The produced `ExtractionResult` for each image explicitly sets
+// `images: None`, preventing further image extraction cycles when
+// OCR results are consumed by archive or recursive extraction paths.
+//
+// # Concurrency
+//
+// Concurrency is bounded by the configured thread budget
+// using a semaphore to prevent resource exhaustion.
+func ProcessImagesWithOcr(images []ExtractedImage, config ExtractionConfig) (*[]ExtractedImage, error) {
+    jsonBytescImages, err := json.Marshal(images)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cImages := C.CString(string(jsonBytescImages))
+    defer C.free(unsafe.Pointer(cImages))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    ptr := C.kreuzberg_process_images_with_ocr(cImages, cConfig)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]ExtractedImage {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []ExtractedImage
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -11859,6 +12508,79 @@ func DedupText(texts []string) (*[]string, error) {
 	defer C.kreuzberg_free_string(ptr)
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Evaluates native PDF text quality to determine if OCR fallback is needed.
+//
+// Uses the provided quality thresholds (or defaults) to make the decision.
+func EvaluateNativeTextForOcr(native_text string, page_count *uint, thresholds OcrQualityThresholds) (*OcrFallbackDecision, error) {
+    cNativeText := C.CString(native_text)
+    defer C.free(unsafe.Pointer(cNativeText))
+
+    var cPageCount C.size_t = C.size_t(^uint(0))
+    if page_count != nil {
+        cPageCount = C.size_t(uint(*page_count))
+    }
+
+    jsonBytescThresholds, err := json.Marshal(thresholds)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcThresholds := C.CString(string(jsonBytescThresholds))
+    cThresholds := C.kreuzberg_ocr_quality_thresholds_from_json(tmpStrcThresholds)
+    C.free(unsafe.Pointer(tmpStrcThresholds))
+    defer C.kreuzberg_ocr_quality_thresholds_free(cThresholds)
+
+    ptr := C.kreuzberg_evaluate_native_text_for_ocr(cNativeText, cPageCount, cThresholds)
+    defer C.kreuzberg_ocr_fallback_decision_free(ptr)
+    return func() *OcrFallbackDecision {
+	jsonPtr := C.kreuzberg_ocr_fallback_decision_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result OcrFallbackDecision
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// EvaluatePerPageOcr calls the FFI function.
+func EvaluatePerPageOcr(native_text string, boundaries *[]PageBoundary, page_count *uint, thresholds OcrQualityThresholds) (*OcrFallbackDecision, error) {
+    cNativeText := C.CString(native_text)
+    defer C.free(unsafe.Pointer(cNativeText))
+
+    jsonBytescBoundaries, err := json.Marshal(boundaries)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cBoundaries := C.CString(string(jsonBytescBoundaries))
+    defer C.free(unsafe.Pointer(cBoundaries))
+
+    var cPageCount C.size_t = C.size_t(^uint(0))
+    if page_count != nil {
+        cPageCount = C.size_t(uint(*page_count))
+    }
+
+    jsonBytescThresholds, err := json.Marshal(thresholds)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcThresholds := C.CString(string(jsonBytescThresholds))
+    cThresholds := C.kreuzberg_ocr_quality_thresholds_from_json(tmpStrcThresholds)
+    C.free(unsafe.Pointer(tmpStrcThresholds))
+    defer C.kreuzberg_ocr_quality_thresholds_free(cThresholds)
+
+    ptr := C.kreuzberg_evaluate_per_page_ocr(cNativeText, cBoundaries, cPageCount, cThresholds)
+    defer C.kreuzberg_ocr_fallback_decision_free(ptr)
+    return func() *OcrFallbackDecision {
+	jsonPtr := C.kreuzberg_ocr_fallback_decision_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result OcrFallbackDecision
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
 }(), nil
 }
@@ -13775,6 +14497,25 @@ func LoadServerConfig(config_path *string) (*ServerConfig, error) {
 }
 
 
+// Generate OpenAPI JSON schema.
+//
+// Returns the complete OpenAPI 3.1 specification as a JSON string.
+//
+// # Examples
+//
+// ```no_run
+// use kreuzberg::api::openapi::openapi_json;
+//
+// let schema = openapi_json();
+// println!("{}", schema);
+// ```
+func OpenapiJson() *string {
+    ptr := C.kreuzberg_openapi_json()
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }()
+}
+
+
 // Create the API router with all routes configured.
 //
 // This is public to allow users to embed the router in their own applications.
@@ -14150,6 +14891,77 @@ func StartMcpServerWithConfig(config ExtractionConfig) error {
     defer C.kreuzberg_extraction_config_free(cConfig)
 
     C.kreuzberg_start_mcp_server_with_config(cConfig)
+    return lastError()
+}
+
+
+// Start MCP server with HTTP Stream transport.
+//
+// Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+//
+// # Arguments
+//
+// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+// * `port` - Port number (e.g., 8001)
+//
+// # Example
+//
+// ```no_run
+// use kreuzberg::mcp::start_mcp_server_http;
+//
+// #[tokio::main]
+// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+// start_mcp_server_http("127.0.0.1", 8001).await?;
+// Ok(())
+// }
+// ```
+func StartMcpServerHttp(host string, port uint16) error {
+    cHost := C.CString(host)
+    defer C.free(unsafe.Pointer(cHost))
+
+    C.kreuzberg_start_mcp_server_http(cHost, cPort)
+    return lastError()
+}
+
+
+// Start MCP HTTP server with custom extraction config.
+//
+// This variant allows specifying a custom extraction configuration
+// while using HTTP Stream transport.
+//
+// # Arguments
+//
+// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+// * `port` - Port number (e.g., 8001)
+// * `config` - Custom extraction configuration
+//
+// # Example
+//
+// ```no_run
+// use kreuzberg::mcp::start_mcp_server_http_with_config;
+// use kreuzberg::ExtractionConfig;
+//
+// #[tokio::main]
+// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+// let config = ExtractionConfig::default();
+// start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+// Ok(())
+// }
+// ```
+func StartMcpServerHttpWithConfig(host string, port uint16, config ExtractionConfig) error {
+    cHost := C.CString(host)
+    defer C.free(unsafe.Pointer(cHost))
+
+    jsonBytescConfig, err := json.Marshal(config)
+    if err != nil {
+        return fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcConfig := C.CString(string(jsonBytescConfig))
+    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
+    C.free(unsafe.Pointer(tmpStrcConfig))
+    defer C.kreuzberg_extraction_config_free(cConfig)
+
+    C.kreuzberg_start_mcp_server_http_with_config(cHost, cPort, cConfig)
     return lastError()
 }
 
@@ -15109,6 +15921,93 @@ func ExtractKeywords(text string, config KeywordConfig) (*[]Keyword, error) {
 }
 
 
+// Convert a PaddleOCR TextBlock to a unified OcrElement.
+//
+// Preserves all spatial information including:
+// - 4-point quadrilateral bounding box
+// - Detection and recognition confidence scores
+// - Rotation angle and confidence
+//
+// # Arguments
+//
+// * `block` - PaddleOCR TextBlock containing OCR results
+// * `page_number` - 1-indexed page number
+//
+// # Returns
+//
+// A fully populated `OcrElement` with all available metadata.
+//
+// # Errors
+//
+// Returns an error if:
+// - `box_points` has fewer than 4 points (malformed detection)
+// - `angle_index` is outside the valid range (0-3)
+//
+// Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+func TextBlockToElement(block string, page_number uint) (**OcrElement, error) {
+    cBlock := C.CString(block)
+    defer C.free(unsafe.Pointer(cBlock))
+
+    ptr := C.kreuzberg_text_block_to_element(cBlock, cPageNumber)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *OcrElement {
+	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result OcrElement
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+//
+// Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+// this populates font attributes (bold, italic, monospace, pointsize) and
+// block/paragraph context from the Tesseract layout analysis.
+//
+// # Arguments
+//
+// * `word` - WordData from the Tesseract result iterator
+// * `block_type` - Optional block type from Tesseract layout analysis
+// * `para_info` - Optional paragraph metadata (justification, list item flag)
+// * `page_number` - 1-indexed page number
+//
+// # Returns
+//
+// An `OcrElement` at `Word` level with all available font and layout metadata.
+func IteratorWordToElement(word string, block_type *string, para_info *string, page_number uint) *OcrElement {
+    cWord := C.CString(word)
+    defer C.free(unsafe.Pointer(cWord))
+
+    var cBlockType *C.char
+    if block_type != nil {
+        cBlockType = C.CString(*block_type)
+        defer C.free(unsafe.Pointer(cBlockType))
+    }
+
+    var cParaInfo *C.char
+    if para_info != nil {
+        cParaInfo = C.CString(*para_info)
+        defer C.free(unsafe.Pointer(cParaInfo))
+    }
+
+    ptr := C.kreuzberg_iterator_word_to_element(cWord, cBlockType, cParaInfo, cPageNumber)
+    defer C.kreuzberg_ocr_element_free(ptr)
+    return func() *OcrElement {
+	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result OcrElement
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}()
+}
+
+
 // Convert an OcrElement to an HocrWord for table reconstruction.
 //
 // This enables reuse of the existing table detection algorithms from
@@ -15323,6 +16222,37 @@ func ValidateTesseractVersion(version uint32) error {
 // official Microsoft release and no system library search is needed.
 func EnsureOrtAvailable() {
     C.kreuzberg_ensure_ort_available()
+}
+
+
+// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+//
+// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+//
+// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+func ApplyExecutionProviders(builder string, accel *AccelerationConfig) (*string, error) {
+    cBuilder := C.CString(builder)
+    defer C.free(unsafe.Pointer(cBuilder))
+
+    jsonBytescAccel, err := json.Marshal(accel)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcAccel := C.CString(string(jsonBytescAccel))
+    cAccel := C.kreuzberg_acceleration_config_from_json(tmpStrcAccel)
+    C.free(unsafe.Pointer(tmpStrcAccel))
+    defer C.kreuzberg_acceleration_config_free(cAccel)
+
+    ptr := C.kreuzberg_apply_execution_providers(cBuilder, cAccel)
+    if err := lastError(); err != nil {
+        if ptr != nil {
+            C.kreuzberg_free_string(ptr)
+        }
+        return nil, err
+    }
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -16192,6 +17122,29 @@ func ExtractImagesFromPdfWithPassword(pdf_bytes []byte, password string) (*[]Pdf
 }
 
 
+// Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+// rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+// chains internally.
+//
+// Returns the number of images successfully re-extracted.
+func ReextractRawImagesViaPdfium(pdf_bytes []byte, images []PdfImage) (*uint32, error) {
+    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+
+    jsonBytescImages, err := json.Marshal(images)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    cImages := C.CString(string(jsonBytescImages))
+    defer C.free(unsafe.Pointer(cImages))
+
+    ptr := C.kreuzberg_reextract_raw_images_via_pdfium(cPdfBytes, cImages)
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *uint32 { v := uint32(ptr); return &v }(), nil
+}
+
+
 // Run layout detection on all pages of a PDF document.
 //
 // Under the hood, this uses batched layout detection to prevent holding too many
@@ -17035,6 +17988,39 @@ func (r *ChunkingConfig) WithTopicThreshold(threshold float32) (*ChunkingConfig,
 }
 
 
+// Resolve a preset name into concrete chunking and embedding configuration.
+//
+// When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+// `overlap` from the preset definition, and configures the embedding model if
+// no embedding config was explicitly provided.
+//
+// If the preset name is not recognized, a warning is logged and the config
+// is returned unchanged.
+//
+// Requires the `embeddings` feature. Without it, this is a no-op that returns
+// the config unchanged.
+func (r *ChunkingConfig) ResolvePreset() (*ChunkingConfig, error) {
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_chunking_config_free(cRecv)
+    ptr := C.kreuzberg_chunking_config_resolve_preset (cRecv)
+    defer C.kreuzberg_chunking_config_free(ptr)
+    return func() *ChunkingConfig {
+	jsonPtr := C.kreuzberg_chunking_config_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result ChunkingConfig
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
 // Get the server listen address (host:port).
 //
 // # Example
@@ -17655,7 +18641,7 @@ func (r *OcrElement) WithParentId(parent_id string) (*OcrElement, error) {
 
 
 // Add backend-specific metadata.
-func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) (*OcrElement, error) {
+func (r *OcrElement) WithMetadata(key string, value json.RawMessage) (*OcrElement, error) {
     cKey := C.CString(key)
     defer C.free(unsafe.Pointer(cKey))
 
@@ -17858,6 +18844,70 @@ func (r *KeywordConfig) WithLanguage(lang string) (*KeywordConfig, error) {
 }
 
 
+// Set YAKE-specific parameters.
+func (r *KeywordConfig) WithYakeParams(params YakeParams) (*KeywordConfig, error) {
+    jsonBytescParams, err := json.Marshal(params)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcParams := C.CString(string(jsonBytescParams))
+    cParams := C.kreuzberg_yake_params_from_json(tmpStrcParams)
+    C.free(unsafe.Pointer(tmpStrcParams))
+    defer C.kreuzberg_yake_params_free(cParams)
+
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_yake_params (cRecv, cParams)
+    defer C.kreuzberg_keyword_config_free(ptr)
+    return func() *KeywordConfig {
+	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result KeywordConfig
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Set RAKE-specific parameters.
+func (r *KeywordConfig) WithRakeParams(params RakeParams) (*KeywordConfig, error) {
+    jsonBytescParams, err := json.Marshal(params)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
+    }
+    tmpStrcParams := C.CString(string(jsonBytescParams))
+    cParams := C.kreuzberg_rake_params_from_json(tmpStrcParams)
+    C.free(unsafe.Pointer(tmpStrcParams))
+    defer C.kreuzberg_rake_params_free(cParams)
+
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_rake_params (cRecv, cParams)
+    defer C.kreuzberg_keyword_config_free(ptr)
+    return func() *KeywordConfig {
+	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
+	if jsonPtr == nil { return nil }
+	defer C.kreuzberg_free_string(jsonPtr)
+	var result KeywordConfig
+	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
 // Get the cache directory path.
 func (r *TessdataManager) CacheDir() *string {
     ptr := C.kreuzberg_tessdata_manager_cache_dir ((*C.KREUZBERGTessdataManager)(unsafe.Pointer(r.ptr)))
@@ -17873,6 +18923,35 @@ func (r *TessdataManager) IsLanguageCached(lang string) *bool {
 
     ptr := C.kreuzberg_tessdata_manager_is_language_cached ((*C.KREUZBERGTessdataManager)(unsafe.Pointer(r.ptr)), cLang)
     return func() *bool { v := ptr != 0; return &v }()
+}
+
+
+// Returns the manifest of all tessdata files.
+//
+// Paths are relative to the cache root (prefixed with "tessdata/").
+func TessdataManagerManifest() *[]string {
+    ptr := C.kreuzberg_tessdata_manager_manifest()
+    return func() *[]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}()
+}
+
+
+// Downloads all tessdata_fast traineddata files to the cache directory.
+//
+// Skips files that already exist. Returns the count of newly downloaded files.
+//
+// Requires the `paddle-ocr` feature for HTTP download support (ureq).
+func (r *TessdataManager) EnsureAllLanguages() (*uint, error) {
+    ptr := C.kreuzberg_tessdata_manager_ensure_all_languages ((*C.KREUZBERGTessdataManager)(unsafe.Pointer(r.ptr)))
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *uint { v := uint(ptr); return &v }(), nil
 }
 
 

@@ -3,8 +3,15 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * OpenWebUI "External" engine response format.
+ *
+ * Returned by {@code PUT /process} for the OpenWebUI external document loader.
+ */
 public record OpenWebDocumentResponse(
+    /** Extracted text content */
     @JsonProperty("page_content") String pageContent,
+    /** Document metadata */
     String metadata
 ) {
 }

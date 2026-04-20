@@ -8,8 +8,8 @@ async fn test_office_bibtex_basic() {
     // BibTeX bibliography extraction.
     let path = r#"bibtex/comprehensive.bib"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-bibtex"#) || result.mime_type.contains(r#"text/x-bibtex"#),
         "expected to contain at least one of the specified values"
@@ -26,8 +26,8 @@ async fn test_office_commonmark_basic() {
     // CommonMark (.commonmark) text extraction.
     let path = r#"markdown/sample.commonmark"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"text/markdown"#)
             || result.mime_type.contains(r#"text/plain"#)
@@ -46,8 +46,8 @@ async fn test_office_djot_basic() {
     // Djot markup text extraction.
     let path = r#"markdown/tables.djot"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"text/x-djot"#) || result.mime_type.contains(r#"text/djot"#),
         "expected to contain at least one of the specified values"
@@ -64,8 +64,8 @@ async fn test_office_docbook_basic() {
     // DocBook XML document extraction.
     let path = r#"docbook/docbook-reader.docbook"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/docbook+xml"#) || result.mime_type.contains(r#"text/docbook"#),
         "expected to contain at least one of the specified values"
@@ -82,8 +82,8 @@ async fn test_office_docx_basic() {
     // DOCX document extraction baseline.
     let path = r#"docx/sample_document.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -101,8 +101,8 @@ async fn test_office_docx_equations() {
     // DOCX file containing equations to validate math extraction.
     let path = r#"docx/equations.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -120,8 +120,8 @@ async fn test_office_docx_fake() {
     // Simple DOCX document to verify baseline extraction.
     let path = r#"docx/fake.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -139,8 +139,8 @@ async fn test_office_docx_formatting() {
     // DOCX document heavy on formatting for style preservation.
     let path = r#"docx/unit_test_formatting.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -158,8 +158,8 @@ async fn test_office_docx_headers() {
     // DOCX document with complex headers.
     let path = r#"docx/unit_test_headers.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -177,8 +177,8 @@ async fn test_office_docx_lists() {
     // DOCX document emphasizing list formatting.
     let path = r#"docx/unit_test_lists.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -196,8 +196,8 @@ async fn test_office_docx_tables() {
     // DOCX document containing tables for table-aware extraction.
     let path = r#"docx/docx_tables.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(
         result.mime_type.trim(),
@@ -233,8 +233,8 @@ async fn test_office_epub_basic() {
     // EPUB book extraction with text content.
     let path = r#"epub/features.epub"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/epub+zip"#,
@@ -252,8 +252,8 @@ async fn test_office_fb2_basic() {
     // FictionBook (FB2) document extraction baseline.
     let path = r#"fictionbook/basic.fb2"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-fictionbook+xml"#,
@@ -271,8 +271,8 @@ async fn test_office_fictionbook_basic() {
     // FictionBook (.fb2) text extraction.
     let path = r#"fictionbook/basic.fb2"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-fictionbook+xml"#)
             || result.mime_type.contains(r#"application/x-fictionbook"#),
@@ -290,8 +290,8 @@ async fn test_office_jats_basic() {
     // JATS scientific article extraction.
     let path = r#"jats/sample_article.jats"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-jats+xml"#) || result.mime_type.contains(r#"text/jats"#),
         "expected to contain at least one of the specified values"
@@ -308,8 +308,8 @@ async fn test_office_jupyter_basic() {
     // Jupyter notebook extraction.
     let path = r#"jupyter/rank.ipynb"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-ipynb+json"#,
@@ -327,8 +327,8 @@ async fn test_office_keynote_basic() {
     // Keynote document extraction baseline.
     let path = r#"iwork/test.key"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-iwork-keynote-sffkey"#,
@@ -346,8 +346,8 @@ async fn test_office_latex_basic() {
     // LaTeX document text extraction.
     let path = r#"latex/basic_sections.tex"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-latex"#) || result.mime_type.contains(r#"text/x-latex"#),
         "expected to contain at least one of the specified values"
@@ -364,8 +364,8 @@ async fn test_office_markdown_basic() {
     // Markdown document extraction baseline.
     let path = r#"markdown/comprehensive.md"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"text/markdown"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -379,8 +379,8 @@ async fn test_office_numbers_basic() {
     // Numbers document extraction baseline.
     let path = r#"iwork/test.numbers"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-iwork-numbers-sffnumbers"#,
@@ -398,8 +398,8 @@ async fn test_office_ods_basic() {
     // Basic ODS spreadsheet extraction.
     let path = r#"data_formats/test_01.ods"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.oasis.opendocument.spreadsheet"#,
@@ -417,8 +417,8 @@ async fn test_office_odt_bold() {
     // ODT document with bold formatting.
     let path = r#"odt/bold.odt"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.oasis.opendocument.text"#,
@@ -436,8 +436,8 @@ async fn test_office_odt_list() {
     // ODT document containing unordered lists with nesting.
     let path = r#"odt/unorderedList.odt"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(
         result.mime_type.trim(),
@@ -456,8 +456,8 @@ async fn test_office_odt_simple() {
     // Basic ODT document with paragraphs and headings.
     let path = r#"odt/simple.odt"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(
         result.mime_type.trim(),
@@ -476,8 +476,8 @@ async fn test_office_odt_table() {
     // ODT document with a table structure.
     let path = r#"odt/table.odt"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.oasis.opendocument.text"#,
@@ -496,8 +496,8 @@ async fn test_office_opml_basic() {
     // OPML outline document extraction.
     let path = r#"opml/outline.opml"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/xml+opml"#)
             || result.mime_type.contains(r#"text/x-opml"#)
@@ -516,8 +516,8 @@ async fn test_office_org_basic() {
     // Org-mode document text extraction.
     let path = r#"org/comprehensive.org"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"text/x-org"#) || result.mime_type.contains(r#"text/org"#),
         "expected to contain at least one of the specified values"
@@ -534,8 +534,8 @@ async fn test_office_pages_basic() {
     // Pages document extraction baseline.
     let path = r#"iwork/test.pages"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-iwork-pages-sffpages"#,
@@ -553,8 +553,8 @@ async fn test_office_ppsx_slideshow() {
     // PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2.
     let path = r#"pptx/sample.ppsx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.presentationml.slideshow"#,
@@ -572,8 +572,8 @@ async fn test_office_pptm_basic() {
     // PowerPoint macro-enabled presentation (.pptm) extraction.
     let path = r#"pptx/powerpoint_with_image.pptm"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result
             .mime_type
@@ -591,8 +591,8 @@ async fn test_office_pptx_basic() {
     // PPTX deck should extract slides content.
     let path = r#"pptx/simple.pptx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#,
@@ -610,8 +610,8 @@ async fn test_office_pptx_images() {
     // PPTX presentation containing images to ensure metadata extraction.
     let path = r#"pptx/powerpoint_with_image.pptx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#,
@@ -629,8 +629,8 @@ async fn test_office_pptx_pitch_deck() {
     // Pitch deck PPTX used to validate large slide extraction.
     let path = r#"pptx/pitch_deck_presentation.pptx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#,
@@ -648,8 +648,8 @@ async fn test_office_rst_basic() {
     // reStructuredText document extraction.
     let path = r#"rst/restructured_text.rst"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"text/x-rst"#) || result.mime_type.contains(r#"text/prs.fallenstein.rst"#),
         "expected to contain at least one of the specified values"
@@ -666,8 +666,8 @@ async fn test_office_rtf_basic() {
     // RTF document text extraction.
     let path = r#"rtf/extraction_test.rtf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/rtf"#) || result.mime_type.contains(r#"text/rtf"#),
         "expected to contain at least one of the specified values"
@@ -684,8 +684,8 @@ async fn test_office_typst_basic() {
     // Typst document text extraction.
     let path = r#"typst/headings.typ"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-typst"#) || result.mime_type.contains(r#"text/x-typst"#),
         "expected to contain at least one of the specified values"
@@ -702,8 +702,8 @@ async fn test_office_xls_legacy() {
     // Legacy XLS spreadsheet to ensure backward compatibility.
     let path = r#"xls/test_excel.xls"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.ms-excel"#,
@@ -721,8 +721,8 @@ async fn test_office_xlsb_basic() {
     // Excel binary workbook (.xlsb) extraction.
     let path = r#"xlsx/test_xlsb.xlsb"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result
             .mime_type
@@ -740,8 +740,8 @@ async fn test_office_xlsm_basic() {
     // Excel macro-enabled workbook (.xlsm) extraction.
     let path = r#"xlsx/test_01.xlsm"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         result
             .mime_type
@@ -759,8 +759,8 @@ async fn test_office_xlsx_basic() {
     // XLSX spreadsheet should produce metadata and table content.
     let path = r#"xlsx/stanley_cups.xlsx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(
         result.mime_type.trim(),
@@ -797,8 +797,8 @@ async fn test_office_xlsx_multi_sheet() {
     // XLSX workbook with multiple sheets.
     let path = r#"xlsx/excel_multi_sheet.xlsx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"#,
@@ -817,8 +817,8 @@ async fn test_office_xlsx_office_example() {
     // Simple XLSX spreadsheet shipped alongside office integration tests.
     let path = r#"xlsx/test_01.xlsx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"#,

@@ -15,111 +15,111 @@ final class ValidationTest extends TestCase
     public function test_validate_confidence_fn_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_confidence(2.0);
     }
 
     /** Accept valid confidence threshold */
     public function test_validate_confidence_fn_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_confidence(0.95);
     }
 
     /** Reject invalid output format */
     public function test_validate_format_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_output_format("nonexistent");
     }
 
     /** Accept valid output format */
     public function test_validate_format_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_output_format("markdown");
     }
 
     /** Reject empty host */
     public function test_validate_host_empty(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_host("");
     }
 
     /** Accept valid host address */
     public function test_validate_host_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_host("127.0.0.1");
     }
 
     /** Reject invalid language code */
     public function test_validate_lang_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_language_code("zzz_nonexistent_9999");
     }
 
     /** Accept valid language code */
     public function test_validate_lang_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_language_code("eng");
     }
 
     /** Reject invalid MIME type */
     public function test_validate_mime_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("", "invalid");
+        Kreuzberg\Kreuzberg::validate_mime_type("invalid");
     }
 
     /** Accept valid MIME type */
     public function test_validate_mime_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("", "application/pdf");
+        $result = Kreuzberg\Kreuzberg::validate_mime_type("application/pdf");
     }
 
     /** Reject invalid Tesseract OEM mode */
     public function test_validate_oem_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_tesseract_oem(999);
     }
 
     /** Accept valid Tesseract OEM mode */
     public function test_validate_oem_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_tesseract_oem(1);
     }
 
     /** Reject invalid port number (zero) */
     public function test_validate_port_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_port(0);
     }
 
     /** Accept valid port number */
     public function test_validate_port_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_port(8080);
     }
 
     /** Reject invalid Tesseract PSM mode */
     public function test_validate_psm_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::validate_tesseract_psm(999);
     }
 
     /** Accept valid Tesseract PSM mode */
     public function test_validate_psm_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::validate_tesseract_psm(6);
     }
 }

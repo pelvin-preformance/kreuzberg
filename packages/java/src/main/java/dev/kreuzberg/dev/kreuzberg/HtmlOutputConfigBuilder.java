@@ -3,6 +3,26 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Configuration for styled HTML output.
+ *
+ * When set on [{@code ExtractionConfig::html_output}] alongside
+ * {@code output_format = OutputFormat::Html}, the pipeline builds a
+ * [{@code StyledHtmlRenderer}](crate::rendering::StyledHtmlRenderer) instead of
+ * the plain comrak-based renderer.
+ *
+ * # Example
+ *
+ * {@code }{@code rust}
+ * use kreuzberg::core::config::{HtmlOutputConfig, HtmlTheme};
+ *
+ * let config = HtmlOutputConfig {
+ *     theme: HtmlTheme::GitHub,
+ *     css: Some(".kb-p { font-size: 1.1rem; }".to_string()),
+ *     ..Default::default()
+ * };
+ * {@code }{@code }
+ */
 public class HtmlOutputConfigBuilder {
 
     private Optional<String> css = Optional.empty();

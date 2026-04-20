@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Common metadata fields extracted from a PDF.
+ */
 public record CommonPdfMetadata(
     Optional<String> title,
     Optional<String> subject,

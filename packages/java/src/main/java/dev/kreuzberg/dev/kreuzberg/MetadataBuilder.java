@@ -4,6 +4,12 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Extraction result metadata.
+ *
+ * Contains common fields applicable to all formats, format-specific metadata
+ * via a discriminated union, and additional custom fields from postprocessors.
+ */
 public class MetadataBuilder {
 
     private Optional<String> title = Optional.empty();

@@ -8,8 +8,8 @@ fn test_doc_metadata_docx() {
     // Extract DOCX metadata
     let path = r#"vendored/markitdown/test.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(!result.metadata.is_empty(), "expected non-empty value");
 }
 
@@ -18,8 +18,8 @@ fn test_doc_metadata_pdf() {
     // Extract PDF metadata
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(!result.metadata.is_empty(), "expected non-empty value");
 }
 
@@ -30,7 +30,7 @@ fn test_doc_structure_docx() {
     let mime_type = None;
     let config_json = serde_json::json!({"include_document_structure": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }
 
@@ -41,7 +41,7 @@ fn test_doc_structure_html() {
     let mime_type = None;
     let config_json = serde_json::json!({"include_document_structure": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }
 
@@ -52,6 +52,6 @@ fn test_doc_structure_pdf() {
     let mime_type = None;
     let config_json = serde_json::json!({"include_document_structure": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }

@@ -4,12 +4,24 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Which table structure recognition model to use.
+ *
+ * Controls the model used for table cell detection within layout-detected
+ * table regions.
+ */
 public enum TableModel {
+    /** TATR (Table Transformer) -- default, 30MB, DETR-based row/column detection. */
     Tatr("tatr"),
+    /** SLANeXT wired variant -- 365MB, optimized for bordered tables. */
     SlanetWired("slanetwired"),
+    /** SLANeXT wireless variant -- 365MB, optimized for borderless tables. */
     SlanetWireless("slanetwireless"),
+    /** SLANet-plus -- 7.78MB, lightweight general-purpose. */
     SlanetPlus("slanetplus"),
+    /** Classifier-routed SLANeXT: auto-select wired/wireless per table. */
     SlanetAuto("slanetauto"),
+    /** Disable table structure model inference entirely; use heuristic path only. */
     Disabled("disabled");
 
     private final String value;

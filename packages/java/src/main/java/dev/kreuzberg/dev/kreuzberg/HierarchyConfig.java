@@ -4,10 +4,21 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Hierarchy extraction configuration for PDF text structure analysis.
+ *
+ * Enables extraction of document hierarchy levels (H1-H6) based on font size
+ * clustering and semantic analysis. When enabled, hierarchical blocks are
+ * included in page content.
+ */
 public record HierarchyConfig(
+    /** Enable hierarchy extraction */
     boolean enabled,
+    /** Number of font size clusters to use for hierarchy levels (1-7) */
     @JsonProperty("k_clusters") long kClusters,
+    /** Include bounding box information in hierarchy blocks */
     @JsonProperty("include_bbox") boolean includeBbox,
+    /** OCR coverage threshold for smart OCR triggering (0.0-1.0) */
     @JsonProperty("ocr_coverage_threshold") Optional<Float> ocrCoverageThreshold
 ) {
     public static HierarchyConfigBuilder builder() {

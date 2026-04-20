@@ -10,7 +10,7 @@ fn test_token_reduction_aggressive() {
     let mime_type = None;
     let config_json = serde_json::json!({"token_reduction": {"mode": "aggressive"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 5,
@@ -32,7 +32,7 @@ fn test_token_reduction_basic() {
     let mime_type = None;
     let config_json = serde_json::json!({"token_reduction": {"mode": "moderate"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 5,
@@ -54,7 +54,7 @@ fn test_token_reduction_light() {
     let mime_type = None;
     let config_json = serde_json::json!({"token_reduction": {"mode": "light"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -69,8 +69,8 @@ fn test_token_reduction_reduce_aggressive() {
     // Reduce tokens with aggressive compression level
     let text = r#"The quick brown fox jumps over the lazy dog."#;
     let level = r#"aggressive"#;
-    let config = None;
-    let result = reduce_tokens(&text, &level, config).expect("should succeed");
+    let config = Default::default();
+    let result = reduce_tokens(&text, &level, &config).expect("should succeed");
     assert!(
         result.result.len() >= 1,
         "expected length >= 1, got {}",
@@ -83,8 +83,8 @@ fn test_token_reduction_reduce_basic() {
     // Reduce tokens with light compression level
     let text = r#"The quick brown fox jumps over the lazy dog. This is a test sentence."#;
     let level = r#"light"#;
-    let config = None;
-    let result = reduce_tokens(&text, &level, config).expect("should succeed");
+    let config = Default::default();
+    let result = reduce_tokens(&text, &level, &config).expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"quick"#),
         "expected to contain: {}",
@@ -100,7 +100,7 @@ fn test_token_reduction_with_chunking() {
     let config_json =
         serde_json::json!({"chunking": {"max_chars": 500, "max_overlap": 50}, "token_reduction": {"mode": "moderate"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 5,

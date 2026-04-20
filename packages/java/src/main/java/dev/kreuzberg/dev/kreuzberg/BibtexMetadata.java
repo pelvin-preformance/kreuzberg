@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * BibTeX bibliography metadata.
+ */
 public record BibtexMetadata(
     @JsonProperty("entry_count") long entryCount,
     @JsonProperty("citation_keys") List<String> citationKeys,

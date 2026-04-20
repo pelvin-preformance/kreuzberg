@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * EPUB metadata (Dublin Core extensions).
+ */
 public record EpubMetadata(
     Optional<String> coverage,
     @JsonProperty("dc_format") Optional<String> dcFormat,

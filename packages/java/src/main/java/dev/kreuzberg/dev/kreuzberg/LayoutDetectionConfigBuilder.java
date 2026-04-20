@@ -3,6 +3,13 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Layout detection configuration.
+ *
+ * Controls layout detection behavior in the extraction pipeline.
+ * When set on [{@code ExtractionConfig}](super::ExtractionConfig), layout detection
+ * is enabled for PDF extraction.
+ */
 public class LayoutDetectionConfigBuilder {
 
     private Optional<Float> confidenceThreshold = Optional.empty();

@@ -4,10 +4,20 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Hierarchical level of an OCR element.
+ *
+ * Maps to Tesseract's page segmentation hierarchy and provides
+ * equivalent semantics for PaddleOCR.
+ */
 public enum OcrElementLevel {
+    /** Individual word */
     Word("word"),
+    /** Line of text (default for PaddleOCR) */
     Line("line"),
+    /** Paragraph or text block */
     Block("block"),
+    /** Page-level element */
     Page("page");
 
     private final String value;

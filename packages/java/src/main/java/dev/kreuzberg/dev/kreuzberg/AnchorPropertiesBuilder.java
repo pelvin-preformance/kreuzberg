@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Properties for anchored drawings.
+ */
 public class AnchorPropertiesBuilder {
 
     private boolean behindDoc = false;

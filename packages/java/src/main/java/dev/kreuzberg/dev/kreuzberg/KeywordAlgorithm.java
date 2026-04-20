@@ -4,8 +4,13 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Keyword algorithm selection.
+ */
 public enum KeywordAlgorithm {
+    /** YAKE (Yet Another Keyword Extractor) - statistical approach */
     Yake("yake"),
+    /** RAKE (Rapid Automatic Keyword Extraction) - co-occurrence based */
     Rake("rake");
 
     private final String value;

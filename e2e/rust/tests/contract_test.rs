@@ -10,8 +10,8 @@ async fn test_api_batch_bytes_async() {
     // Tests async batch bytes extraction API (batch_extract_bytes)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -26,8 +26,8 @@ async fn test_api_batch_bytes_sync() {
     // Tests sync batch bytes extraction API (batch_extract_bytes_sync)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -42,8 +42,8 @@ async fn test_api_batch_bytes_with_configs_async() {
     // Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -58,8 +58,8 @@ async fn test_api_batch_bytes_with_configs_sync() {
     // Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -74,8 +74,8 @@ async fn test_api_batch_file_async() {
     // Tests async batch file extraction API (batch_extract_file)
     let paths_json = serde_json::json!(null);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let result = batch_extract_file(paths, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = batch_extract_file(&paths, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -90,8 +90,8 @@ fn test_api_batch_file_sync() {
     // Tests sync batch file extraction API (batch_extract_file_sync)
     let paths_json = serde_json::json!(null);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let result = batch_extract_file_sync(paths, config).expect("should succeed");
+    let config = Default::default();
+    let result = batch_extract_file_sync(&paths, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -106,8 +106,8 @@ async fn test_api_batch_file_with_configs_async() {
     // Tests async batch file extraction with per-file configs (batch_extract_files with file_configs parameter)
     let paths_json = serde_json::json!(null);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let result = batch_extract_file(paths, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = batch_extract_file(&paths, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -122,8 +122,8 @@ fn test_api_batch_file_with_configs_sync() {
     // Tests sync batch file extraction with per-file configs (batch_extract_files_sync with file_configs parameter)
     let paths_json = serde_json::json!(null);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let result = batch_extract_file_sync(paths, config).expect("should succeed");
+    let config = Default::default();
+    let result = batch_extract_file_sync(&paths, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -140,7 +140,7 @@ fn test_api_batch_file_with_timeout_sync() {
     let paths = serde_json::from_value(paths_json).unwrap();
     let config_json = serde_json::json!({"extraction_timeout_secs": 300});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = batch_extract_file_sync(paths, config).expect("should succeed");
+    let result = batch_extract_file_sync(&paths, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -154,8 +154,8 @@ async fn test_api_extract_bytes_async() {
     // Tests async bytes extraction API (extract_bytes)
     let data = Default::default();
     let mime_type = String::new();
-    let config = None;
-    let result = extract_bytes(data, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_bytes(data, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -170,8 +170,8 @@ fn test_api_extract_bytes_sync() {
     // Tests sync bytes extraction API (extract_bytes_sync)
     let data = Default::default();
     let mime_type = String::new();
-    let config = None;
-    let result = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -186,8 +186,8 @@ async fn test_api_extract_file_async() {
     // Tests async file extraction API (extract_file)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -202,8 +202,8 @@ fn test_api_extract_file_sync() {
     // Tests sync file extraction API (extract_file_sync)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -220,7 +220,7 @@ fn test_config_acceleration_cpu_provider() {
     let mime_type = None;
     let config_json = serde_json::json!({"acceleration": {"device_id": 0, "provider": "cpu"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 50, "expected length >= 50, got {}", content.len());
@@ -237,7 +237,7 @@ fn test_config_chunking() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"max_chars": 500, "max_overlap": 50}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -255,7 +255,7 @@ fn test_config_chunking_text() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"chunker_type": "text", "max_chars": 500, "max_overlap": 50}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -273,7 +273,7 @@ fn test_config_disable_ocr() {
     let mime_type = None;
     let config_json = serde_json::json!({"disable_ocr": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"image/png"#, "equals assertion failed");
     assert!(
         result.content.len() <= 5,
@@ -289,7 +289,7 @@ fn test_config_document_structure() {
     let mime_type = None;
     let config_json = serde_json::json!({"include_document_structure": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
     assert!(!result.document_structure.nodes.is_empty(), "expected >= 1");
@@ -305,8 +305,8 @@ fn test_config_document_structure_disabled() {
     // Tests document field is null when include_document_structure is false
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
 }
 
@@ -317,7 +317,7 @@ fn test_config_document_structure_with_headings() {
     let mime_type = None;
     let config_json = serde_json::json!({"include_document_structure": true});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -334,7 +334,7 @@ async fn test_config_email_msg_fallback_codepage() {
     let mime_type = None;
     let config_json = serde_json::json!({"email": {"msg_fallback_codepage": 1251}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.ms-outlook"#,
@@ -354,7 +354,7 @@ fn test_config_extraction_timeout() {
     let mime_type = None;
     let config_json = serde_json::json!({"extraction_timeout_secs": 300});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -370,7 +370,7 @@ fn test_config_html_options() {
     let mime_type = None;
     let config_json = serde_json::json!({"html_options": {"extract_metadata": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.mime_type.contains(r#"text/html"#),
         "expected to contain at least one of the specified values"
@@ -390,7 +390,7 @@ fn test_config_html_styled_custom_css() {
     let mime_type = None;
     let config_json = serde_json::json!({"html_output": {"css": ".kb-p { color: red; }", "embed_css": true, "theme": "unstyled"}, "output_format": "html"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
     assert!(
@@ -413,7 +413,7 @@ fn test_config_html_styled_default() {
     let config_json =
         serde_json::json!({"html_output": {"embed_css": true, "theme": "default"}, "output_format": "html"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
@@ -447,7 +447,7 @@ fn test_config_html_styled_no_embed() {
     let config_json =
         serde_json::json!({"html_output": {"embed_css": false, "theme": "default"}, "output_format": "html"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
     assert!(
@@ -469,7 +469,7 @@ fn test_config_images() {
     let mime_type = None;
     let config_json = serde_json::json!({"images": {"extract_images": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(!result.images.is_empty(), "expected >= 1");
 }
@@ -481,7 +481,7 @@ fn test_config_images_with_formats() {
     let mime_type = None;
     let config_json = serde_json::json!({"images": {"extract_images": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#,
@@ -497,7 +497,7 @@ fn test_config_language_detection() {
     let mime_type = None;
     let config_json = serde_json::json!({"language_detection": {"enabled": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -520,7 +520,7 @@ fn test_config_language_detection_multi() {
     let config_json =
         serde_json::json!({"language_detection": {"detect_multiple": true, "enabled": true, "min_confidence": 0.3}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -541,7 +541,7 @@ fn test_config_postprocessor() {
     let mime_type = None;
     let config_json = serde_json::json!({"postprocessor": {"enabled": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -556,8 +556,8 @@ fn test_config_processing_warnings_empty() {
     // Tests that a clean PDF extraction produces no processing warnings
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -574,7 +574,7 @@ fn test_config_quality_disabled() {
     let mime_type = None;
     let config_json = serde_json::json!({"enable_quality_processing": false});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -591,7 +591,7 @@ fn test_config_security_limits() {
     let mime_type = None;
     let config_json = serde_json::json!({"security_limits": {"max_archive_size": 104857600, "max_compression_ratio": 50, "max_files_in_archive": 100}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/zip"#) || result.mime_type.contains(r#"application/x-zip-compressed"#),
         "expected to contain at least one of the specified values"
@@ -608,8 +608,8 @@ fn test_config_tables_content() {
     // Tests table extraction with content_contains_any assertion on DOCX with tables
     let path = r#"docx/docx_tables.docx"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#,
@@ -625,7 +625,7 @@ fn test_config_use_cache_false() {
     let mime_type = None;
     let config_json = serde_json::json!({"use_cache": false});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -641,7 +641,7 @@ fn test_output_format_bytes_markdown() {
     let mime_type = String::new();
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let result = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -658,7 +658,7 @@ fn test_output_format_djot() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "djot"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -675,7 +675,7 @@ fn test_output_format_html() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "html"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -692,7 +692,7 @@ fn test_output_format_markdown() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -709,7 +709,7 @@ fn test_output_format_plain() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "plain"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -726,7 +726,7 @@ fn test_result_format_element_based() {
     let mime_type = None;
     let config_json = serde_json::json!({"result_format": "element_based"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert_eq!(
         result.result_format.trim(),
@@ -743,7 +743,7 @@ fn test_result_format_unified() {
     let mime_type = None;
     let config_json = serde_json::json!({"result_format": "unified"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,

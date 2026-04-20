@@ -8,8 +8,8 @@ async fn test_batch_file_async_basic() {
     // Extract text from multiple files asynchronously
     let paths_json = serde_json::json!(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let _ = batch_extract_file(paths, config).await.expect("should succeed");
+    let config = Default::default();
+    let _ = batch_extract_file(&paths, &config).await.expect("should succeed");
 }
 
 #[test]
@@ -17,6 +17,6 @@ fn test_batch_file_sync_basic() {
     // Extract text from multiple files synchronously
     let paths_json = serde_json::json!(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
     let paths = serde_json::from_value(paths_json).unwrap();
-    let config = None;
-    let _ = batch_extract_file_sync(paths, config).expect("should succeed");
+    let config = Default::default();
+    let _ = batch_extract_file_sync(&paths, &config).expect("should succeed");
 }

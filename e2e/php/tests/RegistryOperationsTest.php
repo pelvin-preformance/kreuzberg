@@ -15,20 +15,20 @@ final class RegistryOperationsTest extends TestCase
     public function test_extensions_docx(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::get_extensions_for_mime("");
     }
 
     /** Get file extensions for HTML MIME type */
     public function test_extensions_html(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::get_extensions_for_mime("");
     }
 
     /** Get file extensions for PDF MIME type */
     public function test_extensions_pdf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::get_extensions_for_mime("");
         $this->assertStringContainsString("pdf", $result->result);
     }
 
@@ -36,6 +36,6 @@ final class RegistryOperationsTest extends TestCase
     public function test_list_formats_all(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::list_supported_formats(null);
     }
 }

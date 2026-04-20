@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Configuration for email extraction.
+ */
 public record EmailConfig(@JsonProperty("msg_fallback_codepage") Optional<Integer> msgFallbackCodepage) {
     public static EmailConfigBuilder builder() {
         return new EmailConfigBuilder();

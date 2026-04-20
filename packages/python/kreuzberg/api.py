@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import ArchiveMetadata, ByteBufferPool, CharData, ChunkingConfig, ChunkingResult, CommonPdfMetadata, ContentFilterConfig, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailExtractionResult, EmbeddedFile, EmbeddingConfig, ExcelWorkbook, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, HierarchyConfig, HtmlOutputConfig, ImagePreprocessingConfig, InlineElement, Keyword, KeywordConfig, LanguageDetectionConfig, LayoutDetection, LayoutDetectionConfig, MergedChunk, Metadata, OcrConfidence, OcrConfig, OcrElement, OcrQualityThresholds, PageBoundary, PageConfig, PdfAnnotation, PdfConfig, PdfImage, PooledString, PostProcessorConfig, PptxExtractionResult, RakeParams, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TesseractConfig, TextAnnotation, TextExtractionResult, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, Uri, XmlExtractionResult, YakeParams
-    from .options import AccelerationConfig, ChunkType, ChunkerType, ElementType, EmailConfig, EmbeddingModelType, ImageExtractionConfig, LlmConfig, OcrElementConfig, UriKind
+    from ._kreuzberg import AccelerationConfig, ArchiveMetadata, ByteBufferPool, CharData, ChunkingConfig, ChunkingResult, CommonPdfMetadata, ContentFilterConfig, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailConfig, EmailExtractionResult, EmbeddedFile, EmbeddingConfig, ExcelWorkbook, ExtractedImage, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, HierarchyConfig, HtmlOutputConfig, ImageExtractionConfig, ImageOcrResult, ImagePreprocessingConfig, InlineElement, Keyword, KeywordConfig, LanguageDetectionConfig, LayoutDetection, LayoutDetectionConfig, LlmConfig, MergedChunk, Metadata, OcrConfidence, OcrConfig, OcrElement, OcrElementConfig, OcrFallbackDecision, OcrQualityThresholds, PageBoundary, PageConfig, PdfAnnotation, PdfConfig, PdfImage, PooledString, PostProcessorConfig, PptxExtractionResult, RakeParams, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TesseractConfig, TextAnnotation, TextExtractionResult, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, Uri, XmlExtractionResult, YakeParams
+    from .options import ChunkType, ChunkerType, ElementType, EmbeddingModelType, UriKind
 
 
 _TO_RUST_CHUNKERTYPE_MAP = {
@@ -810,6 +810,42 @@ def get_pool_sizing_hint(file_size: int, mime_type: str) -> str:
     return _rust.get_pool_sizing_hint(file_size, mime_type)
 
 
+def extract_file_sync(path: str, config: ExtractionConfig, mime_type: str | None = None) -> ExtractionResult:
+    """Synchronous wrapper for `extract_file`."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.extract_file_sync(path, mime_type, _rust_config)
+
+
+def extract_bytes_sync(content: bytes, mime_type: str, config: ExtractionConfig) -> ExtractionResult:
+    """Synchronous wrapper for `extract_bytes`."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.extract_bytes_sync(content, mime_type, _rust_config)
+
+
+def batch_extract_file_sync(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
+    """Synchronous wrapper for `batch_extract_file`."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.batch_extract_file_sync(items, _rust_config)
+
+
+def batch_extract_bytes_sync(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
+    """Synchronous wrapper for `batch_extract_bytes`."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.batch_extract_bytes_sync(items, _rust_config)
+
+
+def batch_extract_file(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
+    """Extract content from multiple files concurrently."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.batch_extract_file(items, _rust_config)
+
+
+def batch_extract_bytes(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
+    """Extract content from multiple byte arrays concurrently."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.batch_extract_bytes(items, _rust_config)
+
+
 def is_valid_format_field(field: str) -> bool:
     """Validates whether a field name is in the known formats registry."""
     return _rust.is_valid_format_field(field)
@@ -818,6 +854,11 @@ def is_valid_format_field(field: str) -> bool:
 def open_file_bytes(path: str) -> str:
     """Open a file and return its bytes with zero-copy for large files."""
     return _rust.open_file_bytes(path)
+
+
+def read_file_async(path: str) -> bytes:
+    """Read a file asynchronously."""
+    return _rust.read_file_async(path)
 
 
 def read_file_sync(path: str) -> bytes:
@@ -879,6 +920,12 @@ def apply_output_format(result: ExtractionResult, output_format: str) -> Extract
     """Apply output format conversion to the extraction result."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.apply_output_format(_rust_result, output_format)
+
+
+def run_pipeline_sync(doc: str, config: ExtractionConfig) -> ExtractionResult:
+    """Run the post-processing pipeline synchronously (WASM-compatible version)."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.run_pipeline_sync(doc, _rust_config)
 
 
 def is_page_text_blank(text: str) -> bool:
@@ -953,9 +1000,20 @@ def extract_hwp_text(bytes: bytes) -> str:
     return _rust.extract_hwp_text(bytes)
 
 
+def load_image_for_ocr(image_bytes: bytes) -> str:
+    """Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support."""
+    return _rust.load_image_for_ocr(image_bytes)
+
+
 def extract_image_metadata(bytes: bytes) -> str:
     """Extract metadata from image bytes."""
     return _rust.extract_image_metadata(bytes)
+
+
+def extract_text_from_image_with_ocr(bytes: bytes, mime_type: str, ocr_result: str, page_config: PageConfig | None = None) -> ImageOcrResult:
+    """Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."""
+    _rust_page_config = _to_rust_page_config(page_config)
+    return _rust.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, _rust_page_config)
 
 
 def estimate_content_capacity(file_size: int, format: str) -> int:
@@ -1071,6 +1129,11 @@ def extract_email_content(data: bytes, mime_type: str, fallback_codepage: int | 
 def build_email_text_output(result: EmailExtractionResult) -> str:
     """Build text output from email extraction result."""
     return _rust.build_email_text_output(result)
+
+
+def extract_pst_messages(pst_data: bytes) -> str:
+    """Extract all email messages from a PST file."""
+    return _rust.extract_pst_messages(pst_data)
 
 
 def read_excel_file(file_path: str) -> ExcelWorkbook:
@@ -1197,6 +1260,12 @@ def extract_ooxml_embedded_objects(zip_bytes: bytes, embeddings_prefix: str, sou
 def detect_image_format(data: bytes) -> str:
     """Detect image format from raw bytes using magic byte signatures."""
     return _rust.detect_image_format(data)
+
+
+def process_images_with_ocr(images: list[ExtractedImage], config: ExtractionConfig) -> list[ExtractedImage]:
+    """Process extracted images with OCR if configured."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.process_images_with_ocr(images, _rust_config)
 
 
 def extract_ppt_text(content: bytes) -> str:
@@ -1333,6 +1402,18 @@ def extract_metadata_from_zip(content: bytes) -> Metadata:
 def dedup_text(texts: list[str]) -> list[str]:
     """Deduplicate a list of text strings while preserving order."""
     return _rust.dedup_text(texts)
+
+
+def evaluate_native_text_for_ocr(native_text: str, thresholds: OcrQualityThresholds, page_count: int | None = None) -> OcrFallbackDecision:
+    """Evaluates native PDF text quality to determine if OCR fallback is needed."""
+    _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
+    return _rust.evaluate_native_text_for_ocr(native_text, page_count, _rust_thresholds)
+
+
+def evaluate_per_page_ocr(native_text: str, thresholds: OcrQualityThresholds, boundaries: list[PageBoundary] | None = None, page_count: int | None = None) -> OcrFallbackDecision:
+    """Evaluate per page ocr."""
+    _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
+    return _rust.evaluate_per_page_ocr(native_text, boundaries, page_count, _rust_thresholds)
 
 
 def hex_digit_to_u8(c: int) -> int | None:
@@ -1777,6 +1858,11 @@ def load_server_config(config_path: str | None = None) -> ServerConfig:
     return _rust.load_server_config(config_path)
 
 
+def openapi_json() -> str:
+    """Generate OpenAPI JSON schema."""
+    return _rust.openapi_json()
+
+
 def create_router(config: ExtractionConfig) -> str:
     """Create the API router with all routes configured."""
     _rust_config = _to_rust_extraction_config(config)
@@ -1833,6 +1919,17 @@ def start_mcp_server_with_config(config: ExtractionConfig) -> None:
     """Start MCP server with custom extraction config."""
     _rust_config = _to_rust_extraction_config(config)
     return _rust.start_mcp_server_with_config(_rust_config)
+
+
+def start_mcp_server_http(host: str, port: int) -> None:
+    """Start MCP server with HTTP Stream transport."""
+    return _rust.start_mcp_server_http(host, port)
+
+
+def start_mcp_server_http_with_config(host: str, port: int, config: ExtractionConfig) -> None:
+    """Start MCP HTTP server with custom extraction config."""
+    _rust_config = _to_rust_extraction_config(config)
+    return _rust.start_mcp_server_http_with_config(host, port, _rust_config)
 
 
 def validate_page_boundaries(boundaries: list[PageBoundary]) -> None:
@@ -1965,6 +2062,16 @@ def extract_keywords(text: str, config: KeywordConfig) -> list[Keyword]:
     return _rust.extract_keywords(text, _rust_config)
 
 
+def text_block_to_element(block: str, page_number: int) -> OcrElement | None:
+    """Convert a PaddleOCR TextBlock to a unified OcrElement."""
+    return _rust.text_block_to_element(block, page_number)
+
+
+def iterator_word_to_element(word: str, page_number: int, block_type: str | None = None, para_info: str | None = None) -> OcrElement:
+    """Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata."""
+    return _rust.iterator_word_to_element(word, block_type, para_info, page_number)
+
+
 def element_to_hocr_word(element: OcrElement) -> str:
     """Convert an OcrElement to an HocrWord for table reconstruction."""
     _rust_element = _to_rust_ocr_element(element)
@@ -2009,6 +2116,12 @@ def validate_tesseract_version(version: int) -> None:
 def ensure_ort_available() -> None:
     """Ensure ONNX Runtime is discoverable. Safe to call multiple times (no-op after first)."""
     return _rust.ensure_ort_available()
+
+
+def apply_execution_providers(builder: str, accel: AccelerationConfig | None = None) -> str:
+    """Apply execution providers to an ORT session builder based on [`AccelerationConfig`]."""
+    _rust_accel = _to_rust_acceleration_config(accel)
+    return _rust.apply_execution_providers(builder, _rust_accel)
 
 
 def is_language_supported(lang: str) -> bool:
@@ -2185,6 +2298,11 @@ def extract_images_from_pdf(pdf_bytes: bytes) -> list[PdfImage]:
 def extract_images_from_pdf_with_password(pdf_bytes: bytes, password: str) -> list[PdfImage]:
     """Extract images from pdf with password."""
     return _rust.extract_images_from_pdf_with_password(pdf_bytes, password)
+
+
+def reextract_raw_images_via_pdfium(pdf_bytes: bytes, images: list[PdfImage]) -> int:
+    """Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by."""
+    return _rust.reextract_raw_images_via_pdfium(pdf_bytes, images)
 
 
 def detect_layout_for_document(pdf_bytes: bytes, engine: str) -> str:

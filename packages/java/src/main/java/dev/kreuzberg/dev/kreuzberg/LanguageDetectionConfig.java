@@ -3,9 +3,15 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Language detection configuration.
+ */
 public record LanguageDetectionConfig(
+    /** Enable language detection */
     boolean enabled,
+    /** Minimum confidence threshold (0.0-1.0) */
     @JsonProperty("min_confidence") double minConfidence,
+    /** Detect multiple languages in the document */
     @JsonProperty("detect_multiple") boolean detectMultiple
 ) {
 }

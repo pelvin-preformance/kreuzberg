@@ -5,6 +5,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Bounding geometry for an OCR element.
+ *
+ * Supports both axis-aligned rectangles (from Tesseract) and 4-point quadrilaterals
+ * (from PaddleOCR and rotated text detection).
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = OcrBoundingGeometry.Rectangle.class, name = "rectangle"),
@@ -12,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 })
 public sealed interface OcrBoundingGeometry {
 
+    /** Axis-aligned bounding box (typical for Tesseract output). */
     record Rectangle(
         @JsonProperty("left") int left,
         @JsonProperty("top") int top,
@@ -20,6 +27,7 @@ public sealed interface OcrBoundingGeometry {
     ) implements OcrBoundingGeometry {
     }
 
+    /** 4-point quadrilateral for rotated/skewed text (PaddleOCR). */
     record Quadrilateral(@JsonProperty("points") String points) implements OcrBoundingGeometry { }
 
 }

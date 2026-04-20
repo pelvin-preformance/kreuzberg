@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * Result of HTML extraction with optional images and warnings.
+ */
 public record HtmlExtractionResult(
     String markdown,
     List<ExtractedInlineImage> images,

@@ -2,5 +2,10 @@
 package dev.kreuzberg;
 
 
+/**
+ * OpenWebUI "Docling" engine response format.
+ *
+ * Returned by {@code POST /v1/convert/file} for docling-serve compatibility.
+ */
 public record DoclingCompatResponse(String document, String status) {
 }

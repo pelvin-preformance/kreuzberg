@@ -10,7 +10,7 @@ fn test_validate_chunking_overlap_exceeds() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"max_characters": 10, "max_overlap": 100}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -21,7 +21,7 @@ fn test_validate_chunking_valid() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"max_characters": 1000, "max_overlap": 200}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 10,
         "expected length >= 10, got {}",
@@ -36,7 +36,7 @@ fn test_validate_confidence_over() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"confidence_threshold": 2.0}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -47,7 +47,7 @@ fn test_validate_confidence_valid() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"confidence_threshold": 0.8}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -57,7 +57,7 @@ fn test_validate_dpi_negative() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"dpi": -1}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -68,7 +68,7 @@ fn test_validate_dpi_valid() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"dpi": 300}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn test_validate_output_format_invalid() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "nonexistent_format"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -89,5 +89,5 @@ fn test_validate_output_format_valid() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }

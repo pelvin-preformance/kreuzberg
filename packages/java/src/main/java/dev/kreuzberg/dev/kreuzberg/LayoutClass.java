@@ -4,6 +4,13 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * The 17 canonical document layout classes.
+ *
+ * All model backends (RT-DETR, YOLO, etc.) map their native class IDs
+ * to this shared set. Models with fewer classes (DocLayNet: 11, PubLayNet: 5)
+ * map to the closest equivalent.
+ */
 public enum LayoutClass {
     Caption("caption"),
     Footnote("footnote"),

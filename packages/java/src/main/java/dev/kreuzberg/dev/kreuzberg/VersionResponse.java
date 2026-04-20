@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * Version response.
+ */
 public record VersionResponse(String version) {
 }

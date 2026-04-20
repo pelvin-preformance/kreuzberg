@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * PDF-specific configuration.
+ */
 public class PdfConfigBuilder {
 
     private PdfBackend backend = null;

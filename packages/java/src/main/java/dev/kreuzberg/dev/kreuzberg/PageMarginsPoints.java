@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Page margins converted to points (1/72 inch).
+ */
 public record PageMarginsPoints(
     Optional<Double> top,
     Optional<Double> right,

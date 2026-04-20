@@ -4,8 +4,15 @@ package dev.kreuzberg;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * XML metadata extracted during XML parsing.
+ *
+ * Provides statistics about XML document structure.
+ */
 public record XmlMetadata(
+    /** Total number of XML elements processed */
     @JsonProperty("element_count") long elementCount,
+    /** List of unique element tag names (sorted) */
     @JsonProperty("unique_elements") List<String> uniqueElements
 ) {
     public static XmlMetadataBuilder builder() {

@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * JATS (Journal Article Tag Suite) metadata.
+ */
 public class JatsMetadataBuilder {
 
     private Optional<String> copyright = Optional.empty();

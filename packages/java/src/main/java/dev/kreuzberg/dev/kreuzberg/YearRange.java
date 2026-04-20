@@ -4,5 +4,8 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Year range for bibliographic metadata.
+ */
 public record YearRange(Optional<Integer> min, Optional<Integer> max, List<Integer> years) {
 }

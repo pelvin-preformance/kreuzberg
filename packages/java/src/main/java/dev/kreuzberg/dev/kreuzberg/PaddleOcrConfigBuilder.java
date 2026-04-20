@@ -3,6 +3,29 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Configuration for PaddleOCR backend.
+ *
+ * Configures PaddleOCR text detection and recognition with multi-language support.
+ * Uses a builder pattern for convenient configuration.
+ *
+ * # Examples
+ *
+ * {@code }{@code no_run}
+ * use kreuzberg::PaddleOcrConfig;
+ *
+ * // Create with default English configuration
+ * let config = PaddleOcrConfig::new("en");
+ *
+ * // Create with custom cache directory
+ * let config = PaddleOcrConfig::new("ch")
+ *     .with_cache_dir("/path/to/cache".into());
+ *
+ * // Enable table detection
+ * let config = PaddleOcrConfig::new("en")
+ *     .with_table_detection(true);
+ * {@code }{@code }
+ */
 public class PaddleOcrConfigBuilder {
 
     private String language = "";

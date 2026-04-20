@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Table-level properties from {@code <w:tblPr>}.
+ */
 public record TableProperties(
     @JsonProperty("style_id") Optional<String> styleId,
     Optional<String> width,

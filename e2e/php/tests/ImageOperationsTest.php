@@ -15,20 +15,20 @@ final class ImageOperationsTest extends TestCase
     public function test_optimal_dpi_large(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::calculate_optimal_dpi(0, 0, 0.0);
     }
 
     /** Calculate optimal DPI for small image (800x600 pixels, 1MB target) */
     public function test_optimal_dpi_small(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::calculate_optimal_dpi(0, 0, 0.0);
     }
 
     /** Calculate optimal DPI for tiny image (100x100 pixels, 0.1MB target) */
     public function test_optimal_dpi_tiny(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::calculate_optimal_dpi(0, 0, 0.0);
     }
 }

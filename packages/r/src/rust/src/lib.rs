@@ -1713,6 +1713,21 @@ impl ChunkingConfig {
         core_self.with_topic_threshold(threshold).into()
     }
 
+    pub fn resolve_preset(&self) -> ChunkingConfig {
+        let core_self = kreuzberg::ChunkingConfig {
+            max_characters: self.max_characters,
+            overlap: self.overlap,
+            trim: self.trim,
+            chunker_type: self.chunker_type.clone().into(),
+            embedding: self.embedding.clone().map(Into::into),
+            preset: self.preset.clone(),
+            sizing: self.sizing.clone().into(),
+            prepend_heading_context: self.prepend_heading_context,
+            topic_threshold: self.topic_threshold,
+        };
+        core_self.resolve_preset().into()
+    }
+
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> ChunkingConfig {
         kreuzberg::ChunkingConfig::default().into()
@@ -6906,9 +6921,29 @@ impl KeywordConfig {
         core_self.with_language(lang).into()
     }
 
+    pub fn with_yake_params(&self, params: YakeParams) -> KeywordConfig {
+        let params_core: kreuzberg::YakeParams = params.into();
+    let _ = params;
+        Default::default()
+    }
+
+    pub fn with_rake_params(&self, params: RakeParams) -> KeywordConfig {
+        let params_core: kreuzberg::RakeParams = params.into();
+    let _ = params;
+        Default::default()
+    }
+
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> KeywordConfig {
         kreuzberg::KeywordConfig::default().into()
+    }
+
+    pub fn yake() -> KeywordConfig {
+        kreuzberg::KeywordConfig::yake().into()
+    }
+
+    pub fn rake() -> KeywordConfig {
+        kreuzberg::KeywordConfig::rake().into()
     }
 }
 
@@ -7018,6 +7053,18 @@ impl TessdataManager {
         let core_self = kreuzberg::ocr::TessdataManager {
         };
         core_self.is_language_cached(&lang)
+    }
+
+    #[allow(clippy::missing_errors_doc)]
+    pub fn ensure_all_languages(&self) -> Result<f64> {
+        let core_self = kreuzberg::ocr::TessdataManager {
+        };
+        let result = core_self.ensure_all_languages().map_err(|e| e.to_string())?;
+        Ok(result)
+    }
+
+    pub fn manifest() -> Vec<String> {
+        Vec::new()
     }
 }
 
@@ -8404,6 +8451,54 @@ pub fn get_pool_sizing_hint(file_size: f64, mime_type: String) -> String {
         String::from("[unimplemented: get_pool_sizing_hint]")
 }
 
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn extract_file_sync(path: String, mime_type: Option<String>, config: Option<ExtractionConfig>) -> Result<ExtractionResult> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::extract_file_sync(path, mime_type.as_deref(), &config_core).map(|val| ExtractionResult::from(val)).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn extract_bytes_sync(content: Vec<u8>, mime_type: String, config: ExtractionConfig) -> Result<ExtractionResult> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::extract_bytes_sync(&content, &mime_type, &config_core).map(|val| ExtractionResult::from(val)).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn batch_extract_file_sync(items: Vec<String>, config: ExtractionConfig) -> Result<Vec<ExtractionResult>> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::batch_extract_file_sync(items, &config_core).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn batch_extract_bytes_sync(items: Vec<String>, config: ExtractionConfig) -> Result<Vec<ExtractionResult>> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::batch_extract_bytes_sync(items, &config_core).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn batch_extract_file(items: Vec<String>, config: ExtractionConfig) -> Result<Vec<ExtractionResult>> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    todo!("async not supported by backend")
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn batch_extract_bytes(items: Vec<String>, config: ExtractionConfig) -> Result<Vec<ExtractionResult>> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    todo!("async not supported by backend")
+}
+
 #[extendr]
 pub fn is_valid_format_field(field: String) -> bool {
     kreuzberg::is_valid_format_field(&field)
@@ -8414,6 +8509,13 @@ pub fn is_valid_format_field(field: String) -> bool {
 pub fn open_file_bytes(path: String) -> Result<String> {
     let _ = path;
         Err("Not implemented: open_file_bytes".to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn read_file_async(path: String) -> Result<Vec<u8>> {
+    let _ = path;
+        Err("Not implemented: read_file_async".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8489,6 +8591,14 @@ pub fn clear_processor_cache() -> Result<()> {
 pub fn apply_output_format(result: ExtractionResult, output_format: String) -> ExtractionResult {
     let _ = (result, output_format);
         Default::default()
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn run_pipeline_sync(doc: String, config: ExtractionConfig) -> Result<ExtractionResult> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::core::pipeline::run_pipeline_sync(doc, &config_core).map(|val| ExtractionResult::from(val)).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8579,9 +8689,26 @@ pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
+pub fn load_image_for_ocr(image_bytes: Vec<u8>) -> Result<String> {
+    let _ = image_bytes;
+        Err("Not implemented: load_image_for_ocr".to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
 pub fn extract_image_metadata(bytes: Vec<u8>) -> Result<String> {
     let _ = bytes;
         Err("Not implemented: extract_image_metadata".to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn extract_text_from_image_with_ocr(bytes: Vec<u8>, mime_type: String, ocr_result: String, page_config: Option<PageConfig>) -> Result<ImageOcrResult> {
+    let page_config_core: Option<kreuzberg::PageConfig> = page_config.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
+    kreuzberg::extraction::image::extract_text_from_image_with_ocr(&bytes, &mime_type, ocr_result, page_config_core).map(|val| ImageOcrResult::from(val)).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8729,6 +8856,13 @@ pub fn extract_email_content(data: Vec<u8>, mime_type: String, fallback_codepage
 pub fn build_email_text_output(result: EmailExtractionResult) -> String {
     let _ = result;
         String::from("[unimplemented: build_email_text_output]")
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn extract_pst_messages(pst_data: Vec<u8>) -> Result<String> {
+    let _ = pst_data;
+        Err("Not implemented: extract_pst_messages".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8888,6 +9022,14 @@ pub async fn extract_ooxml_embedded_objects(zip_bytes: Vec<u8>, embeddings_prefi
 pub fn detect_image_format(data: Vec<u8>) -> String {
     let _ = data;
         String::from("[unimplemented: detect_image_format]")
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn process_images_with_ocr(images: Vec<ExtractedImage>, config: ExtractionConfig) -> Result<Vec<ExtractedImage>> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    todo!("async not supported by backend")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9053,6 +9195,23 @@ pub fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
 #[extendr]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts).into_iter().map(Into::into).collect()
+}
+
+#[extendr]
+pub fn evaluate_native_text_for_ocr(native_text: String, page_count: Option<f64>, thresholds: Option<OcrQualityThresholds>) -> OcrFallbackDecision {
+    let _ = (native_text, page_count, thresholds);
+        Default::default()
+}
+
+#[extendr]
+pub fn evaluate_per_page_ocr(
+    native_text: String,
+    boundaries: Option<Vec<PageBoundary>>,
+    page_count: Option<f64>,
+    thresholds: Option<OcrQualityThresholds>
+) -> OcrFallbackDecision {
+    let _ = (native_text, boundaries, page_count, thresholds);
+        Default::default()
 }
 
 #[extendr]
@@ -9558,6 +9717,11 @@ pub fn load_server_config(config_path: Option<String>) -> Result<ServerConfig> {
 }
 
 #[extendr]
+pub fn openapi_json() -> String {
+    kreuzberg::api::openapi::openapi_json().into()
+}
+
+#[extendr]
 pub fn create_router(config: ExtractionConfig) -> String {
     let _ = config;
         String::from("[unimplemented: create_router]")
@@ -9620,6 +9784,21 @@ pub async fn start_mcp_server() -> Result<()> {
 #[extendr]
 pub async fn start_mcp_server_with_config(config: ExtractionConfig) -> Result<()> {
     let config_core: kreuzberg::ExtractionConfig = config.into();
+    todo!("async not supported by backend")
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn start_mcp_server_http(host: String, port: i32) -> Result<()> {
+    let _ = (host, port);
+        Err("Not implemented: start_mcp_server_http".to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub async fn start_mcp_server_http_with_config(host: String, port: i32, config: ExtractionConfig) -> Result<()> {
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
 }
 
@@ -9798,6 +9977,19 @@ pub fn extract_keywords(text: String, config: KeywordConfig) -> Result<Vec<Keywo
     kreuzberg::extract_keywords(&text, &config_core).map_err(|e| e.to_string())
 }
 
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn text_block_to_element(block: String, page_number: f64) -> Result<Option<OcrElement>> {
+    let _ = (block, page_number);
+        Err("Not implemented: text_block_to_element".to_string())
+}
+
+#[extendr]
+pub fn iterator_word_to_element(word: String, block_type: Option<String>, para_info: Option<String>, page_number: Option<f64>) -> OcrElement {
+    let _ = (word, block_type, para_info, page_number);
+        Default::default()
+}
+
 #[extendr]
 pub fn element_to_hocr_word(element: OcrElement) -> String {
     let _ = element;
@@ -9855,6 +10047,16 @@ pub fn validate_tesseract_version(version: i32) -> Result<()> {
 #[extendr]
 pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn apply_execution_providers(builder: String, accel: Option<AccelerationConfig>) -> Result<String> {
+    let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
+    kreuzberg::ort_discovery::apply_execution_providers(builder, accel_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -10061,6 +10263,13 @@ pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<PdfImage>> {
 #[extendr]
 pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<Vec<PdfImage>> {
     kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>) -> Result<i32> {
+    let images_core: Vec<_> = images.into_iter().map(Into::into).collect();
+    kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images_core).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10417,8 +10626,15 @@ extendr_module! {
     fn extract_bytes;
     fn extract_file;
     fn get_pool_sizing_hint;
+    fn extract_file_sync;
+    fn extract_bytes_sync;
+    fn batch_extract_file_sync;
+    fn batch_extract_bytes_sync;
+    fn batch_extract_file;
+    fn batch_extract_bytes;
     fn is_valid_format_field;
     fn open_file_bytes;
+    fn read_file_async;
     fn read_file_sync;
     fn file_exists;
     fn validate_file_exists;
@@ -10431,6 +10647,7 @@ extendr_module! {
     fn list_supported_formats;
     fn clear_processor_cache;
     fn apply_output_format;
+    fn run_pipeline_sync;
     fn is_page_text_blank;
     fn resolve_relationships;
     fn parse_json;
@@ -10445,7 +10662,9 @@ extendr_module! {
     fn parse_body_text;
     fn decompress_stream;
     fn extract_hwp_text;
+    fn load_image_for_ocr;
     fn extract_image_metadata;
+    fn extract_text_from_image_with_ocr;
     fn estimate_content_capacity;
     fn estimate_html_markdown_capacity;
     fn estimate_spreadsheet_capacity;
@@ -10469,6 +10688,7 @@ extendr_module! {
     fn parse_msg_content;
     fn extract_email_content;
     fn build_email_text_output;
+    fn extract_pst_messages;
     fn read_excel_file;
     fn read_excel_bytes;
     fn excel_to_text;
@@ -10494,6 +10714,7 @@ extendr_module! {
     fn detect_table_page_numbers;
     fn extract_ooxml_embedded_objects;
     fn detect_image_format;
+    fn process_images_with_ocr;
     fn extract_ppt_text;
     fn extract_ppt_text_with_options;
     fn extract_pptx_from_path;
@@ -10521,6 +10742,8 @@ extendr_module! {
     fn extract_text_from_iwa_files;
     fn extract_metadata_from_zip;
     fn dedup_text;
+    fn evaluate_native_text_for_ocr;
+    fn evaluate_per_page_ocr;
     fn hex_digit_to_u8;
     fn parse_hex_byte;
     fn parse_rtf_control_word;
@@ -10609,6 +10832,7 @@ extendr_module! {
     fn reconstruct_table;
     fn table_to_markdown;
     fn load_server_config;
+    fn openapi_json;
     fn create_router;
     fn create_router_with_limits;
     fn create_router_with_limits_and_server_config;
@@ -10619,6 +10843,8 @@ extendr_module! {
     fn map_kreuzberg_error_to_mcp;
     fn start_mcp_server;
     fn start_mcp_server_with_config;
+    fn start_mcp_server_http;
+    fn start_mcp_server_http_with_config;
     fn validate_page_boundaries;
     fn detect_plain_text_boundaries;
     fn classify_chunk;
@@ -10644,6 +10870,8 @@ extendr_module! {
     fn get_stopwords;
     fn get_stopwords_with_fallback;
     fn extract_keywords;
+    fn text_block_to_element;
+    fn iterator_word_to_element;
     fn element_to_hocr_word;
     fn elements_to_hocr_words;
     fn parse_hocr_to_internal_document;
@@ -10653,6 +10881,7 @@ extendr_module! {
     fn compute_hash;
     fn validate_tesseract_version;
     fn ensure_ort_available;
+    fn apply_execution_providers;
     fn is_language_supported;
     fn language_to_script_family;
     fn map_language_code;
@@ -10687,6 +10916,7 @@ extendr_module! {
     fn should_trigger_ocr;
     fn extract_images_from_pdf;
     fn extract_images_from_pdf_with_password;
+    fn reextract_raw_images_via_pdfium;
     fn detect_layout_for_document;
     fn detect_layout_for_images;
     fn extract_metadata;

@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * BibTeX bibliography metadata.
+ */
 public class BibtexMetadataBuilder {
 
     private long entryCount = 0;

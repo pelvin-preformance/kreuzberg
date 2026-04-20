@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Page Segmentation Mode for Tesseract OCR
+ */
 public enum PSMMode {
     OsdOnly("osdonly"),
     AutoOsd("autoosd"),

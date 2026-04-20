@@ -4,19 +4,39 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Semantic structural classification of a text chunk.
+ *
+ * Assigned by the heuristic classifier in {@code chunking::classifier}.
+ * Defaults to {@code Unknown} when no rule matches.
+ * Designed to be extended in future versions without breaking changes.
+ */
 public enum ChunkType {
+    /** Section heading or document title. */
     Heading("heading"),
+    /** Party list: names, addresses, and signatories. */
     PartyList("party_list"),
+    /** Definition clause ("X means…", "X shall mean…"). */
     Definitions("definitions"),
+    /** Operative clause containing legal/contractual action verbs. */
     OperativeClause("operative_clause"),
+    /** Signature block with signatures, names, and dates. */
     SignatureBlock("signature_block"),
+    /** Schedule, annex, appendix, or exhibit section. */
     Schedule("schedule"),
+    /** Table-like content with aligned columns or repeated patterns. */
     TableLike("table_like"),
+    /** Mathematical formula or equation. */
     Formula("formula"),
+    /** Code block or preformatted content. */
     CodeBlock("code_block"),
+    /** Embedded or referenced image content. */
     Image("image"),
+    /** Organizational chart or hierarchy diagram. */
     OrgChart("org_chart"),
+    /** Diagram, figure, or visual illustration. */
     Diagram("diagram"),
+    /** Unclassified or mixed content. */
     Unknown("unknown");
 
     private final String value;

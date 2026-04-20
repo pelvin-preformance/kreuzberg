@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Post-processor configuration.
+ */
 public class PostProcessorConfigBuilder {
 
     private boolean enabled = false;

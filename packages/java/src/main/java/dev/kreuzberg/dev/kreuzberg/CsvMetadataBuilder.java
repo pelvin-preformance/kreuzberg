@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * CSV/TSV file metadata.
+ */
 public class CsvMetadataBuilder {
 
     private long rowCount = 0;

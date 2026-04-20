@@ -8,8 +8,8 @@ fn test_text_clean_extracted() {
     // Extract and clean text content from document
     let path = r#"json/simple.json"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -22,8 +22,8 @@ fn test_text_normalize_whitespace() {
     // Extract text with whitespace normalization (no consecutive spaces)
     let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(
         !format!("{:?}", content).contains(r#"  "#),

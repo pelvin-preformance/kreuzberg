@@ -35,7 +35,7 @@ final class MimeUtilitiesTest extends TestCase
     /** Get file extensions for a MIME type */
     public function test_mime_get_extensions(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::get_extensions_for_mime("");
         $this->assertStringContainsString("pdf", $result->result);
     }
 
@@ -43,6 +43,6 @@ final class MimeUtilitiesTest extends TestCase
     public function test_mime_list_supported(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::list_supported_formats(null);
     }
 }

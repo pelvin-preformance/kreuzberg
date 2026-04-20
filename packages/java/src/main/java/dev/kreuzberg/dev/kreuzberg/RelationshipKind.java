@@ -4,13 +4,23 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Semantic kind of a relationship between document elements.
+ */
 public enum RelationshipKind {
+    /** Footnote marker -&gt; footnote definition. */
     FootnoteReference("footnote_reference"),
+    /** Citation marker -&gt; bibliography entry. */
     CitationReference("citation_reference"),
+    /** Internal anchor link ({@code #id}) -&gt; target heading/element. */
     InternalLink("internal_link"),
+    /** Caption paragraph -&gt; figure/table it describes. */
     Caption("caption"),
+    /** Label -&gt; labeled element (HTML {@code <label for>}, LaTeX {@code \label{}}). */
     Label("label"),
+    /** TOC entry -&gt; target section. */
     TocEntry("toc_entry"),
+    /** Cross-reference (LaTeX {@code \ref{}}, DOCX cross-reference field). */
     CrossReference("cross_reference");
 
     private final String value;

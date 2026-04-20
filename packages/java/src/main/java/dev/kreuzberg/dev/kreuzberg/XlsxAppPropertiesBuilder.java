@@ -4,6 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Application properties from docProps/app.xml for XLSX
+ *
+ * Contains Excel-specific document metadata.
+ */
 public class XlsxAppPropertiesBuilder {
 
     private Optional<String> application = Optional.empty();

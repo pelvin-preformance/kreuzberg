@@ -4,6 +4,18 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Top-level structured document representation.
+ *
+ * A flat array of nodes with index-based parent/child references forming a tree.
+ * Root-level nodes have {@code parent: None}. Use {@code body_roots()} and {@code furniture_roots()}
+ * to iterate over top-level content by layer.
+ *
+ * # Validation
+ *
+ * Call {@code validate()} after construction to verify all node indices are in bounds
+ * and parent-child relationships are bidirectionally consistent.
+ */
 public class DocumentStructureBuilder {
 
     private List<DocumentNode> nodes = List.of();

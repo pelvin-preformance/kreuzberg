@@ -4,6 +4,12 @@ package dev.kreuzberg;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * A unified OCR element representing detected text with full metadata.
+ *
+ * This is the primary type for structured OCR output, preserving all information
+ * from both Tesseract and PaddleOCR backends.
+ */
 public class OcrElementBuilder {
 
     private String text = "";

@@ -8,8 +8,8 @@ async fn test_mime_detect_bytes() {
     // Detect MIME type from file bytes
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"pdf"#),
         "expected to contain: {}",
@@ -22,8 +22,8 @@ async fn test_mime_detect_image() {
     // Detect MIME type from PNG image bytes
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"png"#),
         "expected to contain: {}",
@@ -36,8 +36,8 @@ async fn test_mime_detect_path() {
     // Detect MIME type from file path
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert!(
         format!("{:?}", result.result).contains(r#"text"#),
         "expected to contain: {}",

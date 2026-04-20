@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * Bounding box for an OCR-detected table in pixel coordinates.
+ */
 public record OcrTableBoundingBox(int left, int top, int right, int bottom) {
 }

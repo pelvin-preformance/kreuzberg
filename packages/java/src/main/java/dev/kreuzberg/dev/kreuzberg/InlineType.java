@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Types of inline elements in Djot.
+ */
 public enum InlineType {
     Text("text"),
     Strong("strong"),

@@ -4,6 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Email metadata extracted from .eml and .msg files.
+ *
+ * Includes sender/recipient information, message ID, and attachment list.
+ */
 public class EmailMetadataBuilder {
 
     private Optional<String> fromEmail = Optional.empty();

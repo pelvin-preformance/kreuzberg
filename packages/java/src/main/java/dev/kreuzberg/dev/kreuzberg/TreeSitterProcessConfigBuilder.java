@@ -3,6 +3,11 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Processing options for tree-sitter code analysis.
+ *
+ * Controls which analysis features are enabled when extracting code files.
+ */
 public class TreeSitterProcessConfigBuilder {
 
     private boolean structure = false;

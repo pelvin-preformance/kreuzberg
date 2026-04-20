@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * OCR configuration.
+ */
 public class OcrConfigBuilder {
 
     private boolean enabled = false;

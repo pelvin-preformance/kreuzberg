@@ -4,6 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * PowerPoint presentation metadata.
+ *
+ * Extracted from PPTX files containing slide counts and presentation details.
+ */
 public class PptxMetadataBuilder {
 
     private long slideCount = 0;

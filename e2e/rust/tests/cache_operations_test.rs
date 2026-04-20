@@ -8,7 +8,7 @@ fn test_cache_key_basic() {
     // Generate cache key from file path, MIME type, and version
     let parts_json = serde_json::json!("[\"file.pdf\",\"application/pdf\",\"v1\"]");
     let parts = serde_json::from_value(parts_json).unwrap();
-    let result = generate_cache_key(parts).expect("should succeed");
+    let result = generate_cache_key(&parts).expect("should succeed");
     assert!(
         result.result.len() >= 10,
         "expected length >= 10, got {}",
@@ -21,7 +21,7 @@ fn test_cache_key_single() {
     // Generate cache key from single part
     let parts_json = serde_json::json!("[\"test\"]");
     let parts = serde_json::from_value(parts_json).unwrap();
-    let _ = generate_cache_key(parts).expect("should succeed");
+    let _ = generate_cache_key(&parts).expect("should succeed");
 }
 
 #[test]

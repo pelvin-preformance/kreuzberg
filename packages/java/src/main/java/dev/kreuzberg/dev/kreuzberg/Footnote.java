@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * Footnote in Djot.
+ */
 public record Footnote(String label, List<FormattedBlock> content) {
 }

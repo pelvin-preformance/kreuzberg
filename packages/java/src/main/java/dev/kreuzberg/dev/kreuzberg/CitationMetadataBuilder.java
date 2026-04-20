@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Citation file metadata (RIS, PubMed, EndNote).
+ */
 public class CitationMetadataBuilder {
 
     private long citationCount = 0;

@@ -4,11 +4,22 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * ONNX Runtime execution provider type.
+ *
+ * Determines which hardware backend is used for model inference.
+ * {@code Auto} (default) selects the best available provider per platform.
+ */
 public enum ExecutionProviderType {
+    /** Auto-select: CoreML on macOS, CUDA on Linux, CPU elsewhere. */
     Auto("auto"),
+    /** CPU execution provider (always available). */
     Cpu("cpu"),
+    /** Apple CoreML (macOS/iOS Neural Engine + GPU). */
     CoreMl("coreml"),
+    /** NVIDIA CUDA GPU acceleration. */
     Cuda("cuda"),
+    /** NVIDIA TensorRT (optimized CUDA inference). */
     TensorRt("tensorrt");
 
     private final String value;

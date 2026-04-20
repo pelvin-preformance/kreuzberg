@@ -2,6 +2,9 @@
 package dev.kreuzberg;
 
 
+/**
+ * Fully resolved (flattened) style after walking the inheritance chain.
+ */
 public class ResolvedStyleBuilder {
 
     private String paragraphProperties = "";

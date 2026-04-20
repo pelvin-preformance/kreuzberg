@@ -8,8 +8,8 @@ fn test_parse_json() {
     // Parse JSON document format
     let path = r#"json/simple.json"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -22,8 +22,8 @@ fn test_parse_toml() {
     // Parse TOML document format
     let path = r#"data_formats/cargo.toml"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -36,8 +36,8 @@ fn test_parse_xml() {
     // Parse XML document format
     let path = r#"xml/simple_note.xml"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -50,8 +50,8 @@ fn test_parse_yaml() {
     // Parse YAML document format
     let path = r#"test_fixtures/config.yaml"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",

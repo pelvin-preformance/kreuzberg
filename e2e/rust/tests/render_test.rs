@@ -8,8 +8,8 @@ fn test_render_custom_dpi() {
     // Render PDF page with custom DPI
     let path = r#"pdf/tiny.pdf"#;
     let page = 0;
-    let config = None;
-    let result = render_page(&path, page, config).expect("should succeed");
+    let config = Default::default();
+    let result = render_page(&path, page, &config).expect("should succeed");
     assert!(result.is_png, "expected true");
     assert!(result.byte_length >= 50, "expected >= 50");
 }
@@ -21,7 +21,7 @@ fn test_render_high_dpi() {
     let page = 0;
     let config_json = serde_json::json!({"dpi": 300});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = render_page(&path, page, config).expect("should succeed");
+    let _ = render_page(&path, page, &config).expect("should succeed");
 }
 
 #[test]
@@ -29,8 +29,8 @@ fn test_render_iterator() {
     // Iterate all PDF pages as PNG images
     let path = r#"pdf/tiny.pdf"#;
     let page = 0;
-    let config = None;
-    let result = render_page(&path, page, config).expect("should succeed");
+    let config = Default::default();
+    let result = render_page(&path, page, &config).expect("should succeed");
     assert!(result.is_png, "expected true");
     assert!(result.page_count >= 1, "expected >= 1");
 }
@@ -40,8 +40,8 @@ fn test_render_multi_page() {
     // Render a page from a multi-page PDF document
     let path = r#"pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf"#;
     let page = 0;
-    let config = None;
-    let result = render_page(&path, page, config).expect("should succeed");
+    let config = Default::default();
+    let result = render_page(&path, page, &config).expect("should succeed");
     assert!(
         result.result.len() >= 1000,
         "expected length >= 1000, got {}",
@@ -56,7 +56,7 @@ fn test_render_output_djot() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "djot"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.output_format.trim(), r#"djot"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -72,7 +72,7 @@ fn test_render_output_html() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "html"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
     assert!(
@@ -88,7 +88,7 @@ fn test_render_output_markdown() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"markdown"#, "equals assertion failed");
     assert!(
@@ -104,7 +104,7 @@ fn test_render_output_plain() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "plain"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert_eq!(result.output_format.trim(), r#"plain"#, "equals assertion failed");
     assert!(
         result.content.len() >= 50,
@@ -118,8 +118,8 @@ fn test_render_single_page() {
     // Render a single PDF page to PNG
     let path = r#"pdf/tiny.pdf"#;
     let page = 0;
-    let config = None;
-    let result = render_page(&path, page, config).expect("should succeed");
+    let config = Default::default();
+    let result = render_page(&path, page, &config).expect("should succeed");
     assert!(result.is_png, "expected true");
     assert!(result.byte_length >= 100, "expected >= 100");
 }

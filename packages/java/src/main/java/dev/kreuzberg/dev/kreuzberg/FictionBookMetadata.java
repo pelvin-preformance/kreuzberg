@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * FictionBook (FB2) metadata.
+ */
 public record FictionBookMetadata(
     List<String> genres,
     List<String> sequences,

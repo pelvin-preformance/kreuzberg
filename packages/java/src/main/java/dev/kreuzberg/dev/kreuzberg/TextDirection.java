@@ -4,9 +4,15 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Text direction enumeration for HTML documents.
+ */
 public enum TextDirection {
+    /** Left-to-right text direction */
     LeftToRight("ltr"),
+    /** Right-to-left text direction */
     RightToLeft("rtl"),
+    /** Automatic text direction detection */
     Auto("auto");
 
     private final String value;

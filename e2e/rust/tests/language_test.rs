@@ -10,7 +10,7 @@ fn test_lang_detect_config() {
     let mime_type = None;
     let config_json = serde_json::json!({"language_detection": {"enabled": true, "languages": ["en", "de", "fr"]}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -20,5 +20,5 @@ fn test_lang_detect_english() {
     let mime_type = None;
     let config_json = serde_json::json!({"language_detection": {"enabled": true}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }

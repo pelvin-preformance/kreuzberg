@@ -8,8 +8,8 @@ fn test_error_empty_bytes() {
     // Graceful handling of empty bytes (should not error)
     let data = r#"text/empty.txt"#;
     let mime_type = r#"text/plain"#;
-    let config = None;
-    let _ = extract_bytes_sync(data.as_bytes(), &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let _ = extract_bytes_sync(data.as_bytes(), &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -17,8 +17,8 @@ fn test_error_empty_mime() {
     // Error when extracting with empty MIME type
     let data = r#"text/plain.txt"#;
     let mime_type = r#""#;
-    let config = None;
-    let result = extract_bytes_sync(data.as_bytes(), &mime_type, config);
+    let config = Default::default();
+    let result = extract_bytes_sync(data.as_bytes(), &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -27,8 +27,8 @@ fn test_error_file_not_found() {
     // Error when file does not exist (sync)
     let path = r#"nonexistent/file.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config);
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -37,8 +37,8 @@ async fn test_error_file_not_found_async() {
     // Error when file does not exist (async)
     let path = r#"nonexistent/file.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await;
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await;
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -49,7 +49,7 @@ fn test_error_invalid_chunk_overlap() {
     let mime_type = None;
     let config_json = serde_json::json!({"chunking": {"max_characters": 10, "overlap_characters": 100}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -60,7 +60,7 @@ fn test_error_invalid_confidence() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"confidence_threshold": 2.0}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -71,7 +71,7 @@ fn test_error_invalid_dpi() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"dpi": -1}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -80,8 +80,8 @@ fn test_error_invalid_mime_format() {
     // Error when extracting with invalid MIME type format
     let data = r#"text/plain.txt"#;
     let mime_type = r#"not-a-mime"#;
-    let config = None;
-    let result = extract_bytes_sync(data.as_bytes(), &mime_type, config);
+    let config = Default::default();
+    let result = extract_bytes_sync(data.as_bytes(), &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -92,7 +92,7 @@ fn test_error_invalid_ocr_language() {
     let mime_type = None;
     let config_json = serde_json::json!({"ocr": {"force_ocr": true, "language": "zzz_nonexistent"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -101,8 +101,8 @@ fn test_error_pdf_corrupt() {
     // Error when PDF is truncated/corrupt
     let path = r#"pdf/corrupt_truncated.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config);
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -111,8 +111,8 @@ fn test_error_pdf_needs_password() {
     // Error when password-protected PDF is accessed without password
     let path = r#"pdf/password_protected.pdf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config);
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -123,7 +123,7 @@ fn test_error_pdf_page_out_of_range() {
     let mime_type = None;
     let config_json = serde_json::json!({"pages": "999-1000"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let _ = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let _ = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -133,7 +133,7 @@ fn test_error_pdf_wrong_password() {
     let mime_type = None;
     let config_json = serde_json::json!({"pdf": {"password": "wrongpassword"}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -142,8 +142,8 @@ fn test_error_render_corrupt_pdf() {
     // Error when rendering page from corrupt PDF
     let path = r#"pdf/corrupt_truncated.pdf"#;
     let page = 0;
-    let config = None;
-    let result = render_page(&path, page, config);
+    let config = Default::default();
+    let result = render_page(&path, page, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -152,8 +152,8 @@ fn test_error_render_invalid_page() {
     // Error when rendering page number exceeds document page count
     let path = r#"pdf/fake_memo.pdf"#;
     let page = 999;
-    let config = None;
-    let result = render_page(&path, page, config);
+    let config = Default::default();
+    let result = render_page(&path, page, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -164,7 +164,7 @@ fn test_error_security_archive_files() {
     let mime_type = None;
     let config_json = serde_json::json!({"security_limits": {"max_files_in_archive": 0}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -175,7 +175,7 @@ fn test_error_security_archive_size() {
     let mime_type = None;
     let config_json = serde_json::json!({"security_limits": {"max_archive_size": 1}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -186,7 +186,7 @@ fn test_error_security_content_too_large() {
     let mime_type = None;
     let config_json = serde_json::json!({"security_limits": {"max_content_size": 10}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -197,7 +197,7 @@ fn test_error_security_nesting_depth() {
     let mime_type = None;
     let config_json = serde_json::json!({"security_limits": {"max_nesting_depth": 1}});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -208,7 +208,7 @@ fn test_error_timeout_extraction() {
     let mime_type = None;
     let config_json = serde_json::json!({"extraction_timeout_secs": 1});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config);
+    let result = extract_file_sync(&path, &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }
 
@@ -217,7 +217,7 @@ fn test_error_unsupported_mime() {
     // Error when extracting with unsupported MIME type
     let data = r#"text/plain.txt"#;
     let mime_type = r#"application/x-nonexistent"#;
-    let config = None;
-    let result = extract_bytes_sync(data.as_bytes(), &mime_type, config);
+    let config = Default::default();
+    let result = extract_bytes_sync(data.as_bytes(), &mime_type, &config);
     assert!(result.is_err(), "expected call to fail");
 }

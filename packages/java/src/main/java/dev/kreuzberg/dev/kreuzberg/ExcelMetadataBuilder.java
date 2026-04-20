@@ -3,6 +3,12 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * Excel/spreadsheet metadata.
+ *
+ * Contains information about sheets in Excel, OpenDocument Calc, and other
+ * spreadsheet formats (.xlsx, .xls, .ods, etc.).
+ */
 public class ExcelMetadataBuilder {
 
     private long sheetCount = 0;

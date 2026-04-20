@@ -4,9 +4,17 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Type of paginated unit in a document.
+ *
+ * Distinguishes between different types of "pages" (PDF pages, presentation slides, spreadsheet sheets).
+ */
 public enum PageUnitType {
+    /** Standard document pages (PDF, DOCX, images) */
     Page("page"),
+    /** Presentation slides (PPTX, ODP) */
     Slide("slide"),
+    /** Spreadsheet sheets (XLSX, ODS) */
     Sheet("sheet");
 
     private final String value;

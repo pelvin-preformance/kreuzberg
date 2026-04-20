@@ -4,5 +4,10 @@ package dev.kreuzberg;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Result of a text chunking operation.
+ *
+ * Contains the generated chunks and metadata about the chunking.
+ */
 public record ChunkingResult(List<Chunk> chunks, @JsonProperty("chunk_count") long chunkCount) {
 }

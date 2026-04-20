@@ -2,6 +2,11 @@
 package dev.kreuzberg;
 
 
+/**
+ * Configuration for OCR element extraction.
+ *
+ * Controls how OCR elements are extracted and filtered.
+ */
 public class OcrElementConfigBuilder {
 
     private boolean includeElements = false;

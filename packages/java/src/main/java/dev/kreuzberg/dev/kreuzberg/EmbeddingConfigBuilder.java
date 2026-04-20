@@ -3,6 +3,12 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Embedding configuration for text chunks.
+ *
+ * Configures embedding generation using ONNX models via the vendored embedding engine.
+ * Requires the {@code embeddings} feature to be enabled.
+ */
 public class EmbeddingConfigBuilder {
 
     private EmbeddingModelType model = null;

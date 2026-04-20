@@ -2,6 +2,27 @@
 package dev.kreuzberg;
 
 
+/**
+ * Hardware acceleration configuration for ONNX Runtime models.
+ *
+ * Controls which execution provider (CPU, CoreML, CUDA, TensorRT) is used
+ * for inference in layout detection and embedding generation.
+ *
+ * # Example
+ *
+ * {@code }{@code rust}
+ * use kreuzberg::AccelerationConfig;
+ *
+ * // Auto-select: CoreML on macOS, CUDA on Linux, CPU elsewhere
+ * let config = AccelerationConfig::default();
+ *
+ * // Force CPU only
+ * let config = AccelerationConfig {
+ *     provider: kreuzberg::ExecutionProviderType::Cpu,
+ *     ..Default::default()
+ * };
+ * {@code }{@code }
+ */
 public class AccelerationConfigBuilder {
 
     private ExecutionProviderType provider = null;

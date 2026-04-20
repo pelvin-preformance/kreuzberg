@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Health check response.
+ */
 public record HealthResponse(String status, String version, Optional<String> plugins) {
 }

@@ -857,6 +857,269 @@ public final class Kreuzberg {
     }
 
     /**
+     * Synchronous wrapper for `extract_file`.
+     *
+     * This is a convenience function that blocks the current thread until extraction completes.
+     * For async code, use `extract_file` directly.
+     *
+     * Uses the global Tokio runtime for 100x+ performance improvement over creating
+     * a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+     *
+     * This function is only available with the `tokio-runtime` feature. For WASM targets,
+     * use a truly synchronous extraction approach instead.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::extract_file_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let result = extract_file_sync("document.pdf", None, &config)?;
+     * println!("Content: {}", result.content);
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     */
+    public static ExtractionResult extractFileSync(String path, String mimeType, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(path, "path must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.extractFileSync(path, mimeType, config);
+    }
+
+    public static ExtractionResult extractFileSync(String path, ExtractionConfig config) throws KreuzbergRsException {
+        return extractFileSync(path, null, config);
+    }
+
+    /**
+     * Synchronous wrapper for `extract_bytes`.
+     *
+     * Uses the global Tokio runtime for 100x+ performance improvement over creating
+     * a new runtime per call.
+     *
+     * With the `tokio-runtime` feature, this blocks the current thread using the global
+     * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::extract_bytes_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let bytes = b"Hello, world!";
+     * let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+     * println!("Content: {}", result.content);
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     */
+    public static ExtractionResult extractBytesSync(byte[] content, String mimeType, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(content, "content must not be null");
+        java.util.Objects.requireNonNull(mimeType, "mimeType must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.extractBytesSync(content, mimeType, config);
+    }
+
+    /**
+     * Synchronous wrapper for `batch_extract_file`.
+     *
+     * Uses the global Tokio runtime for optimal performance.
+     * Only available with `tokio-runtime` (WASM has no filesystem).
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+     *     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     *     ("doc2.pdf".into(), None),
+     * ];
+     * let results = batch_extract_file_sync(items, &config)?;
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     */
+    public static List<ExtractionResult> batchExtractFileSync(List<String> items, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(items, "items must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.batchExtractFileSync(items, config);
+    }
+
+    /**
+     * Synchronous wrapper for `batch_extract_bytes`.
+     *
+     * Uses the global Tokio runtime for optimal performance.
+     * With the `tokio-runtime` feature, this blocks the current thread using the global
+     * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+     * that iterates through items and calls `extract_bytes_sync()`.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content".to_vec(), "text/plain".to_string(), None),
+     *     (b"other".to_vec(), "text/plain".to_string(),
+     *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     * ];
+     * let results = batch_extract_bytes_sync(items, &config)?;
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     */
+    public static List<ExtractionResult> batchExtractBytesSync(List<String> items, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(items, "items must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.batchExtractBytesSync(items, config);
+    }
+
+    /**
+     * Extract content from multiple files concurrently.
+     *
+     * This function processes multiple files in parallel, automatically managing
+     * concurrency to prevent resource exhaustion. The concurrency limit can be
+     * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+     * to `(num_cpus * 1.5).ceil()`.
+     *
+     * Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+     * fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+     * Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+     * taken from the batch-level `config`.
+     *
+     * # Arguments
+     *
+     * * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+     *   config to use the batch-level defaults for that file.
+     * * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+     *
+     * # Returns
+     *
+     * A vector of `ExtractionResult` in the same order as the input items.
+     *
+     * # Errors
+     *
+     * Individual file errors are captured in the result metadata. System errors
+     * (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+     *
+     * # Examples
+     *
+     * Simple usage with no per-file overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+     *     ("doc1.pdf".into(), None),
+     *     ("doc2.pdf".into(), None),
+     * ];
+     * let results = batch_extract_file(items, &config).await?;
+     * println!("Processed {} files", results.len());
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * Per-file configuration overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+     *     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     *     ("notes.txt".into(), None),
+     * ];
+     * let results = batch_extract_file(items, &config).await?;
+     * # Ok(())
+     * # }
+     * ```
+     */
+    public static List<ExtractionResult> batchExtractFile(List<String> items, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(items, "items must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.batchExtractFile(items, config);
+    }
+
+    /**
+     * Extract content from multiple byte arrays concurrently.
+     *
+     * This function processes multiple byte arrays in parallel, automatically managing
+     * concurrency to prevent resource exhaustion. The concurrency limit can be
+     * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+     * to `(num_cpus * 1.5).ceil()`.
+     *
+     * Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+     * fields from the batch-level `config`. Pass `None` as the config to use
+     * the batch-level defaults for that item.
+     *
+     * # Arguments
+     *
+     * * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+     * * `config` - Batch-level extraction configuration
+     *
+     * # Returns
+     *
+     * A vector of `ExtractionResult` in the same order as the input items.
+     *
+     * # Examples
+     *
+     * Simple usage with no per-item overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content 1".to_vec(), "text/plain".to_string(), None),
+     *     (b"content 2".to_vec(), "text/plain".to_string(), None),
+     * ];
+     * let results = batch_extract_bytes(items, &config).await?;
+     * println!("Processed {} items", results.len());
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * Per-item configuration overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content".to_vec(), "text/plain".to_string(), None),
+     *     (b"<html>test</html>".to_vec(), "text/html".to_string(),
+     *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     * ];
+     * let results = batch_extract_bytes(items, &config).await?;
+     * # Ok(())
+     * # }
+     * ```
+     */
+    public static List<ExtractionResult> batchExtractBytes(List<String> items, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(items, "items must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.batchExtractBytes(items, config);
+    }
+
+    /**
      * Validates whether a field name is in the known formats registry.
      *
      * This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -902,6 +1165,26 @@ public final class Kreuzberg {
     public static String openFileBytes(java.nio.file.Path path) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(path, "path must not be null");
         return KreuzbergRs.openFileBytes(path);
+    }
+
+    /**
+     * Read a file asynchronously.
+     *
+     * # Arguments
+     *
+     * * `path` - Path to the file to read
+     *
+     * # Returns
+     *
+     * The file contents as bytes.
+     *
+     * # Errors
+     *
+     * Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+     */
+    public static byte[] readFileAsync(String path) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(path, "path must not be null");
+        return KreuzbergRs.readFileAsync(path);
     }
 
     /**
@@ -1154,6 +1437,40 @@ public final class Kreuzberg {
     }
 
     /**
+     * Run the post-processing pipeline synchronously (WASM-compatible version).
+     *
+     * This is a synchronous implementation for WASM and non-async contexts.
+     * It performs a subset of the full async pipeline, excluding async post-processors
+     * and validators.
+     *
+     * # Arguments
+     *
+     * * `doc` - The internal document produced by the extractor
+     * * `config` - Extraction configuration
+     *
+     * # Returns
+     *
+     * The processed extraction result.
+     *
+     * # Notes
+     *
+     * This function is only available when the `tokio-runtime` feature is disabled.
+     * It handles:
+     * - Quality processing (if enabled)
+     * - Chunking (if enabled)
+     * - Language detection (if enabled)
+     *
+     * It does NOT handle:
+     * - Async post-processors
+     * - Async validators
+     */
+    public static ExtractionResult runPipelineSync(String doc, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(doc, "doc must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.runPipelineSync(doc, config);
+    }
+
+    /**
      * Determine if a page's text content indicates a blank page.
      *
      * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -1379,6 +1696,19 @@ public final class Kreuzberg {
     }
 
     /**
+     * Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+     *
+     * The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+     * This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+     * / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+     * for all other formats.
+     */
+    public static String loadImageForOcr(byte[] imageBytes) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(imageBytes, "imageBytes must not be null");
+        return KreuzbergRs.loadImageForOcr(imageBytes);
+    }
+
+    /**
      * Extract metadata from image bytes.
      *
      * Extracts dimensions, format, and EXIF data from the image.
@@ -1388,6 +1718,35 @@ public final class Kreuzberg {
     public static String extractImageMetadata(byte[] bytes) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         return KreuzbergRs.extractImageMetadata(bytes);
+    }
+
+    /**
+     * Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+     *
+     * This function:
+     * - Detects if the image is a multi-frame TIFF
+     * - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+     * - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+     * - Returns (content, boundaries, page_contents) tuple
+     *
+     * # Arguments
+     * * `bytes` - Image file bytes
+     * * `mime_type` - MIME type (e.g., "image/tiff")
+     * * `ocr_result` - OCR backend result containing the text
+     * * `page_config` - Optional page configuration for boundary tracking
+     *
+     * # Returns
+     * ImageOcrResult with content and optional boundaries for pagination
+     */
+    public static ImageOcrResult extractTextFromImageWithOcr(byte[] bytes, String mimeType, String ocrResult, PageConfig pageConfig) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(bytes, "bytes must not be null");
+        java.util.Objects.requireNonNull(mimeType, "mimeType must not be null");
+        java.util.Objects.requireNonNull(ocrResult, "ocrResult must not be null");
+        return KreuzbergRs.extractTextFromImageWithOcr(bytes, mimeType, ocrResult, pageConfig);
+    }
+
+    public static ImageOcrResult extractTextFromImageWithOcr(byte[] bytes, String mimeType, String ocrResult) throws KreuzbergRsException {
+        return extractTextFromImageWithOcr(bytes, mimeType, ocrResult, null);
     }
 
     /**
@@ -1845,6 +2204,30 @@ public final class Kreuzberg {
         return KreuzbergRs.buildEmailTextOutput(result);
     }
 
+    /**
+     * Extract all email messages from a PST file.
+     *
+     * Opens the PST file and traverses the full folder hierarchy, extracting
+     * every message including subject, sender, recipients, and body text.
+     *
+     * # Arguments
+     *
+     * * `pst_data` - Raw bytes of the PST file
+     *
+     * # Returns
+     *
+     * A vector of `EmailExtractionResult`, one per message found.
+     *
+     * # Errors
+     *
+     * Returns an error if the PST data cannot be written to a temporary file,
+     * or if the PST format is invalid.
+     */
+    public static String extractPstMessages(byte[] pstData) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(pstData, "pstData must not be null");
+        return KreuzbergRs.extractPstMessages(pstData);
+    }
+
     public static ExcelWorkbook readExcelFile(String filePath) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(filePath, "filePath must not be null");
         return KreuzbergRs.readExcelFile(filePath);
@@ -2195,6 +2578,33 @@ public final class Kreuzberg {
     public static String detectImageFormat(byte[] data) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(data, "data must not be null");
         return KreuzbergRs.detectImageFormat(data);
+    }
+
+    /**
+     * Process extracted images with OCR if configured.
+     *
+     * For each image, spawns a blocking OCR task and stores the result
+     * in `image.ocr_result`. If OCR is not configured or fails for an
+     * individual image, that image's `ocr_result` remains `None`.
+     *
+     * This function is the single shared implementation used by all
+     * document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+     *
+     * # Recursion Safety
+     *
+     * The produced `ExtractionResult` for each image explicitly sets
+     * `images: None`, preventing further image extraction cycles when
+     * OCR results are consumed by archive or recursive extraction paths.
+     *
+     * # Concurrency
+     *
+     * Concurrency is bounded by the configured thread budget
+     * using a semaphore to prevent resource exhaustion.
+     */
+    public static List<ExtractedImage> processImagesWithOcr(List<ExtractedImage> images, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(images, "images must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        return KreuzbergRs.processImagesWithOcr(images, config);
     }
 
     /**
@@ -2638,6 +3048,31 @@ public final class Kreuzberg {
     public static List<String> dedupText(List<String> texts) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(texts, "texts must not be null");
         return KreuzbergRs.dedupText(texts);
+    }
+
+    /**
+     * Evaluates native PDF text quality to determine if OCR fallback is needed.
+     *
+     * Uses the provided quality thresholds (or defaults) to make the decision.
+     */
+    public static OcrFallbackDecision evaluateNativeTextForOcr(String nativeText, long pageCount, OcrQualityThresholds thresholds) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(nativeText, "nativeText must not be null");
+        java.util.Objects.requireNonNull(thresholds, "thresholds must not be null");
+        return KreuzbergRs.evaluateNativeTextForOcr(nativeText, pageCount, thresholds);
+    }
+
+    public static OcrFallbackDecision evaluateNativeTextForOcr(String nativeText, OcrQualityThresholds thresholds) throws KreuzbergRsException {
+        return evaluateNativeTextForOcr(nativeText, null, thresholds);
+    }
+
+    public static OcrFallbackDecision evaluatePerPageOcr(String nativeText, List<PageBoundary> boundaries, long pageCount, OcrQualityThresholds thresholds) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(nativeText, "nativeText must not be null");
+        java.util.Objects.requireNonNull(thresholds, "thresholds must not be null");
+        return KreuzbergRs.evaluatePerPageOcr(nativeText, boundaries, pageCount, thresholds);
+    }
+
+    public static OcrFallbackDecision evaluatePerPageOcr(String nativeText, OcrQualityThresholds thresholds) throws KreuzbergRsException {
+        return evaluatePerPageOcr(nativeText, null, null, thresholds);
     }
 
     /**
@@ -4167,6 +4602,24 @@ public final class Kreuzberg {
     }
 
     /**
+     * Generate OpenAPI JSON schema.
+     *
+     * Returns the complete OpenAPI 3.1 specification as a JSON string.
+     *
+     * # Examples
+     *
+     * ```no_run
+     * use kreuzberg::api::openapi::openapi_json;
+     *
+     * let schema = openapi_json();
+     * println!("{}", schema);
+     * ```
+     */
+    public static String openapiJson() throws KreuzbergRsException {
+        return KreuzbergRs.openapiJson();
+    }
+
+    /**
      * Create the API router with all routes configured.
      *
      * This is public to allow users to embed the router in their own applications.
@@ -4467,6 +4920,67 @@ public final class Kreuzberg {
     public static void startMcpServerWithConfig(ExtractionConfig config) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(config, "config must not be null");
         KreuzbergRs.startMcpServerWithConfig(config);
+    }
+
+    /**
+     * Start MCP server with HTTP Stream transport.
+     *
+     * Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+     *
+     * # Arguments
+     *
+     * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+     * * `port` - Port number (e.g., 8001)
+     *
+     * # Example
+     *
+     * ```no_run
+     * use kreuzberg::mcp::start_mcp_server_http;
+     *
+     * #[tokio::main]
+     * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+     *     start_mcp_server_http("127.0.0.1", 8001).await?;
+     *     Ok(())
+     * }
+     * ```
+     */
+    public static void startMcpServerHttp(String host, short port) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(host, "host must not be null");
+        java.util.Objects.requireNonNull(port, "port must not be null");
+        KreuzbergRs.startMcpServerHttp(host, port);
+    }
+
+    /**
+     * Start MCP HTTP server with custom extraction config.
+     *
+     * This variant allows specifying a custom extraction configuration
+     * while using HTTP Stream transport.
+     *
+     * # Arguments
+     *
+     * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+     * * `port` - Port number (e.g., 8001)
+     * * `config` - Custom extraction configuration
+     *
+     * # Example
+     *
+     * ```no_run
+     * use kreuzberg::mcp::start_mcp_server_http_with_config;
+     * use kreuzberg::ExtractionConfig;
+     *
+     * #[tokio::main]
+     * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+     *     let config = ExtractionConfig::default();
+     *     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+     *     Ok(())
+     * }
+     * ```
+     */
+    public static void startMcpServerHttpWithConfig(String host, short port, ExtractionConfig config) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(host, "host must not be null");
+        java.util.Objects.requireNonNull(port, "port must not be null");
+        java.util.Objects.requireNonNull(config, "config must not be null");
+        KreuzbergRs.startMcpServerHttpWithConfig(host, port, config);
     }
 
     /**
@@ -5146,6 +5660,65 @@ public final class Kreuzberg {
     }
 
     /**
+     * Convert a PaddleOCR TextBlock to a unified OcrElement.
+     *
+     * Preserves all spatial information including:
+     * - 4-point quadrilateral bounding box
+     * - Detection and recognition confidence scores
+     * - Rotation angle and confidence
+     *
+     * # Arguments
+     *
+     * * `block` - PaddleOCR TextBlock containing OCR results
+     * * `page_number` - 1-indexed page number
+     *
+     * # Returns
+     *
+     * A fully populated `OcrElement` with all available metadata.
+     *
+     * # Errors
+     *
+     * Returns an error if:
+     * - `box_points` has fewer than 4 points (malformed detection)
+     * - `angle_index` is outside the valid range (0-3)
+     *
+     * Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+     */
+    public static OcrElement textBlockToElement(String block, long pageNumber) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(block, "block must not be null");
+        java.util.Objects.requireNonNull(pageNumber, "pageNumber must not be null");
+        return KreuzbergRs.textBlockToElement(block, pageNumber);
+    }
+
+    /**
+     * Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+     *
+     * Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+     * this populates font attributes (bold, italic, monospace, pointsize) and
+     * block/paragraph context from the Tesseract layout analysis.
+     *
+     * # Arguments
+     *
+     * * `word` - WordData from the Tesseract result iterator
+     * * `block_type` - Optional block type from Tesseract layout analysis
+     * * `para_info` - Optional paragraph metadata (justification, list item flag)
+     * * `page_number` - 1-indexed page number
+     *
+     * # Returns
+     *
+     * An `OcrElement` at `Word` level with all available font and layout metadata.
+     */
+    public static OcrElement iteratorWordToElement(String word, String blockType, String paraInfo, long pageNumber) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(word, "word must not be null");
+        java.util.Objects.requireNonNull(pageNumber, "pageNumber must not be null");
+        return KreuzbergRs.iteratorWordToElement(word, blockType, paraInfo, pageNumber);
+    }
+
+    public static OcrElement iteratorWordToElement(String word, long pageNumber) throws KreuzbergRsException {
+        return iteratorWordToElement(word, null, null, pageNumber);
+    }
+
+    /**
      * Convert an OcrElement to an HocrWord for table reconstruction.
      *
      * This enables reuse of the existing table detection algorithms from
@@ -5283,6 +5856,23 @@ public final class Kreuzberg {
      */
     public static void ensureOrtAvailable() throws KreuzbergRsException {
         KreuzbergRs.ensureOrtAvailable();
+    }
+
+    /**
+     * Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+     *
+     * Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+     * ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+     *
+     * [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+     */
+    public static String applyExecutionProviders(String builder, AccelerationConfig accel) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(builder, "builder must not be null");
+        return KreuzbergRs.applyExecutionProviders(builder, accel);
+    }
+
+    public static String applyExecutionProviders(String builder) throws KreuzbergRsException {
+        return applyExecutionProviders(builder, null);
     }
 
     /**
@@ -5896,6 +6486,19 @@ public final class Kreuzberg {
         java.util.Objects.requireNonNull(pdfBytes, "pdfBytes must not be null");
         java.util.Objects.requireNonNull(password, "password must not be null");
         return KreuzbergRs.extractImagesFromPdfWithPassword(pdfBytes, password);
+    }
+
+    /**
+     * Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+     * rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+     * chains internally.
+     *
+     * Returns the number of images successfully re-extracted.
+     */
+    public static int reextractRawImagesViaPdfium(byte[] pdfBytes, List<PdfImage> images) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(pdfBytes, "pdfBytes must not be null");
+        java.util.Objects.requireNonNull(images, "images must not be null");
+        return KreuzbergRs.reextractRawImagesViaPdfium(pdfBytes, images);
     }
 
     /**

@@ -8,8 +8,8 @@ async fn test_post_processors_clear() {
     // Clear all post-processors and verify list is empty
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let _ = extract_file(&path, &mime_type, &config).await.expect("should succeed");
 }
 
 #[tokio::test]
@@ -17,6 +17,6 @@ async fn test_post_processors_list() {
     // List all registered post-processors
     let path = String::new();
     let mime_type = None;
-    let config = None;
-    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let _ = extract_file(&path, &mime_type, &config).await.expect("should succeed");
 }

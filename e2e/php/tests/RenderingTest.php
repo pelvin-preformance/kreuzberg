@@ -14,56 +14,56 @@ final class RenderingTest extends TestCase
     /** Convert basic HTML to Markdown format */
     public function test_convert_html_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::convert_html_to_markdown("<h1>Title</h1><p>Paragraph text.</p><ul><li>Item 1</li><li>Item 2</li></ul>");
         $this->assertStringContainsString("Title", $result->content);
     }
 
     /** Convert HTML table to Markdown table format */
     public function test_convert_html_table(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::convert_html_to_markdown("<table><tr><th>Column A</th><th>Column B</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>");
         $this->assertStringContainsString("|", $result->content);
     }
 
     /** Convert Djot format to HTML */
     public function test_djot_to_html_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::djot_to_html("# Title\n\nParagraph text with **bold** and *italic*.\n\n- Item 1\n- Item 2");
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
     /** Render HTML document to Djot format */
     public function test_render_djot_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::render_djot("<h1>Test Title</h1><p>This is a test document in Djot format.</p><ul><li>Item 1</li><li>Item 2</li></ul>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Render a simple HTML document to formatted output */
     public function test_render_html_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::render_html("<h1>Test Document</h1><p>This is a paragraph with some test content.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Render HTML document to JSON format */
     public function test_render_json_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::render_json("<h1>Structured Data</h1><p>Content for JSON rendering.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Render HTML document to Markdown format */
     public function test_render_markdown_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::render_markdown("<h1>Heading</h1><p>Paragraph text with <strong>bold</strong> and <em>italic</em>.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Render HTML document to plain text format */
     public function test_render_plain_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::render_plain("<h1>Title</h1><p>Plain text rendering removes HTML tags.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 }

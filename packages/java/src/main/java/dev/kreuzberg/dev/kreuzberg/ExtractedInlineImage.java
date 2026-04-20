@@ -4,7 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Extracted inline image with metadata.
+ */
 public record ExtractedInlineImage(
+    /** Uses {@code bytes::Bytes} for cheap cloning of large buffers. */
     byte[] data,
     String format,
     Optional<String> filename,

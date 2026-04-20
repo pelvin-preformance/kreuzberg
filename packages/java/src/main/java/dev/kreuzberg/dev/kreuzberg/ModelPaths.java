@@ -3,10 +3,17 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Combined paths to all models needed for OCR (backward compatibility).
+ */
 public record ModelPaths(
+    /** Path to the detection model directory. */
     @JsonProperty("det_model") java.nio.file.Path detModel,
+    /** Path to the classification model directory. */
     @JsonProperty("cls_model") java.nio.file.Path clsModel,
+    /** Path to the recognition model directory. */
     @JsonProperty("rec_model") java.nio.file.Path recModel,
+    /** Path to the character dictionary file. */
     @JsonProperty("dict_file") java.nio.file.Path dictFile
 ) {
 }

@@ -14,14 +14,14 @@ final class TableTest extends TestCase
     /** CSV file extraction produces content */
     public function test_table_csv_extraction(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("csv/stanley_cups.csv");
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("csv/stanley_cups.csv");
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
     /** HTML table extraction produces markdown format */
     public function test_table_html_extraction(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("html/simple_table.html", ["output_format" => "markdown"]);
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("html/simple_table.html", ["output_format" => "markdown"]);
         $found = false;
         if (str_contains($result->content, "|")) { $found = true; }
         $this->assertTrue($found, 'expected to contain at least one of the specified values');
@@ -30,7 +30,7 @@ final class TableTest extends TestCase
     /** XLSX extraction produces markdown table format */
     public function test_table_xlsx_markdown(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("xlsx/stanley_cups.xlsx", ["output_format" => "markdown"]);
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("xlsx/stanley_cups.xlsx", ["output_format" => "markdown"]);
         $found = false;
         if (str_contains($result->content, "|")) { $found = true; }
         if (str_contains($result->content, "---")) { $found = true; }

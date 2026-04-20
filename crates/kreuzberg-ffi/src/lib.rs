@@ -4282,6 +4282,35 @@ pub unsafe extern "C" fn kreuzberg_chunking_config_with_topic_threshold(
     Box::into_raw(Box::new(result))
 }
 
+/// Resolve a preset name into concrete chunking and embedding configuration.
+///
+/// When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+/// `overlap` from the preset definition, and configures the embedding model if
+/// no embedding config was explicitly provided.
+///
+/// If the preset name is not recognized, a warning is logged and the config
+/// is returned unchanged.
+///
+/// Requires the `embeddings` feature. Without it, this is a no-op that returns
+/// the config unchanged.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_chunking_config_resolve_preset(
+    this: *const kreuzberg::ChunkingConfig,
+) -> *mut kreuzberg::ChunkingConfig {
+    clear_last_error();
+    if this.is_null() {
+        set_last_error(1, "Null pointer passed for self");
+        return std::ptr::null_mut();
+    }
+    // SAFETY: null check above guarantees this is a valid pointer.
+    let obj = unsafe { &*this };
+    let result = obj.resolve_preset();
+    Box::into_raw(Box::new(result))
+}
+
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
 /// Returned pointers must be freed with the appropriate free function.
@@ -23498,6 +23527,28 @@ pub unsafe extern "C" fn kreuzberg_keyword_config_default() -> *mut kreuzberg::K
     Box::into_raw(Box::new(result))
 }
 
+/// Create a new configuration with YAKE algorithm.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_keyword_config_yake() -> *mut kreuzberg::KeywordConfig {
+    clear_last_error();
+    let result = kreuzberg::KeywordConfig::yake();
+    Box::into_raw(Box::new(result))
+}
+
+/// Create a new configuration with RAKE algorithm.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_keyword_config_rake() -> *mut kreuzberg::KeywordConfig {
+    clear_last_error();
+    let result = kreuzberg::KeywordConfig::rake();
+    Box::into_raw(Box::new(result))
+}
+
 /// Set maximum number of keywords to extract.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
@@ -23591,6 +23642,56 @@ pub unsafe extern "C" fn kreuzberg_keyword_config_with_language(
         }
     };
     let result = obj.with_language(lang_rs);
+    Box::into_raw(Box::new(result))
+}
+
+/// Set YAKE-specific parameters.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_keyword_config_with_yake_params(
+    this: *mut kreuzberg::KeywordConfig,
+    params: *const kreuzberg::YakeParams,
+) -> *mut kreuzberg::KeywordConfig {
+    clear_last_error();
+    if this.is_null() {
+        set_last_error(1, "Null pointer passed for self");
+        return std::ptr::null_mut();
+    }
+    // SAFETY: null check above guarantees this is a valid pointer originally from Box::into_raw.
+    let obj = unsafe { *Box::from_raw(this) };
+    if params.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'params'");
+        return std::ptr::null_mut();
+    }
+    let params_rs = unsafe { &*params }.clone();
+    let result = obj.with_yake_params(params_rs);
+    Box::into_raw(Box::new(result))
+}
+
+/// Set RAKE-specific parameters.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_keyword_config_with_rake_params(
+    this: *mut kreuzberg::KeywordConfig,
+    params: *const kreuzberg::RakeParams,
+) -> *mut kreuzberg::KeywordConfig {
+    clear_last_error();
+    if this.is_null() {
+        set_last_error(1, "Null pointer passed for self");
+        return std::ptr::null_mut();
+    }
+    // SAFETY: null check above guarantees this is a valid pointer originally from Box::into_raw.
+    let obj = unsafe { *Box::from_raw(this) };
+    if params.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'params'");
+        return std::ptr::null_mut();
+    }
+    let params_rs = unsafe { &*params }.clone();
+    let result = obj.with_rake_params(params_rs);
     Box::into_raw(Box::new(result))
 }
 
@@ -23938,6 +24039,48 @@ pub unsafe extern "C" fn kreuzberg_tessdata_manager_is_language_cached(
         1
     } else {
         0
+    }
+}
+
+/// Returns the manifest of all tessdata files.
+///
+/// Paths are relative to the cache root (prefixed with "tessdata/").
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_tessdata_manager_manifest() -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: TessdataManager::manifest");
+    std::ptr::null_mut()
+}
+
+/// Downloads all tessdata_fast traineddata files to the cache directory.
+///
+/// Skips files that already exist. Returns the count of newly downloaded files.
+///
+/// Requires the `paddle-ocr` feature for HTTP download support (ureq).
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_tessdata_manager_ensure_all_languages(
+    this: *const kreuzberg::ocr::TessdataManager,
+) -> usize {
+    clear_last_error();
+    if this.is_null() {
+        set_last_error(1, "Null pointer passed for self");
+        return 0;
+    }
+    // SAFETY: null check above guarantees this is a valid pointer.
+    let obj = unsafe { &*this };
+    let result = obj.ensure_all_languages();
+    match result {
+        Ok(val) => val,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            0
+        }
     }
 }
 
@@ -29207,6 +29350,324 @@ pub unsafe extern "C" fn kreuzberg_get_pool_sizing_hint(
     std::ptr::null_mut()
 }
 
+/// Synchronous wrapper for `extract_file`.
+///
+/// This is a convenience function that blocks the current thread until extraction completes.
+/// For async code, use `extract_file` directly.
+///
+/// Uses the global Tokio runtime for 100x+ performance improvement over creating
+/// a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+///
+/// This function is only available with the `tokio-runtime` feature. For WASM targets,
+/// use a truly synchronous extraction approach instead.
+///
+/// # Example
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::extract_file_sync;
+/// use kreuzberg::core::config::ExtractionConfig;
+///
+/// let config = ExtractionConfig::default();
+/// let result = extract_file_sync("document.pdf", None, &config)?;
+/// println!("Content: {}", result.content);
+/// # Ok::<(), kreuzberg::KreuzbergError>(())
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_extract_file_sync(
+    _path: *const std::ffi::c_char,
+    _mime_type: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut kreuzberg::ExtractionResult {
+    clear_last_error();
+    set_last_error(99, "Not implemented: extract_file_sync");
+    std::ptr::null_mut()
+}
+
+/// Synchronous wrapper for `extract_bytes`.
+///
+/// Uses the global Tokio runtime for 100x+ performance improvement over creating
+/// a new runtime per call.
+///
+/// With the `tokio-runtime` feature, this blocks the current thread using the global
+/// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+///
+/// # Example
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::extract_bytes_sync;
+/// use kreuzberg::core::config::ExtractionConfig;
+///
+/// let config = ExtractionConfig::default();
+/// let bytes = b"Hello, world!";
+/// let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+/// println!("Content: {}", result.content);
+/// # Ok::<(), kreuzberg::KreuzbergError>(())
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_extract_bytes_sync(
+    content: *const u8,
+    content_len: usize,
+    mime_type: *const std::ffi::c_char,
+    config: *const kreuzberg::ExtractionConfig,
+) -> *mut kreuzberg::ExtractionResult {
+    clear_last_error();
+    if content.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'content'");
+        return std::ptr::null_mut();
+    }
+    let content_rs = unsafe { std::slice::from_raw_parts(content, content_len) }.to_vec();
+    if mime_type.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'mime_type'");
+        return std::ptr::null_mut();
+    }
+    let mime_type_rs = match unsafe { CStr::from_ptr(mime_type) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'mime_type'");
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let result = kreuzberg::extract_bytes_sync(&content_rs, &mime_type_rs, &config_rs);
+    match result {
+        Ok(val) => Box::into_raw(Box::new(val)),
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Synchronous wrapper for `batch_extract_file`.
+///
+/// Uses the global Tokio runtime for optimal performance.
+/// Only available with `tokio-runtime` (WASM has no filesystem).
+///
+/// # Example
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_file_sync;
+/// use kreuzberg::core::config::ExtractionConfig;
+/// use kreuzberg::FileExtractionConfig;
+/// use std::path::PathBuf;
+///
+/// let config = ExtractionConfig::default();
+/// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+///     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+///     ("doc2.pdf".into(), None),
+/// ];
+/// let results = batch_extract_file_sync(items, &config)?;
+/// # Ok::<(), kreuzberg::KreuzbergError>(())
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_batch_extract_file_sync(
+    _items: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: batch_extract_file_sync");
+    std::ptr::null_mut()
+}
+
+/// Synchronous wrapper for `batch_extract_bytes`.
+///
+/// Uses the global Tokio runtime for optimal performance.
+/// With the `tokio-runtime` feature, this blocks the current thread using the global
+/// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+/// that iterates through items and calls `extract_bytes_sync()`.
+///
+/// # Example
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_bytes_sync;
+/// use kreuzberg::core::config::ExtractionConfig;
+/// use kreuzberg::FileExtractionConfig;
+///
+/// let config = ExtractionConfig::default();
+/// let items = vec![
+///     (b"content".to_vec(), "text/plain".to_string(), None),
+///     (b"other".to_vec(), "text/plain".to_string(),
+///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+/// ];
+/// let results = batch_extract_bytes_sync(items, &config)?;
+/// # Ok::<(), kreuzberg::KreuzbergError>(())
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_batch_extract_bytes_sync(
+    _items: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: batch_extract_bytes_sync");
+    std::ptr::null_mut()
+}
+
+/// Extract content from multiple files concurrently.
+///
+/// This function processes multiple files in parallel, automatically managing
+/// concurrency to prevent resource exhaustion. The concurrency limit can be
+/// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+/// to `(num_cpus * 1.5).ceil()`.
+///
+/// Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+/// fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+/// Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+/// taken from the batch-level `config`.
+///
+/// # Arguments
+///
+/// * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+///   config to use the batch-level defaults for that file.
+/// * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+///
+/// # Returns
+///
+/// A vector of `ExtractionResult` in the same order as the input items.
+///
+/// # Errors
+///
+/// Individual file errors are captured in the result metadata. System errors
+/// (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+///
+/// # Examples
+///
+/// Simple usage with no per-file overrides:
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_file;
+/// use kreuzberg::core::config::ExtractionConfig;
+/// use std::path::PathBuf;
+///
+/// # async fn example() -> kreuzberg::Result<()> {
+/// let config = ExtractionConfig::default();
+/// let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+///     ("doc1.pdf".into(), None),
+///     ("doc2.pdf".into(), None),
+/// ];
+/// let results = batch_extract_file(items, &config).await?;
+/// println!("Processed {} files", results.len());
+/// # Ok(())
+/// # }
+/// ```
+///
+/// Per-file configuration overrides:
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_file;
+/// use kreuzberg::core::config::ExtractionConfig;
+/// use kreuzberg::FileExtractionConfig;
+/// use std::path::PathBuf;
+///
+/// # async fn example() -> kreuzberg::Result<()> {
+/// let config = ExtractionConfig::default();
+/// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+///     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+///     ("notes.txt".into(), None),
+/// ];
+/// let results = batch_extract_file(items, &config).await?;
+/// # Ok(())
+/// # }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_batch_extract_file(
+    _items: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: batch_extract_file");
+    std::ptr::null_mut()
+}
+
+/// Extract content from multiple byte arrays concurrently.
+///
+/// This function processes multiple byte arrays in parallel, automatically managing
+/// concurrency to prevent resource exhaustion. The concurrency limit can be
+/// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+/// to `(num_cpus * 1.5).ceil()`.
+///
+/// Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+/// fields from the batch-level `config`. Pass `None` as the config to use
+/// the batch-level defaults for that item.
+///
+/// # Arguments
+///
+/// * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+/// * `config` - Batch-level extraction configuration
+///
+/// # Returns
+///
+/// A vector of `ExtractionResult` in the same order as the input items.
+///
+/// # Examples
+///
+/// Simple usage with no per-item overrides:
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_bytes;
+/// use kreuzberg::core::config::ExtractionConfig;
+///
+/// # async fn example() -> kreuzberg::Result<()> {
+/// let config = ExtractionConfig::default();
+/// let items = vec![
+///     (b"content 1".to_vec(), "text/plain".to_string(), None),
+///     (b"content 2".to_vec(), "text/plain".to_string(), None),
+/// ];
+/// let results = batch_extract_bytes(items, &config).await?;
+/// println!("Processed {} items", results.len());
+/// # Ok(())
+/// # }
+/// ```
+///
+/// Per-item configuration overrides:
+///
+/// ```rust,no_run
+/// use kreuzberg::core::extractor::batch_extract_bytes;
+/// use kreuzberg::core::config::ExtractionConfig;
+/// use kreuzberg::FileExtractionConfig;
+///
+/// # async fn example() -> kreuzberg::Result<()> {
+/// let config = ExtractionConfig::default();
+/// let items = vec![
+///     (b"content".to_vec(), "text/plain".to_string(), None),
+///     (b"<html>test</html>".to_vec(), "text/html".to_string(),
+///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+/// ];
+/// let results = batch_extract_bytes(items, &config).await?;
+/// # Ok(())
+/// # }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_batch_extract_bytes(
+    _items: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: batch_extract_bytes");
+    std::ptr::null_mut()
+}
+
 /// Validates whether a field name is in the known formats registry.
 ///
 /// This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -29273,6 +29734,29 @@ pub unsafe extern "C" fn kreuzberg_is_valid_format_field(field: *const std::ffi:
 pub unsafe extern "C" fn kreuzberg_open_file_bytes(_path: *const std::ffi::c_char) -> *mut std::ffi::c_char {
     clear_last_error();
     set_last_error(99, "Not implemented: open_file_bytes");
+    std::ptr::null_mut()
+}
+
+/// Read a file asynchronously.
+///
+/// # Arguments
+///
+/// * `path` - Path to the file to read
+///
+/// # Returns
+///
+/// The file contents as bytes.
+///
+/// # Errors
+///
+/// Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_read_file_async(_path: *const std::ffi::c_char) -> *mut u8 {
+    clear_last_error();
+    set_last_error(99, "Not implemented: read_file_async");
     std::ptr::null_mut()
 }
 
@@ -29674,6 +30158,45 @@ pub unsafe extern "C" fn kreuzberg_apply_output_format(
     std::ptr::null_mut()
 }
 
+/// Run the post-processing pipeline synchronously (WASM-compatible version).
+///
+/// This is a synchronous implementation for WASM and non-async contexts.
+/// It performs a subset of the full async pipeline, excluding async post-processors
+/// and validators.
+///
+/// # Arguments
+///
+/// * `doc` - The internal document produced by the extractor
+/// * `config` - Extraction configuration
+///
+/// # Returns
+///
+/// The processed extraction result.
+///
+/// # Notes
+///
+/// This function is only available when the `tokio-runtime` feature is disabled.
+/// It handles:
+/// - Quality processing (if enabled)
+/// - Chunking (if enabled)
+/// - Language detection (if enabled)
+///
+/// It does NOT handle:
+/// - Async post-processors
+/// - Async validators
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_run_pipeline_sync(
+    _doc: *const std::ffi::c_char,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> *mut kreuzberg::ExtractionResult {
+    clear_last_error();
+    set_last_error(99, "Not implemented: run_pipeline_sync");
+    std::ptr::null_mut()
+}
+
 /// Determine if a page's text content indicates a blank page.
 ///
 /// A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -30053,6 +30576,25 @@ pub unsafe extern "C" fn kreuzberg_extract_hwp_text(bytes: *const u8, bytes_len:
     }
 }
 
+/// Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+///
+/// The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+/// This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+/// / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+/// for all other formats.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_load_image_for_ocr(
+    _image_bytes: *const u8,
+    _image_bytes_len: usize,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: load_image_for_ocr");
+    std::ptr::null_mut()
+}
+
 /// Extract metadata from image bytes.
 ///
 /// Extracts dimensions, format, and EXIF data from the image.
@@ -30069,6 +30611,81 @@ pub unsafe extern "C" fn kreuzberg_extract_image_metadata(
     clear_last_error();
     set_last_error(99, "Not implemented: extract_image_metadata");
     std::ptr::null_mut()
+}
+
+/// Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+///
+/// This function:
+/// - Detects if the image is a multi-frame TIFF
+/// - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+/// - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+/// - Returns (content, boundaries, page_contents) tuple
+///
+/// # Arguments
+/// * `bytes` - Image file bytes
+/// * `mime_type` - MIME type (e.g., "image/tiff")
+/// * `ocr_result` - OCR backend result containing the text
+/// * `page_config` - Optional page configuration for boundary tracking
+///
+/// # Returns
+/// ImageOcrResult with content and optional boundaries for pagination
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_extract_text_from_image_with_ocr(
+    bytes: *const u8,
+    bytes_len: usize,
+    mime_type: *const std::ffi::c_char,
+    ocr_result: *const std::ffi::c_char,
+    page_config: *const kreuzberg::PageConfig,
+) -> *mut kreuzberg::extraction::image::ImageOcrResult {
+    clear_last_error();
+    if bytes.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'bytes'");
+        return std::ptr::null_mut();
+    }
+    let bytes_rs = unsafe { std::slice::from_raw_parts(bytes, bytes_len) }.to_vec();
+    if mime_type.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'mime_type'");
+        return std::ptr::null_mut();
+    }
+    let mime_type_rs = match unsafe { CStr::from_ptr(mime_type) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'mime_type'");
+            return std::ptr::null_mut();
+        }
+    };
+    if ocr_result.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'ocr_result'");
+        return std::ptr::null_mut();
+    }
+    let ocr_result_rs = match unsafe { CStr::from_ptr(ocr_result) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'ocr_result'");
+            return std::ptr::null_mut();
+        }
+    };
+    let page_config_rs = if page_config.is_null() {
+        None
+    } else {
+        Some(unsafe { &*page_config })
+    };
+    let result = kreuzberg::extraction::image::extract_text_from_image_with_ocr(
+        &bytes_rs,
+        &mime_type_rs,
+        ocr_result_rs,
+        page_config_rs.as_ref(),
+    );
+    match result {
+        Ok(val) => Box::into_raw(Box::new(val)),
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
 }
 
 /// Estimate the capacity needed for content extracted from a file.
@@ -30719,6 +31336,36 @@ pub unsafe extern "C" fn kreuzberg_build_email_text_output(
     }
 }
 
+/// Extract all email messages from a PST file.
+///
+/// Opens the PST file and traverses the full folder hierarchy, extracting
+/// every message including subject, sender, recipients, and body text.
+///
+/// # Arguments
+///
+/// * `pst_data` - Raw bytes of the PST file
+///
+/// # Returns
+///
+/// A vector of `EmailExtractionResult`, one per message found.
+///
+/// # Errors
+///
+/// Returns an error if the PST data cannot be written to a temporary file,
+/// or if the PST format is invalid.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_extract_pst_messages(
+    _pst_data: *const u8,
+    _pst_data_len: usize,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: extract_pst_messages");
+    std::ptr::null_mut()
+}
+
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
 /// Returned pointers must be freed with the appropriate free function.
@@ -31297,6 +31944,74 @@ pub unsafe extern "C" fn kreuzberg_detect_image_format(_data: *const u8, _data_l
     clear_last_error();
     set_last_error(99, "Not implemented: detect_image_format");
     std::ptr::null_mut()
+}
+
+/// Process extracted images with OCR if configured.
+///
+/// For each image, spawns a blocking OCR task and stores the result
+/// in `image.ocr_result`. If OCR is not configured or fails for an
+/// individual image, that image's `ocr_result` remains `None`.
+///
+/// This function is the single shared implementation used by all
+/// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+///
+/// # Recursion Safety
+///
+/// The produced `ExtractionResult` for each image explicitly sets
+/// `images: None`, preventing further image extraction cycles when
+/// OCR results are consumed by archive or recursive extraction paths.
+///
+/// # Concurrency
+///
+/// Concurrency is bounded by the configured thread budget
+/// using a semaphore to prevent resource exhaustion.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_process_images_with_ocr(
+    images: *const std::ffi::c_char,
+    config: *const kreuzberg::ExtractionConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    if images.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'images'");
+        return std::ptr::null_mut();
+    }
+    let images_rs_str = match unsafe { CStr::from_ptr(images) }.to_str() {
+        Ok(s) => s,
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'images'");
+            return std::ptr::null_mut();
+        }
+    };
+    let images_rs = match serde_json::from_str(images_rs_str) {
+        Ok(v) => v,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let result = get_ffi_runtime()
+        .block_on(async { kreuzberg::extraction::image_ocr::process_images_with_ocr(images_rs, &config_rs).await });
+    match result {
+        Ok(val) => match serde_json::to_string(&val) {
+            Ok(s) => match CString::new(s) {
+                Ok(cs) => cs.into_raw(),
+                Err(_) => std::ptr::null_mut(),
+            },
+            Err(_) => std::ptr::null_mut(),
+        },
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
 }
 
 /// Extract text from PPT bytes.
@@ -32168,6 +32883,103 @@ pub unsafe extern "C" fn kreuzberg_dedup_text(texts: *const std::ffi::c_char) ->
         },
         Err(_) => std::ptr::null_mut(),
     }
+}
+
+/// Evaluates native PDF text quality to determine if OCR fallback is needed.
+///
+/// Uses the provided quality thresholds (or defaults) to make the decision.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_evaluate_native_text_for_ocr(
+    native_text: *const std::ffi::c_char,
+    page_count: usize,
+    thresholds: *const kreuzberg::OcrQualityThresholds,
+) -> *mut kreuzberg::extractors::pdf::OcrFallbackDecision {
+    clear_last_error();
+    if native_text.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'native_text'");
+        return std::ptr::null_mut();
+    }
+    let native_text_rs = match unsafe { CStr::from_ptr(native_text) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'native_text'");
+            return std::ptr::null_mut();
+        }
+    };
+    let page_count_rs = if page_count == usize::MAX {
+        None
+    } else {
+        Some(page_count)
+    };
+    if thresholds.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'thresholds'");
+        return std::ptr::null_mut();
+    }
+    let thresholds_rs = unsafe { &*thresholds };
+    let result =
+        kreuzberg::extractors::pdf::evaluate_native_text_for_ocr(&native_text_rs, page_count_rs, &thresholds_rs);
+    Box::into_raw(Box::new(result))
+}
+
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_evaluate_per_page_ocr(
+    native_text: *const std::ffi::c_char,
+    boundaries: *const std::ffi::c_char,
+    page_count: usize,
+    thresholds: *const kreuzberg::OcrQualityThresholds,
+) -> *mut kreuzberg::extractors::pdf::OcrFallbackDecision {
+    clear_last_error();
+    if native_text.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'native_text'");
+        return std::ptr::null_mut();
+    }
+    let native_text_rs = match unsafe { CStr::from_ptr(native_text) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'native_text'");
+            return std::ptr::null_mut();
+        }
+    };
+    let boundaries_rs = if boundaries.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(boundaries) }.to_str() {
+            Ok(s) => match serde_json::from_str::<Vec<PageBoundary>>(s) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    set_last_error(2, &format!("Invalid JSON in parameter '{}': {}", "boundaries", e));
+                    return std::ptr::null_mut();
+                }
+            },
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'boundaries'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let page_count_rs = if page_count == usize::MAX {
+        None
+    } else {
+        Some(page_count)
+    };
+    if thresholds.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'thresholds'");
+        return std::ptr::null_mut();
+    }
+    let thresholds_rs = unsafe { &*thresholds };
+    let result = kreuzberg::extractors::pdf::evaluate_per_page_ocr(
+        &native_text_rs,
+        boundaries_rs.as_deref(),
+        page_count_rs,
+        &thresholds_rs,
+    );
+    Box::into_raw(Box::new(result))
 }
 
 /// Convert a hex digit character to its numeric value.
@@ -34533,6 +35345,31 @@ pub unsafe extern "C" fn kreuzberg_load_server_config(
     }
 }
 
+/// Generate OpenAPI JSON schema.
+///
+/// Returns the complete OpenAPI 3.1 specification as a JSON string.
+///
+/// # Examples
+///
+/// ```no_run
+/// use kreuzberg::api::openapi::openapi_json;
+///
+/// let schema = openapi_json();
+/// println!("{}", schema);
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_openapi_json() -> *mut std::ffi::c_char {
+    clear_last_error();
+    let result = kreuzberg::api::openapi::openapi_json();
+    match CString::new(result) {
+        Ok(cs) => cs.into_raw(),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
 /// Create the API router with all routes configured.
 ///
 /// This is public to allow users to embed the router in their own applications.
@@ -34915,6 +35752,74 @@ pub unsafe extern "C" fn kreuzberg_start_mcp_server_with_config(config: *const k
             -1
         }
     }
+}
+
+/// Start MCP server with HTTP Stream transport.
+///
+/// Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+///
+/// # Arguments
+///
+/// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+/// * `port` - Port number (e.g., 8001)
+///
+/// # Example
+///
+/// ```no_run
+/// use kreuzberg::mcp::start_mcp_server_http;
+///
+/// #[tokio::main]
+/// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+///     start_mcp_server_http("127.0.0.1", 8001).await?;
+///     Ok(())
+/// }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_start_mcp_server_http(_host: *const std::ffi::c_char, _port: u16) -> i32 {
+    clear_last_error();
+    set_last_error(99, "Not implemented: start_mcp_server_http");
+    -1
+}
+
+/// Start MCP HTTP server with custom extraction config.
+///
+/// This variant allows specifying a custom extraction configuration
+/// while using HTTP Stream transport.
+///
+/// # Arguments
+///
+/// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+/// * `port` - Port number (e.g., 8001)
+/// * `config` - Custom extraction configuration
+///
+/// # Example
+///
+/// ```no_run
+/// use kreuzberg::mcp::start_mcp_server_http_with_config;
+/// use kreuzberg::ExtractionConfig;
+///
+/// #[tokio::main]
+/// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+///     let config = ExtractionConfig::default();
+///     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+///     Ok(())
+/// }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_start_mcp_server_http_with_config(
+    _host: *const std::ffi::c_char,
+    _port: u16,
+    _config: *const kreuzberg::ExtractionConfig,
+) -> i32 {
+    clear_last_error();
+    set_last_error(99, "Not implemented: start_mcp_server_http_with_config");
+    -1
 }
 
 /// Validates the consistency and correctness of page boundaries.
@@ -36139,6 +37044,73 @@ pub unsafe extern "C" fn kreuzberg_extract_keywords(
     }
 }
 
+/// Convert a PaddleOCR TextBlock to a unified OcrElement.
+///
+/// Preserves all spatial information including:
+/// - 4-point quadrilateral bounding box
+/// - Detection and recognition confidence scores
+/// - Rotation angle and confidence
+///
+/// # Arguments
+///
+/// * `block` - PaddleOCR TextBlock containing OCR results
+/// * `page_number` - 1-indexed page number
+///
+/// # Returns
+///
+/// A fully populated `OcrElement` with all available metadata.
+///
+/// # Errors
+///
+/// Returns an error if:
+/// - `box_points` has fewer than 4 points (malformed detection)
+/// - `angle_index` is outside the valid range (0-3)
+///
+/// Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_text_block_to_element(
+    _block: *const std::ffi::c_char,
+    _page_number: usize,
+) -> *mut kreuzberg::OcrElement {
+    clear_last_error();
+    set_last_error(99, "Not implemented: text_block_to_element");
+    std::ptr::null_mut()
+}
+
+/// Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+///
+/// Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+/// this populates font attributes (bold, italic, monospace, pointsize) and
+/// block/paragraph context from the Tesseract layout analysis.
+///
+/// # Arguments
+///
+/// * `word` - WordData from the Tesseract result iterator
+/// * `block_type` - Optional block type from Tesseract layout analysis
+/// * `para_info` - Optional paragraph metadata (justification, list item flag)
+/// * `page_number` - 1-indexed page number
+///
+/// # Returns
+///
+/// An `OcrElement` at `Word` level with all available font and layout metadata.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_iterator_word_to_element(
+    _word: *const std::ffi::c_char,
+    _block_type: *const std::ffi::c_char,
+    _para_info: *const std::ffi::c_char,
+    _page_number: usize,
+) -> *mut kreuzberg::OcrElement {
+    clear_last_error();
+    set_last_error(99, "Not implemented: iterator_word_to_element");
+    std::ptr::null_mut()
+}
+
 /// Convert an OcrElement to an HocrWord for table reconstruction.
 ///
 /// This enables reuse of the existing table detection algorithms from
@@ -36388,6 +37360,25 @@ pub unsafe extern "C" fn kreuzberg_validate_tesseract_version(version: u32) -> i
 pub unsafe extern "C" fn kreuzberg_ensure_ort_available() {
     clear_last_error();
     let result = kreuzberg::ort_discovery::ensure_ort_available();
+}
+
+/// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+///
+/// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+/// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+///
+/// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_apply_execution_providers(
+    _builder: *const std::ffi::c_char,
+    _accel: *const kreuzberg::AccelerationConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    set_last_error(99, "Not implemented: apply_execution_providers");
+    std::ptr::null_mut()
 }
 
 /// Check if a language code is supported by PaddleOCR.
@@ -37286,6 +38277,54 @@ pub unsafe extern "C" fn kreuzberg_extract_images_from_pdf_with_password(
         Err(e) => {
             set_last_error(2, &e.to_string());
             std::ptr::null_mut()
+        }
+    }
+}
+
+/// Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+/// rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+/// chains internally.
+///
+/// Returns the number of images successfully re-extracted.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_reextract_raw_images_via_pdfium(
+    pdf_bytes: *const u8,
+    pdf_bytes_len: usize,
+    images: *const std::ffi::c_char,
+) -> u32 {
+    clear_last_error();
+    if pdf_bytes.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'pdf_bytes'");
+        return 0;
+    }
+    let pdf_bytes_rs = unsafe { std::slice::from_raw_parts(pdf_bytes, pdf_bytes_len) }.to_vec();
+    if images.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'images'");
+        return 0;
+    }
+    let images_rs_str = match unsafe { CStr::from_ptr(images) }.to_str() {
+        Ok(s) => s,
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'images'");
+            return 0;
+        }
+    };
+    let mut images_rs = match serde_json::from_str::<Vec<PdfImage>>(images_rs_str) {
+        Ok(v) => v,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            return 0;
+        }
+    };
+    let result = kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes_rs, &mut images_rs);
+    match result {
+        Ok(val) => val,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            0
         }
     }
 }

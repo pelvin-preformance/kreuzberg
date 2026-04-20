@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Request parameters for MIME type detection.
+ */
 public record DetectMimeTypeParams(String path, @JsonProperty("use_content") boolean useContent) {
 }

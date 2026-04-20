@@ -2,6 +2,9 @@
 package dev.kreuzberg;
 
 
+/**
+ * Outlook PST archive metadata.
+ */
 public class PstMetadataBuilder {
 
     private long messageCount = 0;

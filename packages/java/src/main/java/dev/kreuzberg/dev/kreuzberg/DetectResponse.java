@@ -4,8 +4,13 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * MIME type detection response.
+ */
 public record DetectResponse(
+    /** Detected MIME type */
     @JsonProperty("mime_type") String mimeType,
+    /** Original filename (if provided) */
     Optional<String> filename
 ) {
 }

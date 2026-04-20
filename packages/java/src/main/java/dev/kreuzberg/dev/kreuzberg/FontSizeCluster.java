@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * A cluster of text blocks with the same font size characteristics.
+ */
 public record FontSizeCluster(float centroid, List<String> members) {
 }

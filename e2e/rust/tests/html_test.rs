@@ -8,8 +8,8 @@ async fn test_html_complex_layout() {
     // Large Wikipedia HTML page to validate complex conversion.
     let path = r#"html/taylor_swift.html"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"text/html"#, "equals assertion failed");
     assert!(
         result.content.len() >= 1000,
@@ -23,8 +23,8 @@ async fn test_html_simple_table() {
     // HTML table converted to markdown should retain structure.
     let path = r#"html/simple_table.html"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let config = Default::default();
+    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"text/html"#, "equals assertion failed");
     assert!(content.len() >= 100, "expected length >= 100, got {}", content.len());

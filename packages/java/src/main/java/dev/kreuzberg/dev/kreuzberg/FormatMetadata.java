@@ -6,6 +6,12 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
+/**
+ * Format-specific metadata (discriminated union).
+ *
+ * Only one format type can exist per extraction result. This provides
+ * type-safe, clean metadata without nested optionals.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "format_type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = FormatMetadata.Pdf.class, name = "pdf"),

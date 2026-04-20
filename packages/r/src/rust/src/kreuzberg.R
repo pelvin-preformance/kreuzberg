@@ -243,6 +243,42 @@ get_pool_sizing_hint <- function(file_size, mime_type) {
   .Call("kreuzberg_get_pool_sizing_hint", file_size, mime_type)
 }
 
+#' Synchronous wrapper for `extract_file`.
+#' @export
+extract_file_sync <- function(path, mime_type = NULL, config) {
+  .Call("kreuzberg_extract_file_sync", path, mime_type, config)
+}
+
+#' Synchronous wrapper for `extract_bytes`.
+#' @export
+extract_bytes_sync <- function(content, mime_type, config) {
+  .Call("kreuzberg_extract_bytes_sync", content, mime_type, config)
+}
+
+#' Synchronous wrapper for `batch_extract_file`.
+#' @export
+batch_extract_file_sync <- function(items, config) {
+  .Call("kreuzberg_batch_extract_file_sync", items, config)
+}
+
+#' Synchronous wrapper for `batch_extract_bytes`.
+#' @export
+batch_extract_bytes_sync <- function(items, config) {
+  .Call("kreuzberg_batch_extract_bytes_sync", items, config)
+}
+
+#' Extract content from multiple files concurrently.
+#' @export
+batch_extract_file <- function(items, config) {
+  .Call("kreuzberg_batch_extract_file", items, config)
+}
+
+#' Extract content from multiple byte arrays concurrently.
+#' @export
+batch_extract_bytes <- function(items, config) {
+  .Call("kreuzberg_batch_extract_bytes", items, config)
+}
+
 #' Validates whether a field name is in the known formats registry.
 #' @export
 is_valid_format_field <- function(field) {
@@ -253,6 +289,12 @@ is_valid_format_field <- function(field) {
 #' @export
 open_file_bytes <- function(path) {
   .Call("kreuzberg_open_file_bytes", path)
+}
+
+#' Read a file asynchronously.
+#' @export
+read_file_async <- function(path) {
+  .Call("kreuzberg_read_file_async", path)
 }
 
 #' Read a file synchronously.
@@ -325,6 +367,12 @@ clear_processor_cache <- function() {
 #' @export
 apply_output_format <- function(result, output_format) {
   .Call("kreuzberg_apply_output_format", result, output_format)
+}
+
+#' Run the post-processing pipeline synchronously (WASM-compatible version).
+#' @export
+run_pipeline_sync <- function(doc, config) {
+  .Call("kreuzberg_run_pipeline_sync", doc, config)
 }
 
 #' Determine if a page's text content indicates a blank page.
@@ -411,10 +459,22 @@ extract_hwp_text <- function(bytes) {
   .Call("kreuzberg_extract_hwp_text", bytes)
 }
 
+#' Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+#' @export
+load_image_for_ocr <- function(image_bytes) {
+  .Call("kreuzberg_load_image_for_ocr", image_bytes)
+}
+
 #' Extract metadata from image bytes.
 #' @export
 extract_image_metadata <- function(bytes) {
   .Call("kreuzberg_extract_image_metadata", bytes)
+}
+
+#' Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+#' @export
+extract_text_from_image_with_ocr <- function(bytes, mime_type, ocr_result, page_config = NULL) {
+  .Call("kreuzberg_extract_text_from_image_with_ocr", bytes, mime_type, ocr_result, page_config)
 }
 
 #' Estimate the capacity needed for content extracted from a file.
@@ -553,6 +613,12 @@ extract_email_content <- function(data, mime_type, fallback_codepage = NULL) {
 #' @export
 build_email_text_output <- function(result) {
   .Call("kreuzberg_build_email_text_output", result)
+}
+
+#' Extract all email messages from a PST file.
+#' @export
+extract_pst_messages <- function(pst_data) {
+  .Call("kreuzberg_extract_pst_messages", pst_data)
 }
 
 #' Function
@@ -703,6 +769,12 @@ extract_ooxml_embedded_objects <- function(zip_bytes, embeddings_prefix, source_
 #' @export
 detect_image_format <- function(data) {
   .Call("kreuzberg_detect_image_format", data)
+}
+
+#' Process extracted images with OCR if configured.
+#' @export
+process_images_with_ocr <- function(images, config) {
+  .Call("kreuzberg_process_images_with_ocr", images, config)
 }
 
 #' Extract text from PPT bytes.
@@ -865,6 +937,18 @@ extract_metadata_from_zip <- function(content) {
 #' @export
 dedup_text <- function(texts) {
   .Call("kreuzberg_dedup_text", texts)
+}
+
+#' Evaluates native PDF text quality to determine if OCR fallback is needed.
+#' @export
+evaluate_native_text_for_ocr <- function(native_text, page_count = NULL, thresholds) {
+  .Call("kreuzberg_evaluate_native_text_for_ocr", native_text, page_count, thresholds)
+}
+
+#' Function
+#' @export
+evaluate_per_page_ocr <- function(native_text, boundaries = NULL, page_count = NULL, thresholds) {
+  .Call("kreuzberg_evaluate_per_page_ocr", native_text, boundaries, page_count, thresholds)
 }
 
 #' Convert a hex digit character to its numeric value.
@@ -1395,6 +1479,12 @@ load_server_config <- function(config_path = NULL) {
   .Call("kreuzberg_load_server_config", config_path)
 }
 
+#' Generate OpenAPI JSON schema.
+#' @export
+openapi_json <- function() {
+  .Call("kreuzberg_openapi_json")
+}
+
 #' Create the API router with all routes configured.
 #' @export
 create_router <- function(config) {
@@ -1453,6 +1543,18 @@ start_mcp_server <- function() {
 #' @export
 start_mcp_server_with_config <- function(config) {
   .Call("kreuzberg_start_mcp_server_with_config", config)
+}
+
+#' Start MCP server with HTTP Stream transport.
+#' @export
+start_mcp_server_http <- function(host, port) {
+  .Call("kreuzberg_start_mcp_server_http", host, port)
+}
+
+#' Start MCP HTTP server with custom extraction config.
+#' @export
+start_mcp_server_http_with_config <- function(host, port, config) {
+  .Call("kreuzberg_start_mcp_server_http_with_config", host, port, config)
 }
 
 #' Validates the consistency and correctness of page boundaries.
@@ -1605,6 +1707,18 @@ extract_keywords <- function(text, config) {
   .Call("kreuzberg_extract_keywords", text, config)
 }
 
+#' Convert a PaddleOCR TextBlock to a unified OcrElement.
+#' @export
+text_block_to_element <- function(block, page_number) {
+  .Call("kreuzberg_text_block_to_element", block, page_number)
+}
+
+#' Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+#' @export
+iterator_word_to_element <- function(word, block_type = NULL, para_info = NULL, page_number) {
+  .Call("kreuzberg_iterator_word_to_element", word, block_type, para_info, page_number)
+}
+
 #' Convert an OcrElement to an HocrWord for table reconstruction.
 #' @export
 element_to_hocr_word <- function(element) {
@@ -1657,6 +1771,12 @@ validate_tesseract_version <- function(version) {
 #' @export
 ensure_ort_available <- function() {
   .Call("kreuzberg_ensure_ort_available")
+}
+
+#' Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+#' @export
+apply_execution_providers <- function(builder, accel = NULL) {
+  .Call("kreuzberg_apply_execution_providers", builder, accel)
 }
 
 #' Check if a language code is supported by PaddleOCR.
@@ -1861,6 +1981,12 @@ extract_images_from_pdf <- function(pdf_bytes) {
 #' @export
 extract_images_from_pdf_with_password <- function(pdf_bytes, password) {
   .Call("kreuzberg_extract_images_from_pdf_with_password", pdf_bytes, password)
+}
+
+#' Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+#' @export
+reextract_raw_images_via_pdfium <- function(pdf_bytes, images) {
+  .Call("kreuzberg_reextract_raw_images_via_pdfium", pdf_bytes, images)
 }
 
 #' Run layout detection on all pages of a PDF document.

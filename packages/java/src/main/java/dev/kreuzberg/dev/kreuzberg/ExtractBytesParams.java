@@ -4,11 +4,19 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Request parameters for bytes extraction.
+ */
 public record ExtractBytesParams(
+    /** Base64-encoded file content */
     String data,
+    /** Optional MIME type hint (auto-detected if not provided) */
     @JsonProperty("mime_type") Optional<String> mimeType,
+    /** Extraction configuration (JSON object) */
     Optional<Object> config,
+    /** Password for encrypted PDFs */
     @JsonProperty("pdf_password") Optional<String> pdfPassword,
+    /** Wire format for the response: "json" (default) or "toon" */
     @JsonProperty("response_format") Optional<String> responseFormat
 ) {
 }

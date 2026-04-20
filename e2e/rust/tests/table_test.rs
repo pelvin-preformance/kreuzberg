@@ -8,8 +8,8 @@ fn test_table_csv_extraction() {
     // CSV file extraction produces content
     let path = r#"csv/stanley_cups.csv"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 10,
         "expected length >= 10, got {}",
@@ -24,7 +24,7 @@ fn test_table_html_extraction() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(
         content.contains(r#"|"#),
@@ -39,7 +39,7 @@ fn test_table_xlsx_markdown() {
     let mime_type = None;
     let config_json = serde_json::json!({"output_format": "markdown"});
     let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(
         content.contains(r#"|"#) || content.contains(r#"---"#),

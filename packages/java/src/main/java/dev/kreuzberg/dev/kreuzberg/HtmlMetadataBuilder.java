@@ -5,6 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * HTML metadata extracted from HTML documents.
+ *
+ * Includes document-level metadata, Open Graph data, Twitter Card metadata,
+ * and extracted structural elements (headers, links, images, structured data).
+ */
 public class HtmlMetadataBuilder {
 
     private Optional<String> title = Optional.empty();

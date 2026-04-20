@@ -14,7 +14,7 @@ final class AsyncTest extends TestCase
     /** Async extract_bytes call on PDF document */
     public function test_async_extract_bytes(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", "application/pdf");
+        $result = Kreuzberg\Kreuzberg::extract_bytes_async(null, "application/pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }

@@ -4,10 +4,19 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Content layer classification for document nodes.
+ *
+ * Replaces separate body/furniture arrays with per-node granularity.
+ */
 public enum ContentLayer {
+    /** Main document body content. */
     Body("body"),
+    /** Page/section header (running header). */
     Header("header"),
+    /** Page/section footer (running footer). */
     Footer("footer"),
+    /** Footnote content. */
     Footnote("footnote");
 
     private final String value;

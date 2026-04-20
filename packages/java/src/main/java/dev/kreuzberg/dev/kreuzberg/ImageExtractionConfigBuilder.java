@@ -2,6 +2,9 @@
 package dev.kreuzberg;
 
 
+/**
+ * Image extraction configuration.
+ */
 public class ImageExtractionConfigBuilder {
 
     private boolean extractImages = false;

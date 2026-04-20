@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Cache warm request.
+ */
 public class WarmRequestBuilder {
 
     private boolean allEmbeddings = false;

@@ -3,6 +3,12 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Confidence scores for an OCR element.
+ *
+ * Separates detection confidence (how confident that text exists at this location)
+ * from recognition confidence (how confident about the actual text content).
+ */
 public class OcrConfidenceBuilder {
 
     private Optional<Double> detection = Optional.empty();

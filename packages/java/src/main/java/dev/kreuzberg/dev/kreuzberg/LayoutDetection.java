@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * A single layout detection result.
+ */
 public record LayoutDetection(LayoutClass class, float confidence, BBox bbox) {
 }

@@ -4,6 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Archive (ZIP/TAR/7Z) metadata.
+ *
+ * Extracted from compressed archive files containing file lists and size information.
+ */
 public class ArchiveMetadataBuilder {
 
     private String format = "";

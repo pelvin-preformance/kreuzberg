@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * dBASE field information.
+ */
 public record DbfFieldInfo(String name, @JsonProperty("field_type") String fieldType) {
 }

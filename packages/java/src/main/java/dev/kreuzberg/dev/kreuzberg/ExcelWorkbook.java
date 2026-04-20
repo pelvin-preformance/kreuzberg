@@ -4,5 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Excel workbook representation.
+ *
+ * Contains all sheets from an Excel file (.xlsx, .xls, etc.) with
+ * extracted content and metadata.
+ */
 public record ExcelWorkbook(List<ExcelSheet> sheets, Map<String, String> metadata) {
 }

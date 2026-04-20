@@ -4,6 +4,24 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Main extraction configuration.
+ *
+ * This struct contains all configuration options for the extraction process.
+ * It can be loaded from TOML, YAML, or JSON files, or created programmatically.
+ *
+ * # Example
+ *
+ * {@code }{@code rust}
+ * use kreuzberg::core::config::ExtractionConfig;
+ *
+ * // Create with defaults
+ * let config = ExtractionConfig::default();
+ *
+ * // Load from TOML file
+ * // let config = ExtractionConfig::from_toml_file("kreuzberg.toml")?;
+ * {@code }{@code }
+ */
 public class ExtractionConfigBuilder {
 
     private boolean useCache = false;

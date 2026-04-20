@@ -3,6 +3,11 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * XML metadata extracted during XML parsing.
+ *
+ * Provides statistics about XML document structure.
+ */
 public class XmlMetadataBuilder {
 
     private long elementCount = 0;

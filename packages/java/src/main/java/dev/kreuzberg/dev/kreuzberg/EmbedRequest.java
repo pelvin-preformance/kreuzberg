@@ -4,5 +4,8 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Embedding request for generating embeddings from text.
+ */
 public record EmbedRequest(List<String> texts, Optional<EmbeddingConfig> config) {
 }

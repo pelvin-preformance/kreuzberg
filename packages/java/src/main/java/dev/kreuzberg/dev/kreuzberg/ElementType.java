@@ -4,17 +4,34 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Semantic element type classification.
+ *
+ * Categorizes text content into semantic units for downstream processing.
+ * Supports the element types commonly found in Unstructured documents.
+ */
 public enum ElementType {
+    /** Document title */
     Title("title"),
+    /** Main narrative text body */
     NarrativeText("narrative_text"),
+    /** Section heading */
     Heading("heading"),
+    /** List item (bullet, numbered, etc.) */
     ListItem("list_item"),
+    /** Table element */
     Table("table"),
+    /** Image element */
     Image("image"),
+    /** Page break marker */
     PageBreak("page_break"),
+    /** Code block */
     CodeBlock("code_block"),
+    /** Block quote */
     BlockQuote("block_quote"),
+    /** Footer text */
     Footer("footer"),
+    /** Header text */
     Header("header");
 
     private final String value;

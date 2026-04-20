@@ -4,9 +4,15 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Structured data type classification.
+ */
 public enum StructuredDataType {
+    /** JSON-LD structured data */
     JsonLd("json-ld"),
+    /** Microdata */
     Microdata("microdata"),
+    /** RDFa */
     RDFa("rdfa");
 
     private final String value;

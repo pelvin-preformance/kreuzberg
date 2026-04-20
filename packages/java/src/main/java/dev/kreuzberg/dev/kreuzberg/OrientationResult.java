@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * Document orientation detection result.
+ */
 public record OrientationResult(int degrees, float confidence) {
 }

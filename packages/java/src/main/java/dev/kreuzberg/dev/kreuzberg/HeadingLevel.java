@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * A single heading in the hierarchy.
+ */
 public record HeadingLevel(byte level, String text) {
 }

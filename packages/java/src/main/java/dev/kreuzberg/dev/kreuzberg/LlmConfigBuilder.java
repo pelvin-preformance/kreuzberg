@@ -3,6 +3,20 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Configuration for an LLM provider/model via liter-llm.
+ *
+ * Each feature (VLM OCR, VLM embeddings, structured extraction) carries
+ * its own {@code LlmConfig}, allowing different providers per feature.
+ *
+ * # Example
+ *
+ * {@code }{@code toml}
+ * [structured_extraction.llm]
+ * model = "openai/gpt-4o"
+ * api_key = "sk-..."  # or use KREUZBERG_LLM_API_KEY env var
+ * {@code }{@code }
+ */
 public class LlmConfigBuilder {
 
     private String model = "";

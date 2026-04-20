@@ -3,5 +3,10 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * Heading context for a chunk within a Markdown document.
+ *
+ * Contains the heading hierarchy from document root to this chunk's section.
+ */
 public record HeadingContext(List<HeadingLevel> headings) {
 }

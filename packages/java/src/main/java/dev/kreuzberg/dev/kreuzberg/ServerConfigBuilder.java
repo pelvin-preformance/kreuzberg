@@ -3,6 +3,20 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * API server configuration.
+ *
+ * This struct holds all configuration options for the Kreuzberg API server,
+ * including host/port settings, CORS configuration, and upload limits.
+ *
+ * # Defaults
+ *
+ * - {@code host}: "127.0.0.1" (localhost only)
+ * - {@code port}: 8000
+ * - {@code cors_origins}: empty vector (allows all origins)
+ * - {@code max_request_body_bytes}: 104_857_600 (100 MB)
+ * - {@code max_multipart_field_bytes}: 104_857_600 (100 MB)
+ */
 public class ServerConfigBuilder {
 
     private String host = "";

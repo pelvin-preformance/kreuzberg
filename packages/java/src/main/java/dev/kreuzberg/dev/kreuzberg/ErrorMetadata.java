@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Error metadata (for batch operations).
+ */
 public record ErrorMetadata(@JsonProperty("error_type") String errorType, String message) {
 }

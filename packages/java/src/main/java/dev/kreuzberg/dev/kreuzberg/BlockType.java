@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Types of block-level elements in Djot.
+ */
 public enum BlockType {
     Paragraph("paragraph"),
     Heading("heading"),

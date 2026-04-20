@@ -4,10 +4,17 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Extracted keyword with metadata.
+ */
 public record Keyword(
+    /** The keyword text. */
     String text,
+    /** Relevance score (higher is better, algorithm-specific range). */
     float score,
+    /** Algorithm that extracted this keyword. */
     KeywordAlgorithm algorithm,
+    /** Optional positions where keyword appears in text (character offsets). */
     Optional<List<Long>> positions
 ) {
 }

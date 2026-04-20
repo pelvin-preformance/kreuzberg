@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * EPUB metadata (Dublin Core extensions).
+ */
 public class EpubMetadataBuilder {
 
     private Optional<String> coverage = Optional.empty();

@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+/**
+ * Embedding model types supported by Kreuzberg.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = EmbeddingModelType.Preset.class, name = "preset"),
@@ -13,14 +16,17 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 })
 public sealed interface EmbeddingModelType {
 
+    /** Use a preset model configuration (recommended) */
     record Preset(@JsonProperty("name") String name) implements EmbeddingModelType { }
 
+    /** Use a custom ONNX model from HuggingFace */
     record Custom(
         @JsonProperty("model_id") String modelId,
         @JsonProperty("dimensions") long dimensions
     ) implements EmbeddingModelType {
     }
 
+    /** Provider-hosted embedding model via liter-llm. */
     record Llm(@JsonProperty("llm") LlmConfig llm) implements EmbeddingModelType { }
 
 }

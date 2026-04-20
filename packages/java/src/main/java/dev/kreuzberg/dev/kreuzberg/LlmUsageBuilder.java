@@ -3,6 +3,13 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Token usage and cost data for a single LLM call made during extraction.
+ *
+ * Populated when VLM OCR, structured extraction, or LLM-based embeddings
+ * are used. Multiple entries may be present when multiple LLM calls occur
+ * within one extraction (e.g. VLM OCR + structured extraction).
+ */
 public class LlmUsageBuilder {
 
     private String model = "";

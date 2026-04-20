@@ -2,6 +2,17 @@
 package dev.kreuzberg;
 
 
+/**
+ * Cross-extractor content filtering configuration.
+ *
+ * Controls whether "furniture" content (headers, footers, page numbers,
+ * watermarks, repeating text) is included in or stripped from extraction
+ * results. Applies across all extractors (PDF, DOCX, RTF, ODT, HTML, etc.)
+ * with format-specific implementation.
+ *
+ * When {@code None} on {@code ExtractionConfig}, each extractor uses its current
+ * default behavior unchanged.
+ */
 public class ContentFilterConfigBuilder {
 
     private boolean includeHeaders = false;

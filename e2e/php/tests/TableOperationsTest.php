@@ -14,7 +14,7 @@ final class TableOperationsTest extends TestCase
     /** Convert basic 2D cell array to markdown table format */
     public function test_cells_markdown_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::cells_to_markdown("[[\"Name\",\"Age\"],[\"Alice\",\"30\"],[\"Bob\",\"25\"]]");
         $this->assertStringContainsString("|", $result->result);
     }
 
@@ -22,13 +22,13 @@ final class TableOperationsTest extends TestCase
     public function test_cells_markdown_single(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::cells_to_markdown("[[\"Header\"],[\"Value\"]]");
     }
 
     /** Convert basic 2D cell array to space-separated text */
     public function test_cells_text_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::cells_to_text("[[\"Name\",\"Age\"],[\"Alice\",\"30\"],[\"Bob\",\"25\"]]");
         $this->assertStringContainsString("Alice", $result->result);
     }
 
@@ -36,20 +36,20 @@ final class TableOperationsTest extends TestCase
     public function test_cells_text_single(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::cells_to_text("[[\"A\",\"B\"],[\"1\",\"2\"]]");
     }
 
     /** Extract XLSX file as markdown table format */
     public function test_excel_to_markdown_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("xlsx/stanley_cups.xlsx", ["output_format" => "markdown"]);
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("xlsx/stanley_cups.xlsx", ["output_format" => "markdown"]);
         $this->assertStringContainsString("|", $result->content);
     }
 
     /** Extract XLSX file as plain text format */
     public function test_excel_to_text_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("xlsx/stanley_cups.xlsx", ["output_format" => "plain"]);
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("xlsx/stanley_cups.xlsx", ["output_format" => "plain"]);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 }

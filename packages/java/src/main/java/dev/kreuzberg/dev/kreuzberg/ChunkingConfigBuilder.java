@@ -3,6 +3,21 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Chunking configuration.
+ *
+ * Configures text chunking for document content, including chunk size,
+ * overlap, trimming behavior, and optional embeddings.
+ *
+ * Use {@code ..Default::default()} when constructing to allow for future field additions:
+ * {@code }{@code rust}
+ * # use kreuzberg::ChunkingConfig;
+ * let config = ChunkingConfig {
+ *     max_characters: 500,
+ *     ..Default::default()
+ * };
+ * {@code }{@code }
+ */
 public class ChunkingConfigBuilder {
 
     private long maxCharacters = 0;

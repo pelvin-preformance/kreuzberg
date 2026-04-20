@@ -4,6 +4,11 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * General extraction result used by the core extraction API.
+ *
+ * This is the main result type returned by all extraction functions.
+ */
 public class ExtractionResultBuilder {
 
     private String content = "";

@@ -2,6 +2,9 @@
 package dev.kreuzberg;
 
 
+/**
+ * RAKE-specific parameters.
+ */
 public class RakeParamsBuilder {
 
     private long minWordLength = 0;

@@ -10,7 +10,7 @@ fn test_chunk_batch_basic() {
     let texts = serde_json::from_value(texts_json).unwrap();
     let config_json = serde_json::json!({"max_characters": 100, "max_overlap": 10});
     let config = serde_json::from_value(config_json).unwrap();
-    let _ = chunk_texts_batch(texts, config).expect("should succeed");
+    let _ = chunk_texts_batch(&texts, &config).expect("should succeed");
 }
 
 #[test]
@@ -19,7 +19,7 @@ fn test_chunk_text_basic() {
     let text = r#"The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text."#;
     let config_json = serde_json::json!({"max_characters": 50, "max_overlap": 10});
     let config = serde_json::from_value(config_json).unwrap();
-    let _ = chunk_text(&text, config).expect("should succeed");
+    let _ = chunk_text(&text, &config).expect("should succeed");
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn test_chunk_text_large() {
     let text = r#"The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text."#;
     let config_json = serde_json::json!({"max_characters": 1000, "max_overlap": 10});
     let config = serde_json::from_value(config_json).unwrap();
-    let _ = chunk_text(&text, config).expect("should succeed");
+    let _ = chunk_text(&text, &config).expect("should succeed");
 }
 
 #[test]
@@ -37,5 +37,5 @@ fn test_chunk_text_no_overlap() {
     let text = r#"The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text."#;
     let config_json = serde_json::json!({"max_characters": 50, "max_overlap": 0});
     let config = serde_json::from_value(config_json).unwrap();
-    let _ = chunk_text(&text, config).expect("should succeed");
+    let _ = chunk_text(&text, &config).expect("should succeed");
 }

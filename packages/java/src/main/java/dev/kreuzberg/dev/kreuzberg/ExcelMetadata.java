@@ -4,8 +4,16 @@ package dev.kreuzberg;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Excel/spreadsheet metadata.
+ *
+ * Contains information about sheets in Excel, OpenDocument Calc, and other
+ * spreadsheet formats (.xlsx, .xls, .ods, etc.).
+ */
 public record ExcelMetadata(
+    /** Total number of sheets in the workbook */
     @JsonProperty("sheet_count") long sheetCount,
+    /** Names of all sheets in order */
     @JsonProperty("sheet_names") List<String> sheetNames
 ) {
     public static ExcelMetadataBuilder builder() {

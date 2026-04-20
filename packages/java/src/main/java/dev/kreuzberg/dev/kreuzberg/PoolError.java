@@ -4,7 +4,11 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Error type for pool operations.
+ */
 public enum PoolError {
+    /** The pool's internal mutex was poisoned. */
     LockPoisoned("lockpoisoned");
 
     private final String value;

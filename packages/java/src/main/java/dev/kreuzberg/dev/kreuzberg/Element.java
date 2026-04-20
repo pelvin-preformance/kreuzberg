@@ -3,10 +3,20 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Semantic element extracted from document.
+ *
+ * Represents a logical unit of content with semantic classification,
+ * unique identifier, and metadata for tracking origin and position.
+ */
 public record Element(
+    /** Unique element identifier */
     @JsonProperty("element_id") String elementId,
+    /** Semantic type of this element */
     @JsonProperty("element_type") ElementType elementType,
+    /** Text content of the element */
     String text,
+    /** Metadata about the element */
     ElementMetadata metadata
 ) {
 }

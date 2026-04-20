@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Properties for anchored drawings.
+ */
 public record AnchorProperties(
     @JsonProperty("behind_doc") boolean behindDoc,
     @JsonProperty("layout_in_cell") boolean layoutInCell,

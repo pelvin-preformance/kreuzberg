@@ -3,5 +3,8 @@ package dev.kreuzberg;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Server information response.
+ */
 public record InfoResponse(String version, @JsonProperty("rust_backend") boolean rustBackend) {
 }

@@ -4,10 +4,17 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Image type classification.
+ */
 public enum ImageType {
+    /** Data URI image */
     DataUri("data-uri"),
+    /** Inline SVG */
     InlineSvg("inline-svg"),
+    /** External image URL */
     External("external"),
+    /** Relative path image */
     Relative("relative");
 
     private final String value;

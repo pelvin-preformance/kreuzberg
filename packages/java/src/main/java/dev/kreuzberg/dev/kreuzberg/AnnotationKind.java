@@ -6,6 +6,9 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.Optional;
 
+/**
+ * Types of inline text annotations.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "annotation_type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = AnnotationKind.Bold.class, name = "bold"),
@@ -50,13 +53,17 @@ public sealed interface AnnotationKind {
     ) implements AnnotationKind {
     }
 
+    /** Highlighted text (PDF highlights, HTML {@code <mark>}). */
     record Highlight() implements AnnotationKind {
     }
 
+    /** Text color (CSS-compatible value, e.g. "#ff0000", "red"). */
     record Color(@JsonProperty("value") String value) implements AnnotationKind { }
 
+    /** Font size with units (e.g. "12pt", "1.2em", "16px"). */
     record FontSize(@JsonProperty("value") String value) implements AnnotationKind { }
 
+    /** Extensible annotation for format-specific styling. */
     record Custom(
         @JsonProperty("name") String name,
         @JsonProperty("value") Optional<String> value

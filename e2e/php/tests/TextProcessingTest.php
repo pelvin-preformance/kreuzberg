@@ -14,14 +14,14 @@ final class TextProcessingTest extends TestCase
     /** Extract and clean text content from document */
     public function test_text_clean_extracted(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("json/simple.json");
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("json/simple.json");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Extract text with whitespace normalization (no consecutive spaces) */
     public function test_text_normalize_whitespace(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf");
         $this->assertStringNotContainsString("  ", $result->content);
     }
 }

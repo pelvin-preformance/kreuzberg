@@ -4,6 +4,12 @@ package dev.kreuzberg;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Word document metadata.
+ *
+ * Extracted from DOCX files using shared Office Open XML metadata extraction.
+ * Integrates with {@code office_metadata} module for core/app/custom properties.
+ */
 public class DocxMetadataBuilder {
 
     private Optional<String> coreProperties = Optional.empty();

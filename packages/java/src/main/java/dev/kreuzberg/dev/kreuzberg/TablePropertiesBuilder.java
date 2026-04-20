@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.Optional;
 
+/**
+ * Table-level properties from {@code <w:tblPr>}.
+ */
 public class TablePropertiesBuilder {
 
     private Optional<String> styleId = Optional.empty();

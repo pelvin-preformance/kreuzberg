@@ -2,6 +2,13 @@
 package dev.kreuzberg;
 
 
+/**
+ * A detected layout region on a page.
+ *
+ * When layout detection is enabled, each page may have layout regions
+ * identifying different content types (text, pictures, tables, etc.)
+ * with confidence scores and spatial positions.
+ */
 public class LayoutRegionBuilder {
 
     private String class = "";

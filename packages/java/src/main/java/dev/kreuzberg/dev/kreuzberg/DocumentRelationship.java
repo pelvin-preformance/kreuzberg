@@ -2,5 +2,8 @@
 package dev.kreuzberg;
 
 
+/**
+ * A resolved relationship between two nodes in the document tree.
+ */
 public record DocumentRelationship(int source, int target, RelationshipKind kind) {
 }

@@ -4,12 +4,21 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Semantic classification of an extracted URI.
+ */
 public enum UriKind {
+    /** A clickable hyperlink (web URL, file link). */
     Hyperlink("hyperlink"),
+    /** An image or media resource reference. */
     Image("image"),
+    /** An internal anchor or cross-reference target. */
     Anchor("anchor"),
+    /** A citation or bibliographic reference (DOI, academic ref). */
     Citation("citation"),
+    /** A general reference (e.g. {@code \ref{}} in LaTeX, {@code :ref:} in RST). */
     Reference("reference"),
+    /** An email address ({@code mailto:} link or bare email). */
     Email("email");
 
     private final String value;

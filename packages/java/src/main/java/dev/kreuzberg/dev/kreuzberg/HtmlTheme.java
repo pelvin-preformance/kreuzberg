@@ -4,11 +4,19 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
+/**
+ * Built-in HTML theme selection.
+ */
 public enum HtmlTheme {
+    /** Sensible defaults: system font stack, neutral colours, readable line */
     Default("default"),
+    /** GitHub Markdown-inspired palette and spacing. */
     GitHub("github"),
+    /** Dark background, light text. */
     Dark("dark"),
+    /** Minimal light theme with generous whitespace. */
     Light("light"),
+    /** No built-in stylesheet emitted. CSS custom properties are still defined */
     Unstyled("unstyled");
 
     private final String value;

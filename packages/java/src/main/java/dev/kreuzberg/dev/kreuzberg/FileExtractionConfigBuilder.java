@@ -4,6 +4,35 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Per-file extraction configuration overrides for batch processing.
+ *
+ * All fields are {@code Option<T>} — {@code None} means "use the batch-level default."
+ * This type is used with [{@code crate::batch_extract_file}] and
+ * [{@code crate::batch_extract_bytes}] to allow heterogeneous
+ * extraction settings within a single batch.
+ *
+ * # Excluded Fields
+ *
+ * The following [{@code super::ExtractionConfig}] fields are batch-level only and
+ * cannot be overridden per file:
+ * - {@code max_concurrent_extractions} — controls batch parallelism
+ * - {@code use_cache} — global caching policy
+ * - {@code acceleration} — shared ONNX execution provider
+ * - {@code security_limits} — global archive security policy
+ *
+ * # Example
+ *
+ * {@code }{@code rust}
+ * use kreuzberg::FileExtractionConfig;
+ *
+ * // Override just OCR forcing for a specific file
+ * let config = FileExtractionConfig {
+ *     force_ocr: Some(true),
+ *     ..Default::default()
+ * };
+ * {@code }{@code }
+ */
 public class FileExtractionConfigBuilder {
 
     private Optional<Boolean> enableQualityProcessing = Optional.empty();

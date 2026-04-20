@@ -14,28 +14,28 @@ final class HashTest extends TestCase
     /** Hash PDF bytes using BLAKE3 */
     public function test_blake3_bytes_pdf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::blake3_hash_bytes("pdf/fake_memo.pdf");
         $this->assertGreaterThanOrEqual(64, strlen($result));
     }
 
     /** Hash text file bytes using BLAKE3 */
     public function test_blake3_bytes_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::blake3_hash_bytes("text/plain.txt");
         $this->assertGreaterThanOrEqual(64, strlen($result));
     }
 
     /** Hash PDF file using BLAKE3 */
     public function test_blake3_file_pdf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::blake3_hash_file("pdf/fake_memo.pdf");
         $this->assertGreaterThanOrEqual(64, strlen($result));
     }
 
     /** Hash text file using BLAKE3 */
     public function test_blake3_file_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("text/plain.txt");
+        $result = Kreuzberg\Kreuzberg::blake3_hash_file("text/plain.txt");
         $this->assertGreaterThanOrEqual(64, strlen($result));
     }
 
@@ -43,13 +43,13 @@ final class HashTest extends TestCase
     public function test_compute_hash_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::compute_hash("pdf/fake_memo.pdf");
     }
 
     /** Hash PDF file using fast hash */
     public function test_fast_hash_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::fast_hash("pdf/fake_memo.pdf");
     }
 }

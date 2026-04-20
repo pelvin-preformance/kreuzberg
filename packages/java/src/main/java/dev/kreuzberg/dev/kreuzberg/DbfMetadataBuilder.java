@@ -3,6 +3,9 @@ package dev.kreuzberg;
 
 import java.util.List;
 
+/**
+ * dBASE (DBF) file metadata.
+ */
 public class DbfMetadataBuilder {
 
     private long recordCount = 0;

@@ -5,12 +5,24 @@ import java.util.List;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Text/Markdown metadata.
+ *
+ * Extracted from plain text and Markdown files. Includes word counts and,
+ * for Markdown, structural elements like headers and links.
+ */
 public record TextMetadata(
+    /** Number of lines in the document */
     @JsonProperty("line_count") long lineCount,
+    /** Number of words */
     @JsonProperty("word_count") long wordCount,
+    /** Number of characters */
     @JsonProperty("character_count") long characterCount,
+    /** Markdown headers (headings text only, for Markdown files) */
     Optional<List<String>> headers,
+    /** Markdown links as (text, url) tuples (for Markdown files) */
     Optional<List<String>> links,
+    /** Code blocks as (language, code) tuples (for Markdown files) */
     @JsonProperty("code_blocks") Optional<List<String>> codeBlocks
 ) {
     public static TextMetadataBuilder builder() {

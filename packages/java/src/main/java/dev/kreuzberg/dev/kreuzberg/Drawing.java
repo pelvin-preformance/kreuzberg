@@ -4,6 +4,9 @@ package dev.kreuzberg;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * A drawing object extracted from {@code <w:drawing>}.
+ */
 public record Drawing(
     @JsonProperty("drawing_type") String drawingType,
     Optional<String> extent,

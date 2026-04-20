@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * JATS (Journal Article Tag Suite) metadata.
+ */
 public record JatsMetadata(
     Optional<String> copyright,
     Optional<String> license,

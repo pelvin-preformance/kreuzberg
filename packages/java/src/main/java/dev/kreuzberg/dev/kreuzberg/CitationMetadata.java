@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Citation file metadata (RIS, PubMed, EndNote).
+ */
 public record CitationMetadata(
     @JsonProperty("citation_count") long citationCount,
     Optional<String> format,

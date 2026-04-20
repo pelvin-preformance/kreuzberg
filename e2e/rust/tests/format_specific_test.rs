@@ -8,8 +8,8 @@ fn test_format_csv() {
     // CSV file extraction using extract_file_sync
     let path = r#"csv/data_table.csv"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -22,8 +22,8 @@ fn test_format_docx_standalone() {
     // Standalone DOCX extraction using extract_bytes_sync
     let data = Default::default();
     let mime_type = r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#;
-    let config = None;
-    let result = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 20,
         "expected length >= 20, got {}",
@@ -36,8 +36,8 @@ fn test_format_email_eml() {
     // Email EML file extraction using extract_file_sync
     let path = r#"email/html_email_multipart.eml"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 10,
         "expected length >= 10, got {}",
@@ -50,8 +50,8 @@ fn test_format_pdf_text() {
     // Standalone PDF text extraction using extract_bytes_sync
     let data = Default::default();
     let mime_type = r#"application/pdf"#;
-    let config = None;
-    let result = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(content.len() >= 50, "expected length >= 50, got {}", content.len());
     assert!(
@@ -65,8 +65,8 @@ fn test_format_pptx() {
     // PPTX presentation extraction using extract_bytes_sync
     let data = Default::default();
     let mime_type = r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#;
-    let config = None;
-    let _ = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let _ = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
 }
 
 #[test]
@@ -74,8 +74,8 @@ fn test_format_rtf() {
     // RTF file extraction using extract_file_sync
     let path = r#"rtf/extraction_test.rtf"#;
     let mime_type = None;
-    let config = None;
-    let result = extract_file_sync(&path, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let result = extract_file_sync(&path, &mime_type, &config).expect("should succeed");
     assert!(
         result.content.len() >= 5,
         "expected length >= 5, got {}",
@@ -88,6 +88,6 @@ fn test_format_xlsx() {
     // XLSX spreadsheet extraction using extract_bytes_sync
     let data = Default::default();
     let mime_type = r#"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"#;
-    let config = None;
-    let _ = extract_bytes_sync(data, &mime_type, config).expect("should succeed");
+    let config = Default::default();
+    let _ = extract_bytes_sync(data, &mime_type, &config).expect("should succeed");
 }

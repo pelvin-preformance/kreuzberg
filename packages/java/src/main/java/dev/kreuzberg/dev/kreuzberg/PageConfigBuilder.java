@@ -2,6 +2,15 @@
 package dev.kreuzberg;
 
 
+/**
+ * Page extraction and tracking configuration.
+ *
+ * Controls how pages are extracted, tracked, and represented in the extraction results.
+ * When {@code None}, page tracking is disabled.
+ *
+ * Page range tracking in chunk metadata (first_page/last_page) is automatically enabled
+ * when page boundaries are available and chunking is configured.
+ */
 public class PageConfigBuilder {
 
     private boolean extractPages = false;

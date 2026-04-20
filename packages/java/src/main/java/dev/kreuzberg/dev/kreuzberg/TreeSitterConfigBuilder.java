@@ -4,6 +4,24 @@ package dev.kreuzberg;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Configuration for tree-sitter language pack integration.
+ *
+ * Controls grammar download behavior and code analysis options.
+ *
+ * # Example (TOML)
+ *
+ * {@code }{@code toml}
+ * [tree_sitter]
+ * languages = ["python", "rust"]
+ * groups = ["web"]
+ *
+ * [tree_sitter.process]
+ * structure = true
+ * comments = true
+ * docstrings = true
+ * {@code }{@code }
+ */
 public class TreeSitterConfigBuilder {
 
     private boolean enabled = false;

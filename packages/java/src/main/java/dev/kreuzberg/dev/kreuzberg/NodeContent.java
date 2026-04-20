@@ -6,6 +6,12 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.Optional;
 
+/**
+ * Tagged enum for node content. Each variant carries only type-specific data.
+ *
+ * Uses {@code #[serde(tag = "node_type")]} to avoid "type" keyword collision in
+ * Go/Java/TypeScript bindings.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "node_type", visible = false)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = NodeContent.Title.class, name = "title"),
@@ -31,22 +37,29 @@ import java.util.Optional;
 })
 public sealed interface NodeContent {
 
+    /** Document title. */
     record Title(@JsonProperty("text") String text) implements NodeContent { }
 
+    /** Section heading with level (1-6). */
     record Heading(
         @JsonProperty("level") byte level,
         @JsonProperty("text") String text
     ) implements NodeContent {
     }
 
+    /** Body text paragraph. */
     record Paragraph(@JsonProperty("text") String text) implements NodeContent { }
 
+    /** List container — children are {@code ListItem} nodes. */
     record List(@JsonProperty("ordered") boolean ordered) implements NodeContent { }
 
+    /** Individual list item. */
     record ListItem(@JsonProperty("text") String text) implements NodeContent { }
 
+    /** Table with structured cell grid. */
     record Table(@JsonProperty("grid") String grid) implements NodeContent { }
 
+    /** Image reference. */
     record Image(
         @JsonProperty("description") Optional<String> description,
         @JsonProperty("image_index") Optional<Integer> imageIndex,
@@ -54,19 +67,24 @@ public sealed interface NodeContent {
     ) implements NodeContent {
     }
 
+    /** Code block. */
     record Code(
         @JsonProperty("text") String text,
         @JsonProperty("language") Optional<String> language
     ) implements NodeContent {
     }
 
+    /** Block quote — container, children carry the quoted content. */
     record Quote() implements NodeContent {
     }
 
+    /** Mathematical formula / equation. */
     record Formula(@JsonProperty("text") String text) implements NodeContent { }
 
+    /** Footnote reference content. */
     record Footnote(@JsonProperty("text") String text) implements NodeContent { }
 
+    /** Logical grouping container (section, key-value area). */
     record Group(
         @JsonProperty("label") Optional<String> label,
         @JsonProperty("heading_level") Optional<Byte> headingLevel,
@@ -74,42 +92,50 @@ public sealed interface NodeContent {
     ) implements NodeContent {
     }
 
+    /** Page break marker. */
     record PageBreak() implements NodeContent {
     }
 
+    /** Presentation slide container — children are the slide's content nodes. */
     record Slide(
         @JsonProperty("number") int number,
         @JsonProperty("title") Optional<String> title
     ) implements NodeContent {
     }
 
+    /** Definition list container — children are {@code DefinitionItem} nodes. */
     record DefinitionList() implements NodeContent {
     }
 
+    /** Individual definition list entry with term and definition. */
     record DefinitionItem(
         @JsonProperty("term") String term,
         @JsonProperty("definition") String definition
     ) implements NodeContent {
     }
 
+    /** Citation or bibliographic reference. */
     record Citation(
         @JsonProperty("key") String key,
         @JsonProperty("text") String text
     ) implements NodeContent {
     }
 
+    /** Admonition / callout container (note, warning, tip, etc.). */
     record Admonition(
         @JsonProperty("kind") String kind,
         @JsonProperty("title") Optional<String> title
     ) implements NodeContent {
     }
 
+    /** Raw block preserved verbatim from the source format. */
     record RawBlock(
         @JsonProperty("format") String format,
         @JsonProperty("content") String content
     ) implements NodeContent {
     }
 
+    /** Structured metadata block (email headers, YAML frontmatter, etc.). */
     record MetadataBlock(@JsonProperty("entries") java.util.List<String> entries) implements NodeContent { }
 
 }

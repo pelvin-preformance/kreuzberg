@@ -1029,6 +1029,290 @@ final class Kreuzberg
     }
 
     /**
+     * Synchronous wrapper for `extract_file`.
+     *
+     * This is a convenience function that blocks the current thread until extraction completes.
+     * For async code, use `extract_file` directly.
+     *
+     * Uses the global Tokio runtime for 100x+ performance improvement over creating
+     * a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+     *
+     * This function is only available with the `tokio-runtime` feature. For WASM targets,
+     * use a truly synchronous extraction approach instead.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::extract_file_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let result = extract_file_sync("document.pdf", None, &config)?;
+     * println!("Content: {}", result.content);
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     *
+     * @param string $path
+     * @param ?string $mime_type
+     * @param ExtractionConfig $config
+     * @return ExtractionResult
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function extractFileSync(string $path, ?string $mime_type = null, ExtractionConfig $config): ExtractionResult
+    {
+        return \Kreuzberg\KreuzbergApi::extractFileSync($path, $mime_type, $config); // delegate to native extension class
+    }
+
+    /**
+     * Synchronous wrapper for `extract_bytes`.
+     *
+     * Uses the global Tokio runtime for 100x+ performance improvement over creating
+     * a new runtime per call.
+     *
+     * With the `tokio-runtime` feature, this blocks the current thread using the global
+     * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::extract_bytes_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let bytes = b"Hello, world!";
+     * let result = extract_bytes_sync(bytes, "text/plain", &config)?;
+     * println!("Content: {}", result.content);
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     *
+     * @param string $content
+     * @param string $mime_type
+     * @param ExtractionConfig $config
+     * @return ExtractionResult
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function extractBytesSync(string $content, string $mime_type, ExtractionConfig $config): ExtractionResult
+    {
+        return \Kreuzberg\KreuzbergApi::extractBytesSync($content, $mime_type, $config); // delegate to native extension class
+    }
+
+    /**
+     * Synchronous wrapper for `batch_extract_file`.
+     *
+     * Uses the global Tokio runtime for optimal performance.
+     * Only available with `tokio-runtime` (WASM has no filesystem).
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+     *     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     *     ("doc2.pdf".into(), None),
+     * ];
+     * let results = batch_extract_file_sync(items, &config)?;
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     *
+     * @param array<string> $items
+     * @param ExtractionConfig $config
+     * @return array<ExtractionResult>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function batchExtractFileSync(array $items, ExtractionConfig $config): array
+    {
+        return \Kreuzberg\KreuzbergApi::batchExtractFileSync($items, $config); // delegate to native extension class
+    }
+
+    /**
+     * Synchronous wrapper for `batch_extract_bytes`.
+     *
+     * Uses the global Tokio runtime for optimal performance.
+     * With the `tokio-runtime` feature, this blocks the current thread using the global
+     * Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+     * that iterates through items and calls `extract_bytes_sync()`.
+     *
+     * # Example
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes_sync;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     *
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content".to_vec(), "text/plain".to_string(), None),
+     *     (b"other".to_vec(), "text/plain".to_string(),
+     *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     * ];
+     * let results = batch_extract_bytes_sync(items, &config)?;
+     * # Ok::<(), kreuzberg::KreuzbergError>(())
+     * ```
+     *
+     * @param array<string> $items
+     * @param ExtractionConfig $config
+     * @return array<ExtractionResult>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function batchExtractBytesSync(array $items, ExtractionConfig $config): array
+    {
+        return \Kreuzberg\KreuzbergApi::batchExtractBytesSync($items, $config); // delegate to native extension class
+    }
+
+    /**
+     * Extract content from multiple files concurrently.
+     *
+     * This function processes multiple files in parallel, automatically managing
+     * concurrency to prevent resource exhaustion. The concurrency limit can be
+     * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+     * to `(num_cpus * 1.5).ceil()`.
+     *
+     * Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
+     * fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
+     * Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+     * taken from the batch-level `config`.
+     *
+     * # Arguments
+     *
+     * * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
+     *   config to use the batch-level defaults for that file.
+     * * `config` - Batch-level extraction configuration (provides defaults and batch settings)
+     *
+     * # Returns
+     *
+     * A vector of `ExtractionResult` in the same order as the input items.
+     *
+     * # Errors
+     *
+     * Individual file errors are captured in the result metadata. System errors
+     * (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+     *
+     * # Examples
+     *
+     * Simple usage with no per-file overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
+     *     ("doc1.pdf".into(), None),
+     *     ("doc2.pdf".into(), None),
+     * ];
+     * let results = batch_extract_file(items, &config).await?;
+     * println!("Processed {} files", results.len());
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * Per-file configuration overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_file;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     * use std::path::PathBuf;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
+     *     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     *     ("notes.txt".into(), None),
+     * ];
+     * let results = batch_extract_file(items, &config).await?;
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * @param array<string> $items
+     * @param ExtractionConfig $config
+     * @return array<ExtractionResult>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function batchExtractFile(array $items, ExtractionConfig $config): array
+    {
+        return \Kreuzberg\KreuzbergApi::batchExtractFileAsync($items, $config); // delegate to native extension class
+    }
+
+    /**
+     * Extract content from multiple byte arrays concurrently.
+     *
+     * This function processes multiple byte arrays in parallel, automatically managing
+     * concurrency to prevent resource exhaustion. The concurrency limit can be
+     * configured via `ExtractionConfig::max_concurrent_extractions` or defaults
+     * to `(num_cpus * 1.5).ceil()`.
+     *
+     * Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
+     * fields from the batch-level `config`. Pass `None` as the config to use
+     * the batch-level defaults for that item.
+     *
+     * # Arguments
+     *
+     * * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
+     * * `config` - Batch-level extraction configuration
+     *
+     * # Returns
+     *
+     * A vector of `ExtractionResult` in the same order as the input items.
+     *
+     * # Examples
+     *
+     * Simple usage with no per-item overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes;
+     * use kreuzberg::core::config::ExtractionConfig;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content 1".to_vec(), "text/plain".to_string(), None),
+     *     (b"content 2".to_vec(), "text/plain".to_string(), None),
+     * ];
+     * let results = batch_extract_bytes(items, &config).await?;
+     * println!("Processed {} items", results.len());
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * Per-item configuration overrides:
+     *
+     * ```rust,no_run
+     * use kreuzberg::core::extractor::batch_extract_bytes;
+     * use kreuzberg::core::config::ExtractionConfig;
+     * use kreuzberg::FileExtractionConfig;
+     *
+     * # async fn example() -> kreuzberg::Result<()> {
+     * let config = ExtractionConfig::default();
+     * let items = vec![
+     *     (b"content".to_vec(), "text/plain".to_string(), None),
+     *     (b"<html>test</html>".to_vec(), "text/html".to_string(),
+     *      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
+     * ];
+     * let results = batch_extract_bytes(items, &config).await?;
+     * # Ok(())
+     * # }
+     * ```
+     *
+     * @param array<string> $items
+     * @param ExtractionConfig $config
+     * @return array<ExtractionResult>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function batchExtractBytes(array $items, ExtractionConfig $config): array
+    {
+        return \Kreuzberg\KreuzbergApi::batchExtractBytesAsync($items, $config); // delegate to native extension class
+    }
+
+    /**
      * Validates whether a field name is in the known formats registry.
      *
      * This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -1081,6 +1365,30 @@ final class Kreuzberg
     public static function openFileBytes(string $path): string
     {
         return \Kreuzberg\KreuzbergApi::openFileBytes($path); // delegate to native extension class
+    }
+
+    /**
+     * Read a file asynchronously.
+     *
+     * # Arguments
+     *
+     * * `path` - Path to the file to read
+     *
+     * # Returns
+     *
+     * The file contents as bytes.
+     *
+     * # Errors
+     *
+     * Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
+     *
+     * @param string $path
+     * @return string
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function readFileAsync(string $path): string
+    {
+        return \Kreuzberg\KreuzbergApi::readFileAsyncAsync($path); // delegate to native extension class
     }
 
     /**
@@ -1376,6 +1684,44 @@ final class Kreuzberg
     }
 
     /**
+     * Run the post-processing pipeline synchronously (WASM-compatible version).
+     *
+     * This is a synchronous implementation for WASM and non-async contexts.
+     * It performs a subset of the full async pipeline, excluding async post-processors
+     * and validators.
+     *
+     * # Arguments
+     *
+     * * `doc` - The internal document produced by the extractor
+     * * `config` - Extraction configuration
+     *
+     * # Returns
+     *
+     * The processed extraction result.
+     *
+     * # Notes
+     *
+     * This function is only available when the `tokio-runtime` feature is disabled.
+     * It handles:
+     * - Quality processing (if enabled)
+     * - Chunking (if enabled)
+     * - Language detection (if enabled)
+     *
+     * It does NOT handle:
+     * - Async post-processors
+     * - Async validators
+     *
+     * @param string $doc
+     * @param ExtractionConfig $config
+     * @return ExtractionResult
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function runPipelineSync(string $doc, ExtractionConfig $config): ExtractionResult
+    {
+        return \Kreuzberg\KreuzbergApi::runPipelineSync($doc, $config); // delegate to native extension class
+    }
+
+    /**
      * Determine if a page's text content indicates a blank page.
      *
      * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -1654,6 +2000,23 @@ final class Kreuzberg
     }
 
     /**
+     * Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+     *
+     * The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+     * This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+     * / `hayro-jbig2` for decoding, falling back to the standard `image` crate
+     * for all other formats.
+     *
+     * @param string $image_bytes
+     * @return string
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function loadImageForOcr(string $image_bytes): string
+    {
+        return \Kreuzberg\KreuzbergApi::loadImageForOcr($image_bytes); // delegate to native extension class
+    }
+
+    /**
      * Extract metadata from image bytes.
      *
      * Extracts dimensions, format, and EXIF data from the image.
@@ -1667,6 +2030,36 @@ final class Kreuzberg
     public static function extractImageMetadata(string $bytes): string
     {
         return \Kreuzberg\KreuzbergApi::extractImageMetadata($bytes); // delegate to native extension class
+    }
+
+    /**
+     * Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+     *
+     * This function:
+     * - Detects if the image is a multi-frame TIFF
+     * - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+     * - For single-frame images or when page tracking is disabled, runs OCR on the whole image
+     * - Returns (content, boundaries, page_contents) tuple
+     *
+     * # Arguments
+     * * `bytes` - Image file bytes
+     * * `mime_type` - MIME type (e.g., "image/tiff")
+     * * `ocr_result` - OCR backend result containing the text
+     * * `page_config` - Optional page configuration for boundary tracking
+     *
+     * # Returns
+     * ImageOcrResult with content and optional boundaries for pagination
+     *
+     * @param string $bytes
+     * @param string $mime_type
+     * @param string $ocr_result
+     * @param ?PageConfig $page_config
+     * @return ImageOcrResult
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function extractTextFromImageWithOcr(string $bytes, string $mime_type, string $ocr_result, ?PageConfig $page_config = null): ImageOcrResult
+    {
+        return \Kreuzberg\KreuzbergApi::extractTextFromImageWithOcr($bytes, $mime_type, $ocr_result, $page_config); // delegate to native extension class
     }
 
     /**
@@ -2205,6 +2598,34 @@ final class Kreuzberg
     }
 
     /**
+     * Extract all email messages from a PST file.
+     *
+     * Opens the PST file and traverses the full folder hierarchy, extracting
+     * every message including subject, sender, recipients, and body text.
+     *
+     * # Arguments
+     *
+     * * `pst_data` - Raw bytes of the PST file
+     *
+     * # Returns
+     *
+     * A vector of `EmailExtractionResult`, one per message found.
+     *
+     * # Errors
+     *
+     * Returns an error if the PST data cannot be written to a temporary file,
+     * or if the PST format is invalid.
+     *
+     * @param string $pst_data
+     * @return string
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function extractPstMessages(string $pst_data): string
+    {
+        return \Kreuzberg\KreuzbergApi::extractPstMessages($pst_data); // delegate to native extension class
+    }
+
+    /**
      * readExcelFile.
      *
      * @param string $file_path
@@ -2644,6 +3065,37 @@ final class Kreuzberg
     public static function detectImageFormat(string $data): string
     {
         return \Kreuzberg\KreuzbergApi::detectImageFormat($data); // delegate to native extension class
+    }
+
+    /**
+     * Process extracted images with OCR if configured.
+     *
+     * For each image, spawns a blocking OCR task and stores the result
+     * in `image.ocr_result`. If OCR is not configured or fails for an
+     * individual image, that image's `ocr_result` remains `None`.
+     *
+     * This function is the single shared implementation used by all
+     * document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+     *
+     * # Recursion Safety
+     *
+     * The produced `ExtractionResult` for each image explicitly sets
+     * `images: None`, preventing further image extraction cycles when
+     * OCR results are consumed by archive or recursive extraction paths.
+     *
+     * # Concurrency
+     *
+     * Concurrency is bounded by the configured thread budget
+     * using a semaphore to prevent resource exhaustion.
+     *
+     * @param array<ExtractedImage> $images
+     * @param ExtractionConfig $config
+     * @return array<ExtractedImage>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function processImagesWithOcr(array $images, ExtractionConfig $config): array
+    {
+        return \Kreuzberg\KreuzbergApi::processImagesWithOcrAsync($images, $config); // delegate to native extension class
     }
 
     /**
@@ -3186,6 +3638,35 @@ final class Kreuzberg
     public static function dedupText(array $texts): array
     {
         return \Kreuzberg\KreuzbergApi::dedupText($texts); // delegate to native extension class
+    }
+
+    /**
+     * Evaluates native PDF text quality to determine if OCR fallback is needed.
+     *
+     * Uses the provided quality thresholds (or defaults) to make the decision.
+     *
+     * @param string $native_text
+     * @param ?int $page_count
+     * @param OcrQualityThresholds $thresholds
+     * @return OcrFallbackDecision
+     */
+    public static function evaluateNativeTextForOcr(string $native_text, ?int $page_count = null, OcrQualityThresholds $thresholds): OcrFallbackDecision
+    {
+        return \Kreuzberg\KreuzbergApi::evaluateNativeTextForOcr($native_text, $page_count, $thresholds); // delegate to native extension class
+    }
+
+    /**
+     * evaluatePerPageOcr.
+     *
+     * @param string $native_text
+     * @param ?array<PageBoundary> $boundaries
+     * @param ?int $page_count
+     * @param OcrQualityThresholds $thresholds
+     * @return OcrFallbackDecision
+     */
+    public static function evaluatePerPageOcr(string $native_text, ?array $boundaries = null, ?int $page_count = null, OcrQualityThresholds $thresholds): OcrFallbackDecision
+    {
+        return \Kreuzberg\KreuzbergApi::evaluatePerPageOcr($native_text, $boundaries, $page_count, $thresholds); // delegate to native extension class
     }
 
     /**
@@ -4991,6 +5472,27 @@ final class Kreuzberg
     }
 
     /**
+     * Generate OpenAPI JSON schema.
+     *
+     * Returns the complete OpenAPI 3.1 specification as a JSON string.
+     *
+     * # Examples
+     *
+     * ```no_run
+     * use kreuzberg::api::openapi::openapi_json;
+     *
+     * let schema = openapi_json();
+     * println!("{}", schema);
+     * ```
+     *
+     * @return string
+     */
+    public static function openapiJson(): string
+    {
+        return \Kreuzberg\KreuzbergApi::openapiJson(); // delegate to native extension class
+    }
+
+    /**
      * Create the API router with all routes configured.
      *
      * This is public to allow users to embed the router in their own applications.
@@ -5327,6 +5829,75 @@ final class Kreuzberg
     public static function startMcpServerWithConfig(ExtractionConfig $config): void
     {
         \Kreuzberg\KreuzbergApi::startMcpServerWithConfigAsync($config); // delegate to native extension class
+    }
+
+    /**
+     * Start MCP server with HTTP Stream transport.
+     *
+     * Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+     *
+     * # Arguments
+     *
+     * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+     * * `port` - Port number (e.g., 8001)
+     *
+     * # Example
+     *
+     * ```no_run
+     * use kreuzberg::mcp::start_mcp_server_http;
+     *
+     * #[tokio::main]
+     * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+     *     start_mcp_server_http("127.0.0.1", 8001).await?;
+     *     Ok(())
+     * }
+     * ```
+     *
+     * @param string $host
+     * @param int $port
+     * @return void
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function startMcpServerHttp(string $host, int $port): void
+    {
+        \Kreuzberg\KreuzbergApi::startMcpServerHttpAsync($host, $port); // delegate to native extension class
+    }
+
+    /**
+     * Start MCP HTTP server with custom extraction config.
+     *
+     * This variant allows specifying a custom extraction configuration
+     * while using HTTP Stream transport.
+     *
+     * # Arguments
+     *
+     * * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
+     * * `port` - Port number (e.g., 8001)
+     * * `config` - Custom extraction configuration
+     *
+     * # Example
+     *
+     * ```no_run
+     * use kreuzberg::mcp::start_mcp_server_http_with_config;
+     * use kreuzberg::ExtractionConfig;
+     *
+     * #[tokio::main]
+     * async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+     *     let config = ExtractionConfig::default();
+     *     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
+     *     Ok(())
+     * }
+     * ```
+     *
+     * @param string $host
+     * @param int $port
+     * @param ExtractionConfig $config
+     * @return void
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function startMcpServerHttpWithConfig(string $host, int $port, ExtractionConfig $config): void
+    {
+        \Kreuzberg\KreuzbergApi::startMcpServerHttpWithConfigAsync($host, $port, $config); // delegate to native extension class
     }
 
     /**
@@ -6078,6 +6649,70 @@ final class Kreuzberg
     }
 
     /**
+     * Convert a PaddleOCR TextBlock to a unified OcrElement.
+     *
+     * Preserves all spatial information including:
+     * - 4-point quadrilateral bounding box
+     * - Detection and recognition confidence scores
+     * - Rotation angle and confidence
+     *
+     * # Arguments
+     *
+     * * `block` - PaddleOCR TextBlock containing OCR results
+     * * `page_number` - 1-indexed page number
+     *
+     * # Returns
+     *
+     * A fully populated `OcrElement` with all available metadata.
+     *
+     * # Errors
+     *
+     * Returns an error if:
+     * - `box_points` has fewer than 4 points (malformed detection)
+     * - `angle_index` is outside the valid range (0-3)
+     *
+     * Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+     *
+     * @param string $block
+     * @param int $page_number
+     * @return ?OcrElement
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function textBlockToElement(string $block, int $page_number): ?OcrElement
+    {
+        return \Kreuzberg\KreuzbergApi::textBlockToElement($block, $page_number); // delegate to native extension class
+    }
+
+    /**
+     * Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+     *
+     * Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+     * this populates font attributes (bold, italic, monospace, pointsize) and
+     * block/paragraph context from the Tesseract layout analysis.
+     *
+     * # Arguments
+     *
+     * * `word` - WordData from the Tesseract result iterator
+     * * `block_type` - Optional block type from Tesseract layout analysis
+     * * `para_info` - Optional paragraph metadata (justification, list item flag)
+     * * `page_number` - 1-indexed page number
+     *
+     * # Returns
+     *
+     * An `OcrElement` at `Word` level with all available font and layout metadata.
+     *
+     * @param string $word
+     * @param ?string $block_type
+     * @param ?string $para_info
+     * @param int $page_number
+     * @return OcrElement
+     */
+    public static function iteratorWordToElement(string $word, ?string $block_type = null, ?string $para_info = null, int $page_number): OcrElement
+    {
+        return \Kreuzberg\KreuzbergApi::iteratorWordToElement($word, $block_type, $para_info, $page_number); // delegate to native extension class
+    }
+
+    /**
      * Convert an OcrElement to an HocrWord for table reconstruction.
      *
      * This enables reuse of the existing table detection algorithms from
@@ -6244,6 +6879,24 @@ final class Kreuzberg
     public static function ensureOrtAvailable(): void
     {
         \Kreuzberg\KreuzbergApi::ensureOrtAvailable(); // delegate to native extension class
+    }
+
+    /**
+     * Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
+     *
+     * Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+     * ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+     *
+     * [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
+     *
+     * @param string $builder
+     * @param ?AccelerationConfig $accel
+     * @return string
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function applyExecutionProviders(string $builder, ?AccelerationConfig $accel = null): string
+    {
+        return \Kreuzberg\KreuzbergApi::applyExecutionProviders($builder, $accel); // delegate to native extension class
     }
 
     /**
@@ -6960,6 +7613,23 @@ final class Kreuzberg
     public static function extractImagesFromPdfWithPassword(string $pdf_bytes, string $password): array
     {
         return \Kreuzberg\KreuzbergApi::extractImagesFromPdfWithPassword($pdf_bytes, $password); // delegate to native extension class
+    }
+
+    /**
+     * Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+     * rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+     * chains internally.
+     *
+     * Returns the number of images successfully re-extracted.
+     *
+     * @param string $pdf_bytes
+     * @param array<PdfImage> $images
+     * @return int
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function reextractRawImagesViaPdfium(string $pdf_bytes, array $images): int
+    {
+        return \Kreuzberg\KreuzbergApi::reextractRawImagesViaPdfium($pdf_bytes, $images); // delegate to native extension class
     }
 
     /**
