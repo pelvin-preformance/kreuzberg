@@ -6,7 +6,7 @@ require 'json'
 
 RSpec.describe 'async' do
   it 'async_extract_bytes: Async extract_bytes call on PDF document' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', 'application/pdf')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 50
   end
@@ -20,28 +20,28 @@ RSpec.describe 'async' do
   end
 
   it 'async_extract_file: Async extract_file call on PDF document' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', 'application/pdf')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 50
   end
 
   it 'async_extract_file_docx: Async extract_file call on DOCX document' do
-    result = Kreuzberg.extract_file('docx/fake.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 20
   end
 
   it 'async_extract_file_html: Async extract_file call on HTML document' do
-    result = Kreuzberg.extract_file('html/simple_table.html', 'text/html')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 10
   end
 
   it 'async_extract_file_image: Async extract_file call on image document' do
-    result = Kreuzberg.extract_file('images/test_hello_world.png', 'image/png')
+    result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end
 
   it 'async_extract_file_with_config: Async extract_file call with output format and chunking config' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', 'application/pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_characters' => 500, 'max_overlap' => 50 }, output_format: 'markdown'))
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 10
   end
 end

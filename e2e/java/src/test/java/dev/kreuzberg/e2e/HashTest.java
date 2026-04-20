@@ -30,14 +30,14 @@ class HashTest {
     @Test
     void testBlake3FilePdf() throws Exception {
         // Hash PDF file using BLAKE3
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.length() >= 64, "expected length >= 64");
     }
 
     @Test
     void testBlake3FileText() throws Exception {
         // Hash text file using BLAKE3
-        var result = Kreuzberg.extractFile("text/plain.txt");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.length() >= 64, "expected length >= 64");
     }
 

@@ -57,4 +57,20 @@ public sealed class EmbeddingConfig
     [JsonPropertyName("acceleration")]
     public AccelerationConfig? Acceleration { get; set; } = null;
 
+    /// <summary>
+    /// Maximum wall-clock duration (in seconds) for a single `embed()` call when
+    /// using [`EmbeddingModelType::Plugin`].
+    ///
+    /// Applies only to the in-process plugin path — protects against hung
+    /// host-language backends (e.g. a Python callback deadlocked on the GIL,
+    /// a model stuck on CUDA OOM retries, etc.). On timeout, the dispatcher
+    /// returns [`crate::KreuzbergError::Plugin`] instead of blocking forever.
+    ///
+    /// `None` disables the timeout. The default (60 seconds) is conservative
+    /// for common in-process inference; increase for large batches on slow
+    /// hardware.
+    /// </summary>
+    [JsonPropertyName("max_embed_duration_secs")]
+    public ulong? MaxEmbedDurationSecs { get; set; } = null;
+
 }

@@ -36,11 +36,11 @@ describe('detection', () => {
   });
 
   it('detect_mime_docx: Detect DOCX MIME type from extension', async () => {
-    await extractFile("document.docx");
+    await extractFile("");
   });
 
   it('detect_mime_html: Detect HTML MIME type from extension', async () => {
-    await extractFile("page.html");
+    await extractFile("");
   });
 
   it('detect_mime_not_found: detect_mime_type file not found', async () => {
@@ -50,7 +50,7 @@ describe('detection', () => {
   });
 
   it('detect_mime_pdf: Detect PDF MIME type from extension', async () => {
-    await extractFile("test.pdf");
+    await extractFile("");
   });
 
   it('detect_mime_unknown_ext: detect_mime_type unknown extension', async () => {

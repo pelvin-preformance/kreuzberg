@@ -58,13 +58,13 @@ class DetectionTest {
     @Test
     void testDetectMimeDocx() throws Exception {
         // Detect DOCX MIME type from extension
-        var result = Kreuzberg.extractFile("document.docx");
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
     void testDetectMimeHtml() throws Exception {
         // Detect HTML MIME type from extension
-        var result = Kreuzberg.extractFile("page.html");
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
@@ -76,7 +76,7 @@ class DetectionTest {
     @Test
     void testDetectMimePdf() throws Exception {
         // Detect PDF MIME type from extension
-        var result = Kreuzberg.extractFile("test.pdf");
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test

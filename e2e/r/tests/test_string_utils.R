@@ -22,7 +22,7 @@ test_that("sanitize_filename_special: Sanitize special characters in filename", 
 })
 
 test_that("sanitize_path_basic: Sanitize path traversal in file path", {
-  result <- extract_file(path = "../../../secret/file.txt")
+  result <- extract_file()
   expect_true(nchar(result$result) >= 1)
 })
 

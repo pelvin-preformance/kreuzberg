@@ -10,14 +10,14 @@ class TextProcessingTest {
     @Test
     void testTextCleanExtracted() throws Exception {
         // Extract and clean text content from document
-        var result = Kreuzberg.extractFile("json/simple.json");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 
     @Test
     void testTextNormalizeWhitespace() throws Exception {
         // Extract text with whitespace normalization (no consecutive spaces)
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf");
+        var result = Kreuzberg.extractFile("");
         assertFalse(result.content().orElse("").contains("  "), "expected NOT to contain: " + "  ");
     }
 

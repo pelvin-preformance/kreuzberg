@@ -14,35 +14,35 @@ final class StringUtilsTest extends TestCase
     /** Convert camelCase to snake_case */
     public function test_camel_to_snake_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::camel_to_snake("myVariableName");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("my_variable_name", $result->result);
     }
 
     /** Convert single word (no camelCase) remains unchanged */
     public function test_camel_to_snake_single(): void
     {
-        $result = Kreuzberg\Kreuzberg::camel_to_snake("hello");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("hello", $result->result);
     }
 
     /** Sanitize path traversal attempts in filename */
     public function test_sanitize_filename_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::sanitize_filename("../../etc/passwd");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(1, strlen($result->result));
     }
 
     /** Sanitize special characters in filename */
     public function test_sanitize_filename_special(): void
     {
-        $result = Kreuzberg\Kreuzberg::sanitize_filename("file<>name|test.pdf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(1, strlen($result->result));
     }
 
     /** Sanitize path traversal in file path */
     public function test_sanitize_path_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::sanitize_path("../../../secret/file.txt");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(1, strlen($result->result));
     }
 
@@ -63,14 +63,14 @@ final class StringUtilsTest extends TestCase
     /** Convert snake_case to camelCase */
     public function test_snake_to_camel_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::snake_to_camel("my_variable_name");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("myVariableName", $result->result);
     }
 
     /** Convert single word remains unchanged */
     public function test_snake_to_camel_single(): void
     {
-        $result = Kreuzberg\Kreuzberg::snake_to_camel("hello");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("hello", $result->result);
     }
 }

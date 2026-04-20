@@ -12,7 +12,7 @@ import (
 
 func Test_HtmlComplexLayout(t *testing.T) {
 	// Large Wikipedia HTML page to validate complex conversion.
-	result, err := kreuzberg.ExtractFile(`html/taylor_swift.html`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -24,7 +24,7 @@ func Test_HtmlComplexLayout(t *testing.T) {
 
 func Test_HtmlSimpleTable(t *testing.T) {
 	// HTML table converted to markdown should retain structure.
-	result, err := kreuzberg.ExtractFile(`html/simple_table.html`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

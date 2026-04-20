@@ -179,7 +179,7 @@ type ChunkSizing struct {
 
 
 // Embedding model types supported by Kreuzberg.
-// Variants: Preset, Custom, Llm
+// Variants: Preset, Custom, Llm, Plugin
 type EmbeddingModelType struct {
     Type string `json:"type"`
     Name *string `json:"name,omitempty"`
@@ -2632,6 +2632,18 @@ type EmbeddingConfig struct {
     // When set, controls which execution provider (CPU, CUDA, CoreML, TensorRT)
     // is used for inference. Defaults to `None` (auto-select per platform).
     Acceleration *AccelerationConfig `json:"acceleration,omitempty"`
+    // Maximum wall-clock duration (in seconds) for a single `embed()` call when
+    // using [`EmbeddingModelType::Plugin`].
+    //
+    // Applies only to the in-process plugin path — protects against hung
+    // host-language backends (e.g. a Python callback deadlocked on the GIL,
+    // a model stuck on CUDA OOM retries, etc.). On timeout, the dispatcher
+    // returns [`crate::KreuzbergError::Plugin`] instead of blocking forever.
+    //
+    // `None` disables the timeout. The default (60 seconds) is conservative
+    // for common in-process inference; increase for large batches on slow
+    // hardware.
+    MaxEmbedDurationSecs *uint64 `json:"max_embed_duration_secs,omitempty"`
 }
 
 
@@ -2668,6 +2680,11 @@ func WithEmbeddingConfigAcceleration(v AccelerationConfig) EmbeddingConfigOption
     return func(c *EmbeddingConfig) { c.Acceleration = &v }
 }
 
+// WithEmbeddingConfigMaxEmbedDurationSecs sets the max_embed_duration_secs field.
+func WithEmbeddingConfigMaxEmbedDurationSecs(v uint64) EmbeddingConfigOption {
+    return func(c *EmbeddingConfig) { c.MaxEmbedDurationSecs = &v }
+}
+
 // NewEmbeddingConfig creates a EmbeddingConfig with optional parameters.
 func NewEmbeddingConfig(opts ...EmbeddingConfigOption) *EmbeddingConfig {
     c := &EmbeddingConfig {
@@ -2677,6 +2694,7 @@ func NewEmbeddingConfig(opts ...EmbeddingConfigOption) *EmbeddingConfig {
         ShowDownloadProgress: false,
         CacheDir: nil,
         Acceleration: nil,
+        MaxEmbedDurationSecs: nil,
     }
     for _, opt := range opts {
         opt(c)
@@ -7369,6 +7387,10 @@ type EmbedTextParams struct {
     Model *string `json:"model,omitempty"`
     // API key for the LLM provider (optional, falls back to env).
     ApiKey *string `json:"api_key,omitempty"`
+    // Name of a pre-registered in-process embedding plugin backend.
+    // When set, overrides both preset and model and dispatches to the registered callback.
+    // Requires a prior call to `kreuzberg::plugins::register_embedding_backend`.
+    EmbeddingPlugin *string `json:"embedding_plugin,omitempty"`
 }
 
 
@@ -10518,6 +10540,41 @@ func RegisterDefaultExtractors() error {
 }
 
 
+// Unregister an embedding backend by name, calling its `shutdown()` method.
+//
+// No-op if the backend is not registered.
+func UnregisterEmbeddingBackend(name string) error {
+    cName := C.CString(name)
+    defer C.free(unsafe.Pointer(cName))
+
+    C.kreuzberg_unregister_embedding_backend(cName)
+    return lastError()
+}
+
+
+// List the names of all registered embedding backends.
+func ListEmbeddingBackends() (*[]string, error) {
+    ptr := C.kreuzberg_list_embedding_backends()
+    if err := lastError(); err != nil {
+        return nil, err
+    }
+    return func() *[]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result []string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
+}
+
+
+// Shutdown and remove every registered embedding backend.
+func ClearEmbeddingBackends() error {
+    C.kreuzberg_clear_embedding_backends()
+    return lastError()
+}
+
+
 // Unregister a document extractor by name.
 //
 // Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -10745,6 +10802,14 @@ func ListPostProcessors() (*[]string, error) {
 // Get the global OCR backend registry.
 func GetOcrBackendRegistry() *string {
     ptr := C.kreuzberg_get_ocr_backend_registry()
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }()
+}
+
+
+// Get the global embedding backend registry.
+func GetEmbeddingBackendRegistry() *string {
+    ptr := C.kreuzberg_get_embedding_backend_registry()
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }

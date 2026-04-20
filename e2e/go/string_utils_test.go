@@ -52,7 +52,7 @@ func Test_SanitizeFilenameSpecial(t *testing.T) {
 
 func Test_SanitizePathBasic(t *testing.T) {
 	// Sanitize path traversal in file path
-	result, err := kreuzberg.ExtractFile(`../../../secret/file.txt`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

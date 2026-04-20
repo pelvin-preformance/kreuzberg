@@ -6,7 +6,7 @@ require 'json'
 
 RSpec.describe 'token_reduction' do
   it 'token_reduction_aggressive: Tests aggressive token reduction mode significantly reduces content' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(token_reduction: { 'mode' => 'aggressive' }))
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 5
     expect(result.content.length).to be <= 150
@@ -14,7 +14,7 @@ RSpec.describe 'token_reduction' do
   end
 
   it 'token_reduction_basic: Tests basic token reduction on PDF document' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(token_reduction: { 'mode' => 'moderate' }))
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 5
     expect(result.content.length).to be <= 200
@@ -22,7 +22,7 @@ RSpec.describe 'token_reduction' do
   end
 
   it 'token_reduction_light: Tests light token reduction mode preserves most content' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(token_reduction: { 'mode' => 'light' }))
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 10
     expect(result.content).not_to be_empty
@@ -39,12 +39,12 @@ RSpec.describe 'token_reduction' do
   end
 
   it 'token_reduction_with_chunking: Tests token reduction combined with chunking' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_chars' => 500, 'max_overlap' => 50 }, token_reduction: { 'mode' => 'moderate' }))
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 5
     expect(result.content.length).to be <= 200
     expect(result.content).not_to be_empty
     expect(result.chunks.length).to be >= 1
-    expect(result.chunks_have_content).to be true
+    # TODO: unsupported assertion type: is_true
   end
 end

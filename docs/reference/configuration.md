@@ -424,6 +424,7 @@ Requires the `embeddings` feature to be enabled.
 | `show_download_progress` | `bool` | `False` | Show model download progress |
 | `cache_dir` | `str | None` | `None` | Custom cache directory for model files Defaults to `~/.cache/kreuzberg/embeddings/` if not specified. Allows full customization of model download location. |
 | `acceleration` | `AccelerationConfig | None` | `None` | Hardware acceleration for the embedding ONNX model. When set, controls which execution provider (CPU, CUDA, CoreML, TensorRT) is used for inference. Defaults to `None` (auto-select per platform). |
+| `max_embed_duration_secs` | `int | None` | `60` | Maximum wall-clock duration (seconds) for a single `embed()` call when using `EmbeddingModelType.Plugin`. Applies only to the in-process plugin path. On timeout, the dispatcher returns a `Plugin` error. `None` disables the timeout. |
 
 ---
 
@@ -1243,4 +1244,3 @@ Uses a builder pattern for convenient configuration.
 | `model_tier` | `str` | — | Model tier controlling detection/recognition model size and accuracy trade-off. - `"mobile"` (default): Lightweight models (~4.5MB detection, ~16.5MB recognition), fast download and inference - `"server"`: Large, high-accuracy models (~88MB detection, ~84MB recognition), best for GPU or complex documents |
 
 ---
-

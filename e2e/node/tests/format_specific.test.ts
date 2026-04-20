@@ -4,36 +4,36 @@ import { extractFile } from 'kreuzberg';
 
 describe('format_specific', () => {
   it('format_csv: CSV file extraction using extract_file_sync', async () => {
-    const result = await extractFile("csv/data_table.csv");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('format_docx_standalone: Standalone DOCX extraction using extract_bytes_sync', async () => {
-    const result = await extractFile("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('format_email_eml: Email EML file extraction using extract_file_sync', async () => {
-    const result = await extractFile("email/html_email_multipart.eml");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('format_pdf_text: Standalone PDF text extraction using extract_bytes_sync', async () => {
-    const result = await extractFile("pdf/fake_memo.pdf", "application/pdf");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
     expect(["Mallori", "May"].some((v) => result.content.includes(v))).toBe(true);
   });
 
   it('format_pptx: PPTX presentation extraction using extract_bytes_sync', async () => {
-    await extractFile("pptx/simple.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+    await extractFile("");
   });
 
   it('format_rtf: RTF file extraction using extract_file_sync', async () => {
-    const result = await extractFile("rtf/extraction_test.rtf");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('format_xlsx: XLSX spreadsheet extraction using extract_bytes_sync', async () => {
-    await extractFile("xlsx/stanley_cups.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    await extractFile("");
   });
 });

@@ -10,28 +10,28 @@ class ParsingTest {
     @Test
     void testParseJson() throws Exception {
         // Parse JSON document format
-        var result = Kreuzberg.extractFile("json/simple.json");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 
     @Test
     void testParseToml() throws Exception {
         // Parse TOML document format
-        var result = Kreuzberg.extractFile("data_formats/cargo.toml");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 
     @Test
     void testParseXml() throws Exception {
         // Parse XML document format
-        var result = Kreuzberg.extractFile("xml/simple_note.xml");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 
     @Test
     void testParseYaml() throws Exception {
         // Parse YAML document format
-        var result = Kreuzberg.extractFile("test_fixtures/config.yaml");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 

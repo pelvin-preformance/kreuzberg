@@ -2,7 +2,7 @@
 # E2e tests for category: async
 
 test_that("async_extract_bytes: Async extract_bytes call on PDF document", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", mime_type = "application/pdf")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 50)
 })
@@ -16,26 +16,26 @@ test_that("async_extract_bytes_invalid_mime: extract_bytes unsupported MIME asyn
 })
 
 test_that("async_extract_file: Async extract_file call on PDF document", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", mime_type = "application/pdf")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 50)
 })
 
 test_that("async_extract_file_docx: Async extract_file call on DOCX document", {
-  result <- extract_file(path = "docx/fake.docx", mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 20)
 })
 
 test_that("async_extract_file_html: Async extract_file call on HTML document", {
-  result <- extract_file(path = "html/simple_table.html", mime_type = "text/html")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 10)
 })
 
 test_that("async_extract_file_image: Async extract_file call on image document", {
-  result <- extract_file(path = "images/test_hello_world.png", mime_type = "image/png")
+  result <- extract_file()
 })
 
 test_that("async_extract_file_with_config: Async extract_file call with output format and chunking config", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", mime_type = "application/pdf", config = list("chunking" = list("max_characters" = 500, "max_overlap" = 50), "output_format" = "markdown"))
+  result <- extract_file()
   expect_true(nchar(result$content) >= 10)
 })

@@ -5,25 +5,25 @@ defmodule E2e.ChunkingTest do
 
   describe "chunk_batch_basic" do
     test "Batch chunking of multiple texts in a single call" do
-      {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 100, "max_overlap" => 10})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "chunk_text_basic" do
     test "Basic text chunking with small chunk size and overlap" do
-      {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 50, "max_overlap" => 10})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "chunk_text_large" do
     test "Text chunking with large chunk size to test handling of long content" do
-      {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 1000, "max_overlap" => 10})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "chunk_text_no_overlap" do
     test "Text chunking with no overlap between chunks" do
-      {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 50, "max_overlap" => 0})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 

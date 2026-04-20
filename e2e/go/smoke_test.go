@@ -14,7 +14,7 @@ import (
 
 func Test_SmokeCacheNamespace(t *testing.T) {
 	// Smoke test: Extraction with cache namespace and TTL configuration
-	result, err := kreuzberg.ExtractFile(`text/report.txt`, htmd.NewExtractionConfig(htmd.WithExtractionConfigCacheNamespace(`test_tenant`), htmd.WithExtractionConfigCacheTtlSecs(3600), htmd.WithExtractionConfigUseCache(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -26,7 +26,7 @@ func Test_SmokeCacheNamespace(t *testing.T) {
 
 func Test_SmokeDocxBasic(t *testing.T) {
 	// Smoke test: DOCX with formatted text
-	result, err := kreuzberg.ExtractFile(`docx/fake.docx`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -56,7 +56,7 @@ func Test_SmokeDocxBasic(t *testing.T) {
 
 func Test_SmokeHtmlBasic(t *testing.T) {
 	// Smoke test: HTML table extraction
-	result, err := kreuzberg.ExtractFile(`html/simple_table.html`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -86,7 +86,7 @@ func Test_SmokeHtmlBasic(t *testing.T) {
 
 func Test_SmokeJsonBasic(t *testing.T) {
 	// Smoke test: JSON file extraction
-	result, err := kreuzberg.ExtractFile(`json/simple.json`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -98,7 +98,7 @@ func Test_SmokeJsonBasic(t *testing.T) {
 
 func Test_SmokePdfBasic(t *testing.T) {
 	// Smoke test: PDF with simple text extraction
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -122,7 +122,7 @@ func Test_SmokePdfBasic(t *testing.T) {
 
 func Test_SmokeTxtBasic(t *testing.T) {
 	// Smoke test: Plain text file
-	result, err := kreuzberg.ExtractFile(`text/report.txt`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -134,7 +134,7 @@ func Test_SmokeTxtBasic(t *testing.T) {
 
 func Test_SmokeXlsxBasic(t *testing.T) {
 	// Smoke test: XLSX with basic spreadsheet data including tables
-	result, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

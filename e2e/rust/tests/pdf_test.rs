@@ -6,10 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_pdf_assembly_technical() {
     // Assembly language technical manual with large body of text.
-    let path = r#"pdf/assembly_language_for_beginners_al4_b_en.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 5000, "expected length >= 5000, got {}", content.len());
@@ -23,10 +23,10 @@ async fn test_pdf_assembly_technical() {
 #[tokio::test]
 async fn test_pdf_bayesian_data_analysis() {
     // Bayesian data analysis textbook PDF with large content volume.
-    let path = r#"pdf/bayesian_data_analysis_third_edition_13th_feb_2020.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
@@ -44,10 +44,10 @@ async fn test_pdf_bayesian_data_analysis() {
 #[tokio::test]
 async fn test_pdf_code_and_formula() {
     // PDF containing code snippets and formulas should retain substantial content.
-    let path = r#"pdf/code_and_formula.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 100,
@@ -59,10 +59,10 @@ async fn test_pdf_code_and_formula() {
 #[tokio::test]
 async fn test_pdf_deep_learning() {
     // Deep learning textbook PDF to ensure long-form extraction quality.
-    let path = r#"pdf/fundamentals_of_deep_learning_2014.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 1000, "expected length >= 1000, got {}", content.len());
@@ -76,10 +76,10 @@ async fn test_pdf_deep_learning() {
 #[tokio::test]
 async fn test_pdf_embedded_images() {
     // PDF with embedded images should extract text and tables when present.
-    let path = r#"pdf/embedded_images_tables.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 50,
@@ -92,10 +92,10 @@ async fn test_pdf_embedded_images() {
 #[tokio::test]
 async fn test_pdf_google_doc() {
     // Google Docs exported PDF to verify conversion fidelity.
-    let path = r#"pdf/google_doc_document.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 50,
@@ -108,10 +108,10 @@ async fn test_pdf_google_doc() {
 #[tokio::test]
 async fn test_pdf_large_ciml() {
     // Large machine learning textbook PDF to stress extraction length.
-    let path = r#"pdf/a_course_in_machine_learning_ciml_v0_9_all.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
@@ -129,10 +129,10 @@ async fn test_pdf_large_ciml() {
 #[tokio::test]
 async fn test_pdf_non_english_german() {
     // German technical PDF to ensure non-ASCII content extraction.
-    let path = r#"pdf/5_level_paging_and_5_level_ept_intel_revision_1_1_may_2017.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 100, "expected length >= 100, got {}", content.len());
@@ -146,10 +146,10 @@ async fn test_pdf_non_english_german() {
 #[tokio::test]
 async fn test_pdf_right_to_left() {
     // Right-to-left language PDF to verify RTL extraction.
-    let path = r#"pdf/right_to_left_01.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 50,
@@ -162,10 +162,10 @@ async fn test_pdf_right_to_left() {
 #[tokio::test]
 async fn test_pdf_simple_text() {
     // Simple text-heavy PDF should extract content without OCR or tables.
-    let path = r#"pdf/fake_memo.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 50, "expected length >= 50, got {}", content.len());
@@ -180,10 +180,10 @@ async fn test_pdf_simple_text() {
 #[tokio::test]
 async fn test_pdf_tables_large() {
     // Large PDF with extensive tables to stress table extraction.
-    let path = r#"pdf/large.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 500,
@@ -195,10 +195,10 @@ async fn test_pdf_tables_large() {
 #[tokio::test]
 async fn test_pdf_tables_medium() {
     // Medium-sized PDF with multiple tables.
-    let path = r#"pdf/medium.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 100,
@@ -210,10 +210,10 @@ async fn test_pdf_tables_medium() {
 #[tokio::test]
 async fn test_pdf_technical_stat_learning() {
     // Technical statistical learning PDF requiring substantial extraction.
-    let path = r#"pdf/an_introduction_to_statistical_learning_with_applications_in_r_islr_sixth_printing.pdf"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(

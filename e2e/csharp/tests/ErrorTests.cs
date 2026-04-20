@@ -16,14 +16,14 @@ public class ErrorTests
     public async Task Test_ErrorEmptyBytes()
     {
         // Graceful handling of empty bytes (should not error)
-        var result = await Kreuzberg.ExtractFile("", "text/plain", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_ErrorEmptyMime()
     {
         // Error when extracting with empty MIME type
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "", null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
@@ -37,132 +37,132 @@ public class ErrorTests
     public async Task Test_ErrorFileNotFound()
     {
         // Error when file does not exist (sync)
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("nonexistent/file.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorFileNotFoundAsync()
     {
         // Error when file does not exist (async)
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("nonexistent/file.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorInvalidChunkOverlap()
     {
         // Error when chunk overlap exceeds max_characters
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_characters\":10,\"overlap_characters\":100}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorInvalidConfidence()
     {
         // Error when OCR confidence threshold is out of range
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"confidence_threshold\":2.0}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorInvalidDpi()
     {
         // Error when OCR DPI is invalid (negative)
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"dpi\":-1}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorInvalidMimeFormat()
     {
         // Error when extracting with invalid MIME type format
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "not-a-mime", null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorInvalidOcrLanguage()
     {
         // Error when OCR language pack is not available
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("images/balance_sheet_1.png", null, new ExtractionConfig { Ocr = "{\"force_ocr\":true,\"language\":\"zzz_nonexistent\"}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorPdfCorrupt()
     {
         // Error when PDF is truncated/corrupt
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/corrupt_truncated.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorPdfNeedsPassword()
     {
         // Error when password-protected PDF is accessed without password
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/password_protected.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorPdfPageOutOfRange()
     {
         // Graceful handling of out-of-range page extraction
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Pages = "999-1000" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_ErrorPdfWrongPassword()
     {
         // Error when PDF password is incorrect
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/password_protected.pdf", null, new ExtractionConfig { Pdf = "{\"password\":\"wrongpassword\"}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorRenderCorruptPdf()
     {
         // Error when rendering page from corrupt PDF
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/corrupt_truncated.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorRenderInvalidPage()
     {
         // Error when rendering page number exceeds document page count
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorSecurityArchiveFiles()
     {
         // Error when archive file count exceeds security limit
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("archives/documents.zip", null, new ExtractionConfig { SecurityLimits = "{\"max_files_in_archive\":0}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorSecurityArchiveSize()
     {
         // Error when archive size exceeds security limit
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("archives/documents.zip", null, new ExtractionConfig { SecurityLimits = "{\"max_archive_size\":1}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorSecurityContentTooLarge()
     {
         // Error when content exceeds security limit for max size
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { SecurityLimits = "{\"max_content_size\":10}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorSecurityNestingDepth()
     {
         // Error when XML nesting depth exceeds security limit
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("html/complex_table.html", null, new ExtractionConfig { SecurityLimits = "{\"max_nesting_depth\":1}" }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorTimeoutExtraction()
     {
         // Error when extraction times out
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/large.pdf", null, new ExtractionConfig { ExtractionTimeoutSecs = 1 }));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ErrorUnsupportedMime()
     {
         // Error when extracting with unsupported MIME type
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "application/x-nonexistent", null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 }

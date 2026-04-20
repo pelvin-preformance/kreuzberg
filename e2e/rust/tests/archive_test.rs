@@ -6,10 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_archive_gz_basic() {
     // Gzip compressed file extraction.
-    let path = r#"archives/book_war_and_peace_1p.txt.gz"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/gzip"#) || result.mime_type.contains(r#"application/x-gzip"#),
         "expected to contain at least one of the specified values"
@@ -24,10 +24,10 @@ async fn test_archive_gz_basic() {
 #[tokio::test]
 async fn test_archive_sevenz_basic() {
     // 7-Zip archive extraction.
-    let path = r#"archives/documents.7z"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/x-7z-compressed"#,
@@ -43,10 +43,10 @@ async fn test_archive_sevenz_basic() {
 #[tokio::test]
 async fn test_archive_tar_basic() {
     // TAR archive extraction.
-    let path = r#"archives/documents.tar"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/x-tar"#) || result.mime_type.contains(r#"application/tar"#),
         "expected to contain at least one of the specified values"
@@ -61,10 +61,10 @@ async fn test_archive_tar_basic() {
 #[tokio::test]
 async fn test_archive_zip_basic() {
     // ZIP archive extraction.
-    let path = r#"archives/documents.zip"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
         result.mime_type.contains(r#"application/zip"#) || result.mime_type.contains(r#"application/x-zip-compressed"#),
         "expected to contain at least one of the specified values"

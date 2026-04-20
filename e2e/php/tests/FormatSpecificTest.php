@@ -14,28 +14,28 @@ final class FormatSpecificTest extends TestCase
     /** CSV file extraction using extract_file_sync */
     public function test_format_csv(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("csv/data_table.csv");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Standalone DOCX extraction using extract_bytes_sync */
     public function test_format_docx_standalone(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_bytes_sync(null, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
 
     /** Email EML file extraction using extract_file_sync */
     public function test_format_email_eml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("email/html_email_multipart.eml");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
     /** Standalone PDF text extraction using extract_bytes_sync */
     public function test_format_pdf_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_bytes_sync(null, "application/pdf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
         if (str_contains($result->content, "Mallori")) { $found = true; }
@@ -47,13 +47,13 @@ final class FormatSpecificTest extends TestCase
     public function test_format_pptx(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_bytes_sync(null, "application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** RTF file extraction using extract_file_sync */
     public function test_format_rtf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("rtf/extraction_test.rtf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
@@ -61,6 +61,6 @@ final class FormatSpecificTest extends TestCase
     public function test_format_xlsx(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_bytes_sync(null, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 }

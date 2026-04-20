@@ -2,7 +2,6 @@
 // Re-generate with: alef generate
 
 use extendr_api::prelude::*;
-use std::sync::Arc;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccelerationConfig {
@@ -1779,6 +1778,18 @@ pub struct EmbeddingConfig {
     /// When set, controls which execution provider (CPU, CUDA, CoreML, TensorRT)
     /// is used for inference. Defaults to `None` (auto-select per platform).
     pub acceleration: Option<AccelerationConfig>,
+    /// Maximum wall-clock duration (in seconds) for a single `embed()` call when
+    /// using [`EmbeddingModelType::Plugin`].
+    /// 
+    /// Applies only to the in-process plugin path — protects against hung
+    /// host-language backends (e.g. a Python callback deadlocked on the GIL,
+    /// a model stuck on CUDA OOM retries, etc.). On timeout, the dispatcher
+    /// returns [`crate::KreuzbergError::Plugin`] instead of blocking forever.
+    /// 
+    /// `None` disables the timeout. The default (60 seconds) is conservative
+    /// for common in-process inference; increase for large batches on slow
+    /// hardware.
+    pub max_embed_duration_secs: Option<f64>,
 }
 
 impl EmbeddingConfig {
@@ -1791,8 +1802,9 @@ impl EmbeddingConfig {
         show_download_progress: Option<bool>,
         cache_dir: Option<String>,
         acceleration: Option<AccelerationConfig>,
+        max_embed_duration_secs: Option<f64>,
     ) -> Self {
-        Self { model: model.unwrap_or_default(), normalize: normalize.unwrap_or(true), batch_size: batch_size.unwrap_or(32), show_download_progress: show_download_progress.unwrap_or(false), cache_dir: cache_dir, acceleration: acceleration }
+        Self { model: model.unwrap_or_default(), normalize: normalize.unwrap_or(true), batch_size: batch_size.unwrap_or(32), show_download_progress: show_download_progress.unwrap_or(false), cache_dir: cache_dir, acceleration: acceleration, max_embed_duration_secs: max_embed_duration_secs }
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -1808,7 +1820,8 @@ pub fn new_embeddingconfig(
     batch_size: f64 = 32,
     show_download_progress: bool = FALSE,
     cache_dir: String = NULL,
-    acceleration: AccelerationConfig = NULL
+    acceleration: AccelerationConfig = NULL,
+    max_embed_duration_secs: f64 = 0
 ) -> EmbeddingConfig {
     EmbeddingConfig {
         model,
@@ -1817,6 +1830,7 @@ pub fn new_embeddingconfig(
         show_download_progress,
         cache_dir,
         acceleration,
+        max_embed_duration_secs,
     }
 }
 
@@ -2093,18 +2107,21 @@ impl StructuredDataResult {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StreamReader {
-    inner: Arc<kreuzberg::extraction::hwp::reader::StreamReader>,
 }
 
 impl StreamReader {
     pub fn position(&self) -> f64 {
-        self.inner.position()
+        let core_self = kreuzberg::extraction::hwp::reader::StreamReader {
+        };
+        core_self.position()
     }
 
     pub fn remaining(&self) -> f64 {
-        self.inner.remaining()
+        let core_self = kreuzberg::extraction::hwp::reader::StreamReader {
+        };
+        core_self.remaining()
     }
 }
 
@@ -2629,9 +2646,8 @@ pub fn new_pptxappproperties(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CustomProperties {
-    inner: Arc<kreuzberg::extraction::CustomProperties>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -2746,69 +2762,76 @@ pub fn new_odtproperties(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ZipBombValidator {
-    inner: Arc<kreuzberg::extractors::security::ZipBombValidator>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StringGrowthValidator {
-    inner: Arc<kreuzberg::extractors::security::StringGrowthValidator>,
 }
 
 impl StringGrowthValidator {
     pub fn current_size(&self) -> f64 {
-        self.inner.current_size()
+        let core_self = kreuzberg::extractors::security::StringGrowthValidator {
+        };
+        core_self.current_size()
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct IterationValidator {
-    inner: Arc<kreuzberg::extractors::security::IterationValidator>,
 }
 
 impl IterationValidator {
     pub fn current_count(&self) -> f64 {
-        self.inner.current_count()
+        let core_self = kreuzberg::extractors::security::IterationValidator {
+        };
+        core_self.current_count()
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DepthValidator {
-    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::DepthValidator>>,
 }
 
 impl DepthValidator {
-    pub fn pop(&self) -> () {
-        self.inner.lock().unwrap().pop()
+    pub fn pop(&self) -> Self {
+        let mut core_self = kreuzberg::extractors::security::DepthValidator {
+        };
+        core_self.pop();
+        core_self.into()
     }
 
     pub fn current_depth(&self) -> f64 {
-        self.inner.lock().unwrap().current_depth()
+        let core_self = kreuzberg::extractors::security::DepthValidator {
+        };
+        core_self.current_depth()
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EntityValidator {
-    inner: Arc<kreuzberg::extractors::security::EntityValidator>,
 }
 
 impl EntityValidator {
     #[allow(clippy::missing_errors_doc)]
     pub fn validate(&self, content: String) -> Result<()> {
-        self.inner.validate(&content).map_err(|e| e.to_string())?;
-        Ok(())
+        let core_self = kreuzberg::extractors::security::EntityValidator {
+        };
+        let result = core_self.validate(&content).map_err(|e| e.to_string())?;
+        Ok(result)
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TableValidator {
-    inner: Arc<kreuzberg::extractors::security::TableValidator>,
 }
 
 impl TableValidator {
     pub fn current_cells(&self) -> f64 {
-        self.inner.current_cells()
+        let core_self = kreuzberg::extractors::security::TableValidator {
+        };
+        core_self.current_cells()
     }
 }
 
@@ -5967,39 +5990,39 @@ impl Uri {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PooledString {
-    inner: Arc<std::sync::Mutex<kreuzberg::utils::string_pool::PooledString>>,
 }
 
 impl PooledString {
     pub fn as_str(&self) -> String {
-        self.inner.lock().unwrap().as_str().into()
+        let core_self = kreuzberg::utils::string_pool::PooledString {
+        };
+        core_self.as_str().to_owned()
     }
 
-    pub fn drop(&self) -> () {
-        self.inner.lock().unwrap().drop()
+    pub fn drop(&self) -> Self {
+        let mut core_self = kreuzberg::utils::string_pool::PooledString {
+        };
+        core_self.drop();
+        core_self.into()
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TracingLayer {
-    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ApiDoc {
-    inner: Arc<kreuzberg::api::openapi::ApiDoc>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6036,9 +6059,8 @@ impl InfoResponse {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ExtractResponse {
-    inner: Arc<kreuzberg::api::ExtractResponse>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6485,13 +6507,23 @@ pub struct EmbedTextParams {
     pub model: Option<String>,
     /// API key for the LLM provider (optional, falls back to env).
     pub api_key: Option<String>,
+    /// Name of a pre-registered in-process embedding plugin backend.
+    /// When set, overrides both preset and model and dispatches to the registered callback.
+    /// Requires a prior call to `kreuzberg::plugins::register_embedding_backend`.
+    pub embedding_plugin: Option<String>,
 }
 
 impl EmbedTextParams {
     #[must_use]
     
-    pub fn new(texts: Vec<String>, preset: Option<String>, model: Option<String>, api_key: Option<String>) -> Self {
-        Self { texts, preset, model, api_key }
+    pub fn new(
+        texts: Vec<String>,
+        preset: Option<String>,
+        model: Option<String>,
+        api_key: Option<String>,
+        embedding_plugin: Option<String>,
+    ) -> Self {
+        Self { texts, preset, model, api_key, embedding_plugin }
     }
 }
 
@@ -6892,23 +6924,28 @@ impl RecognizedTable {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TessdataManager {
-    inner: Arc<kreuzberg::ocr::TessdataManager>,
 }
 
 impl TessdataManager {
     pub fn cache_dir(&self) -> String {
-        self.inner.cache_dir().to_string_lossy().to_string()
+        let core_self = kreuzberg::ocr::TessdataManager {
+        };
+        core_self.cache_dir().to_owned()
     }
 
     pub fn is_language_cached(&self, lang: String) -> bool {
-        self.inner.is_language_cached(&lang)
+        let core_self = kreuzberg::ocr::TessdataManager {
+        };
+        core_self.is_language_cached(&lang)
     }
 
     #[allow(clippy::missing_errors_doc)]
     pub fn ensure_all_languages(&self) -> Result<f64> {
-        let result = self.inner.ensure_all_languages().map_err(|e| e.to_string())?;
+        let core_self = kreuzberg::ocr::TessdataManager {
+        };
+        let result = core_self.ensure_all_languages().map_err(|e| e.to_string())?;
         Ok(result)
     }
 }
@@ -7574,9 +7611,8 @@ impl CommonPdfMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PdfUnifiedExtractionResult {
-    inner: Arc<kreuzberg::pdf::text::PdfUnifiedExtractionResult>,
 }
 
 #[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -7646,6 +7682,7 @@ pub enum EmbeddingModelType {
     Preset = 0,
     Custom = 1,
     Llm = 2,
+    Plugin = 3,
 }
 
 
@@ -8545,6 +8582,24 @@ pub fn register_default_extractors() -> Result<()> {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
+pub fn unregister_embedding_backend(name: String) -> Result<()> {
+    kreuzberg::plugins::unregister_embedding_backend(&name).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn list_embedding_backends() -> Result<Vec<String>> {
+    kreuzberg::plugins::list_embedding_backends().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
+pub fn clear_embedding_backends() -> Result<()> {
+    kreuzberg::plugins::clear_embedding_backends().map_err(|e| e.to_string())
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[extendr]
 pub fn unregister_extractor(name: String) -> Result<()> {
     kreuzberg::plugins::unregister_extractor(&name).map_err(|e| e.to_string())
 }
@@ -8588,6 +8643,11 @@ pub fn list_post_processors() -> Result<Vec<String>> {
 #[extendr]
 pub fn get_ocr_backend_registry() -> String {
     String::from("[unimplemented: get_ocr_backend_registry]")
+}
+
+#[extendr]
+pub fn get_embedding_backend_registry() -> String {
+    String::from("[unimplemented: get_embedding_backend_registry]")
 }
 
 #[extendr]
@@ -9145,6 +9205,8 @@ pub fn serialize_to_json(result: ExtractionResult) -> Result<String> {
 
 
 
+
+
 extendr_module! {
     mod kreuzberg;
     impl AccelerationConfig;
@@ -9198,6 +9260,7 @@ extendr_module! {
     impl EntityValidator;
     impl TableValidator;
     impl OcrFallbackDecision;
+    impl EmbeddingBackend;
     impl OcrBackend;
     impl Plugin;
     impl TokenReductionConfig;
@@ -9419,6 +9482,9 @@ extendr_module! {
     fn normalize_whitespace;
     fn parse_rtf_datetime;
     fn register_default_extractors;
+    fn unregister_embedding_backend;
+    fn list_embedding_backends;
+    fn clear_embedding_backends;
     fn unregister_extractor;
     fn list_extractors;
     fn clear_extractors;
@@ -9427,6 +9493,7 @@ extendr_module! {
     fn clear_ocr_backends;
     fn list_post_processors;
     fn get_ocr_backend_registry;
+    fn get_embedding_backend_registry;
     fn get_document_extractor_registry;
     fn get_post_processor_registry;
     fn get_validator_registry;

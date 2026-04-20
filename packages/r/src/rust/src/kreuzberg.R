@@ -519,6 +519,24 @@ register_default_extractors <- function() {
   .Call("kreuzberg_register_default_extractors")
 }
 
+#' Unregister an embedding backend by name, calling its `shutdown()` method.
+#' @export
+unregister_embedding_backend <- function(name) {
+  .Call("kreuzberg_unregister_embedding_backend", name)
+}
+
+#' List the names of all registered embedding backends.
+#' @export
+list_embedding_backends <- function() {
+  .Call("kreuzberg_list_embedding_backends")
+}
+
+#' Shutdown and remove every registered embedding backend.
+#' @export
+clear_embedding_backends <- function() {
+  .Call("kreuzberg_clear_embedding_backends")
+}
+
 #' Unregister a document extractor by name.
 #' @export
 unregister_extractor <- function(name) {
@@ -565,6 +583,12 @@ list_post_processors <- function() {
 #' @export
 get_ocr_backend_registry <- function() {
   .Call("kreuzberg_get_ocr_backend_registry")
+}
+
+#' Get the global embedding backend registry.
+#' @export
+get_embedding_backend_registry <- function() {
+  .Call("kreuzberg_get_embedding_backend_registry")
 }
 
 #' Get the global document extractor registry.

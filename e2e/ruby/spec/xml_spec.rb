@@ -6,7 +6,7 @@ require 'json'
 
 RSpec.describe 'xml' do
   it 'xml_plant_catalog: XML plant catalog to validate streaming XML extraction.' do
-    result = Kreuzberg.extract_file('xml/plant_catalog.xml')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/xml')
     expect(result.content.length).to be >= 100
   end

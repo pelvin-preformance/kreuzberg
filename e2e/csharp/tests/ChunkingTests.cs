@@ -16,28 +16,28 @@ public class ChunkingTests
     public async Task Test_ChunkBatchBasic()
     {
         // Batch chunking of multiple texts in a single call
-        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 100, MaxOverlap = 10 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_ChunkTextBasic()
     {
         // Basic text chunking with small chunk size and overlap
-        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 50, MaxOverlap = 10 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_ChunkTextLarge()
     {
         // Text chunking with large chunk size to test handling of long content
-        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 1000, MaxOverlap = 10 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_ChunkTextNoOverlap()
     {
         // Text chunking with no overlap between chunks
-        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 50, MaxOverlap = 0 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]

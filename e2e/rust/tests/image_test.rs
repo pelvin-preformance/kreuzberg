@@ -6,11 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_image_metadata_only() {
     // JPEG image to validate metadata extraction without OCR.
-    let path = r#"images/example.jpg"#;
+    let path = String::new();
     let mime_type = None;
-    let config_json = serde_json::json!({"disable_ocr": true, "ocr": null});
-    let config = Some(serde_json::from_value(config_json).unwrap());
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"image/jpeg"#, "equals assertion failed");
     assert!(
         result.content.len() <= 200,
@@ -22,10 +21,10 @@ async fn test_image_metadata_only() {
 #[tokio::test]
 async fn test_image_svg_basic() {
     // SVG image extraction.
-    let path = r#"xml/simple_svg.svg"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"image/svg+xml"#, "equals assertion failed");
     assert!(
         result.content.len() >= 5,

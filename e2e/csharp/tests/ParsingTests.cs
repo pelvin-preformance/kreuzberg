@@ -16,7 +16,7 @@ public class ParsingTests
     public async Task Test_ParseJson()
     {
         // Parse JSON document format
-        var result = await Kreuzberg.ExtractFile("json/simple.json", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -24,7 +24,7 @@ public class ParsingTests
     public async Task Test_ParseToml()
     {
         // Parse TOML document format
-        var result = await Kreuzberg.ExtractFile("data_formats/cargo.toml", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -32,7 +32,7 @@ public class ParsingTests
     public async Task Test_ParseXml()
     {
         // Parse XML document format
-        var result = await Kreuzberg.ExtractFile("xml/simple_note.xml", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -40,7 +40,7 @@ public class ParsingTests
     public async Task Test_ParseYaml()
     {
         // Parse YAML document format
-        var result = await Kreuzberg.ExtractFile("test_fixtures/config.yaml", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 }

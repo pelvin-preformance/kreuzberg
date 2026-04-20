@@ -22,7 +22,9 @@ public record EmbeddingConfig(
     /** Custom cache directory for model files */
     @JsonProperty("cache_dir") Optional<java.nio.file.Path> cacheDir,
     /** Hardware acceleration for the embedding ONNX model. */
-    Optional<AccelerationConfig> acceleration
+    Optional<AccelerationConfig> acceleration,
+    /** Maximum wall-clock duration (in seconds) for a single {@code embed()} call when */
+    @JsonProperty("max_embed_duration_secs") Optional<Long> maxEmbedDurationSecs
 ) {
     public static EmbeddingConfigBuilder builder() {
         return new EmbeddingConfigBuilder();

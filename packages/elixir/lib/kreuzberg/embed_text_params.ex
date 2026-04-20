@@ -5,5 +5,6 @@ defmodule Kreuzberg.EmbedTextParams do
   defstruct texts: [],
             preset: nil,
             model: nil,
-            api_key: nil
+            api_key: nil,
+            embedding_plugin: nil
 end

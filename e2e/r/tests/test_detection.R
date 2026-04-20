@@ -34,11 +34,11 @@ test_that("detect_mime_bytes_png: Detect PNG MIME type from bytes", {
 })
 
 test_that("detect_mime_docx: Detect DOCX MIME type from extension", {
-  result <- extract_file(path = "document.docx")
+  result <- extract_file()
 })
 
 test_that("detect_mime_html: Detect HTML MIME type from extension", {
-  result <- extract_file(path = "page.html")
+  result <- extract_file()
 })
 
 test_that("detect_mime_not_found: detect_mime_type file not found", {
@@ -46,7 +46,7 @@ test_that("detect_mime_not_found: detect_mime_type file not found", {
 })
 
 test_that("detect_mime_pdf: Detect PDF MIME type from extension", {
-  result <- extract_file(path = "test.pdf")
+  result <- extract_file()
 })
 
 test_that("detect_mime_unknown_ext: detect_mime_type unknown extension", {

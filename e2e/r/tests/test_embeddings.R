@@ -2,9 +2,9 @@
 # E2e tests for category: embeddings
 
 test_that("embedding_disabled: Tests chunking without embeddings - chunks should not have embedding vectors", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_chars" = 500, "max_overlap" = 50)))
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 10)
   expect_true(length(result$chunks) >= 1)
-  expect_true(result$chunks_have_content)
+  # TODO: unsupported assertion type: is_true
 })

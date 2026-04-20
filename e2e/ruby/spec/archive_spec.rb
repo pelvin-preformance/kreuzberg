@@ -6,25 +6,25 @@ require 'json'
 
 RSpec.describe 'archive' do
   it 'archive_gz_basic: Gzip compressed file extraction.' do
-    result = Kreuzberg.extract_file('archives/book_war_and_peace_1p.txt.gz')
+    result = Kreuzberg.extract_file('')
     expect(['application/gzip', 'application/x-gzip'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end
 
   it 'archive_sevenz_basic: 7-Zip archive extraction.' do
-    result = Kreuzberg.extract_file('archives/documents.7z')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/x-7z-compressed')
     expect(result.content.length).to be >= 10
   end
 
   it 'archive_tar_basic: TAR archive extraction.' do
-    result = Kreuzberg.extract_file('archives/documents.tar')
+    result = Kreuzberg.extract_file('')
     expect(['application/x-tar', 'application/tar'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end
 
   it 'archive_zip_basic: ZIP archive extraction.' do
-    result = Kreuzberg.extract_file('archives/documents.zip')
+    result = Kreuzberg.extract_file('')
     expect(['application/zip', 'application/x-zip-compressed'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end

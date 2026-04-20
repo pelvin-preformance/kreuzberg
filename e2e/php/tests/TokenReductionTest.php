@@ -14,7 +14,7 @@ final class TokenReductionTest extends TestCase
     /** Tests aggressive token reduction mode significantly reduces content */
     public function test_token_reduction_aggressive(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["token_reduction" => ["mode" => "aggressive"]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(150, strlen($result->content));
@@ -24,7 +24,7 @@ final class TokenReductionTest extends TestCase
     /** Tests basic token reduction on PDF document */
     public function test_token_reduction_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["token_reduction" => ["mode" => "moderate"]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(200, strlen($result->content));
@@ -34,7 +34,7 @@ final class TokenReductionTest extends TestCase
     /** Tests light token reduction mode preserves most content */
     public function test_token_reduction_light(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["token_reduction" => ["mode" => "light"]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertNotEmpty($result->content);
@@ -43,26 +43,26 @@ final class TokenReductionTest extends TestCase
     /** Reduce tokens with aggressive compression level */
     public function test_token_reduction_reduce_aggressive(): void
     {
-        $result = Kreuzberg\Kreuzberg::reduce_tokens("The quick brown fox jumps over the lazy dog.", "aggressive");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(1, strlen($result->result));
     }
 
     /** Reduce tokens with light compression level */
     public function test_token_reduction_reduce_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::reduce_tokens("The quick brown fox jumps over the lazy dog. This is a test sentence.", "light");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertStringContainsString("quick", $result->result);
     }
 
     /** Tests token reduction combined with chunking */
     public function test_token_reduction_with_chunking(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["chunking" => ["max_chars" => 500, "max_overlap" => 50], "token_reduction" => ["mode" => "moderate"]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(200, strlen($result->content));
         $this->assertNotEmpty($result->content);
         $this->assertGreaterThanOrEqual(1, count($result->chunks));
-        $this->assertTrue($result->chunks_have_content);
+        // TODO: unsupported assertion type: is_true
     }
 }

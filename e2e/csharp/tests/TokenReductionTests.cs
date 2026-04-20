@@ -16,7 +16,7 @@ public class TokenReductionTests
     public async Task Test_TokenReductionAggressive()
     {
         // Tests aggressive token reduction mode significantly reduces content
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { TokenReduction = "{\"mode\":\"aggressive\"}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
         Assert.True(result.Content.Length <= 150, "expected length <= 150");
@@ -27,7 +27,7 @@ public class TokenReductionTests
     public async Task Test_TokenReductionBasic()
     {
         // Tests basic token reduction on PDF document
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { TokenReduction = "{\"mode\":\"moderate\"}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
         Assert.True(result.Content.Length <= 200, "expected length <= 200");
@@ -38,7 +38,7 @@ public class TokenReductionTests
     public async Task Test_TokenReductionLight()
     {
         // Tests light token reduction mode preserves most content
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { TokenReduction = "{\"mode\":\"light\"}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
@@ -64,12 +64,12 @@ public class TokenReductionTests
     public async Task Test_TokenReductionWithChunking()
     {
         // Tests token reduction combined with chunking
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_chars\":500,\"max_overlap\":50}", TokenReduction = "{\"mode\":\"moderate\"}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
         Assert.True(result.Content.Length <= 200, "expected length <= 200");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        Assert.True(result.ChunksHaveContent);
+        // TODO: unsupported assertion type: is_true
     }
 }

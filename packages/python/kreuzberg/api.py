@@ -8,23 +8,23 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import ExtractionConfig, OcrConfig, TextAnnotation, ChunkingResult, OcrElementConfig, RakeParams, ServerConfig, PdfImage, AccelerationConfig, LayoutDetection, PageConfig, XmlExtractionResult, Keyword, StructuredDataResult, EmailExtractionResult, InlineElement, HierarchyConfig, LanguageDetectionConfig, TesseractConfig, ExtractionResult, PostProcessorConfig, Element, StringBufferPool, PdfConfig, HtmlOutputConfig, ContentFilterConfig, ChunkingConfig, LayoutDetectionConfig, TreeSitterConfig, ImagePreprocessingConfig, DocumentStructure, EmbeddingConfig, LlmConfig, EmailConfig, ImageExtractionConfig, SupportedFormat, TreeSitterProcessConfig, Metadata, OcrQualityThresholds, ExcelWorkbook, OcrFallbackDecision, PooledString, KeywordConfig, TextExtractionResult, YakeParams, TokenReductionConfig, PageBoundary, ByteBufferPool, DetectedBoundary, HeadingContext
-    from .options import ChunkerType, ChunkType, UriKind, EmbeddingModelType
+    from ._kreuzberg import ChunkingConfig, TokenReductionConfig, EmailExtractionResult, ImagePreprocessingConfig, RakeParams, InlineElement, ChunkingResult, PdfConfig, TreeSitterProcessConfig, ContentFilterConfig, EmailConfig, TreeSitterConfig, Metadata, DocumentStructure, StructuredDataResult, ServerConfig, TextExtractionResult, KeywordConfig, ExcelWorkbook, PageBoundary, PooledString, LlmConfig, Element, ByteBufferPool, DetectedBoundary, HeadingContext, Keyword, YakeParams, LayoutDetection, PdfImage, PostProcessorConfig, LanguageDetectionConfig, XmlExtractionResult, StringBufferPool, HtmlOutputConfig, OcrQualityThresholds, OcrConfig, EmbeddingConfig, LayoutDetectionConfig, ExtractionConfig, ExtractionResult, OcrFallbackDecision, PageConfig, SupportedFormat, ImageExtractionConfig, TextAnnotation, OcrElementConfig, TesseractConfig, AccelerationConfig, HierarchyConfig
+    from .options import UriKind, ChunkType, ChunkerType, EmbeddingModelType
 
 
-_TO_RUST_OCRELEMENTLEVEL_MAP = {
-    "word": _rust.OcrElementLevel.Word,
-    "line": _rust.OcrElementLevel.Line,
-    "block": _rust.OcrElementLevel.Block,
-    "page": _rust.OcrElementLevel.Page,
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
 }
 
 
-_TO_RUST_CHUNKERTYPE_MAP = {
-    "text": _rust.ChunkerType.Text,
-    "markdown": _rust.ChunkerType.Markdown,
-    "yaml": _rust.ChunkerType.Yaml,
-    "semantic": _rust.ChunkerType.Semantic,
+_TO_RUST_PDFBACKEND_MAP = {
+    "pdfium": _rust.PdfBackend.Pdfium,
+    "pdf_oxide": _rust.PdfBackend.PdfOxide,
+    "auto": _rust.PdfBackend.Auto,
 }
 
 
@@ -54,19 +54,9 @@ _TO_RUST_CODECONTENTMODE_MAP = {
 }
 
 
-_TO_RUST_PDFBACKEND_MAP = {
-    "pdfium": _rust.PdfBackend.Pdfium,
-    "pdf_oxide": _rust.PdfBackend.PdfOxide,
-    "auto": _rust.PdfBackend.Auto,
-}
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+_TO_RUST_KEYWORDALGORITHM_MAP = {
+    "yake": _rust.KeywordAlgorithm.Yake,
+    "rake": _rust.KeywordAlgorithm.Rake,
 }
 
 
@@ -79,9 +69,19 @@ _TO_RUST_REDUCTIONLEVEL_MAP = {
 }
 
 
-_TO_RUST_KEYWORDALGORITHM_MAP = {
-    "yake": _rust.KeywordAlgorithm.Yake,
-    "rake": _rust.KeywordAlgorithm.Rake,
+_TO_RUST_OCRELEMENTLEVEL_MAP = {
+    "word": _rust.OcrElementLevel.Word,
+    "line": _rust.OcrElementLevel.Line,
+    "block": _rust.OcrElementLevel.Block,
+    "page": _rust.OcrElementLevel.Page,
+}
+
+
+_TO_RUST_CHUNKERTYPE_MAP = {
+    "text": _rust.ChunkerType.Text,
+    "markdown": _rust.ChunkerType.Markdown,
+    "yaml": _rust.ChunkerType.Yaml,
+    "semantic": _rust.ChunkerType.Semantic,
 }
 
 
@@ -227,6 +227,7 @@ def _to_rust_embedding_config(value: EmbeddingConfig | None) -> _rust.EmbeddingC
         show_download_progress=value.show_download_progress,
         cache_dir=value.cache_dir,
         acceleration=_to_rust_acceleration_config(value.acceleration),
+        max_embed_duration_secs=value.max_embed_duration_secs,
     )
 
 
@@ -1021,6 +1022,21 @@ def register_default_extractors() -> None:
     return _rust.register_default_extractors()
 
 
+def unregister_embedding_backend(name: str) -> None:
+    """Unregister an embedding backend by name, calling its `shutdown()` method."""
+    return _rust.unregister_embedding_backend(name)
+
+
+def list_embedding_backends() -> list[str]:
+    """List the names of all registered embedding backends."""
+    return _rust.list_embedding_backends()
+
+
+def clear_embedding_backends() -> None:
+    """Shutdown and remove every registered embedding backend."""
+    return _rust.clear_embedding_backends()
+
+
 def unregister_extractor(name: str) -> None:
     """Unregister a document extractor by name."""
     return _rust.unregister_extractor(name)
@@ -1059,6 +1075,11 @@ def list_post_processors() -> list[str]:
 def get_ocr_backend_registry() -> str:
     """Get the global OCR backend registry."""
     return _rust.get_ocr_backend_registry()
+
+
+def get_embedding_backend_registry() -> str:
+    """Get the global embedding backend registry."""
+    return _rust.get_embedding_backend_registry()
 
 
 def get_document_extractor_registry() -> str:

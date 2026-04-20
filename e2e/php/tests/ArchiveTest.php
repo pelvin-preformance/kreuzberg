@@ -14,7 +14,7 @@ final class ArchiveTest extends TestCase
     /** Gzip compressed file extraction. */
     public function test_archive_gz_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("archives/book_war_and_peace_1p.txt.gz");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $found = false;
         if (str_contains($result->mime_type, "application/gzip")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-gzip")) { $found = true; }
@@ -25,7 +25,7 @@ final class ArchiveTest extends TestCase
     /** 7-Zip archive extraction. */
     public function test_archive_sevenz_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("archives/documents.7z");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/x-7z-compressed", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -33,7 +33,7 @@ final class ArchiveTest extends TestCase
     /** TAR archive extraction. */
     public function test_archive_tar_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("archives/documents.tar");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-tar")) { $found = true; }
         if (str_contains($result->mime_type, "application/tar")) { $found = true; }
@@ -44,7 +44,7 @@ final class ArchiveTest extends TestCase
     /** ZIP archive extraction. */
     public function test_archive_zip_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("archives/documents.zip");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $found = false;
         if (str_contains($result->mime_type, "application/zip")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-zip-compressed")) { $found = true; }

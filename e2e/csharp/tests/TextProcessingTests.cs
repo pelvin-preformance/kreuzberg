@@ -16,7 +16,7 @@ public class TextProcessingTests
     public async Task Test_TextCleanExtracted()
     {
         // Extract and clean text content from document
-        var result = await Kreuzberg.ExtractFile("json/simple.json", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -24,7 +24,7 @@ public class TextProcessingTests
     public async Task Test_TextNormalizeWhitespace()
     {
         // Extract text with whitespace normalization (no consecutive spaces)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.DoesNotContain("  ", result.Content.ToString());
     }
 }

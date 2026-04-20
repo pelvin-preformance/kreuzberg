@@ -16,6 +16,8 @@ public record EmbedTextParams(
     /** LLM model for provider-hosted embeddings (e.g., "openai/text-embedding-3-small"). */
     Optional<String> model,
     /** API key for the LLM provider (optional, falls back to env). */
-    @JsonProperty("api_key") Optional<String> apiKey
+    @JsonProperty("api_key") Optional<String> apiKey,
+    /** Name of a pre-registered in-process embedding plugin backend. */
+    @JsonProperty("embedding_plugin") Optional<String> embeddingPlugin
 ) {
 }

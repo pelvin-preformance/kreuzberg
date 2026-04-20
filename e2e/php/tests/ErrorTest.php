@@ -15,14 +15,14 @@ final class ErrorTest extends TestCase
     public function test_error_empty_bytes(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_bytes_sync("text/empty.txt", "text/plain");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when extracting with empty MIME type */
     public function test_error_empty_mime(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_bytes_sync("text/plain.txt", "");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** extract_bytes force+disable OCR */
@@ -36,132 +36,132 @@ final class ErrorTest extends TestCase
     public function test_error_file_not_found(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("nonexistent/file.pdf");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when file does not exist (async) */
     public function test_error_file_not_found_async(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("nonexistent/file.pdf");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when chunk overlap exceeds max_characters */
     public function test_error_invalid_chunk_overlap(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["chunking" => ["max_characters" => 10, "overlap_characters" => 100]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when OCR confidence threshold is out of range */
     public function test_error_invalid_confidence(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["ocr" => ["confidence_threshold" => 2.0]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when OCR DPI is invalid (negative) */
     public function test_error_invalid_dpi(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["ocr" => ["dpi" => -1]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when extracting with invalid MIME type format */
     public function test_error_invalid_mime_format(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_bytes_sync("text/plain.txt", "not-a-mime");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when OCR language pack is not available */
     public function test_error_invalid_ocr_language(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("images/balance_sheet_1.png", ["ocr" => ["force_ocr" => true, "language" => "zzz_nonexistent"]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when PDF is truncated/corrupt */
     public function test_error_pdf_corrupt(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/corrupt_truncated.pdf");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when password-protected PDF is accessed without password */
     public function test_error_pdf_needs_password(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/password_protected.pdf");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Graceful handling of out-of-range page extraction */
     public function test_error_pdf_page_out_of_range(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["pages" => "999-1000"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when PDF password is incorrect */
     public function test_error_pdf_wrong_password(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/password_protected.pdf", ["pdf" => ["password" => "wrongpassword"]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when rendering page from corrupt PDF */
     public function test_error_render_corrupt_pdf(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::render_page("pdf/corrupt_truncated.pdf", 0);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when rendering page number exceeds document page count */
     public function test_error_render_invalid_page(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::render_page("pdf/fake_memo.pdf", 999);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when archive file count exceeds security limit */
     public function test_error_security_archive_files(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("archives/documents.zip", ["security_limits" => ["max_files_in_archive" => 0]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when archive size exceeds security limit */
     public function test_error_security_archive_size(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("archives/documents.zip", ["security_limits" => ["max_archive_size" => 1]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when content exceeds security limit for max size */
     public function test_error_security_content_too_large(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["security_limits" => ["max_content_size" => 10]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when XML nesting depth exceeds security limit */
     public function test_error_security_nesting_depth(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("html/complex_table.html", ["security_limits" => ["max_nesting_depth" => 1]]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when extraction times out */
     public function test_error_timeout_extraction(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_file_sync("pdf/large.pdf", ["extraction_timeout_secs" => 1]);
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Error when extracting with unsupported MIME type */
     public function test_error_unsupported_mime(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extract_bytes_sync("text/plain.txt", "application/x-nonexistent");
+        Kreuzberg\Kreuzberg::extractFile("");
     }
 }

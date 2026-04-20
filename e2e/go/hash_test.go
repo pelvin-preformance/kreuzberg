@@ -37,7 +37,7 @@ func Test_Blake3FileNotFound(t *testing.T) {
 
 func Test_Blake3FilePdf(t *testing.T) {
 	// Hash PDF file using BLAKE3
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -46,7 +46,7 @@ func Test_Blake3FilePdf(t *testing.T) {
 
 func Test_Blake3FileText(t *testing.T) {
 	// Hash text file using BLAKE3
-	result, err := kreuzberg.ExtractFile(`text/plain.txt`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

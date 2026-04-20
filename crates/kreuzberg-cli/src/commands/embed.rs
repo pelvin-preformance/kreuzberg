@@ -8,12 +8,14 @@ use crate::{WireFormat, style};
 ///
 /// When `provider` is `"local"` (default), uses the ONNX preset model.
 /// When `provider` is `"llm"`, uses liter-llm with the specified model and API key.
+/// When `provider` is `"plugin"`, dispatches to the named pre-registered in-process backend.
 pub fn embed_command(
     texts: Vec<String>,
     preset: &str,
     provider: &str,
     llm_model: Option<String>,
     llm_api_key: Option<String>,
+    plugin_name: Option<String>,
     format: WireFormat,
 ) -> Result<()> {
     if texts.is_empty() {
@@ -73,9 +75,22 @@ pub fn embed_command(
 
             (config, preset.to_string())
         }
+        "plugin" => {
+            let name = plugin_name
+                .as_deref()
+                .ok_or_else(|| anyhow::anyhow!("--plugin NAME is required when --provider is 'plugin'"))?;
+
+            let config = kreuzberg::EmbeddingConfig {
+                model: kreuzberg::EmbeddingModelType::Plugin { name: name.to_string() },
+                show_download_progress: false,
+                ..Default::default()
+            };
+
+            (config, name.to_string())
+        }
         other => {
             anyhow::bail!(
-                "Unknown embedding provider '{}'. Valid providers: 'local' (default, ONNX) or 'llm' (liter-llm).",
+                "Unknown embedding provider '{}'. Valid providers: 'local' (default, ONNX), 'llm' (liter-llm), or 'plugin' (in-process callback).",
                 other
             );
         }

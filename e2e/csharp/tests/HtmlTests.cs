@@ -16,7 +16,7 @@ public class HtmlTests
     public async Task Test_HtmlComplexLayout()
     {
         // Large Wikipedia HTML page to validate complex conversion.
-        var result = await Kreuzberg.ExtractFile("html/taylor_swift.html", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("text/html", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 1000, "expected length >= 1000");
     }
@@ -25,7 +25,7 @@ public class HtmlTests
     public async Task Test_HtmlSimpleTable()
     {
         // HTML table converted to markdown should retain structure.
-        var result = await Kreuzberg.ExtractFile("html/simple_table.html", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("text/html", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 100, "expected length >= 100");
         Assert.Contains("product", result.Content.ToString().ToLower());

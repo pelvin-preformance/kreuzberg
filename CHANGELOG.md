@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **In-process embedding backend plugin** (`EmbeddingModelType::Plugin`) — host applications that already manage their own embedding model can register an `EmbeddingBackend` via `kreuzberg::plugins::register_embedding_backend` and reference it by name in `EmbeddingConfig`. Complements the existing HTTP-based `Llm` variant for callers that don't want to spin up a sidecar inference server. See `docs/guides/advanced.md` § In-Process Embedding Backends. ([#759](https://github.com/kreuzberg-dev/kreuzberg/issues/759))
+- `EmbeddingConfig.max_embed_duration_secs` — configurable dispatcher-level timeout for plugin embed calls (default 60s, `None` disables). Protects the pipeline against hung host-language backends.
+- `KREUZBERG_EMBEDDING_PLUGIN_NAME` env var — selects a registered plugin backend without constructing `EmbeddingConfig` in code.
+- CLI `kreuzberg embed --provider plugin --plugin NAME` flag.
+- MCP `embed_text` tool `embedding_plugin` parameter.
+
+---
+
 ## [4.9.2] - 2026-04-19
 
 ### Fixed

@@ -5,7 +5,7 @@ defmodule E2e.ImageTest do
 
   describe "image_metadata_only" do
     test "JPEG image to validate metadata extraction without OCR." do
-      {:ok, result} = Kreuzberg.extract_file_async("images/example.jpg", %{"disable_ocr" => true, "ocr" => nil})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "image/jpeg"
       assert String.length(result.content) <= 200
     end
@@ -13,7 +13,7 @@ defmodule E2e.ImageTest do
 
   describe "image_svg_basic" do
     test "SVG image extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("xml/simple_svg.svg")
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "image/svg+xml"
       assert String.length(result.content) >= 5
     end

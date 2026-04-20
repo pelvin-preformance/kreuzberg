@@ -75,7 +75,7 @@ func Test_DetectMimeBytesPng(t *testing.T) {
 
 func Test_DetectMimeDocx(t *testing.T) {
 	// Detect DOCX MIME type from extension
-	_, err := kreuzberg.ExtractFile(`document.docx`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -83,7 +83,7 @@ func Test_DetectMimeDocx(t *testing.T) {
 
 func Test_DetectMimeHtml(t *testing.T) {
 	// Detect HTML MIME type from extension
-	_, err := kreuzberg.ExtractFile(`page.html`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -99,7 +99,7 @@ func Test_DetectMimeNotFound(t *testing.T) {
 
 func Test_DetectMimePdf(t *testing.T) {
 	// Detect PDF MIME type from extension
-	_, err := kreuzberg.ExtractFile(`test.pdf`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

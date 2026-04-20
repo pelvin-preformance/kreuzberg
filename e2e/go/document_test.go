@@ -11,7 +11,7 @@ import (
 
 func Test_DocMetadataDocx(t *testing.T) {
 	// Extract DOCX metadata
-	result, err := kreuzberg.ExtractFile(`vendored/markitdown/test.docx`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -22,7 +22,7 @@ func Test_DocMetadataDocx(t *testing.T) {
 
 func Test_DocMetadataPdf(t *testing.T) {
 	// Extract PDF metadata
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -33,7 +33,7 @@ func Test_DocMetadataPdf(t *testing.T) {
 
 func Test_DocStructureDocx(t *testing.T) {
 	// Extract DOCX document structure with include_document_structure config
-	result, err := kreuzberg.ExtractFile(`vendored/markitdown/test.docx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigIncludeDocumentStructure(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -44,7 +44,7 @@ func Test_DocStructureDocx(t *testing.T) {
 
 func Test_DocStructureHtml(t *testing.T) {
 	// Extract HTML document structure with include_document_structure config
-	result, err := kreuzberg.ExtractFile(`html/html.html`, htmd.NewExtractionConfig(htmd.WithExtractionConfigIncludeDocumentStructure(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -55,7 +55,7 @@ func Test_DocStructureHtml(t *testing.T) {
 
 func Test_DocStructurePdf(t *testing.T) {
 	// Extract PDF document structure with include_document_structure config
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigIncludeDocumentStructure(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

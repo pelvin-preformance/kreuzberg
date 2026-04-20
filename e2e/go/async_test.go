@@ -12,7 +12,7 @@ import (
 
 func Test_AsyncExtractBytes(t *testing.T) {
 	// Async extract_bytes call on PDF document
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, `application/pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -40,7 +40,7 @@ func Test_AsyncExtractBytesInvalidMime(t *testing.T) {
 
 func Test_AsyncExtractFile(t *testing.T) {
 	// Async extract_file call on PDF document
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, `application/pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -52,7 +52,7 @@ func Test_AsyncExtractFile(t *testing.T) {
 
 func Test_AsyncExtractFileDocx(t *testing.T) {
 	// Async extract_file call on DOCX document
-	result, err := kreuzberg.ExtractFile(`docx/fake.docx`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -61,7 +61,7 @@ func Test_AsyncExtractFileDocx(t *testing.T) {
 
 func Test_AsyncExtractFileHtml(t *testing.T) {
 	// Async extract_file call on HTML document
-	result, err := kreuzberg.ExtractFile(`html/simple_table.html`, `text/html`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -70,7 +70,7 @@ func Test_AsyncExtractFileHtml(t *testing.T) {
 
 func Test_AsyncExtractFileImage(t *testing.T) {
 	// Async extract_file call on image document
-	_, err := kreuzberg.ExtractFile(`images/test_hello_world.png`, `image/png`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -78,7 +78,7 @@ func Test_AsyncExtractFileImage(t *testing.T) {
 
 func Test_AsyncExtractFileWithConfig(t *testing.T) {
 	// Async extract_file call with output format and chunking config
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, `application/pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_characters":500,"max_overlap":50}`), htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

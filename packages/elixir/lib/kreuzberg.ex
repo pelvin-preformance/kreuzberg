@@ -595,6 +595,24 @@ defmodule Kreuzberg do
     Kreuzberg.Native.register_default_extractors()
   end
 
+  @doc "Unregister an embedding backend by name, calling its `shutdown()` method."
+  @spec unregister_embedding_backend(String.t()) :: {:ok, nil} | {:error, String.t()}
+  def unregister_embedding_backend(name) do
+    Kreuzberg.Native.unregister_embedding_backend(name)
+  end
+
+  @doc "List the names of all registered embedding backends."
+  @spec list_embedding_backends() :: {:ok, [String.t()]} | {:error, String.t()}
+  def list_embedding_backends do
+    Kreuzberg.Native.list_embedding_backends()
+  end
+
+  @doc "Shutdown and remove every registered embedding backend."
+  @spec clear_embedding_backends() :: {:ok, nil} | {:error, String.t()}
+  def clear_embedding_backends do
+    Kreuzberg.Native.clear_embedding_backends()
+  end
+
   @doc "Unregister a document extractor by name."
   @spec unregister_extractor(String.t()) :: {:ok, nil} | {:error, String.t()}
   def unregister_extractor(name) do
@@ -641,6 +659,12 @@ defmodule Kreuzberg do
   @spec get_ocr_backend_registry() :: String.t()
   def get_ocr_backend_registry do
     Kreuzberg.Native.get_ocr_backend_registry()
+  end
+
+  @doc "Get the global embedding backend registry."
+  @spec get_embedding_backend_registry() :: String.t()
+  def get_embedding_backend_registry do
+    Kreuzberg.Native.get_embedding_backend_registry()
   end
 
   @doc "Get the global document extractor registry."

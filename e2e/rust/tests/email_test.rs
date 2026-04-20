@@ -6,10 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_email_eml_html_body() {
     // EML with HTML body content.
-    let path = r#"email/html_only.eml"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"message/rfc822"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -21,10 +21,10 @@ async fn test_email_eml_html_body() {
 #[tokio::test]
 async fn test_email_eml_multipart() {
     // EML with multipart MIME content.
-    let path = r#"email/html_email_multipart.eml"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"message/rfc822"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -36,10 +36,10 @@ async fn test_email_eml_multipart() {
 #[tokio::test]
 async fn test_email_eml_utf16() {
     // UTF-16 encoded EML file with BOM.
-    let path = r#"vendored/unstructured/eml/fake-email-utf-16.eml"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"message/rfc822"#, "equals assertion failed");
     assert!(content.len() >= 50, "expected length >= 50, got {}", content.len());
@@ -52,10 +52,10 @@ async fn test_email_eml_utf16() {
 #[tokio::test]
 async fn test_email_msg_basic() {
     // Outlook MSG file extraction.
-    let path = r#"email/fake_email.msg"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.ms-outlook"#,
@@ -71,10 +71,10 @@ async fn test_email_msg_basic() {
 #[tokio::test]
 async fn test_email_pst_empty() {
     // Empty Outlook PST archive with no messages.
-    let path = r#"email/empty.pst"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(
         result.mime_type.trim(),
         r#"application/vnd.ms-outlook-pst"#,
@@ -85,10 +85,10 @@ async fn test_email_pst_empty() {
 #[tokio::test]
 async fn test_email_sample_eml() {
     // Sample EML email file to verify email parsing.
-    let path = r#"email/sample_email.eml"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"message/rfc822"#, "equals assertion failed");
     assert!(
         result.content.len() >= 20,

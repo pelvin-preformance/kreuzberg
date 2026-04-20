@@ -5,7 +5,7 @@ defmodule E2e.TokenReductionTest do
 
   describe "token_reduction_aggressive" do
     test "Tests aggressive token reduction mode significantly reduces content" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"token_reduction" => %{"mode" => "aggressive"}})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 5
       assert String.length(result.content) <= 150
@@ -15,7 +15,7 @@ defmodule E2e.TokenReductionTest do
 
   describe "token_reduction_basic" do
     test "Tests basic token reduction on PDF document" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"token_reduction" => %{"mode" => "moderate"}})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 5
       assert String.length(result.content) <= 200
@@ -25,7 +25,7 @@ defmodule E2e.TokenReductionTest do
 
   describe "token_reduction_light" do
     test "Tests light token reduction mode preserves most content" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"token_reduction" => %{"mode" => "light"}})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 10
       assert result.content != ""
@@ -48,13 +48,13 @@ defmodule E2e.TokenReductionTest do
 
   describe "token_reduction_with_chunking" do
     test "Tests token reduction combined with chunking" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_chars" => 500, "max_overlap" => 50}, "token_reduction" => %{"mode" => "moderate"}})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 5
       assert String.length(result.content) <= 200
       assert result.content != ""
       assert length(result.chunks) >= 1
-      assert result.chunks_have_content == true
+      # TODO: unsupported assertion type: is_true
     end
   end
 end

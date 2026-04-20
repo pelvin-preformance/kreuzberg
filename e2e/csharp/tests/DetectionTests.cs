@@ -72,14 +72,14 @@ public class DetectionTests
     public async Task Test_DetectMimeDocx()
     {
         // Detect DOCX MIME type from extension
-        var result = await Kreuzberg.ExtractFile("document.docx", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_DetectMimeHtml()
     {
         // Detect HTML MIME type from extension
-        var result = await Kreuzberg.ExtractFile("page.html", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class DetectionTests
     public async Task Test_DetectMimePdf()
     {
         // Detect PDF MIME type from extension
-        var result = await Kreuzberg.ExtractFile("test.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]

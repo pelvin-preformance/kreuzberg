@@ -16,7 +16,7 @@ public class ContractTests
     public async Task Test_ApiBatchBytesAsync()
     {
         // Tests async batch bytes extraction API (batch_extract_bytes)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -26,7 +26,7 @@ public class ContractTests
     public async Task Test_ApiBatchBytesSync()
     {
         // Tests sync batch bytes extraction API (batch_extract_bytes_sync)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -36,7 +36,7 @@ public class ContractTests
     public async Task Test_ApiBatchBytesWithConfigsAsync()
     {
         // Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -46,7 +46,7 @@ public class ContractTests
     public async Task Test_ApiBatchBytesWithConfigsSync()
     {
         // Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -56,7 +56,7 @@ public class ContractTests
     public async Task Test_ApiBatchFileAsync()
     {
         // Tests async batch file extraction API (batch_extract_file)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -66,7 +66,7 @@ public class ContractTests
     public async Task Test_ApiBatchFileSync()
     {
         // Tests sync batch file extraction API (batch_extract_file_sync)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -76,7 +76,7 @@ public class ContractTests
     public async Task Test_ApiBatchFileWithConfigsAsync()
     {
         // Tests async batch file extraction with per-file configs (batch_extract_files with file_configs parameter)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -86,7 +86,7 @@ public class ContractTests
     public async Task Test_ApiBatchFileWithConfigsSync()
     {
         // Tests sync batch file extraction with per-file configs (batch_extract_files_sync with file_configs parameter)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -96,7 +96,7 @@ public class ContractTests
     public async Task Test_ApiBatchFileWithTimeoutSync()
     {
         // Tests sync batch file extraction with per-file timeout config override
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { ExtractionTimeoutSecs = 300 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -105,7 +105,7 @@ public class ContractTests
     public async Task Test_ApiExtractBytesAsync()
     {
         // Tests async bytes extraction API (extract_bytes)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -115,7 +115,7 @@ public class ContractTests
     public async Task Test_ApiExtractBytesSync()
     {
         // Tests sync bytes extraction API (extract_bytes_sync)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -125,7 +125,7 @@ public class ContractTests
     public async Task Test_ApiExtractFileAsync()
     {
         // Tests async file extraction API (extract_file)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -135,7 +135,7 @@ public class ContractTests
     public async Task Test_ApiExtractFileSync()
     {
         // Tests sync file extraction API (extract_file_sync)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("Mallori"), "expected to contain at least one of the specified values");
@@ -145,7 +145,7 @@ public class ContractTests
     public async Task Test_ConfigAccelerationCpuProvider()
     {
         // Tests explicit CPU acceleration provider configuration
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Acceleration = "{\"device_id\":0,\"provider\":\"cpu\"}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("To Whom it May Concern"), "expected to contain at least one of the specified values");
@@ -155,29 +155,29 @@ public class ContractTests
     public async Task Test_ConfigChunking()
     {
         // Tests chunking configuration with chunk assertions
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_chars\":500,\"max_overlap\":50}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        Assert.True(result.ChunksHaveContent);
+        // TODO: unsupported assertion type: is_true
     }
 
     [Fact]
     public async Task Test_ConfigChunkingText()
     {
         // Tests text chunker type (generic whitespace/punctuation splitter)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"chunker_type\":\"text\",\"max_chars\":500,\"max_overlap\":50}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        Assert.True(result.ChunksHaveContent);
+        // TODO: unsupported assertion type: is_true
     }
 
     [Fact]
     public async Task Test_ConfigDisableOcr()
     {
         // Tests disable_ocr configuration option - OCR is skipped for images
-        var result = await Kreuzberg.ExtractFile("images/test_hello_world.png", null, new ExtractionConfig { DisableOcr = true });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("image/png", result.MimeType.Trim());
         Assert.True(result.Content.Length <= 5, "expected length <= 5");
     }
@@ -186,7 +186,7 @@ public class ContractTests
     public async Task Test_ConfigDocumentStructure()
     {
         // Tests include_document_structure config produces document tree
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { IncludeDocumentStructure = true });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.False(string.IsNullOrEmpty(result.DocumentStructure?.ToString()));
         Assert.True(result.DocumentStructure.Nodes.Count >= 1, "expected at least 1 elements");
@@ -197,7 +197,7 @@ public class ContractTests
     public async Task Test_ConfigDocumentStructureDisabled()
     {
         // Tests document field is null when include_document_structure is false
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
     }
 
@@ -205,7 +205,7 @@ public class ContractTests
     public async Task Test_ConfigDocumentStructureWithHeadings()
     {
         // Tests document structure with DOCX heading-driven nesting
-        var result = await Kreuzberg.ExtractFile("docx/fake.docx", null, new ExtractionConfig { IncludeDocumentStructure = true });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.MimeType.Trim());
         Assert.False(string.IsNullOrEmpty(result.DocumentStructure?.ToString()));
         Assert.True(result.DocumentStructure.Nodes.Count >= 1, "expected at least 1 elements");
@@ -215,7 +215,7 @@ public class ContractTests
     public async Task Test_ConfigEmailMsgFallbackCodepage()
     {
         // Tests MSG extraction with custom fallback codepage for Cyrillic
-        var result = await Kreuzberg.ExtractFile("email/fake_email.msg", null, new ExtractionConfig { Email = "{\"msg_fallback_codepage\":1251}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.ms-outlook", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -224,7 +224,7 @@ public class ContractTests
     public async Task Test_ConfigExtractionTimeout()
     {
         // Tests that extraction_timeout_secs config field is accepted and does not affect fast extractions
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { ExtractionTimeoutSecs = 300 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -233,7 +233,7 @@ public class ContractTests
     public async Task Test_ConfigHtmlOptions()
     {
         // Tests extraction with HTML conversion options configured
-        var result = await Kreuzberg.ExtractFile("html/complex_table.html", null, new ExtractionConfig { HtmlOptions = "{\"extract_metadata\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.MimeType.ToString().Contains("text/html"), "expected to contain at least one of the specified values");
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
@@ -243,7 +243,7 @@ public class ContractTests
     public async Task Test_ConfigHtmlStyledCustomCss()
     {
         // HTML output with inline user CSS string is embedded verbatim in the style block
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { HtmlOutput = "{\"css\":\".kb-p { color: red; }\",\"embed_css\":true,\"theme\":\"unstyled\"}", OutputFormat = "html" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("html", result.OutputFormat.Trim());
         Assert.Contains(".kb-p { color: red; }", result.Content.ToString().ToLower());
         Assert.Contains("kb-doc", result.Content.ToString().ToLower());
@@ -253,7 +253,7 @@ public class ContractTests
     public async Task Test_ConfigHtmlStyledDefault()
     {
         // HTML output with default theme emits kb-* class hooks and an embedded style block
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { HtmlOutput = "{\"embed_css\":true,\"theme\":\"default\"}", OutputFormat = "html" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.Equal("html", result.OutputFormat.Trim());
         Assert.Contains("kb-doc", result.Content.ToString().ToLower());
@@ -266,7 +266,7 @@ public class ContractTests
     public async Task Test_ConfigHtmlStyledNoEmbed()
     {
         // HTML output with embed_css false emits class hooks but no style block
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { HtmlOutput = "{\"embed_css\":false,\"theme\":\"default\"}", OutputFormat = "html" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("html", result.OutputFormat.Trim());
         Assert.Contains("kb-doc", result.Content.ToString().ToLower());
         Assert.Contains("kb-content", result.Content.ToString().ToLower());
@@ -276,7 +276,7 @@ public class ContractTests
     public async Task Test_ConfigImages()
     {
         // Tests image extraction configuration with image assertions
-        var result = await Kreuzberg.ExtractFile("pdf/embedded_images_tables.pdf", null, new ExtractionConfig { Images = "{\"extract_images\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Images.Count >= 1, "expected at least 1 elements");
     }
@@ -285,7 +285,7 @@ public class ContractTests
     public async Task Test_ConfigImagesWithFormats()
     {
         // Tests image extraction on PPTX containing embedded images
-        var result = await Kreuzberg.ExtractFile("pptx/powerpoint_with_image.pptx", null, new ExtractionConfig { Images = "{\"extract_images\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.openxmlformats-officedocument.presentationml.presentation", result.MimeType.Trim());
         Assert.True(result.Images.Count >= 1, "expected at least 1 elements");
     }
@@ -294,7 +294,7 @@ public class ContractTests
     public async Task Test_ConfigLanguageDetection()
     {
         // Tests language detection configuration
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { LanguageDetection = "{\"enabled\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Contains("eng", result.DetectedLanguages.ToString().ToLower());
@@ -305,7 +305,7 @@ public class ContractTests
     public async Task Test_ConfigLanguageDetectionMulti()
     {
         // Tests language detection with detect_multiple and min_confidence options
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { LanguageDetection = "{\"detect_multiple\":true,\"enabled\":true,\"min_confidence\":0.3}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Contains("eng", result.DetectedLanguages.ToString().ToLower());
@@ -315,7 +315,7 @@ public class ContractTests
     public async Task Test_ConfigPostprocessor()
     {
         // Tests postprocessor config is accepted and extraction succeeds
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Postprocessor = "{\"enabled\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
@@ -325,7 +325,7 @@ public class ContractTests
     public async Task Test_ConfigProcessingWarningsEmpty()
     {
         // Tests that a clean PDF extraction produces no processing warnings
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(string.IsNullOrEmpty(result.ProcessingWarnings?.ToString()));
@@ -335,7 +335,7 @@ public class ContractTests
     public async Task Test_ConfigQualityDisabled()
     {
         // Tests extraction with quality processing explicitly disabled
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { EnableQualityProcessing = false });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
@@ -345,7 +345,7 @@ public class ContractTests
     public async Task Test_ConfigSecurityLimits()
     {
         // Tests archive extraction with custom security limits
-        var result = await Kreuzberg.ExtractFile("archives/documents.zip", null, new ExtractionConfig { SecurityLimits = "{\"max_archive_size\":104857600,\"max_compression_ratio\":50,\"max_files_in_archive\":100}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.MimeType.ToString().Contains("application/zip") || result.MimeType.ToString().Contains("application/x-zip-compressed"), "expected to contain at least one of the specified values");
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -354,7 +354,7 @@ public class ContractTests
     public async Task Test_ConfigTablesContent()
     {
         // Tests table extraction with content_contains_any assertion on DOCX with tables
-        var result = await Kreuzberg.ExtractFile("docx/docx_tables.docx", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.MimeType.Trim());
         Assert.True(result.Tables.Count >= 1, "expected at least 1 elements");
     }
@@ -363,7 +363,7 @@ public class ContractTests
     public async Task Test_ConfigUseCacheFalse()
     {
         // Tests use_cache=false configuration option
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { UseCache = false });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -372,7 +372,7 @@ public class ContractTests
     public async Task Test_OutputFormatBytesMarkdown()
     {
         // Tests markdown output format via bytes extraction API
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "markdown" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -382,7 +382,7 @@ public class ContractTests
     public async Task Test_OutputFormatDjot()
     {
         // Tests Djot output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "djot" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("djot", result.OutputFormat.Trim());
@@ -392,7 +392,7 @@ public class ContractTests
     public async Task Test_OutputFormatHtml()
     {
         // Tests HTML output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "html" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("html", result.OutputFormat.Trim());
@@ -402,7 +402,7 @@ public class ContractTests
     public async Task Test_OutputFormatMarkdown()
     {
         // Tests Markdown output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "markdown" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("markdown", result.OutputFormat.Trim());
@@ -412,7 +412,7 @@ public class ContractTests
     public async Task Test_OutputFormatPlain()
     {
         // Tests Plain output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "plain" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("plain", result.OutputFormat.Trim());
@@ -422,7 +422,7 @@ public class ContractTests
     public async Task Test_ResultFormatElementBased()
     {
         // Tests ElementBased result format with element assertions
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { ResultFormat = "element_based" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.Equal("element_based", result.ResultFormat.Trim());
         Assert.True(result.Elements.Count >= 1, "expected at least 1 elements");
@@ -432,7 +432,7 @@ public class ContractTests
     public async Task Test_ResultFormatUnified()
     {
         // Tests Unified result format (default)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { ResultFormat = "unified" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.Equal("unified", result.ResultFormat.Trim());

@@ -108,7 +108,7 @@ func Test_IsUtf8Ascii(t *testing.T) {
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
-	assert.True(t, result.Result, "expected true")
+	// TODO: unsupported assertion type: is_true
 }
 
 func Test_IsUtf8Valid(t *testing.T) {

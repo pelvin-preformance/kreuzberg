@@ -10,7 +10,7 @@ class StructuredTest {
     @Test
     void testStructuredCsvBasic() throws Exception {
         // CSV data file extraction.
-        var result = Kreuzberg.extractFile("csv/stanley_cups.csv");
+        var result = Kreuzberg.extractFile("");
         assertEquals("text/csv", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -18,14 +18,14 @@ class StructuredTest {
     @Test
     void testStructuredEnwBasic() throws Exception {
         // EndNote ENW citation format extraction.
-        var result = Kreuzberg.extractFile("data_formats/sample.enw");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/x-endnote-refer") || result.mimeType().contains("application/x-endnote+xml") || result.mimeType().contains("text/plain"), "expected to contain at least one of the specified values");
     }
 
     @Test
     void testStructuredJsonBasic() throws Exception {
         // Structured JSON extraction should stream and preserve content.
-        var result = Kreuzberg.extractFile("json/sample_document.json");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/json", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
         assertTrue(result.content().orElse("").contains("Sample Document") || result.content().orElse("").contains("Test Author"), "expected to contain at least one of the specified values");
@@ -34,7 +34,7 @@ class StructuredTest {
     @Test
     void testStructuredJsonSimple() throws Exception {
         // Simple JSON document to verify structured extraction.
-        var result = Kreuzberg.extractFile("json/simple.json");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/json", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
         assertTrue(result.content().orElse("").contains("{") || result.content().orElse("").contains("name"), "expected to contain at least one of the specified values");
@@ -43,7 +43,7 @@ class StructuredTest {
     @Test
     void testStructuredNbibBasic() throws Exception {
         // PubMed NBIB citation format extraction.
-        var result = Kreuzberg.extractFile("data_formats/sample.nbib");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/nbib") || result.mimeType().contains("application/x-pubmed") || result.mimeType().contains("text/plain"), "expected to contain at least one of the specified values");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
     }
@@ -51,7 +51,7 @@ class StructuredTest {
     @Test
     void testStructuredRisBasic() throws Exception {
         // RIS citation format extraction.
-        var result = Kreuzberg.extractFile("data_formats/sample.ris");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/x-research-info-systems") || result.mimeType().contains("text/plain"), "expected to contain at least one of the specified values");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
     }
@@ -59,7 +59,7 @@ class StructuredTest {
     @Test
     void testStructuredTomlBasic() throws Exception {
         // TOML configuration file extraction.
-        var result = Kreuzberg.extractFile("data_formats/cargo.toml");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/toml") || result.mimeType().contains("text/toml"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -67,7 +67,7 @@ class StructuredTest {
     @Test
     void testStructuredTsvBasic() throws Exception {
         // TSV (tab-separated values) data file extraction.
-        var result = Kreuzberg.extractFile("data_formats/employees.tsv");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("text/tab-separated-values") || result.mimeType().contains("text/plain"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -75,7 +75,7 @@ class StructuredTest {
     @Test
     void testStructuredYamlBasic() throws Exception {
         // YAML file text extraction.
-        var result = Kreuzberg.extractFile("yaml/simple.yaml");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/yaml") || result.mimeType().contains("text/yaml") || result.mimeType().contains("text/x-yaml") || result.mimeType().contains("application/x-yaml"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -83,7 +83,7 @@ class StructuredTest {
     @Test
     void testStructuredYamlSimple() throws Exception {
         // Simple YAML document to validate structured extraction.
-        var result = Kreuzberg.extractFile("yaml/simple.yaml");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/x-yaml", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }

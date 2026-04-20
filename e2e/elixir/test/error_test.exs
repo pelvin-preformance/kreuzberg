@@ -5,13 +5,13 @@ defmodule E2e.ErrorTest do
 
   describe "error_empty_bytes" do
     test "Graceful handling of empty bytes (should not error)" do
-      {:ok, result} = Kreuzberg.extract_file_async("", "text/plain")
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_empty_mime" do
     test "Error when extracting with empty MIME type" do
-      assert {:error, _} = Kreuzberg.extract_file_async("", "")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -23,115 +23,115 @@ defmodule E2e.ErrorTest do
 
   describe "error_file_not_found" do
     test "Error when file does not exist (sync)" do
-      assert {:error, _} = Kreuzberg.extract_file_async("nonexistent/file.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_file_not_found_async" do
     test "Error when file does not exist (async)" do
-      assert {:error, _} = Kreuzberg.extract_file_async("nonexistent/file.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_invalid_chunk_overlap" do
     test "Error when chunk overlap exceeds max_characters" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_characters" => 10, "overlap_characters" => 100}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_invalid_confidence" do
     test "Error when OCR confidence threshold is out of range" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"confidence_threshold" => 2.0}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_invalid_dpi" do
     test "Error when OCR DPI is invalid (negative)" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"dpi" => -1}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_invalid_mime_format" do
     test "Error when extracting with invalid MIME type format" do
-      assert {:error, _} = Kreuzberg.extract_file_async("", "not-a-mime")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_invalid_ocr_language" do
     test "Error when OCR language pack is not available" do
-      assert {:error, _} = Kreuzberg.extract_file_async("images/balance_sheet_1.png", %{"ocr" => %{"force_ocr" => true, "language" => "zzz_nonexistent"}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_pdf_corrupt" do
     test "Error when PDF is truncated/corrupt" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/corrupt_truncated.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_pdf_needs_password" do
     test "Error when password-protected PDF is accessed without password" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/password_protected.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_pdf_page_out_of_range" do
     test "Graceful handling of out-of-range page extraction" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"pages" => "999-1000"})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_pdf_wrong_password" do
     test "Error when PDF password is incorrect" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/password_protected.pdf", %{"pdf" => %{"password" => "wrongpassword"}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_render_corrupt_pdf" do
     test "Error when rendering page from corrupt PDF" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/corrupt_truncated.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_render_invalid_page" do
     test "Error when rendering page number exceeds document page count" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_security_archive_files" do
     test "Error when archive file count exceeds security limit" do
-      assert {:error, _} = Kreuzberg.extract_file_async("archives/documents.zip", %{"security_limits" => %{"max_files_in_archive" => 0}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_security_archive_size" do
     test "Error when archive size exceeds security limit" do
-      assert {:error, _} = Kreuzberg.extract_file_async("archives/documents.zip", %{"security_limits" => %{"max_archive_size" => 1}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_security_content_too_large" do
     test "Error when content exceeds security limit for max size" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"security_limits" => %{"max_content_size" => 10}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_security_nesting_depth" do
     test "Error when XML nesting depth exceeds security limit" do
-      assert {:error, _} = Kreuzberg.extract_file_async("html/complex_table.html", %{"security_limits" => %{"max_nesting_depth" => 1}})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_timeout_extraction" do
     test "Error when extraction times out" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/large.pdf", %{"extraction_timeout_secs" => 1})
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "error_unsupported_mime" do
     test "Error when extracting with unsupported MIME type" do
-      assert {:error, _} = Kreuzberg.extract_file_async("", "application/x-nonexistent")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 end

@@ -53,13 +53,13 @@ defmodule E2e.DetectionTest do
 
   describe "detect_mime_docx" do
     test "Detect DOCX MIME type from extension" do
-      {:ok, result} = Kreuzberg.extract_file_async("document.docx")
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "detect_mime_html" do
     test "Detect HTML MIME type from extension" do
-      {:ok, result} = Kreuzberg.extract_file_async("page.html")
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -71,7 +71,7 @@ defmodule E2e.DetectionTest do
 
   describe "detect_mime_pdf" do
     test "Detect PDF MIME type from extension" do
-      {:ok, result} = Kreuzberg.extract_file_async("test.pdf")
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 

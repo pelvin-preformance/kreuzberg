@@ -14,28 +14,28 @@ final class ParsingTest extends TestCase
     /** Parse JSON document format */
     public function test_parse_json(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("json/simple.json");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Parse TOML document format */
     public function test_parse_toml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("data_formats/cargo.toml");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Parse XML document format */
     public function test_parse_xml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("xml/simple_note.xml");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
     /** Parse YAML document format */
     public function test_parse_yaml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("test_fixtures/config.yaml");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 }

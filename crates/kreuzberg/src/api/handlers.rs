@@ -459,6 +459,7 @@ pub async fn embed_handler(JsonApi(request): JsonApi<EmbedRequest>) -> Result<Js
         crate::core::config::EmbeddingModelType::Preset { name } => name.clone(),
         crate::core::config::EmbeddingModelType::Custom { model_id, .. } => model_id.clone(),
         crate::core::config::EmbeddingModelType::Llm { llm } => llm.model.clone(),
+        crate::core::config::EmbeddingModelType::Plugin { name } => name.clone(),
     };
 
     #[cfg(feature = "otel")]

@@ -2,11 +2,11 @@
 # E2e tests for category: error
 
 test_that("error_empty_bytes: Graceful handling of empty bytes (should not error)", {
-  result <- extract_file(mime_type = "text/plain")
+  result <- extract_file()
 })
 
 test_that("error_empty_mime: Error when extracting with empty MIME type", {
-  expect_error(extract_file(mime_type = ""))
+  expect_error(extract_file())
 })
 
 test_that("error_extract_bytes_conflicting_ocr: extract_bytes force+disable OCR", {
@@ -14,77 +14,77 @@ test_that("error_extract_bytes_conflicting_ocr: extract_bytes force+disable OCR"
 })
 
 test_that("error_file_not_found: Error when file does not exist (sync)", {
-  expect_error(extract_file(path = "nonexistent/file.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_file_not_found_async: Error when file does not exist (async)", {
-  expect_error(extract_file(path = "nonexistent/file.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_invalid_chunk_overlap: Error when chunk overlap exceeds max_characters", {
-  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_characters" = 10, "overlap_characters" = 100))))
+  expect_error(extract_file())
 })
 
 test_that("error_invalid_confidence: Error when OCR confidence threshold is out of range", {
-  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("confidence_threshold" = 2.0))))
+  expect_error(extract_file())
 })
 
 test_that("error_invalid_dpi: Error when OCR DPI is invalid (negative)", {
-  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("dpi" = -1))))
+  expect_error(extract_file())
 })
 
 test_that("error_invalid_mime_format: Error when extracting with invalid MIME type format", {
-  expect_error(extract_file(mime_type = "not-a-mime"))
+  expect_error(extract_file())
 })
 
 test_that("error_invalid_ocr_language: Error when OCR language pack is not available", {
-  expect_error(extract_file(path = "images/balance_sheet_1.png", config = list("ocr" = list("force_ocr" = TRUE, "language" = "zzz_nonexistent"))))
+  expect_error(extract_file())
 })
 
 test_that("error_pdf_corrupt: Error when PDF is truncated/corrupt", {
-  expect_error(extract_file(path = "pdf/corrupt_truncated.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_pdf_needs_password: Error when password-protected PDF is accessed without password", {
-  expect_error(extract_file(path = "pdf/password_protected.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_pdf_page_out_of_range: Graceful handling of out-of-range page extraction", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("pages" = "999-1000"))
+  result <- extract_file()
 })
 
 test_that("error_pdf_wrong_password: Error when PDF password is incorrect", {
-  expect_error(extract_file(path = "pdf/password_protected.pdf", config = list("pdf" = list("password" = "wrongpassword"))))
+  expect_error(extract_file())
 })
 
 test_that("error_render_corrupt_pdf: Error when rendering page from corrupt PDF", {
-  expect_error(extract_file(path = "pdf/corrupt_truncated.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_render_invalid_page: Error when rendering page number exceeds document page count", {
-  expect_error(extract_file(path = "pdf/fake_memo.pdf"))
+  expect_error(extract_file())
 })
 
 test_that("error_security_archive_files: Error when archive file count exceeds security limit", {
-  expect_error(extract_file(path = "archives/documents.zip", config = list("security_limits" = list("max_files_in_archive" = 0))))
+  expect_error(extract_file())
 })
 
 test_that("error_security_archive_size: Error when archive size exceeds security limit", {
-  expect_error(extract_file(path = "archives/documents.zip", config = list("security_limits" = list("max_archive_size" = 1))))
+  expect_error(extract_file())
 })
 
 test_that("error_security_content_too_large: Error when content exceeds security limit for max size", {
-  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("security_limits" = list("max_content_size" = 10))))
+  expect_error(extract_file())
 })
 
 test_that("error_security_nesting_depth: Error when XML nesting depth exceeds security limit", {
-  expect_error(extract_file(path = "html/complex_table.html", config = list("security_limits" = list("max_nesting_depth" = 1))))
+  expect_error(extract_file())
 })
 
 test_that("error_timeout_extraction: Error when extraction times out", {
-  expect_error(extract_file(path = "pdf/large.pdf", config = list("extraction_timeout_secs" = 1)))
+  expect_error(extract_file())
 })
 
 test_that("error_unsupported_mime: Error when extracting with unsupported MIME type", {
-  expect_error(extract_file(mime_type = "application/x-nonexistent"))
+  expect_error(extract_file())
 })

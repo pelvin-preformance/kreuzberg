@@ -6,62 +6,62 @@ require 'json'
 
 RSpec.describe 'structured' do
   it 'structured_csv_basic: CSV data file extraction.' do
-    result = Kreuzberg.extract_file('csv/stanley_cups.csv')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('text/csv')
     expect(result.content.length).to be >= 20
   end
 
   it 'structured_enw_basic: EndNote ENW citation format extraction.' do
-    result = Kreuzberg.extract_file('data_formats/sample.enw')
+    result = Kreuzberg.extract_file('')
     expect(['application/x-endnote-refer', 'application/x-endnote+xml', 'text/plain'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
   end
 
   it 'structured_json_basic: Structured JSON extraction should stream and preserve content.' do
-    result = Kreuzberg.extract_file('json/sample_document.json')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/json')
     expect(result.content.length).to be >= 20
     expect(['Sample Document', 'Test Author'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'structured_json_simple: Simple JSON document to verify structured extraction.' do
-    result = Kreuzberg.extract_file('json/simple.json')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/json')
     expect(result.content.length).to be >= 10
     expect(['{', 'name'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'structured_nbib_basic: PubMed NBIB citation format extraction.' do
-    result = Kreuzberg.extract_file('data_formats/sample.nbib')
+    result = Kreuzberg.extract_file('')
     expect(['application/nbib', 'application/x-pubmed', 'text/plain'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content).not_to be_empty
   end
 
   it 'structured_ris_basic: RIS citation format extraction.' do
-    result = Kreuzberg.extract_file('data_formats/sample.ris')
+    result = Kreuzberg.extract_file('')
     expect(['application/x-research-info-systems', 'text/plain'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content).not_to be_empty
   end
 
   it 'structured_toml_basic: TOML configuration file extraction.' do
-    result = Kreuzberg.extract_file('data_formats/cargo.toml')
+    result = Kreuzberg.extract_file('')
     expect(['application/toml', 'text/toml'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end
 
   it 'structured_tsv_basic: TSV (tab-separated values) data file extraction.' do
-    result = Kreuzberg.extract_file('data_formats/employees.tsv')
+    result = Kreuzberg.extract_file('')
     expect(['text/tab-separated-values', 'text/plain'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end
 
   it 'structured_yaml_basic: YAML file text extraction.' do
-    result = Kreuzberg.extract_file('yaml/simple.yaml')
+    result = Kreuzberg.extract_file('')
     expect(['application/yaml', 'text/yaml', 'text/x-yaml', 'application/x-yaml'].any? { |v| result.mime_type.to_s.include?(v) }).to be(true)
     expect(result.content.length).to be >= 10
   end
 
   it 'structured_yaml_simple: Simple YAML document to validate structured extraction.' do
-    result = Kreuzberg.extract_file('yaml/simple.yaml')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('application/x-yaml')
     expect(result.content.length).to be >= 10
   end

@@ -2,13 +2,13 @@
 # E2e tests for category: html
 
 test_that("html_complex_layout: Large Wikipedia HTML page to validate complex conversion.", {
-  result <- extract_file(path = "html/taylor_swift.html")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "text/html")
   expect_true(nchar(result$content) >= 1000)
 })
 
 test_that("html_simple_table: HTML table converted to markdown should retain structure.", {
-  result <- extract_file(path = "html/simple_table.html")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "text/html")
   expect_true(nchar(result$content) >= 100)
   expect_true(grepl("Product", result$content, fixed = TRUE))

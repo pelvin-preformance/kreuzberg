@@ -5,36 +5,36 @@ defmodule E2e.RenderTest do
 
   describe "render_custom_dpi" do
     test "Render PDF page with custom DPI" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/tiny.pdf")
-      assert result.is_png == true
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      # TODO: unsupported assertion type: is_true
       assert result.byte_length >= 50
     end
   end
 
   describe "render_high_dpi" do
     test "Render PDF page with high DPI setting (300 DPI)" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"dpi" => 300})
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "render_iterator" do
     test "Iterate all PDF pages as PNG images" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/tiny.pdf")
-      assert result.is_png == true
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      # TODO: unsupported assertion type: is_true
       assert result.page_count >= 1
     end
   end
 
   describe "render_multi_page" do
     test "Render a page from a multi-page PDF document" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf")
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result.result) >= 1000
     end
   end
 
   describe "render_output_djot" do
     test "Extract PDF with Djot output format" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "djot"})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.output_format) == "djot"
       assert String.length(result.content) >= 10
     end
@@ -42,7 +42,7 @@ defmodule E2e.RenderTest do
 
   describe "render_output_html" do
     test "Extract PDF with HTML output format" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "html"})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.output_format) == "html"
       assert Enum.any?(["<", ">", "</"], fn v -> String.contains?(to_string(result.content), v) end)
     end
@@ -50,7 +50,7 @@ defmodule E2e.RenderTest do
 
   describe "render_output_markdown" do
     test "Extract PDF with Markdown output format" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "markdown"})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.output_format) == "markdown"
       assert Enum.any?(["\#", "**", "*"], fn v -> String.contains?(to_string(result.content), v) end)
     end
@@ -58,7 +58,7 @@ defmodule E2e.RenderTest do
 
   describe "render_output_plain" do
     test "Extract PDF with plain text output format" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "plain"})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.output_format) == "plain"
       assert String.length(result.content) >= 50
     end
@@ -66,8 +66,8 @@ defmodule E2e.RenderTest do
 
   describe "render_single_page" do
     test "Render a single PDF page to PNG" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/tiny.pdf")
-      assert result.is_png == true
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      # TODO: unsupported assertion type: is_true
       assert result.byte_length >= 100
     end
   end

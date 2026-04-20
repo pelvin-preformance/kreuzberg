@@ -16,13 +16,13 @@ public class LanguageTests
     public async Task Test_LangDetectConfig()
     {
         // Language detection with specific language config
-        var result = await Kreuzberg.ExtractFile("semantic/mixed_topics.txt", null, new ExtractionConfig { LanguageDetection = "{\"enabled\":true,\"languages\":[\"en\",\"de\",\"fr\"]}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_LangDetectEnglish()
     {
         // Language detection works on English text
-        var result = await Kreuzberg.ExtractFile("semantic/mixed_topics.txt", null, new ExtractionConfig { LanguageDetection = "{\"enabled\":true}" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

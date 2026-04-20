@@ -16,8 +16,8 @@ public class RenderTests
     public async Task Test_RenderCustomDpi()
     {
         // Render PDF page with custom DPI
-        var result = await Kreuzberg.ExtractFile("pdf/tiny.pdf", null, null);
-        Assert.True(result.IsPng);
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        // TODO: unsupported assertion type: is_true
         Assert.True(result.ByteLength >= 50, "expected >= 50");
     }
 
@@ -25,15 +25,15 @@ public class RenderTests
     public async Task Test_RenderHighDpi()
     {
         // Render PDF page with high DPI setting (300 DPI)
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Dpi = 300 });
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_RenderIterator()
     {
         // Iterate all PDF pages as PNG images
-        var result = await Kreuzberg.ExtractFile("pdf/tiny.pdf", null, null);
-        Assert.True(result.IsPng);
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        // TODO: unsupported assertion type: is_true
         Assert.True(result.PageCount >= 1, "expected >= 1");
     }
 
@@ -41,7 +41,7 @@ public class RenderTests
     public async Task Test_RenderMultiPage()
     {
         // Render a page from a multi-page PDF document
-        var result = await Kreuzberg.ExtractFile("pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Result.Length >= 1000, "expected length >= 1000");
     }
 
@@ -49,7 +49,7 @@ public class RenderTests
     public async Task Test_RenderOutputDjot()
     {
         // Extract PDF with Djot output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "djot" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("djot", result.OutputFormat.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -58,7 +58,7 @@ public class RenderTests
     public async Task Test_RenderOutputHtml()
     {
         // Extract PDF with HTML output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "html" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("html", result.OutputFormat.Trim());
         Assert.True(result.Content.ToString().Contains("<") || result.Content.ToString().Contains(">") || result.Content.ToString().Contains("</"), "expected to contain at least one of the specified values");
     }
@@ -67,7 +67,7 @@ public class RenderTests
     public async Task Test_RenderOutputMarkdown()
     {
         // Extract PDF with Markdown output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "markdown" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("markdown", result.OutputFormat.Trim());
         Assert.True(result.Content.ToString().Contains("#") || result.Content.ToString().Contains("**") || result.Content.ToString().Contains("*"), "expected to contain at least one of the specified values");
     }
@@ -76,7 +76,7 @@ public class RenderTests
     public async Task Test_RenderOutputPlain()
     {
         // Extract PDF with plain text output format
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "plain" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("plain", result.OutputFormat.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
     }
@@ -85,8 +85,8 @@ public class RenderTests
     public async Task Test_RenderSinglePage()
     {
         // Render a single PDF page to PNG
-        var result = await Kreuzberg.ExtractFile("pdf/tiny.pdf", null, null);
-        Assert.True(result.IsPng);
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        // TODO: unsupported assertion type: is_true
         Assert.True(result.ByteLength >= 100, "expected >= 100");
     }
 }

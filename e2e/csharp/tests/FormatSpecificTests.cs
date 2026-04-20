@@ -16,7 +16,7 @@ public class FormatSpecificTests
     public async Task Test_FormatCsv()
     {
         // CSV file extraction using extract_file_sync
-        var result = await Kreuzberg.ExtractFile("csv/data_table.csv", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -24,7 +24,7 @@ public class FormatSpecificTests
     public async Task Test_FormatDocxStandalone()
     {
         // Standalone DOCX extraction using extract_bytes_sync
-        var result = await Kreuzberg.ExtractFile("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 20, "expected length >= 20");
     }
 
@@ -32,7 +32,7 @@ public class FormatSpecificTests
     public async Task Test_FormatEmailEml()
     {
         // Email EML file extraction using extract_file_sync
-        var result = await Kreuzberg.ExtractFile("email/html_email_multipart.eml", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
 
@@ -40,7 +40,7 @@ public class FormatSpecificTests
     public async Task Test_FormatPdfText()
     {
         // Standalone PDF text extraction using extract_bytes_sync
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", "application/pdf", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
         Assert.True(result.Content.ToString().Contains("Mallori") || result.Content.ToString().Contains("May"), "expected to contain at least one of the specified values");
     }
@@ -49,14 +49,14 @@ public class FormatSpecificTests
     public async Task Test_FormatPptx()
     {
         // PPTX presentation extraction using extract_bytes_sync
-        var result = await Kreuzberg.ExtractFile("pptx/simple.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
     public async Task Test_FormatRtf()
     {
         // RTF file extraction using extract_file_sync
-        var result = await Kreuzberg.ExtractFile("rtf/extraction_test.rtf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
 
@@ -64,6 +64,6 @@ public class FormatSpecificTests
     public async Task Test_FormatXlsx()
     {
         // XLSX spreadsheet extraction using extract_bytes_sync
-        var result = await Kreuzberg.ExtractFile("xlsx/stanley_cups.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

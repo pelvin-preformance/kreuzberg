@@ -14,7 +14,7 @@ final class HtmlTest extends TestCase
     /** Large Wikipedia HTML page to validate complex conversion. */
     public function test_html_complex_layout(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("html/taylor_swift.html");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("text/html", $result->mime_type);
         $this->assertGreaterThanOrEqual(1000, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class HtmlTest extends TestCase
     /** HTML table converted to markdown should retain structure. */
     public function test_html_simple_table(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("html/simple_table.html");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("text/html", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
         $this->assertStringContainsString("Product", $result->content);

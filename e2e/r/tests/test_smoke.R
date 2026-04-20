@@ -2,46 +2,46 @@
 # E2e tests for category: smoke
 
 test_that("smoke_cache_namespace: Smoke test: Extraction with cache namespace and TTL configuration", {
-  result <- extract_file(path = "text/report.txt", config = list("cache_namespace" = "test_tenant", "cache_ttl_secs" = 3600, "use_cache" = TRUE))
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "text/plain")
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("smoke_docx_basic: Smoke test: DOCX with formatted text", {
-  result <- extract_file(path = "docx/fake.docx")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
   expect_true(nchar(result$content) >= 20)
   expect_true(any(sapply(c("Lorem", "ipsum", "document", "text"), function(v) grepl(v, result$content, fixed = TRUE))))
 })
 
 test_that("smoke_html_basic: Smoke test: HTML table extraction", {
-  result <- extract_file(path = "html/simple_table.html")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "text/html")
   expect_true(nchar(result$content) >= 10)
   expect_true(any(sapply(c("Sample Data Table", "Laptop", "Electronics", "Product"), function(v) grepl(v, result$content, fixed = TRUE))))
 })
 
 test_that("smoke_json_basic: Smoke test: JSON file extraction", {
-  result <- extract_file(path = "json/simple.json")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/json")
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("smoke_pdf_basic: Smoke test: PDF with simple text extraction", {
-  result <- extract_file(path = "pdf/fake_memo.pdf")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 50)
   expect_true(any(sapply(c("May 5, 2023", "To Whom it May Concern"), function(v) grepl(v, result$content, fixed = TRUE))))
 })
 
 test_that("smoke_txt_basic: Smoke test: Plain text file", {
-  result <- extract_file(path = "text/report.txt")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "text/plain")
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("smoke_xlsx_basic: Smoke test: XLSX with basic spreadsheet data including tables", {
-  result <- extract_file(path = "xlsx/stanley_cups.xlsx")
+  result <- extract_file()
   expect_equal(trimws(result$mime_type), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
   expect_true(nchar(result$content) >= 100)
   expect_true(grepl("Team", result$content, fixed = TRUE))

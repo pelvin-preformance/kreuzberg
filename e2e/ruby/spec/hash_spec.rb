@@ -20,12 +20,12 @@ RSpec.describe 'hash' do
   end
 
   it 'blake3_file_pdf: Hash PDF file using BLAKE3' do
-    result = Kreuzberg.extract_file('pdf/fake_memo.pdf')
+    result = Kreuzberg.extract_file('')
     expect(result.length).to be >= 64
   end
 
   it 'blake3_file_text: Hash text file using BLAKE3' do
-    result = Kreuzberg.extract_file('text/plain.txt')
+    result = Kreuzberg.extract_file('')
     expect(result.length).to be >= 64
   end
 

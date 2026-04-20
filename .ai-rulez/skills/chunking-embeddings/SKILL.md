@@ -70,6 +70,7 @@ Usage: set `config.chunking.preset = Some("balanced")` in `ExtractionConfig`.
 | `BAAI/bge-base-en-v1.5` | 768 | Better quality, slower |
 | `jinaai/jina-embeddings-v2-base-en` | 768 | Long context (up to 8192 tokens) |
 | `Custom(path)` | varies | Custom ONNX model path |
+| `Plugin(name)` | caller-provided | In-process host-language backend registered via `register_embedding_backend`; backend owns the model lifecycle |
 
 ### Embedding Pattern
 

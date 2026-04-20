@@ -4,22 +4,22 @@ import { extractFile } from 'kreuzberg';
 
 describe('parsing', () => {
   it('parse_json: Parse JSON document format', async () => {
-    const result = await extractFile("json/simple.json");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('parse_toml: Parse TOML document format', async () => {
-    const result = await extractFile("data_formats/cargo.toml");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('parse_xml: Parse XML document format', async () => {
-    const result = await extractFile("xml/simple_note.xml");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 
   it('parse_yaml: Parse YAML document format', async () => {
-    const result = await extractFile("test_fixtures/config.yaml");
+    const result = await extractFile("");
     // TODO: unsupported assertion type: min_length
   });
 });

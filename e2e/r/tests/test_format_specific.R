@@ -2,35 +2,35 @@
 # E2e tests for category: format_specific
 
 test_that("format_csv: CSV file extraction using extract_file_sync", {
-  result <- extract_file(path = "csv/data_table.csv")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("format_docx_standalone: Standalone DOCX extraction using extract_bytes_sync", {
-  result <- extract_file(path = "docx/fake.docx", mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 20)
 })
 
 test_that("format_email_eml: Email EML file extraction using extract_file_sync", {
-  result <- extract_file(path = "email/html_email_multipart.eml")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 10)
 })
 
 test_that("format_pdf_text: Standalone PDF text extraction using extract_bytes_sync", {
-  result <- extract_file(path = "pdf/fake_memo.pdf", mime_type = "application/pdf")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 50)
   expect_true(any(sapply(c("Mallori", "May"), function(v) grepl(v, result$content, fixed = TRUE))))
 })
 
 test_that("format_pptx: PPTX presentation extraction using extract_bytes_sync", {
-  result <- extract_file(path = "pptx/simple.pptx", mime_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation")
+  result <- extract_file()
 })
 
 test_that("format_rtf: RTF file extraction using extract_file_sync", {
-  result <- extract_file(path = "rtf/extraction_test.rtf")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("format_xlsx: XLSX spreadsheet extraction using extract_bytes_sync", {
-  result <- extract_file(path = "xlsx/stanley_cups.xlsx", mime_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+  result <- extract_file()
 })

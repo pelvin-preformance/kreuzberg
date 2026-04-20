@@ -16,12 +16,12 @@ test_that("blake3_file_not_found: blake3_hash_file nonexistent file", {
 })
 
 test_that("blake3_file_pdf: Hash PDF file using BLAKE3", {
-  result <- extract_file(path = "pdf/fake_memo.pdf")
+  result <- extract_file()
   expect_true(nchar(result) >= 64)
 })
 
 test_that("blake3_file_text: Hash text file using BLAKE3", {
-  result <- extract_file(path = "text/plain.txt")
+  result <- extract_file()
   expect_true(nchar(result) >= 64)
 })
 

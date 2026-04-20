@@ -36,4 +36,12 @@ public sealed class EmbedTextParams
     [JsonPropertyName("api_key")]
     public string? ApiKey { get; set; } = null;
 
+    /// <summary>
+    /// Name of a pre-registered in-process embedding plugin backend.
+    /// When set, overrides both preset and model and dispatches to the registered callback.
+    /// Requires a prior call to `kreuzberg::plugins::register_embedding_backend`.
+    /// </summary>
+    [JsonPropertyName("embedding_plugin")]
+    public string? EmbeddingPlugin { get; set; } = null;
+
 }

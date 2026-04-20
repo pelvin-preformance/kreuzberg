@@ -9512,7 +9512,7 @@ impl WasmHtmlMetadata {
     #[wasm_bindgen]
     pub fn from(metadata: WasmHtmlMetadata) -> WasmHtmlMetadata {
         let metadata_core: kreuzberg::HtmlMetadata = metadata.into();
-        metadata_core.into()
+        kreuzberg::HtmlMetadata::from(metadata_core).into()
     }
 }
 
@@ -12667,6 +12667,7 @@ pub struct WasmEmbedTextParams {
     preset: Option<String>,
     model: Option<String>,
     api_key: Option<String>,
+    embedding_plugin: Option<String>,
 }
 
 #[wasm_bindgen]
@@ -12677,12 +12678,14 @@ impl WasmEmbedTextParams {
         preset: Option<String>,
         model: Option<String>,
         api_key: Option<String>,
+        embedding_plugin: Option<String>,
     ) -> WasmEmbedTextParams {
         WasmEmbedTextParams {
             texts,
             preset,
             model,
             api_key,
+            embedding_plugin,
         }
     }
 
@@ -12724,6 +12727,16 @@ impl WasmEmbedTextParams {
     #[wasm_bindgen(setter, js_name = "apiKey")]
     pub fn set_api_key(&mut self, value: Option<String>) {
         self.api_key = value;
+    }
+
+    #[wasm_bindgen(getter, js_name = "embeddingPlugin")]
+    pub fn embedding_plugin(&self) -> Option<String> {
+        self.embedding_plugin.clone()
+    }
+
+    #[wasm_bindgen(setter, js_name = "embeddingPlugin")]
+    pub fn set_embedding_plugin(&mut self, value: Option<String>) {
+        self.embedding_plugin = value;
     }
 }
 
@@ -14014,6 +14027,7 @@ pub enum WasmEmbeddingModelType {
     Preset = 0,
     Custom = 1,
     Llm = 2,
+    Plugin = 3,
 }
 
 #[allow(clippy::derivable_impls)]
@@ -15929,6 +15943,33 @@ pub fn register_default_extractors() -> Result<(), JsValue> {
     Ok(result)
 }
 
+/// Unregister an embedding backend by name, calling its `shutdown()` method.
+///
+/// No-op if the backend is not registered.
+#[allow(clippy::missing_errors_doc)]
+#[wasm_bindgen(js_name = "unregisterEmbeddingBackend")]
+pub fn unregister_embedding_backend(name: String) -> Result<(), JsValue> {
+    let result =
+        kreuzberg::plugins::unregister_embedding_backend(&name).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    Ok(result)
+}
+
+/// List the names of all registered embedding backends.
+#[allow(clippy::missing_errors_doc)]
+#[wasm_bindgen(js_name = "listEmbeddingBackends")]
+pub fn list_embedding_backends() -> Result<Vec<String>, JsValue> {
+    let result = kreuzberg::plugins::list_embedding_backends().map_err(|e| JsValue::from_str(&e.to_string()))?;
+    Ok(result)
+}
+
+/// Shutdown and remove every registered embedding backend.
+#[allow(clippy::missing_errors_doc)]
+#[wasm_bindgen(js_name = "clearEmbeddingBackends")]
+pub fn clear_embedding_backends() -> Result<(), JsValue> {
+    let result = kreuzberg::plugins::clear_embedding_backends().map_err(|e| JsValue::from_str(&e.to_string()))?;
+    Ok(result)
+}
+
 /// Unregister a document extractor by name.
 ///
 /// Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -16131,6 +16172,12 @@ pub fn list_post_processors() -> Result<Vec<String>, JsValue> {
 #[wasm_bindgen(js_name = "getOcrBackendRegistry")]
 pub fn get_ocr_backend_registry() -> String {
     String::from("[unimplemented: get_ocr_backend_registry]")
+}
+
+/// Get the global embedding backend registry.
+#[wasm_bindgen(js_name = "getEmbeddingBackendRegistry")]
+pub fn get_embedding_backend_registry() -> String {
+    String::from("[unimplemented: get_embedding_backend_registry]")
 }
 
 /// Get the global document extractor registry.
@@ -20262,6 +20309,7 @@ impl From<kreuzberg::mcp::EmbedTextParams> for WasmEmbedTextParams {
             preset: val.preset,
             model: val.model,
             api_key: val.api_key,
+            embedding_plugin: val.embedding_plugin,
         }
     }
 }
@@ -20620,6 +20668,9 @@ impl From<WasmEmbeddingModelType> for kreuzberg::EmbeddingModelType {
             WasmEmbeddingModelType::Llm => Self::Llm {
                 llm: Default::default(),
             },
+            WasmEmbeddingModelType::Plugin => Self::Plugin {
+                name: Default::default(),
+            },
         }
     }
 }
@@ -20630,6 +20681,7 @@ impl From<kreuzberg::EmbeddingModelType> for WasmEmbeddingModelType {
             kreuzberg::EmbeddingModelType::Preset { .. } => Self::Preset,
             kreuzberg::EmbeddingModelType::Custom { .. } => Self::Custom,
             kreuzberg::EmbeddingModelType::Llm { .. } => Self::Llm,
+            kreuzberg::EmbeddingModelType::Plugin { .. } => Self::Plugin,
         }
     }
 }

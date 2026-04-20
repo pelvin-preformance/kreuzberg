@@ -17,6 +17,7 @@ public class EmbeddingConfigBuilder {
     private boolean showDownloadProgress = false;
     private Optional<java.nio.file.Path> cacheDir = Optional.empty();
     private Optional<AccelerationConfig> acceleration = Optional.empty();
+    private Optional<Long> maxEmbedDurationSecs = Optional.empty();
 
     public EmbeddingConfigBuilder withModel(EmbeddingModelType value) {
         this.model = value;
@@ -48,6 +49,11 @@ public class EmbeddingConfigBuilder {
         return this;
     }
 
+    public EmbeddingConfigBuilder withMaxEmbedDurationSecs(Optional<Long> value) {
+        this.maxEmbedDurationSecs = value;
+        return this;
+    }
+
     public EmbeddingConfig build() {
         return new EmbeddingConfig(
             model,
@@ -55,7 +61,8 @@ public class EmbeddingConfigBuilder {
             batchSize,
             showDownloadProgress,
             cacheDir,
-            acceleration
+            acceleration,
+            maxEmbedDurationSecs
         );
     }
 }

@@ -98,32 +98,12 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class OcrPipelineConfig:
-    """Placeholder for OcrPipelineConfig type."""
-
-
-class OcrRotation:
-    """Placeholder for OcrRotation type."""
-
-
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
-
-
-class DjotContent:
-    """Placeholder for DjotContent type."""
-
-
-class ImagePreprocessingMetadata:
-    """Placeholder for ImagePreprocessingMetadata type."""
-
-
 class ErrorMetadata:
     """Placeholder for ErrorMetadata type."""
 
 
-class YearRange:
-    """Placeholder for YearRange type."""
+class OcrPipelineConfig:
+    """Placeholder for OcrPipelineConfig type."""
 
 
 class StructuredExtractionConfig:
@@ -134,8 +114,28 @@ class TokenReductionOptions:
     """Placeholder for TokenReductionOptions type."""
 
 
+class YearRange:
+    """Placeholder for YearRange type."""
+
+
+class OcrRotation:
+    """Placeholder for OcrRotation type."""
+
+
 class PageStructure:
     """Placeholder for PageStructure type."""
+
+
+class ImagePreprocessingMetadata:
+    """Placeholder for ImagePreprocessingMetadata type."""
+
+
+class DjotContent:
+    """Placeholder for DjotContent type."""
+
+
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
 
 
 @dataclass
@@ -661,6 +661,9 @@ class EmbeddingConfig:
 
     acceleration: Any | None = None
     """Hardware acceleration for the embedding ONNX model."""
+
+    max_embed_duration_secs: int | None = None
+    """Maximum wall-clock duration (in seconds) for a single `embed()` call when"""
 
 
 @dataclass

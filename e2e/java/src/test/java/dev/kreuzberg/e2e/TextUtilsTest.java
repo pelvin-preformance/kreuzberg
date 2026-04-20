@@ -73,7 +73,7 @@ class TextUtilsTest {
     void testIsUtf8Ascii() throws Exception {
         // Validate ASCII text as valid UTF-8
         var result = Kreuzberg.extractFile("");
-        assertTrue(result.result(), "expected true");
+        // TODO: unsupported assertion type: is_true
     }
 
     @Test

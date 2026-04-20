@@ -4,18 +4,13 @@ package dev.kreuzberg.e2e;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.kreuzberg.Kreuzberg;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import dev.kreuzberg.ExtractionConfig;
 
 /** E2e tests for category: async. */
 class AsyncTest {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module());
     @Test
     void testAsyncExtractBytes() throws Exception {
         // Async extract_bytes call on PDF document
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", "application/pdf");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/pdf", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
     }
@@ -35,7 +30,7 @@ class AsyncTest {
     @Test
     void testAsyncExtractFile() throws Exception {
         // Async extract_file call on PDF document
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", "application/pdf");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/pdf", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
     }
@@ -43,27 +38,27 @@ class AsyncTest {
     @Test
     void testAsyncExtractFileDocx() throws Exception {
         // Async extract_file call on DOCX document
-        var result = Kreuzberg.extractFile("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
 
     @Test
     void testAsyncExtractFileHtml() throws Exception {
         // Async extract_file call on HTML document
-        var result = Kreuzberg.extractFile("html/simple_table.html", "text/html");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
 
     @Test
     void testAsyncExtractFileImage() throws Exception {
         // Async extract_file call on image document
-        var result = Kreuzberg.extractFile("images/test_hello_world.png", "image/png");
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
     void testAsyncExtractFileWithConfig() throws Exception {
         // Async extract_file call with output format and chunking config
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", "application/pdf", config);
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
 

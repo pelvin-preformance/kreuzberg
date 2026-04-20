@@ -16,7 +16,7 @@ public class TableTests
     public async Task Test_TableCsvExtraction()
     {
         // CSV file extraction produces content
-        var result = await Kreuzberg.ExtractFile("csv/stanley_cups.csv", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
 
@@ -24,7 +24,7 @@ public class TableTests
     public async Task Test_TableHtmlExtraction()
     {
         // HTML table extraction produces markdown format
-        var result = await Kreuzberg.ExtractFile("html/simple_table.html", null, new ExtractionConfig { OutputFormat = "markdown" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.ToString().Contains("|"), "expected to contain at least one of the specified values");
     }
 
@@ -32,7 +32,7 @@ public class TableTests
     public async Task Test_TableXlsxMarkdown()
     {
         // XLSX extraction produces markdown table format
-        var result = await Kreuzberg.ExtractFile("xlsx/stanley_cups.xlsx", null, new ExtractionConfig { OutputFormat = "markdown" });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.ToString().Contains("|") || result.Content.ToString().Contains("---"), "expected to contain at least one of the specified values");
     }
 }

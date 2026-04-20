@@ -298,7 +298,7 @@ enum Commands {
         #[arg(long, default_value = "balanced")]
         preset: String,
 
-        /// Embedding provider: "local" (default, ONNX) or "llm" (liter-llm)
+        /// Embedding provider: "local" (default, ONNX), "llm" (liter-llm), or "plugin" (in-process callback)
         #[arg(long, default_value = "local")]
         provider: String,
 
@@ -310,6 +310,15 @@ enum Commands {
         /// API key for the LLM provider
         #[arg(long)]
         api_key: Option<String>,
+
+        /// Name of the pre-registered embedding plugin backend.
+        /// Required when --provider is "plugin". Only usable from downstream
+        /// binaries that embed the kreuzberg CLI and call
+        /// `kreuzberg::plugins::register_embedding_backend` before dispatching
+        /// the command — the shipping `kreuzberg` binary has no plugin
+        /// registration entry point of its own.
+        #[arg(long)]
+        plugin: Option<String>,
 
         /// Output format (text or json)
         #[arg(short, long, default_value = "json")]
@@ -895,6 +904,7 @@ fn main() -> Result<()> {
             provider,
             model,
             api_key,
+            plugin,
             format,
         } => {
             let texts = if text.is_empty() {
@@ -902,7 +912,7 @@ fn main() -> Result<()> {
             } else {
                 text
             };
-            embed_command(texts, &preset, &provider, model, api_key, format)?;
+            embed_command(texts, &preset, &provider, model, api_key, plugin, format)?;
         }
 
         Commands::Chunk {

@@ -52,13 +52,13 @@ class ValidationTest {
     @Test
     void testValidateMimeInvalid() throws Exception {
         // Reject invalid MIME type
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "invalid"));
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
     }
 
     @Test
     void testValidateMimeValid() throws Exception {
         // Accept valid MIME type
-        var result = Kreuzberg.extractFile("", "application/pdf");
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test

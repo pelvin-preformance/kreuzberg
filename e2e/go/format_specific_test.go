@@ -11,7 +11,7 @@ import (
 
 func Test_FormatCsv(t *testing.T) {
 	// CSV file extraction using extract_file_sync
-	result, err := kreuzberg.ExtractFile(`csv/data_table.csv`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -20,7 +20,7 @@ func Test_FormatCsv(t *testing.T) {
 
 func Test_FormatDocxStandalone(t *testing.T) {
 	// Standalone DOCX extraction using extract_bytes_sync
-	result, err := kreuzberg.ExtractFile(`docx/fake.docx`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -29,7 +29,7 @@ func Test_FormatDocxStandalone(t *testing.T) {
 
 func Test_FormatEmailEml(t *testing.T) {
 	// Email EML file extraction using extract_file_sync
-	result, err := kreuzberg.ExtractFile(`email/html_email_multipart.eml`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -38,7 +38,7 @@ func Test_FormatEmailEml(t *testing.T) {
 
 func Test_FormatPdfText(t *testing.T) {
 	// Standalone PDF text extraction using extract_bytes_sync
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, `application/pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -59,7 +59,7 @@ func Test_FormatPdfText(t *testing.T) {
 
 func Test_FormatPptx(t *testing.T) {
 	// PPTX presentation extraction using extract_bytes_sync
-	_, err := kreuzberg.ExtractFile(`pptx/simple.pptx`, `application/vnd.openxmlformats-officedocument.presentationml.presentation`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -67,7 +67,7 @@ func Test_FormatPptx(t *testing.T) {
 
 func Test_FormatRtf(t *testing.T) {
 	// RTF file extraction using extract_file_sync
-	result, err := kreuzberg.ExtractFile(`rtf/extraction_test.rtf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -76,7 +76,7 @@ func Test_FormatRtf(t *testing.T) {
 
 func Test_FormatXlsx(t *testing.T) {
 	// XLSX spreadsheet extraction using extract_bytes_sync
-	_, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

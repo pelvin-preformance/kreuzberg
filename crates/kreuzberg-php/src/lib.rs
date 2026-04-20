@@ -1730,6 +1730,19 @@ pub struct EmbeddingConfig {
     /// When set, controls which execution provider (CPU, CUDA, CoreML, TensorRT)
     /// is used for inference. Defaults to `None` (auto-select per platform).
     pub acceleration: Option<AccelerationConfig>,
+    /// Maximum wall-clock duration (in seconds) for a single `embed()` call when
+    /// using [`EmbeddingModelType::Plugin`].
+    ///
+    /// Applies only to the in-process plugin path — protects against hung
+    /// host-language backends (e.g. a Python callback deadlocked on the GIL,
+    /// a model stuck on CUDA OOM retries, etc.). On timeout, the dispatcher
+    /// returns [`crate::KreuzbergError::Plugin`] instead of blocking forever.
+    ///
+    /// `None` disables the timeout. The default (60 seconds) is conservative
+    /// for common in-process inference; increase for large batches on slow
+    /// hardware.
+    #[php(prop, name = "max_embed_duration_secs")]
+    pub max_embed_duration_secs: Option<i64>,
 }
 
 #[php_impl]
@@ -6809,6 +6822,11 @@ pub struct EmbedTextParams {
     /// API key for the LLM provider (optional, falls back to env).
     #[php(prop, name = "api_key")]
     pub api_key: Option<String>,
+    /// Name of a pre-registered in-process embedding plugin backend.
+    /// When set, overrides both preset and model and dispatches to the registered callback.
+    /// Requires a prior call to `kreuzberg::plugins::register_embedding_backend`.
+    #[php(prop, name = "embedding_plugin")]
+    pub embedding_plugin: Option<String>,
 }
 
 #[php_impl]
@@ -6818,12 +6836,14 @@ impl EmbedTextParams {
         preset: Option<String>,
         model: Option<String>,
         api_key: Option<String>,
+        embedding_plugin: Option<String>,
     ) -> Self {
         Self {
             texts,
             preset,
             model,
             api_key,
+            embedding_plugin,
         }
     }
 }
@@ -8133,6 +8153,7 @@ pub const CHUNKSIZING_TOKENIZER: &str = "Tokenizer";
 pub const EMBEDDINGMODELTYPE_PRESET: &str = "Preset";
 pub const EMBEDDINGMODELTYPE_CUSTOM: &str = "Custom";
 pub const EMBEDDINGMODELTYPE_LLM: &str = "Llm";
+pub const EMBEDDINGMODELTYPE_PLUGIN: &str = "Plugin";
 
 // CodeContentMode enum values
 pub const CODECONTENTMODE_CHUNKS: &str = "Chunks";
@@ -8918,6 +8939,24 @@ impl KreuzbergApi {
         Ok(result)
     }
 
+    pub fn unregister_embedding_backend(name: String) -> PhpResult<()> {
+        let result = kreuzberg::plugins::unregister_embedding_backend(&name)
+            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result)
+    }
+
+    pub fn list_embedding_backends() -> PhpResult<Vec<String>> {
+        let result = kreuzberg::plugins::list_embedding_backends()
+            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result)
+    }
+
+    pub fn clear_embedding_backends() -> PhpResult<()> {
+        let result = kreuzberg::plugins::clear_embedding_backends()
+            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result)
+    }
+
     pub fn unregister_extractor(name: String) -> PhpResult<()> {
         let result = kreuzberg::plugins::unregister_extractor(&name)
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
@@ -8962,6 +9001,10 @@ impl KreuzbergApi {
 
     pub fn get_ocr_backend_registry() -> String {
         String::from("[unimplemented: get_ocr_backend_registry]")
+    }
+
+    pub fn get_embedding_backend_registry() -> String {
+        String::from("[unimplemented: get_embedding_backend_registry]")
     }
 
     pub fn get_document_extractor_registry() -> String {
@@ -9965,6 +10008,7 @@ impl From<kreuzberg::EmbeddingConfig> for EmbeddingConfig {
             show_download_progress: val.show_download_progress,
             cache_dir: val.cache_dir.map(|p| p.to_string_lossy().to_string()),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs.map(|v| v as i64),
         }
     }
 }
@@ -12282,6 +12326,7 @@ impl From<kreuzberg::mcp::EmbedTextParams> for EmbedTextParams {
             preset: val.preset,
             model: val.model,
             api_key: val.api_key,
+            embedding_plugin: val.embedding_plugin,
         }
     }
 }

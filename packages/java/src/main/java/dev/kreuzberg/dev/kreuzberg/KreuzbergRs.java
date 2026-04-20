@@ -1372,6 +1372,37 @@ public final class KreuzbergRs {
         }
     }
 
+    public static void unregisterEmbeddingBackend(String name) throws KreuzbergRsException {
+        try (var arena = Arena.ofConfined()) {
+            var cname = arena.allocateFrom(name);
+            NativeLib.KREUZBERG_UNREGISTER_EMBEDDING_BACKEND.invoke(cname);
+        } catch (Throwable e) {
+            throw new KreuzbergRsException("FFI call failed", e);
+        }
+    }
+
+    public static List<String> listEmbeddingBackends() throws KreuzbergRsException {
+        try (var arena = Arena.ofConfined()) {
+            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_LIST_EMBEDDING_BACKENDS.invoke();
+            if (resultPtr.equals(MemorySegment.NULL)) {
+                return java.util.List.of();
+            }
+            String json = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
+            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
+            return createObjectMapper().readValue(json, new com.fasterxml.jackson.core.type.TypeReference<java.util.List<String>>() { });
+        } catch (Throwable e) {
+            throw new KreuzbergRsException("FFI call failed", e);
+        }
+    }
+
+    public static void clearEmbeddingBackends() throws KreuzbergRsException {
+        try (var arena = Arena.ofConfined()) {
+            NativeLib.KREUZBERG_CLEAR_EMBEDDING_BACKENDS.invoke();
+        } catch (Throwable e) {
+            throw new KreuzbergRsException("FFI call failed", e);
+        }
+    }
+
     public static void unregisterExtractor(String name) throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var cname = arena.allocateFrom(name);
@@ -1451,6 +1482,21 @@ public final class KreuzbergRs {
     public static String getOcrBackendRegistry() throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_OCR_BACKEND_REGISTRY.invoke();
+            if (resultPtr.equals(MemorySegment.NULL)) {
+                checkLastError();
+                return null;
+            }
+            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
+            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
+            return result;
+        } catch (Throwable e) {
+            throw new KreuzbergRsException("FFI call failed", e);
+        }
+    }
+
+    public static String getEmbeddingBackendRegistry() throws KreuzbergRsException {
+        try (var arena = Arena.ofConfined()) {
+            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_EMBEDDING_BACKEND_REGISTRY.invoke();
             if (resultPtr.equals(MemorySegment.NULL)) {
                 checkLastError();
                 return null;

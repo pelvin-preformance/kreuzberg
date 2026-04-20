@@ -37,6 +37,27 @@ public abstract record EmbeddingModelType
         LlmConfig Value
     ) : EmbeddingModelType;
 
+    /// <summary>
+    /// In-process embedding backend registered via the plugin system.
+    ///
+    /// The caller registers an [`EmbeddingBackend`](crate::plugins::EmbeddingBackend) once
+    /// (e.g. a wrapper around an already-loaded `llama-cpp-python`, `sentence-transformers`,
+    /// or tuned ONNX model), then references it by name in config. Kreuzberg calls back
+    /// into the registered backend during chunking and standalone embed requests —
+    /// no HuggingFace download, no ONNX Runtime requirement, no HTTP sidecar.
+    ///
+    /// When this variant is selected, only the following [`EmbeddingConfig`] fields
+    /// apply: `normalize` (post-call L2 normalization) and `max_embed_duration_secs`
+    /// (dispatcher timeout). Model-loading fields (`batch_size`, `cache_dir`,
+    /// `show_download_progress`, `acceleration`) are ignored — the host owns the
+    /// model lifecycle.
+    ///
+    /// See [`crate::plugins::register_embedding_backend`].
+    /// </summary>
+    public sealed record Plugin(
+        [property: JsonPropertyName("name")] string Name
+    ) : EmbeddingModelType;
+
 }
 
 /// <summary>Custom JSON converter for <see cref="EmbeddingModelType"/> that reads the "type" discriminator from any position.</summary>
@@ -59,6 +80,8 @@ internal sealed class EmbeddingModelTypeJsonConverter : JsonConverter<EmbeddingM
             "llm" => new EmbeddingModelType.Llm(
                 JsonSerializer.Deserialize<LlmConfig>(json, options)!
                     ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Llm.Value")),
+            "plugin" => JsonSerializer.Deserialize<EmbeddingModelType.Plugin>(json, options)!
+                ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Plugin"),
             _ => throw new JsonException($"Unknown EmbeddingModelType discriminator: {tag}")
         };
     }
@@ -93,6 +116,16 @@ internal sealed class EmbeddingModelTypeJsonConverter : JsonConverter<EmbeddingM
                 var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("type", "llm");
+                foreach (var prop in doc.RootElement.EnumerateObject())
+                    if (prop.Name != "type") prop.WriteTo(writer);
+                writer.WriteEndObject();
+                break;
+            }
+            case EmbeddingModelType.Plugin v:
+            {
+                var doc = JsonSerializer.SerializeToDocument(v, options);
+                writer.WriteStartObject();
+                writer.WriteString("type", "plugin");
                 foreach (var prop in doc.RootElement.EnumerateObject())
                     if (prop.Name != "type") prop.WriteTo(writer);
                 writer.WriteEndObject();

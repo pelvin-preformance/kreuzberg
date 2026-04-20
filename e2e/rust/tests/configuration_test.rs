@@ -8,8 +8,8 @@ async fn test_config_discover() {
     // Discover configuration from current or parent directories
     let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(!result.result.chunking.is_empty(), "expected non-empty value");
     assert_eq!(result.result.chunking.max_chars, 50, "equals assertion failed");
 }
@@ -19,8 +19,8 @@ async fn test_config_from_file() {
     // Load configuration from a TOML file
     let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(!result.result.chunking.is_empty(), "expected non-empty value");
     assert_eq!(result.result.chunking.max_chars, 100, "equals assertion failed");
     assert_eq!(result.result.chunking.max_overlap, 20, "equals assertion failed");

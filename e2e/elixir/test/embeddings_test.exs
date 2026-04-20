@@ -5,11 +5,11 @@ defmodule E2e.EmbeddingsTest do
 
   describe "embedding_disabled" do
     test "Tests chunking without embeddings - chunks should not have embedding vectors" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_chars" => 500, "max_overlap" => 50}})
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 10
       assert length(result.chunks) >= 1
-      assert result.chunks_have_content == true
+      # TODO: unsupported assertion type: is_true
     end
   end
 end

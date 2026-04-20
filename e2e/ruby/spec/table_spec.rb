@@ -6,17 +6,17 @@ require 'json'
 
 RSpec.describe 'table' do
   it 'table_csv_extraction: CSV file extraction produces content' do
-    result = Kreuzberg.extract_file('csv/stanley_cups.csv')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 10
   end
 
   it 'table_html_extraction: HTML table extraction produces markdown format' do
-    result = Kreuzberg.extract_file('html/simple_table.html', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
+    result = Kreuzberg.extract_file('')
     expect(['|'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'table_xlsx_markdown: XLSX extraction produces markdown table format' do
-    result = Kreuzberg.extract_file('xlsx/stanley_cups.xlsx', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
+    result = Kreuzberg.extract_file('')
     expect(['|', '---'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 end

@@ -2494,6 +2494,41 @@ public static class KreuzbergLib
     }
 
     /// <summary>
+    /// Unregister an embedding backend by name, calling its `shutdown()` method.
+    ///
+    /// No-op if the backend is not registered.
+    /// </summary>
+    /// <param name="name"></param>
+    public static void UnregisterEmbeddingBackend(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        NativeMethods.UnregisterEmbeddingBackend(
+            name
+        );
+    }
+
+    /// <summary>
+    /// List the names of all registered embedding backends.
+    /// </summary>
+    public static List<string> ListEmbeddingBackends()
+    {
+        var result = NativeMethods.ListEmbeddingBackends();
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var json = Marshal.PtrToStringUTF8(result);
+        NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Shutdown and remove every registered embedding backend.
+    /// </summary>
+    public static void ClearEmbeddingBackends()
+    {
+        NativeMethods.ClearEmbeddingBackends();
+    }
+
+    /// <summary>
     /// Unregister a document extractor by name.
     ///
     /// Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -2720,6 +2755,18 @@ public static class KreuzbergLib
     public static string GetOcrBackendRegistry()
     {
         var result = NativeMethods.GetOcrBackendRegistry();
+        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
+        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        NativeMethods.FreeString(result);
+        return returnValue;
+    }
+
+    /// <summary>
+    /// Get the global embedding backend registry.
+    /// </summary>
+    public static string GetEmbeddingBackendRegistry()
+    {
+        var result = NativeMethods.GetEmbeddingBackendRegistry();
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);

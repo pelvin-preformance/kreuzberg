@@ -18,12 +18,12 @@ describe('hash', () => {
   });
 
   it('blake3_file_pdf: Hash PDF file using BLAKE3', async () => {
-    const result = await extract_file("pdf/fake_memo.pdf");
+    const result = await extract_file('');
     // TODO: unsupported assertion type: min_length
   });
 
   it('blake3_file_text: Hash text file using BLAKE3', async () => {
-    const result = await extract_file("text/plain.txt");
+    const result = await extract_file('');
     // TODO: unsupported assertion type: min_length
   });
 

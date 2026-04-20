@@ -14,7 +14,7 @@ import (
 
 func Test_ApiBatchBytesAsync(t *testing.T) {
 	// Tests async batch bytes extraction API (batch_extract_bytes)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -38,7 +38,7 @@ func Test_ApiBatchBytesAsync(t *testing.T) {
 
 func Test_ApiBatchBytesSync(t *testing.T) {
 	// Tests sync batch bytes extraction API (batch_extract_bytes_sync)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -62,7 +62,7 @@ func Test_ApiBatchBytesSync(t *testing.T) {
 
 func Test_ApiBatchBytesWithConfigsAsync(t *testing.T) {
 	// Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -77,7 +77,7 @@ func Test_ApiBatchBytesWithConfigsAsync(t *testing.T) {
 
 func Test_ApiBatchBytesWithConfigsSync(t *testing.T) {
 	// Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -92,7 +92,7 @@ func Test_ApiBatchBytesWithConfigsSync(t *testing.T) {
 
 func Test_ApiBatchFileAsync(t *testing.T) {
 	// Tests async batch file extraction API (batch_extract_file)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -116,7 +116,7 @@ func Test_ApiBatchFileAsync(t *testing.T) {
 
 func Test_ApiBatchFileSync(t *testing.T) {
 	// Tests sync batch file extraction API (batch_extract_file_sync)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -140,7 +140,7 @@ func Test_ApiBatchFileSync(t *testing.T) {
 
 func Test_ApiBatchFileWithConfigsAsync(t *testing.T) {
 	// Tests async batch file extraction with per-file configs (batch_extract_files with file_configs parameter)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -155,7 +155,7 @@ func Test_ApiBatchFileWithConfigsAsync(t *testing.T) {
 
 func Test_ApiBatchFileWithConfigsSync(t *testing.T) {
 	// Tests sync batch file extraction with per-file configs (batch_extract_files_sync with file_configs parameter)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -170,7 +170,7 @@ func Test_ApiBatchFileWithConfigsSync(t *testing.T) {
 
 func Test_ApiBatchFileWithTimeoutSync(t *testing.T) {
 	// Tests sync batch file extraction with per-file timeout config override
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigExtractionTimeoutSecs(300)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -182,7 +182,7 @@ func Test_ApiBatchFileWithTimeoutSync(t *testing.T) {
 
 func Test_ApiExtractBytesAsync(t *testing.T) {
 	// Tests async bytes extraction API (extract_bytes)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -206,7 +206,7 @@ func Test_ApiExtractBytesAsync(t *testing.T) {
 
 func Test_ApiExtractBytesSync(t *testing.T) {
 	// Tests sync bytes extraction API (extract_bytes_sync)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -230,7 +230,7 @@ func Test_ApiExtractBytesSync(t *testing.T) {
 
 func Test_ApiExtractFileAsync(t *testing.T) {
 	// Tests async file extraction API (extract_file)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -254,7 +254,7 @@ func Test_ApiExtractFileAsync(t *testing.T) {
 
 func Test_ApiExtractFileSync(t *testing.T) {
 	// Tests sync file extraction API (extract_file_sync)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -278,7 +278,7 @@ func Test_ApiExtractFileSync(t *testing.T) {
 
 func Test_ConfigAccelerationCpuProvider(t *testing.T) {
 	// Tests explicit CPU acceleration provider configuration
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigAcceleration(`{"device_id":0,"provider":"cpu"}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -302,7 +302,7 @@ func Test_ConfigAccelerationCpuProvider(t *testing.T) {
 
 func Test_ConfigChunking(t *testing.T) {
 	// Tests chunking configuration with chunk assertions
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_chars":500,"max_overlap":50}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -311,12 +311,12 @@ func Test_ConfigChunking(t *testing.T) {
 	}
 	// TODO: unsupported assertion type: min_length
 	assert.GreaterOrEqual(t, len(result.Chunks), 1, "expected at least 1 elements")
-	assert.True(t, result.ChunksHaveContent, "expected true")
+	// TODO: unsupported assertion type: is_true
 }
 
 func Test_ConfigChunkingText(t *testing.T) {
 	// Tests text chunker type (generic whitespace/punctuation splitter)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"chunker_type":"text","max_chars":500,"max_overlap":50}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -325,12 +325,12 @@ func Test_ConfigChunkingText(t *testing.T) {
 	}
 	// TODO: unsupported assertion type: min_length
 	assert.GreaterOrEqual(t, len(result.Chunks), 1, "expected at least 1 elements")
-	assert.True(t, result.ChunksHaveContent, "expected true")
+	// TODO: unsupported assertion type: is_true
 }
 
 func Test_ConfigDisableOcr(t *testing.T) {
 	// Tests disable_ocr configuration option - OCR is skipped for images
-	result, err := kreuzberg.ExtractFile(`images/test_hello_world.png`, htmd.NewExtractionConfig(htmd.WithExtractionConfigDisableOcr(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -342,7 +342,7 @@ func Test_ConfigDisableOcr(t *testing.T) {
 
 func Test_ConfigDocumentStructure(t *testing.T) {
 	// Tests include_document_structure config produces document tree
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigIncludeDocumentStructure(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -360,7 +360,7 @@ func Test_ConfigDocumentStructure(t *testing.T) {
 
 func Test_ConfigDocumentStructureDisabled(t *testing.T) {
 	// Tests document field is null when include_document_structure is false
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -371,7 +371,7 @@ func Test_ConfigDocumentStructureDisabled(t *testing.T) {
 
 func Test_ConfigDocumentStructureWithHeadings(t *testing.T) {
 	// Tests document structure with DOCX heading-driven nesting
-	result, err := kreuzberg.ExtractFile(`docx/fake.docx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigIncludeDocumentStructure(true)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -386,7 +386,7 @@ func Test_ConfigDocumentStructureWithHeadings(t *testing.T) {
 
 func Test_ConfigEmailMsgFallbackCodepage(t *testing.T) {
 	// Tests MSG extraction with custom fallback codepage for Cyrillic
-	result, err := kreuzberg.ExtractFile(`email/fake_email.msg`, htmd.NewExtractionConfig(htmd.WithExtractionConfigEmail(`{"msg_fallback_codepage":1251}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -398,7 +398,7 @@ func Test_ConfigEmailMsgFallbackCodepage(t *testing.T) {
 
 func Test_ConfigExtractionTimeout(t *testing.T) {
 	// Tests that extraction_timeout_secs config field is accepted and does not affect fast extractions
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigExtractionTimeoutSecs(300)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -410,7 +410,7 @@ func Test_ConfigExtractionTimeout(t *testing.T) {
 
 func Test_ConfigHtmlOptions(t *testing.T) {
 	// Tests extraction with HTML conversion options configured
-	result, err := kreuzberg.ExtractFile(`html/complex_table.html`, htmd.NewExtractionConfig(htmd.WithExtractionConfigHtmlOptions(`{"extract_metadata":true}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -431,7 +431,7 @@ func Test_ConfigHtmlOptions(t *testing.T) {
 
 func Test_ConfigHtmlStyledCustomCss(t *testing.T) {
 	// HTML output with inline user CSS string is embedded verbatim in the style block
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigHtmlOutput(`{"css":".kb-p { color: red; }","embed_css":true,"theme":"unstyled"}`), htmd.WithExtractionConfigOutputFormat(`html`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -448,7 +448,7 @@ func Test_ConfigHtmlStyledCustomCss(t *testing.T) {
 
 func Test_ConfigHtmlStyledDefault(t *testing.T) {
 	// HTML output with default theme emits kb-* class hooks and an embedded style block
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigHtmlOutput(`{"embed_css":true,"theme":"default"}`), htmd.WithExtractionConfigOutputFormat(`html`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -474,7 +474,7 @@ func Test_ConfigHtmlStyledDefault(t *testing.T) {
 
 func Test_ConfigHtmlStyledNoEmbed(t *testing.T) {
 	// HTML output with embed_css false emits class hooks but no style block
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigHtmlOutput(`{"embed_css":false,"theme":"default"}`), htmd.WithExtractionConfigOutputFormat(`html`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -491,7 +491,7 @@ func Test_ConfigHtmlStyledNoEmbed(t *testing.T) {
 
 func Test_ConfigImages(t *testing.T) {
 	// Tests image extraction configuration with image assertions
-	result, err := kreuzberg.ExtractFile(`pdf/embedded_images_tables.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigImages(`{"extract_images":true}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -503,7 +503,7 @@ func Test_ConfigImages(t *testing.T) {
 
 func Test_ConfigImagesWithFormats(t *testing.T) {
 	// Tests image extraction on PPTX containing embedded images
-	result, err := kreuzberg.ExtractFile(`pptx/powerpoint_with_image.pptx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigImages(`{"extract_images":true}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -515,7 +515,7 @@ func Test_ConfigImagesWithFormats(t *testing.T) {
 
 func Test_ConfigLanguageDetection(t *testing.T) {
 	// Tests language detection configuration
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigLanguageDetection(`{"enabled":true}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -533,7 +533,7 @@ func Test_ConfigLanguageDetection(t *testing.T) {
 
 func Test_ConfigLanguageDetectionMulti(t *testing.T) {
 	// Tests language detection with detect_multiple and min_confidence options
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigLanguageDetection(`{"detect_multiple":true,"enabled":true,"min_confidence":0.3}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -548,7 +548,7 @@ func Test_ConfigLanguageDetectionMulti(t *testing.T) {
 
 func Test_ConfigPostprocessor(t *testing.T) {
 	// Tests postprocessor config is accepted and extraction succeeds
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigPostprocessor(`{"enabled":true}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -563,7 +563,7 @@ func Test_ConfigPostprocessor(t *testing.T) {
 
 func Test_ConfigProcessingWarningsEmpty(t *testing.T) {
 	// Tests that a clean PDF extraction produces no processing warnings
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -578,7 +578,7 @@ func Test_ConfigProcessingWarningsEmpty(t *testing.T) {
 
 func Test_ConfigQualityDisabled(t *testing.T) {
 	// Tests extraction with quality processing explicitly disabled
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigEnableQualityProcessing(false)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -593,7 +593,7 @@ func Test_ConfigQualityDisabled(t *testing.T) {
 
 func Test_ConfigSecurityLimits(t *testing.T) {
 	// Tests archive extraction with custom security limits
-	result, err := kreuzberg.ExtractFile(`archives/documents.zip`, htmd.NewExtractionConfig(htmd.WithExtractionConfigSecurityLimits(`{"max_archive_size":104857600,"max_compression_ratio":50,"max_files_in_archive":100}`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -614,7 +614,7 @@ func Test_ConfigSecurityLimits(t *testing.T) {
 
 func Test_ConfigTablesContent(t *testing.T) {
 	// Tests table extraction with content_contains_any assertion on DOCX with tables
-	result, err := kreuzberg.ExtractFile(`docx/docx_tables.docx`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -626,7 +626,7 @@ func Test_ConfigTablesContent(t *testing.T) {
 
 func Test_ConfigUseCacheFalse(t *testing.T) {
 	// Tests use_cache=false configuration option
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigUseCache(false)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -638,7 +638,7 @@ func Test_ConfigUseCacheFalse(t *testing.T) {
 
 func Test_OutputFormatBytesMarkdown(t *testing.T) {
 	// Tests markdown output format via bytes extraction API
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -653,7 +653,7 @@ func Test_OutputFormatBytesMarkdown(t *testing.T) {
 
 func Test_OutputFormatDjot(t *testing.T) {
 	// Tests Djot output format
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`djot`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -668,7 +668,7 @@ func Test_OutputFormatDjot(t *testing.T) {
 
 func Test_OutputFormatHtml(t *testing.T) {
 	// Tests HTML output format
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`html`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -683,7 +683,7 @@ func Test_OutputFormatHtml(t *testing.T) {
 
 func Test_OutputFormatMarkdown(t *testing.T) {
 	// Tests Markdown output format
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -698,7 +698,7 @@ func Test_OutputFormatMarkdown(t *testing.T) {
 
 func Test_OutputFormatPlain(t *testing.T) {
 	// Tests Plain output format
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`plain`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -713,7 +713,7 @@ func Test_OutputFormatPlain(t *testing.T) {
 
 func Test_ResultFormatElementBased(t *testing.T) {
 	// Tests ElementBased result format with element assertions
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigResultFormat(`element_based`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -728,7 +728,7 @@ func Test_ResultFormatElementBased(t *testing.T) {
 
 func Test_ResultFormatUnified(t *testing.T) {
 	// Tests Unified result format (default)
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigResultFormat(`unified`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

@@ -67,6 +67,7 @@ typedef struct KREUZBERGEmbedRequest KREUZBERGEmbedRequest;
 typedef struct KREUZBERGEmbedResponse KREUZBERGEmbedResponse;
 typedef struct KREUZBERGEmbedTextParams KREUZBERGEmbedTextParams;
 typedef struct KREUZBERGEmbeddedFile KREUZBERGEmbeddedFile;
+typedef struct KREUZBERGEmbeddingBackend KREUZBERGEmbeddingBackend;
 typedef struct KREUZBERGEmbeddingConfig KREUZBERGEmbeddingConfig;
 typedef struct KREUZBERGEmbeddingModelType KREUZBERGEmbeddingModelType;
 typedef struct KREUZBERGEntityValidator KREUZBERGEntityValidator;

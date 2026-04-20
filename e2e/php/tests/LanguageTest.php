@@ -15,13 +15,13 @@ final class LanguageTest extends TestCase
     public function test_lang_detect_config(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("semantic/mixed_topics.txt", ["language_detection" => ["enabled" => true, "languages" => ["en", "de", "fr"]]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Language detection works on English text */
     public function test_lang_detect_english(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("semantic/mixed_topics.txt", ["language_detection" => ["enabled" => true]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 }

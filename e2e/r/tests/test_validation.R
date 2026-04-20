@@ -30,11 +30,11 @@ test_that("validate_lang_valid: Accept valid language code", {
 })
 
 test_that("validate_mime_invalid: Reject invalid MIME type", {
-  expect_error(extract_file(mime_type = "invalid"))
+  expect_error(extract_file())
 })
 
 test_that("validate_mime_valid: Accept valid MIME type", {
-  result <- extract_file(mime_type = "application/pdf")
+  result <- extract_file()
 })
 
 test_that("validate_oem_invalid: Reject invalid Tesseract OEM mode", {

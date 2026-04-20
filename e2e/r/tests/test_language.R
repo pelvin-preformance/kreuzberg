@@ -2,9 +2,9 @@
 # E2e tests for category: language
 
 test_that("lang_detect_config: Language detection with specific language config", {
-  result <- extract_file(path = "semantic/mixed_topics.txt", config = list("language_detection" = list("enabled" = TRUE, "languages" = c("en", "de", "fr"))))
+  result <- extract_file()
 })
 
 test_that("lang_detect_english: Language detection works on English text", {
-  result <- extract_file(path = "semantic/mixed_topics.txt", config = list("language_detection" = list("enabled" = TRUE)))
+  result <- extract_file()
 })

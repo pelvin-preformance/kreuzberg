@@ -2082,6 +2082,42 @@ final class Kreuzberg
     }
 
     /**
+     * Unregister an embedding backend by name, calling its `shutdown()` method.
+     *
+     * No-op if the backend is not registered.
+     *
+     * @param string $name
+     * @return void
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function unregisterEmbeddingBackend(string $name): void
+    {
+        \Kreuzberg\KreuzbergApi::unregisterEmbeddingBackend($name); // delegate to native extension class
+    }
+
+    /**
+     * List the names of all registered embedding backends.
+     *
+     * @return array<string>
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function listEmbeddingBackends(): array
+    {
+        return \Kreuzberg\KreuzbergApi::listEmbeddingBackends(); // delegate to native extension class
+    }
+
+    /**
+     * Shutdown and remove every registered embedding backend.
+     *
+     * @return void
+     * @throws \Kreuzberg\KreuzbergException
+     */
+    public static function clearEmbeddingBackends(): void
+    {
+        \Kreuzberg\KreuzbergApi::clearEmbeddingBackends(); // delegate to native extension class
+    }
+
+    /**
      * Unregister a document extractor by name.
      *
      * Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -2310,6 +2346,16 @@ final class Kreuzberg
     public static function getOcrBackendRegistry(): string
     {
         return \Kreuzberg\KreuzbergApi::getOcrBackendRegistry(); // delegate to native extension class
+    }
+
+    /**
+     * Get the global embedding backend registry.
+     *
+     * @return string
+     */
+    public static function getEmbeddingBackendRegistry(): string
+    {
+        return \Kreuzberg\KreuzbergApi::getEmbeddingBackendRegistry(); // delegate to native extension class
     }
 
     /**

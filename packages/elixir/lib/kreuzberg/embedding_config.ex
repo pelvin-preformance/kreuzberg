@@ -7,5 +7,6 @@ defmodule Kreuzberg.EmbeddingConfig do
             batch_size: 32,
             show_download_progress: false,
             cache_dir: nil,
-            acceleration: nil
+            acceleration: nil,
+            max_embed_duration_secs: 0
 end

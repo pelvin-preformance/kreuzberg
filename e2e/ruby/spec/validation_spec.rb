@@ -38,11 +38,11 @@ RSpec.describe 'validation' do
   end
 
   it 'validate_mime_invalid: Reject invalid MIME type' do
-    expect { Kreuzberg.extract_file('', 'invalid') }.to raise_error
+    expect { Kreuzberg.extract_file('') }.to raise_error
   end
 
   it 'validate_mime_valid: Accept valid MIME type' do
-    result = Kreuzberg.extract_file('', 'application/pdf')
+    result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end
 

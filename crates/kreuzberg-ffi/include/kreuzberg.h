@@ -71,6 +71,7 @@ typedef struct KREUZBERGEmbedRequest KREUZBERGEmbedRequest;
 typedef struct KREUZBERGEmbedResponse KREUZBERGEmbedResponse;
 typedef struct KREUZBERGEmbedTextParams KREUZBERGEmbedTextParams;
 typedef struct KREUZBERGEmbeddedFile KREUZBERGEmbeddedFile;
+typedef struct KREUZBERGEmbeddingBackend KREUZBERGEmbeddingBackend;
 typedef struct KREUZBERGEmbeddingConfig KREUZBERGEmbeddingConfig;
 typedef struct KREUZBERGEmbeddingModelType KREUZBERGEmbeddingModelType;
 typedef struct KREUZBERGEntityValidator KREUZBERGEntityValidator;
@@ -2120,6 +2121,13 @@ char *kreuzberg_embedding_config_cache_dir(const KREUZBERGEmbeddingConfig *ptr);
  * Pointer must be a valid handle returned by this library.
  */
 KREUZBERGAccelerationConfig *kreuzberg_embedding_config_acceleration(const KREUZBERGEmbeddingConfig *ptr);
+
+/**
+ * Get the `max_embed_duration_secs` field from a `EmbeddingConfig`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+uint64_t kreuzberg_embedding_config_max_embed_duration_secs(const KREUZBERGEmbeddingConfig *ptr);
 
 /**
  * # Safety
@@ -9054,6 +9062,13 @@ char *kreuzberg_embed_text_params_model(const KREUZBERGEmbedTextParams *ptr);
 char *kreuzberg_embed_text_params_api_key(const KREUZBERGEmbedTextParams *ptr);
 
 /**
+ * Get the `embedding_plugin` field from a `EmbedTextParams`.
+ * # Safety
+ * Pointer must be a valid handle returned by this library.
+ */
+char *kreuzberg_embed_text_params_embedding_plugin(const KREUZBERGEmbedTextParams *ptr);
+
+/**
  * Free a `ExtractStructuredParams` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
@@ -12820,6 +12835,32 @@ char *kreuzberg_parse_rtf_datetime(const char *segment);
 int32_t kreuzberg_register_default_extractors(void);
 
 /**
+ * Unregister an embedding backend by name, calling its `shutdown()` method.
+ *
+ * No-op if the backend is not registered.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+int32_t kreuzberg_unregister_embedding_backend(const char *name);
+
+/**
+ * List the names of all registered embedding backends.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_list_embedding_backends(void);
+
+/**
+ * Shutdown and remove every registered embedding backend.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+int32_t kreuzberg_clear_embedding_backends(void);
+
+/**
  * Unregister a document extractor by name.
  *
  * Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -13024,6 +13065,14 @@ char *kreuzberg_list_post_processors(void);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_get_ocr_backend_registry(void);
+
+/**
+ * Get the global embedding backend registry.
+ * # Safety
+ * Caller must ensure all pointer arguments are valid or null.
+ * Returned pointers must be freed with the appropriate free function.
+ */
+char *kreuzberg_get_embedding_backend_registry(void);
 
 /**
  * Get the global document extractor registry.

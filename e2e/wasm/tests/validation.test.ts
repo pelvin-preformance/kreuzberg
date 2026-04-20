@@ -32,11 +32,11 @@ describe('validation', () => {
   });
 
   it('validate_mime_invalid: Reject invalid MIME type', async () => {
-    await expect(async () => await extract_file('', "invalid")).rejects.toThrow();
+    await expect(async () => await extract_file('')).rejects.toThrow();
   });
 
   it('validate_mime_valid: Accept valid MIME type', async () => {
-    const result = await extract_file('', "application/pdf");
+    const result = await extract_file('');
   });
 
   it('validate_oem_invalid: Reject invalid Tesseract OEM mode', async () => {

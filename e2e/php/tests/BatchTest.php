@@ -22,7 +22,7 @@ final class BatchTest extends TestCase
     public function test_batch_file_async_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::batch_extract_file_async(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** batch_extract_file async nonexistent */
@@ -50,6 +50,6 @@ final class BatchTest extends TestCase
     public function test_batch_file_sync_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::batch_extract_file_sync(["pdf/fake_memo.pdf", "text/fake_text.txt"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 }

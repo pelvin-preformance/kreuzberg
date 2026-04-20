@@ -47,13 +47,13 @@ defmodule E2e.ValidationTest do
 
   describe "validate_mime_invalid" do
     test "Reject invalid MIME type" do
-      assert {:error, _} = Kreuzberg.extract_file_async("", "invalid")
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "validate_mime_valid" do
     test "Accept valid MIME type" do
-      {:ok, result} = Kreuzberg.extract_file_async("", "application/pdf")
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 

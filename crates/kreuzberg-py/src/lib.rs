@@ -159,7 +159,7 @@ impl EmailConfig {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ExtractionConfig {
     /// Enable caching of extraction results
@@ -619,7 +619,7 @@ impl ExtractionConfig {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct FileExtractionConfig {
     /// Override quality post-processing for this file.
@@ -1656,7 +1656,7 @@ impl PostProcessorConfig {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ChunkingConfig {
     /// Maximum size per chunk (in units determined by `sizing`).
@@ -1814,7 +1814,7 @@ impl ChunkingConfig {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct EmbeddingConfig {
     /// The embedding model to use (defaults to "balanced" preset if not specified)
@@ -1841,12 +1841,25 @@ pub struct EmbeddingConfig {
     /// is used for inference. Defaults to `None` (auto-select per platform).
     #[pyo3(get)]
     pub acceleration: Option<AccelerationConfig>,
+    /// Maximum wall-clock duration (in seconds) for a single `embed()` call when
+    /// using [`EmbeddingModelType::Plugin`].
+    ///
+    /// Applies only to the in-process plugin path — protects against hung
+    /// host-language backends (e.g. a Python callback deadlocked on the GIL,
+    /// a model stuck on CUDA OOM retries, etc.). On timeout, the dispatcher
+    /// returns [`crate::KreuzbergError::Plugin`] instead of blocking forever.
+    ///
+    /// `None` disables the timeout. The default (60 seconds) is conservative
+    /// for common in-process inference; increase for large batches on slow
+    /// hardware.
+    #[pyo3(get)]
+    pub max_embed_duration_secs: Option<u64>,
 }
 
 #[pymethods]
 impl EmbeddingConfig {
     #[must_use]
-    #[pyo3(signature = (model=None, normalize=None, batch_size=None, show_download_progress=None, cache_dir=None, acceleration=None))]
+    #[pyo3(signature = (model=None, normalize=None, batch_size=None, show_download_progress=None, cache_dir=None, acceleration=None, max_embed_duration_secs=None))]
     #[new]
     pub fn new(
         model: Option<EmbeddingModelType>,
@@ -1855,6 +1868,7 @@ impl EmbeddingConfig {
         show_download_progress: Option<bool>,
         cache_dir: Option<String>,
         acceleration: Option<AccelerationConfig>,
+        max_embed_duration_secs: Option<u64>,
     ) -> Self {
         Self {
             model: model.unwrap_or_default(),
@@ -1863,6 +1877,7 @@ impl EmbeddingConfig {
             show_download_progress: show_download_progress.unwrap_or(false),
             cache_dir,
             acceleration,
+            max_embed_duration_secs,
         }
     }
 
@@ -2181,7 +2196,7 @@ impl StreamReader {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ImageOcrResult {
     /// Extracted text content
@@ -3073,7 +3088,7 @@ impl PdfAnnotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct DjotContent {
     /// Plain text representation for backwards compatibility
@@ -3305,7 +3320,7 @@ impl Footnote {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct DocumentStructure {
     /// All nodes in document/reading order.
@@ -3447,7 +3462,7 @@ impl DocumentRelationship {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct DocumentNode {
     /// Deterministic identifier (hash of content + position).
@@ -3573,7 +3588,7 @@ impl GridCell {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct TextAnnotation {
     /// Start byte offset in the node's text content (inclusive).
@@ -3597,7 +3612,7 @@ impl TextAnnotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ExtractionResult {
     #[pyo3(get)]
@@ -3811,7 +3826,7 @@ impl ExtractionResult {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ArchiveEntry {
     /// Archive-relative file path (e.g. "folder/document.pdf").
@@ -4059,7 +4074,7 @@ impl ChunkMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ExtractedImage {
     /// Raw image data (PNG, JPEG, WebP, etc. bytes).
@@ -4374,7 +4389,7 @@ impl TextExtractionResult {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct PptxExtractionResult {
     /// Extracted text content from all slides
@@ -4577,7 +4592,7 @@ impl EmailAttachment {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct OcrExtractionResult {
     /// Recognized text content
@@ -4979,7 +4994,7 @@ impl ImagePreprocessingMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 #[allow(clippy::similar_names)]
 pub struct Metadata {
@@ -6130,7 +6145,7 @@ impl OcrRotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct OcrElement {
     /// The recognized text content.
@@ -6420,7 +6435,7 @@ impl PageInfo {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct PageContent {
     /// Page number (1-indexed)
@@ -6741,7 +6756,7 @@ pub struct ExtractResponse {
     inner: Arc<kreuzberg::api::ExtractResponse>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct ApiState {
     /// Default extraction configuration
@@ -6844,7 +6859,7 @@ impl CacheClearResponse {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(frozen, from_py_object)]
 pub struct EmbedRequest {
     /// Text strings to generate embeddings for (at least one non-empty string required)
@@ -7385,19 +7400,31 @@ pub struct EmbedTextParams {
     /// API key for the LLM provider (optional, falls back to env).
     #[pyo3(get)]
     pub api_key: Option<String>,
+    /// Name of a pre-registered in-process embedding plugin backend.
+    /// When set, overrides both preset and model and dispatches to the registered callback.
+    /// Requires a prior call to `kreuzberg::plugins::register_embedding_backend`.
+    #[pyo3(get)]
+    pub embedding_plugin: Option<String>,
 }
 
 #[pymethods]
 impl EmbedTextParams {
     #[must_use]
-    #[pyo3(signature = (texts, preset=None, model=None, api_key=None))]
+    #[pyo3(signature = (texts, preset=None, model=None, api_key=None, embedding_plugin=None))]
     #[new]
-    pub fn new(texts: Vec<String>, preset: Option<String>, model: Option<String>, api_key: Option<String>) -> Self {
+    pub fn new(
+        texts: Vec<String>,
+        preset: Option<String>,
+        model: Option<String>,
+        api_key: Option<String>,
+        embedding_plugin: Option<String>,
+    ) -> Self {
         Self {
             texts,
             preset,
             model,
             api_key,
+            embedding_plugin,
         }
     }
 }
@@ -9039,10 +9066,12 @@ pub struct NodeContent {
 #[pymethods]
 impl NodeContent {
     #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "NodeContent cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
+    fn new(py: Python<'_>, value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
+        let json_mod = py.import("json")?;
+        let json_str: String = json_mod.call_method1("dumps", (value,))?.extract()?;
+        let inner: kreuzberg::NodeContent = serde_json::from_str(&json_str)
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("Invalid NodeContent: {e}")))?;
+        Ok(Self { inner })
     }
 }
 
@@ -9055,6 +9084,27 @@ impl From<NodeContent> for kreuzberg::NodeContent {
 impl From<kreuzberg::NodeContent> for NodeContent {
     fn from(val: kreuzberg::NodeContent) -> Self {
         Self { inner: val }
+    }
+}
+
+impl serde::Serialize for NodeContent {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.inner.serialize(serializer)
+    }
+}
+
+impl Default for NodeContent {
+    fn default() -> Self {
+        Self {
+            inner: Default::default(),
+        }
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for NodeContent {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let inner = kreuzberg::NodeContent::deserialize(deserializer)?;
+        Ok(Self { inner })
     }
 }
 
@@ -9154,10 +9204,12 @@ pub struct FormatMetadata {
 #[pymethods]
 impl FormatMetadata {
     #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "FormatMetadata cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
+    fn new(py: Python<'_>, value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
+        let json_mod = py.import("json")?;
+        let json_str: String = json_mod.call_method1("dumps", (value,))?.extract()?;
+        let inner: kreuzberg::FormatMetadata = serde_json::from_str(&json_str)
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("Invalid FormatMetadata: {e}")))?;
+        Ok(Self { inner })
     }
 }
 
@@ -9170,6 +9222,27 @@ impl From<FormatMetadata> for kreuzberg::FormatMetadata {
 impl From<kreuzberg::FormatMetadata> for FormatMetadata {
     fn from(val: kreuzberg::FormatMetadata) -> Self {
         Self { inner: val }
+    }
+}
+
+impl serde::Serialize for FormatMetadata {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.inner.serialize(serializer)
+    }
+}
+
+impl Default for FormatMetadata {
+    fn default() -> Self {
+        Self {
+            inner: Default::default(),
+        }
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for FormatMetadata {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let inner = kreuzberg::FormatMetadata::deserialize(deserializer)?;
+        Ok(Self { inner })
     }
 }
 
@@ -9222,10 +9295,12 @@ pub struct OcrBoundingGeometry {
 #[pymethods]
 impl OcrBoundingGeometry {
     #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "OcrBoundingGeometry cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
+    fn new(py: Python<'_>, value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
+        let json_mod = py.import("json")?;
+        let json_str: String = json_mod.call_method1("dumps", (value,))?.extract()?;
+        let inner: kreuzberg::OcrBoundingGeometry = serde_json::from_str(&json_str)
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("Invalid OcrBoundingGeometry: {e}")))?;
+        Ok(Self { inner })
     }
 }
 
@@ -9238,6 +9313,27 @@ impl From<OcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
 impl From<kreuzberg::OcrBoundingGeometry> for OcrBoundingGeometry {
     fn from(val: kreuzberg::OcrBoundingGeometry) -> Self {
         Self { inner: val }
+    }
+}
+
+impl serde::Serialize for OcrBoundingGeometry {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.inner.serialize(serializer)
+    }
+}
+
+impl Default for OcrBoundingGeometry {
+    fn default() -> Self {
+        Self {
+            inner: Default::default(),
+        }
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for OcrBoundingGeometry {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let inner = kreuzberg::OcrBoundingGeometry::deserialize(deserializer)?;
+        Ok(Self { inner })
     }
 }
 
@@ -10032,6 +10128,30 @@ pub fn register_default_extractors() -> PyResult<()> {
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (name))]
+pub fn unregister_embedding_backend(name: String) -> PyResult<()> {
+    kreuzberg::plugins::unregister_embedding_backend(&name)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = ())]
+pub fn list_embedding_backends() -> PyResult<Vec<String>> {
+    kreuzberg::plugins::list_embedding_backends()
+        .map(|val| val.into_iter().map(Into::into).collect())
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = ())]
+pub fn clear_embedding_backends() -> PyResult<()> {
+    kreuzberg::plugins::clear_embedding_backends().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (name))]
 pub fn unregister_extractor(name: String) -> PyResult<()> {
     kreuzberg::plugins::unregister_extractor(&name)
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
@@ -10090,6 +10210,12 @@ pub fn list_post_processors() -> PyResult<Vec<String>> {
 #[pyo3(signature = ())]
 pub fn get_ocr_backend_registry() -> String {
     String::from("[unimplemented: get_ocr_backend_registry]")
+}
+
+#[pyfunction]
+#[pyo3(signature = ())]
+pub fn get_embedding_backend_registry() -> String {
+    String::from("[unimplemented: get_embedding_backend_registry]")
 }
 
 #[pyfunction]
@@ -11071,6 +11197,124 @@ pub fn register_ocr_backend(py: Python<'_>, backend: Py<PyAny>) -> PyResult<()> 
     Ok(())
 }
 
+pub struct PyEmbeddingBackendBridge {
+    python_obj: Py<PyAny>,
+    name: String,
+    supported_languages: Vec<String>,
+}
+
+impl kreuzberg::plugins::Plugin for PyEmbeddingBackendBridge {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn version(&self) -> String {
+        Python::attach(|py| {
+            self.python_obj
+                .bind(py)
+                .call_method0("version")
+                .and_then(|v| v.extract::<String>())
+                .unwrap_or_else(|_| "1.0.0".to_string())
+        })
+    }
+
+    fn initialize(&self) -> kreuzberg::Result<()> {
+        Python::attach(|py| {
+            let obj = self.python_obj.bind(py);
+            if obj.hasattr("initialize").unwrap_or(false) {
+                obj.call_method0("initialize")
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' initialize failed: {}", self.name, e),
+                        plugin_name: self.name.clone(),
+                    })?;
+            }
+            Ok(())
+        })
+    }
+
+    fn shutdown(&self) -> kreuzberg::Result<()> {
+        Python::attach(|py| {
+            let obj = self.python_obj.bind(py);
+            if obj.hasattr("shutdown").unwrap_or(false) {
+                obj.call_method0("shutdown")
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' shutdown failed: {}", self.name, e),
+                        plugin_name: self.name.clone(),
+                    })?;
+            }
+            Ok(())
+        })
+    }
+}
+
+#[async_trait]
+impl kreuzberg::plugins::EmbeddingBackend for PyEmbeddingBackendBridge {
+    fn dimensions(&self) -> usize {
+        Python::attach(|py| {
+            self.python_obj
+                .bind(py)
+                .call_method0("dimensions")
+                .and_then(|v| v.extract::<usize>())
+                .unwrap_or_default()
+        })
+    }
+
+    async fn embed(&self, texts: Vec<String>) -> kreuzberg::Result<Vec<Vec<f32>>> {
+        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
+        let cached_name = self.name.clone();
+        let texts = texts.clone();
+
+        tokio::task::spawn_blocking(move || {
+            Python::attach(|py| {
+                let obj = python_obj.bind(py);
+                obj.call_method1("embed", (texts,))
+                    .and_then(|v| v.extract::<Vec<Vec<f32>>>())
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' method 'embed' failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })
+            })
+        })
+        .await
+        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+            message: format!("spawn_blocking failed: {}", e),
+            plugin_name: self.name.clone(),
+        })?
+    }
+}
+
+#[pyfunction]
+pub fn register_embedding_backend(py: Python<'_>, backend: Py<PyAny>) -> PyResult<()> {
+    let obj = backend.bind(py);
+    for method in &["name", "supported_languages", "process_image"] {
+        if !obj.hasattr(*method)? {
+            return Err(pyo3::exceptions::PyAttributeError::new_err(format!(
+                "EmbeddingBackend missing required method: {}",
+                method
+            )));
+        }
+    }
+
+    let name: String = obj.call_method0("name")?.extract()?;
+    let supported_languages: Vec<String> = obj.call_method0("supported_languages")?.extract()?;
+
+    let wrapper = PyEmbeddingBackendBridge {
+        python_obj: backend,
+        name,
+        supported_languages,
+    };
+    let arc: Arc<dyn kreuzberg::plugins::EmbeddingBackend> = Arc::new(wrapper);
+
+    py.detach(|| {
+        let registry = kreuzberg::plugins::registry::get_embedding_backend_registry();
+        let mut registry = registry.write();
+        registry.register(arc).map_err(|e| {
+            pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to register EmbeddingBackend: {}", e))
+        })
+    })?;
+    Ok(())
+}
+
 // Error types
 pyo3::create_exception!(_kreuzberg, IoError, pyo3::exceptions::PyException);
 pyo3::create_exception!(_kreuzberg, ParsingError, pyo3::exceptions::PyException);
@@ -11089,26 +11333,26 @@ pyo3::create_exception!(_kreuzberg, CancelledError, pyo3::exceptions::PyExceptio
 pyo3::create_exception!(_kreuzberg, OtherError, pyo3::exceptions::PyException);
 pyo3::create_exception!(_kreuzberg, KreuzbergError, pyo3::exceptions::PyException);
 
-/// Convert a `kreuzberg::KreuzbergError` error to a Python exception.
-fn kreuzberg_error_to_py_err(e: kreuzberg::KreuzbergError) -> pyo3::PyErr {
+/// Convert a `kreuzberg::error::KreuzbergError` error to a Python exception.
+fn kreuzberg_error_to_py_err(e: kreuzberg::error::KreuzbergError) -> pyo3::PyErr {
     let msg = e.to_string();
     #[allow(unreachable_patterns)]
     match &e {
-        kreuzberg::KreuzbergError::Io(..) => IoError::new_err(msg),
-        kreuzberg::KreuzbergError::Parsing { .. } => ParsingError::new_err(msg),
-        kreuzberg::KreuzbergError::Ocr { .. } => OcrError::new_err(msg),
-        kreuzberg::KreuzbergError::Validation { .. } => ValidationError::new_err(msg),
-        kreuzberg::KreuzbergError::Cache { .. } => CacheError::new_err(msg),
-        kreuzberg::KreuzbergError::ImageProcessing { .. } => ImageProcessingError::new_err(msg),
-        kreuzberg::KreuzbergError::Serialization { .. } => SerializationError::new_err(msg),
-        kreuzberg::KreuzbergError::MissingDependency(..) => MissingDependencyError::new_err(msg),
-        kreuzberg::KreuzbergError::Plugin { .. } => PluginError::new_err(msg),
-        kreuzberg::KreuzbergError::LockPoisoned(..) => LockPoisonedError::new_err(msg),
-        kreuzberg::KreuzbergError::UnsupportedFormat(..) => UnsupportedFormatError::new_err(msg),
-        kreuzberg::KreuzbergError::Embedding { .. } => EmbeddingError::new_err(msg),
-        kreuzberg::KreuzbergError::Timeout { .. } => KreuzbergTimeoutError::new_err(msg),
-        kreuzberg::KreuzbergError::Cancelled => CancelledError::new_err(msg),
-        kreuzberg::KreuzbergError::Other(..) => OtherError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Io(..) => IoError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Parsing { .. } => ParsingError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Ocr { .. } => OcrError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Validation { .. } => ValidationError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Cache { .. } => CacheError::new_err(msg),
+        kreuzberg::error::KreuzbergError::ImageProcessing { .. } => ImageProcessingError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Serialization { .. } => SerializationError::new_err(msg),
+        kreuzberg::error::KreuzbergError::MissingDependency(..) => MissingDependencyError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Plugin { .. } => PluginError::new_err(msg),
+        kreuzberg::error::KreuzbergError::LockPoisoned(..) => LockPoisonedError::new_err(msg),
+        kreuzberg::error::KreuzbergError::UnsupportedFormat(..) => UnsupportedFormatError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Embedding { .. } => EmbeddingError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Timeout { .. } => KreuzbergTimeoutError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Cancelled => CancelledError::new_err(msg),
+        kreuzberg::error::KreuzbergError::Other(..) => OtherError::new_err(msg),
         _ => KreuzbergError::new_err(msg),
     }
 }
@@ -11746,6 +11990,7 @@ impl From<EmbeddingConfig> for kreuzberg::EmbeddingConfig {
             show_download_progress: val.show_download_progress,
             cache_dir: val.cache_dir.map(Into::into),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs,
         }
     }
 }
@@ -11759,6 +12004,7 @@ impl From<kreuzberg::EmbeddingConfig> for EmbeddingConfig {
             show_download_progress: val.show_download_progress,
             cache_dir: val.cache_dir.map(|p| p.to_string_lossy().to_string()),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs,
         }
     }
 }
@@ -14206,6 +14452,7 @@ impl From<kreuzberg::mcp::EmbedTextParams> for EmbedTextParams {
             preset: val.preset,
             model: val.model,
             api_key: val.api_key,
+            embedding_plugin: val.embedding_plugin,
         }
     }
 }
@@ -15621,6 +15868,9 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(normalize_whitespace, m)?)?;
     m.add_function(wrap_pyfunction!(parse_rtf_datetime, m)?)?;
     m.add_function(wrap_pyfunction!(register_default_extractors, m)?)?;
+    m.add_function(wrap_pyfunction!(unregister_embedding_backend, m)?)?;
+    m.add_function(wrap_pyfunction!(list_embedding_backends, m)?)?;
+    m.add_function(wrap_pyfunction!(clear_embedding_backends, m)?)?;
     m.add_function(wrap_pyfunction!(unregister_extractor, m)?)?;
     m.add_function(wrap_pyfunction!(list_extractors, m)?)?;
     m.add_function(wrap_pyfunction!(clear_extractors, m)?)?;
@@ -15629,6 +15879,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(clear_ocr_backends, m)?)?;
     m.add_function(wrap_pyfunction!(list_post_processors, m)?)?;
     m.add_function(wrap_pyfunction!(get_ocr_backend_registry, m)?)?;
+    m.add_function(wrap_pyfunction!(get_embedding_backend_registry, m)?)?;
     m.add_function(wrap_pyfunction!(get_document_extractor_registry, m)?)?;
     m.add_function(wrap_pyfunction!(get_post_processor_registry, m)?)?;
     m.add_function(wrap_pyfunction!(get_validator_registry, m)?)?;
@@ -15716,6 +15967,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(serialize_to_toon, m)?)?;
     m.add_function(wrap_pyfunction!(serialize_to_json, m)?)?;
     m.add_function(wrap_pyfunction!(register_ocr_backend, m)?)?;
+    m.add_function(wrap_pyfunction!(register_embedding_backend, m)?)?;
     m.add("IoError", m.py().get_type::<IoError>())?;
     m.add("ParsingError", m.py().get_type::<ParsingError>())?;
     m.add("OcrError", m.py().get_type::<OcrError>())?;

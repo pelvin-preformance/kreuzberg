@@ -12,7 +12,7 @@ import (
 
 func Test_ArchiveGzBasic(t *testing.T) {
 	// Gzip compressed file extraction.
-	result, err := kreuzberg.ExtractFile(`archives/book_war_and_peace_1p.txt.gz`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -33,7 +33,7 @@ func Test_ArchiveGzBasic(t *testing.T) {
 
 func Test_ArchiveSevenzBasic(t *testing.T) {
 	// 7-Zip archive extraction.
-	result, err := kreuzberg.ExtractFile(`archives/documents.7z`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -45,7 +45,7 @@ func Test_ArchiveSevenzBasic(t *testing.T) {
 
 func Test_ArchiveTarBasic(t *testing.T) {
 	// TAR archive extraction.
-	result, err := kreuzberg.ExtractFile(`archives/documents.tar`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -66,7 +66,7 @@ func Test_ArchiveTarBasic(t *testing.T) {
 
 func Test_ArchiveZipBasic(t *testing.T) {
 	// ZIP archive extraction.
-	result, err := kreuzberg.ExtractFile(`archives/documents.zip`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

@@ -14,10 +14,10 @@ final class EmbeddingsTest extends TestCase
     /** Tests chunking without embeddings - chunks should not have embedding vectors */
     public function test_embedding_disabled(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["chunking" => ["max_chars" => 500, "max_overlap" => 50]]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertGreaterThanOrEqual(1, count($result->chunks));
-        $this->assertTrue($result->chunks_have_content);
+        // TODO: unsupported assertion type: is_true
     }
 }

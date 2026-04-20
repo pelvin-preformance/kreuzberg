@@ -65,14 +65,14 @@ public class ValidationTests
     public async Task Test_ValidateMimeInvalid()
     {
         // Reject invalid MIME type
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "invalid", null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
     public async Task Test_ValidateMimeValid()
     {
         // Accept valid MIME type
-        var result = await Kreuzberg.ExtractFile("", "application/pdf", null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]

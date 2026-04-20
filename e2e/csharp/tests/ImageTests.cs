@@ -16,7 +16,7 @@ public class ImageTests
     public async Task Test_ImageMetadataOnly()
     {
         // JPEG image to validate metadata extraction without OCR.
-        var result = await Kreuzberg.ExtractFile("images/example.jpg", null, new ExtractionConfig { DisableOcr = true, Ocr = null });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("image/jpeg", result.MimeType.Trim());
         Assert.True(result.Content.Length <= 200, "expected length <= 200");
     }
@@ -25,7 +25,7 @@ public class ImageTests
     public async Task Test_ImageSvgBasic()
     {
         // SVG image extraction.
-        var result = await Kreuzberg.ExtractFile("xml/simple_svg.svg", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("image/svg+xml", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }

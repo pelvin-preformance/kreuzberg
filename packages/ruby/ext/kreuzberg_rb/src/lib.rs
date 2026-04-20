@@ -2154,6 +2154,7 @@ pub struct EmbeddingConfig {
     pub show_download_progress: bool,
     pub cache_dir: Option<String>,
     pub acceleration: Option<AccelerationConfig>,
+    pub max_embed_duration_secs: Option<u64>,
 }
 
 unsafe impl IntoValueFromNative for EmbeddingConfig {}
@@ -2174,6 +2175,7 @@ impl EmbeddingConfig {
         show_download_progress: Option<bool>,
         cache_dir: Option<String>,
         acceleration: Option<AccelerationConfig>,
+        max_embed_duration_secs: Option<u64>,
     ) -> Self {
         Self {
             model: model.unwrap_or_default(),
@@ -2182,6 +2184,7 @@ impl EmbeddingConfig {
             show_download_progress: show_download_progress.unwrap_or(false),
             cache_dir,
             acceleration,
+            max_embed_duration_secs,
         }
     }
 
@@ -2207,6 +2210,10 @@ impl EmbeddingConfig {
 
     fn acceleration(&self) -> Option<AccelerationConfig> {
         self.acceleration.clone()
+    }
+
+    fn max_embed_duration_secs(&self) -> Option<u64> {
+        self.max_embed_duration_secs
     }
 }
 
@@ -10035,6 +10042,7 @@ pub struct EmbedTextParams {
     pub preset: Option<String>,
     pub model: Option<String>,
     pub api_key: Option<String>,
+    pub embedding_plugin: Option<String>,
 }
 
 unsafe impl IntoValueFromNative for EmbedTextParams {}
@@ -10048,12 +10056,19 @@ impl magnus::TryConvert for EmbedTextParams {
 unsafe impl TryConvertOwned for EmbedTextParams {}
 
 impl EmbedTextParams {
-    fn new(texts: Vec<String>, preset: Option<String>, model: Option<String>, api_key: Option<String>) -> Self {
+    fn new(
+        texts: Vec<String>,
+        preset: Option<String>,
+        model: Option<String>,
+        api_key: Option<String>,
+        embedding_plugin: Option<String>,
+    ) -> Self {
         Self {
             texts,
             preset,
             model,
             api_key,
+            embedding_plugin,
         }
     }
 
@@ -10071,6 +10086,10 @@ impl EmbedTextParams {
 
     fn api_key(&self) -> Option<String> {
         self.api_key.clone()
+    }
+
+    fn embedding_plugin(&self) -> Option<String> {
+        self.embedding_plugin.clone()
     }
 }
 
@@ -12054,6 +12073,7 @@ pub enum EmbeddingModelType {
     Preset { name: String },
     Custom { model_id: String, dimensions: usize },
     Llm { llm: LlmConfig },
+    Plugin { name: String },
 }
 
 impl Default for EmbeddingModelType {
@@ -14353,6 +14373,36 @@ fn register_default_extractors() -> Result<(), Error> {
     Ok(result)
 }
 
+fn unregister_embedding_backend(name: String) -> Result<(), Error> {
+    let result = kreuzberg::plugins::unregister_embedding_backend(&name).map_err(|e| {
+        magnus::Error::new(
+            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
+            e.to_string(),
+        )
+    })?;
+    Ok(result)
+}
+
+fn list_embedding_backends() -> Result<Vec<String>, Error> {
+    let result = kreuzberg::plugins::list_embedding_backends().map_err(|e| {
+        magnus::Error::new(
+            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
+            e.to_string(),
+        )
+    })?;
+    Ok(result)
+}
+
+fn clear_embedding_backends() -> Result<(), Error> {
+    let result = kreuzberg::plugins::clear_embedding_backends().map_err(|e| {
+        magnus::Error::new(
+            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
+            e.to_string(),
+        )
+    })?;
+    Ok(result)
+}
+
 fn unregister_extractor(name: String) -> Result<(), Error> {
     let result = kreuzberg::plugins::unregister_extractor(&name).map_err(|e| {
         magnus::Error::new(
@@ -14425,6 +14475,10 @@ fn list_post_processors() -> Result<Vec<String>, Error> {
 
 fn get_ocr_backend_registry() -> String {
     String::from("[unimplemented: get_ocr_backend_registry]")
+}
+
+fn get_embedding_backend_registry() -> String {
+    String::from("[unimplemented: get_embedding_backend_registry]")
 }
 
 fn get_document_extractor_registry() -> String {
@@ -15805,6 +15859,7 @@ impl From<EmbeddingConfig> for kreuzberg::EmbeddingConfig {
             show_download_progress: val.show_download_progress,
             cache_dir: val.cache_dir.map(Into::into),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs,
         }
     }
 }
@@ -15818,6 +15873,7 @@ impl From<kreuzberg::EmbeddingConfig> for EmbeddingConfig {
             show_download_progress: val.show_download_progress,
             cache_dir: val.cache_dir.map(|p| p.to_string_lossy().to_string()),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs,
         }
     }
 }
@@ -18265,6 +18321,7 @@ impl From<kreuzberg::mcp::EmbedTextParams> for EmbedTextParams {
             preset: val.preset,
             model: val.model,
             api_key: val.api_key,
+            embedding_plugin: val.embedding_plugin,
         }
     }
 }
@@ -18821,6 +18878,7 @@ impl From<EmbeddingModelType> for kreuzberg::EmbeddingModelType {
             EmbeddingModelType::Preset { name } => Self::Preset { name },
             EmbeddingModelType::Custom { model_id, dimensions } => Self::Custom { model_id, dimensions },
             EmbeddingModelType::Llm { llm } => Self::Llm { llm: llm.into() },
+            EmbeddingModelType::Plugin { name } => Self::Plugin { name },
         }
     }
 }
@@ -18831,6 +18889,7 @@ impl From<kreuzberg::EmbeddingModelType> for EmbeddingModelType {
             kreuzberg::EmbeddingModelType::Preset { name } => Self::Preset { name },
             kreuzberg::EmbeddingModelType::Custom { model_id, dimensions } => Self::Custom { model_id, dimensions },
             kreuzberg::EmbeddingModelType::Llm { llm } => Self::Llm { llm: llm.into() },
+            kreuzberg::EmbeddingModelType::Plugin { name } => Self::Plugin { name },
         }
     }
 }
@@ -20011,7 +20070,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("resolve_preset", method!(ChunkingConfig::resolve_preset, 0))?;
 
     let class = module.define_class("EmbeddingConfig", ruby.class_object())?;
-    class.define_singleton_method("new", function!(EmbeddingConfig::new, 6))?;
+    class.define_singleton_method("new", function!(EmbeddingConfig::new, 7))?;
     class.define_method("model", method!(EmbeddingConfig::model, 0))?;
     class.define_method("normalize", method!(EmbeddingConfig::normalize, 0))?;
     class.define_method("batch_size", method!(EmbeddingConfig::batch_size, 0))?;
@@ -20021,6 +20080,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     )?;
     class.define_method("cache_dir", method!(EmbeddingConfig::cache_dir, 0))?;
     class.define_method("acceleration", method!(EmbeddingConfig::acceleration, 0))?;
+    class.define_method(
+        "max_embed_duration_secs",
+        method!(EmbeddingConfig::max_embed_duration_secs, 0),
+    )?;
 
     let class = module.define_class("TreeSitterConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(TreeSitterConfig::new, 5))?;
@@ -21146,11 +21209,12 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("embedding_model", method!(CacheWarmParams::embedding_model, 0))?;
 
     let class = module.define_class("EmbedTextParams", ruby.class_object())?;
-    class.define_singleton_method("new", function!(EmbedTextParams::new, 4))?;
+    class.define_singleton_method("new", function!(EmbedTextParams::new, 5))?;
     class.define_method("texts", method!(EmbedTextParams::texts, 0))?;
     class.define_method("preset", method!(EmbedTextParams::preset, 0))?;
     class.define_method("model", method!(EmbedTextParams::model, 0))?;
     class.define_method("api_key", method!(EmbedTextParams::api_key, 0))?;
+    class.define_method("embedding_plugin", method!(EmbedTextParams::embedding_plugin, 0))?;
 
     let class = module.define_class("ExtractStructuredParams", ruby.class_object())?;
     class.define_singleton_method("new", function!(ExtractStructuredParams::new, 8))?;
@@ -21512,6 +21576,12 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("normalize_whitespace", function!(normalize_whitespace, 1))?;
     module.define_module_function("parse_rtf_datetime", function!(parse_rtf_datetime, 1))?;
     module.define_module_function("register_default_extractors", function!(register_default_extractors, 0))?;
+    module.define_module_function(
+        "unregister_embedding_backend",
+        function!(unregister_embedding_backend, 1),
+    )?;
+    module.define_module_function("list_embedding_backends", function!(list_embedding_backends, 0))?;
+    module.define_module_function("clear_embedding_backends", function!(clear_embedding_backends, 0))?;
     module.define_module_function("unregister_extractor", function!(unregister_extractor, 1))?;
     module.define_module_function("list_extractors", function!(list_extractors, 0))?;
     module.define_module_function("clear_extractors", function!(clear_extractors, 0))?;
@@ -21520,6 +21590,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("clear_ocr_backends", function!(clear_ocr_backends, 0))?;
     module.define_module_function("list_post_processors", function!(list_post_processors, 0))?;
     module.define_module_function("get_ocr_backend_registry", function!(get_ocr_backend_registry, 0))?;
+    module.define_module_function(
+        "get_embedding_backend_registry",
+        function!(get_embedding_backend_registry, 0),
+    )?;
     module.define_module_function(
         "get_document_extractor_registry",
         function!(get_document_extractor_registry, 0),

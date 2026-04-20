@@ -413,6 +413,8 @@ pub struct JsEmbeddingConfig {
     #[napi(js_name = "cacheDir")]
     pub cache_dir: Option<String>,
     pub acceleration: Option<JsAccelerationConfig>,
+    #[napi(js_name = "maxEmbedDurationSecs")]
+    pub max_embed_duration_secs: Option<i64>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -2037,6 +2039,8 @@ pub struct JsEmbedTextParams {
     pub model: Option<String>,
     #[napi(js_name = "apiKey")]
     pub api_key: Option<String>,
+    #[napi(js_name = "embeddingPlugin")]
+    pub embedding_plugin: Option<String>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -3137,7 +3141,7 @@ pub fn is_batch_mode() -> bool {
 }
 
 #[napi(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: i64) {
+pub fn init_thread_pools(budget: i64) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget as usize)
 }
 
@@ -3449,7 +3453,7 @@ pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseMsgContent")]
 pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3461,7 +3465,7 @@ pub fn extract_email_content(
     mime_type: String,
     fallback_codepage: Option<u32>,
 ) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3659,6 +3663,27 @@ pub fn register_default_extractors() -> Result<()> {
 }
 
 #[allow(clippy::missing_errors_doc)]
+#[napi(js_name = "unregisterEmbeddingBackend")]
+pub fn unregister_embedding_backend(name: String) -> Result<()> {
+    kreuzberg::plugins::unregister_embedding_backend(&name)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[napi(js_name = "listEmbeddingBackends")]
+pub fn list_embedding_backends() -> Result<Vec<String>> {
+    kreuzberg::plugins::list_embedding_backends()
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[napi(js_name = "clearEmbeddingBackends")]
+pub fn clear_embedding_backends() -> Result<()> {
+    kreuzberg::plugins::clear_embedding_backends()
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "unregisterExtractor")]
 pub fn unregister_extractor(name: String) -> Result<()> {
     kreuzberg::plugins::unregister_extractor(&name)
@@ -3706,6 +3731,11 @@ pub fn list_post_processors() -> Result<Vec<String>> {
 #[napi(js_name = "getOcrBackendRegistry")]
 pub fn get_ocr_backend_registry() -> String {
     String::from("[unimplemented: get_ocr_backend_registry]")
+}
+
+#[napi(js_name = "getEmbeddingBackendRegistry")]
+pub fn get_embedding_backend_registry() -> String {
+    String::from("[unimplemented: get_embedding_backend_registry]")
 }
 
 #[napi(js_name = "getDocumentExtractorRegistry")]
@@ -3801,7 +3831,7 @@ pub fn sanitize_filename(path: String) -> String {
 }
 
 #[napi(js_name = "recordSuccessOnCurrentSpan")]
-pub fn record_success_on_current_span() {
+pub fn record_success_on_current_span() -> () {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
 
@@ -3853,57 +3883,57 @@ pub fn reduce_tokens(text: String, config: JsTokenReductionConfig, language_hint
 
 #[napi]
 pub fn bold(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::bold(start, end).into()
+    kreuzberg::builder::bold(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn italic(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::italic(start, end).into()
+    kreuzberg::builder::italic(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn underline(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::underline(start, end).into()
+    kreuzberg::builder::underline(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn link(start: u32, end: u32, url: String, title: Option<String>) -> JsTextAnnotation {
-    kreuzberg::builder::link(start, end, &url, title.as_deref()).into()
+    kreuzberg::builder::link(start as u32, end as u32, &url, title.as_deref()).into()
 }
 
 #[napi]
 pub fn code(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::code(start, end).into()
+    kreuzberg::builder::code(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn strikethrough(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::strikethrough(start, end).into()
+    kreuzberg::builder::strikethrough(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn subscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::subscript(start, end).into()
+    kreuzberg::builder::subscript(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn superscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::superscript(start, end).into()
+    kreuzberg::builder::superscript(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "fontSize")]
 pub fn font_size(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::font_size(start, end, &value).into()
+    kreuzberg::builder::font_size(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn color(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::color(start, end, &value).into()
+    kreuzberg::builder::color(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn highlight(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::highlight(start, end).into()
+    kreuzberg::builder::highlight(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "classifyUri")]
@@ -4242,12 +4272,12 @@ pub fn compute_hash(data: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateTesseractVersion")]
 pub fn validate_tesseract_version(version: u32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version)
+    kreuzberg::ocr::validate_tesseract_version(version as u32)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "ensureOrtAvailable")]
-pub fn ensure_ort_available() {
+pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
 }
 
@@ -5023,6 +5053,7 @@ impl From<JsEmbeddingConfig> for kreuzberg::EmbeddingConfig {
             show_download_progress: val.show_download_progress.unwrap_or_default(),
             cache_dir: val.cache_dir.map(Into::into),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs.map(|v| v as u64),
         }
     }
 }
@@ -5036,6 +5067,7 @@ impl From<kreuzberg::EmbeddingConfig> for JsEmbeddingConfig {
             show_download_progress: Some(val.show_download_progress),
             cache_dir: val.cache_dir.map(|p| p.to_string_lossy().to_string()),
             acceleration: val.acceleration.map(Into::into),
+            max_embed_duration_secs: val.max_embed_duration_secs.map(|v| v as i64),
         }
     }
 }
@@ -7521,6 +7553,7 @@ impl From<kreuzberg::mcp::EmbedTextParams> for JsEmbedTextParams {
             preset: val.preset,
             model: val.model,
             api_key: val.api_key,
+            embedding_plugin: val.embedding_plugin,
         }
     }
 }
@@ -8090,6 +8123,9 @@ impl From<JsEmbeddingModelType> for kreuzberg::EmbeddingModelType {
             "llm" => Self::Llm {
                 llm: val.llm.map(|v| v.into()).unwrap_or_default(),
             },
+            "plugin" => Self::Plugin {
+                name: val.name.unwrap_or_default(),
+            },
             _ => Self::Preset {
                 name: Default::default(),
             },
@@ -8120,6 +8156,13 @@ impl From<kreuzberg::EmbeddingModelType> for JsEmbeddingModelType {
                 llm: Some(llm.into()),
                 model_id: None,
                 name: None,
+            },
+            kreuzberg::EmbeddingModelType::Plugin { name } => Self {
+                type_tag: "plugin".to_string(),
+                dimensions: None,
+                llm: None,
+                model_id: None,
+                name: Some(name),
             },
         }
     }
@@ -8385,7 +8428,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "image" => Self::Image {
                 description: val.description,
-                image_index: val.image_index.map(|v| v),
+                image_index: val.image_index.map(|v| v as u32),
                 src: val.src,
             },
             "code" => Self::Code {
@@ -8406,7 +8449,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "pagebreak" => Self::PageBreak,
             "slide" => Self::Slide {
-                number: val.number.map(|v| v).unwrap_or_default(),
+                number: val.number.map(|v| v as u32).unwrap_or_default(),
                 title: val.title,
             },
             "definitionlist" => Self::DefinitionList,
@@ -9383,10 +9426,10 @@ impl From<JsOcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
     fn from(val: JsOcrBoundingGeometry) -> Self {
         match val.type_tag.as_str() {
             "rectangle" => Self::Rectangle {
-                left: val.left.map(|v| v).unwrap_or_default(),
-                top: val.top.map(|v| v).unwrap_or_default(),
-                width: val.width.map(|v| v).unwrap_or_default(),
-                height: val.height.map(|v| v).unwrap_or_default(),
+                left: val.left.map(|v| v as u32).unwrap_or_default(),
+                top: val.top.map(|v| v as u32).unwrap_or_default(),
+                width: val.width.map(|v| v as u32).unwrap_or_default(),
+                height: val.height.map(|v| v as u32).unwrap_or_default(),
             },
             "quadrilateral" => Self::Quadrilateral {
                 points: Default::default(),

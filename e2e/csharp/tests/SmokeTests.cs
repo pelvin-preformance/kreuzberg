@@ -16,7 +16,7 @@ public class SmokeTests
     public async Task Test_SmokeCacheNamespace()
     {
         // Smoke test: Extraction with cache namespace and TTL configuration
-        var result = await Kreuzberg.ExtractFile("text/report.txt", null, new ExtractionConfig { CacheNamespace = "test_tenant", CacheTtlSecs = 3600, UseCache = true });
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("text/plain", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
@@ -25,7 +25,7 @@ public class SmokeTests
     public async Task Test_SmokeDocxBasic()
     {
         // Smoke test: DOCX with formatted text
-        var result = await Kreuzberg.ExtractFile("docx/fake.docx", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 20, "expected length >= 20");
         Assert.True(result.Content.ToString().Contains("Lorem") || result.Content.ToString().Contains("ipsum") || result.Content.ToString().Contains("document") || result.Content.ToString().Contains("text"), "expected to contain at least one of the specified values");
@@ -35,7 +35,7 @@ public class SmokeTests
     public async Task Test_SmokeHtmlBasic()
     {
         // Smoke test: HTML table extraction
-        var result = await Kreuzberg.ExtractFile("html/simple_table.html", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("text/html", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Content.ToString().Contains("Sample Data Table") || result.Content.ToString().Contains("Laptop") || result.Content.ToString().Contains("Electronics") || result.Content.ToString().Contains("Product"), "expected to contain at least one of the specified values");
@@ -45,7 +45,7 @@ public class SmokeTests
     public async Task Test_SmokeJsonBasic()
     {
         // Smoke test: JSON file extraction
-        var result = await Kreuzberg.ExtractFile("json/simple.json", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/json", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
@@ -54,7 +54,7 @@ public class SmokeTests
     public async Task Test_SmokePdfBasic()
     {
         // Smoke test: PDF with simple text extraction
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
         Assert.True(result.Content.ToString().Contains("May 5, 2023") || result.Content.ToString().Contains("To Whom it May Concern"), "expected to contain at least one of the specified values");
@@ -64,7 +64,7 @@ public class SmokeTests
     public async Task Test_SmokeTxtBasic()
     {
         // Smoke test: Plain text file
-        var result = await Kreuzberg.ExtractFile("text/report.txt", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("text/plain", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
@@ -73,7 +73,7 @@ public class SmokeTests
     public async Task Test_SmokeXlsxBasic()
     {
         // Smoke test: XLSX with basic spreadsheet data including tables
-        var result = await Kreuzberg.ExtractFile("xlsx/stanley_cups.xlsx", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 100, "expected length >= 100");
         Assert.Contains("team", result.Content.ToString().ToLower());

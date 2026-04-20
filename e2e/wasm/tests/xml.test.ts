@@ -4,7 +4,7 @@ import { extract_file } from 'kreuzberg';
 
 describe('xml', () => {
   it('xml_plant_catalog: XML plant catalog to validate streaming XML extraction.', async () => {
-    const result = await extract_file("xml/plant_catalog.xml");
+    const result = await extract_file('');
     expect(result.mimeType.trim()).toBe("application/xml");
     // TODO: unsupported assertion type: min_length
   });

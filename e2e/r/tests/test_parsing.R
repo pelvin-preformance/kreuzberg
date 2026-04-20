@@ -2,21 +2,21 @@
 # E2e tests for category: parsing
 
 test_that("parse_json: Parse JSON document format", {
-  result <- extract_file(path = "json/simple.json")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("parse_toml: Parse TOML document format", {
-  result <- extract_file(path = "data_formats/cargo.toml")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("parse_xml: Parse XML document format", {
-  result <- extract_file(path = "xml/simple_note.xml")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("parse_yaml: Parse YAML document format", {
-  result <- extract_file(path = "test_fixtures/config.yaml")
+  result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })

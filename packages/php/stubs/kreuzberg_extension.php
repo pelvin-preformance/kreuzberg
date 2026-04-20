@@ -1033,6 +1033,7 @@ class EmbeddingConfig
     public bool $show_download_progress;
     public ?string $cache_dir;
     public ?AccelerationConfig $acceleration;
+    public ?int $max_embed_duration_secs;
 
     public function __construct(
         EmbeddingModelType $model,
@@ -1040,7 +1041,8 @@ class EmbeddingConfig
         int $batch_size,
         bool $show_download_progress,
         ?string $cache_dir = null,
-        ?AccelerationConfig $acceleration = null
+        ?AccelerationConfig $acceleration = null,
+        ?int $max_embed_duration_secs = null
     ) { }
 
     public function getModel(): EmbeddingModelType { }
@@ -1049,6 +1051,7 @@ class EmbeddingConfig
     public function getShowDownloadProgress(): bool { }
     public function getCacheDir(): ?string { }
     public function getAcceleration(): ?AccelerationConfig { }
+    public function getMaxEmbedDurationSecs(): ?int { }
 }
 
 /**
@@ -4893,6 +4896,7 @@ class EmbedTextParams
     public ?string $preset;
     public ?string $model;
     public ?string $api_key;
+    public ?string $embedding_plugin;
 
     /**
      * @param array<string> $texts
@@ -4901,7 +4905,8 @@ class EmbedTextParams
         array $texts,
         ?string $preset = null,
         ?string $model = null,
-        ?string $api_key = null
+        ?string $api_key = null,
+        ?string $embedding_plugin = null
     ) { }
 
     /** @return array<string> */
@@ -4909,6 +4914,7 @@ class EmbedTextParams
     public function getPreset(): ?string { }
     public function getModel(): ?string { }
     public function getApiKey(): ?string { }
+    public function getEmbeddingPlugin(): ?string { }
 }
 
 /**
@@ -5638,6 +5644,7 @@ enum EmbeddingModelType: string
     case Preset = 'Preset';
     case Custom = 'Custom';
     case Llm = 'Llm';
+    case Plugin = 'Plugin';
 }
 
 enum CodeContentMode: string
@@ -6109,6 +6116,9 @@ class KreuzbergApi
     public static function normalizeWhitespace(string $s): string { }
     public static function parseRtfDatetime(string $segment): ?string { }
     public static function registerDefaultExtractors(): void { }
+    public static function unregisterEmbeddingBackend(string $name): void { }
+    public static function listEmbeddingBackends(): array { }
+    public static function clearEmbeddingBackends(): void { }
     public static function unregisterExtractor(string $name): void { }
     public static function listExtractors(): array { }
     public static function clearExtractors(): void { }
@@ -6117,6 +6127,7 @@ class KreuzbergApi
     public static function clearOcrBackends(): void { }
     public static function listPostProcessors(): array { }
     public static function getOcrBackendRegistry(): string { }
+    public static function getEmbeddingBackendRegistry(): string { }
     public static function getDocumentExtractorRegistry(): string { }
     public static function getPostProcessorRegistry(): string { }
     public static function getValidatorRegistry(): string { }

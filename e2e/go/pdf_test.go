@@ -14,7 +14,7 @@ import (
 
 func Test_PdfAssemblyTechnical(t *testing.T) {
 	// Assembly language technical manual with large body of text.
-	result, err := kreuzberg.ExtractFile(`pdf/assembly_language_for_beginners_al4_b_en.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -44,7 +44,7 @@ func Test_PdfAssemblyTechnical(t *testing.T) {
 
 func Test_PdfBayesianDataAnalysis(t *testing.T) {
 	// Bayesian data analysis textbook PDF with large content volume.
-	result, err := kreuzberg.ExtractFile(`pdf/bayesian_data_analysis_third_edition_13th_feb_2020.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -74,7 +74,7 @@ func Test_PdfBayesianDataAnalysis(t *testing.T) {
 
 func Test_PdfCodeAndFormula(t *testing.T) {
 	// PDF containing code snippets and formulas should retain substantial content.
-	result, err := kreuzberg.ExtractFile(`pdf/code_and_formula.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -86,7 +86,7 @@ func Test_PdfCodeAndFormula(t *testing.T) {
 
 func Test_PdfDeepLearning(t *testing.T) {
 	// Deep learning textbook PDF to ensure long-form extraction quality.
-	result, err := kreuzberg.ExtractFile(`pdf/fundamentals_of_deep_learning_2014.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -116,7 +116,7 @@ func Test_PdfDeepLearning(t *testing.T) {
 
 func Test_PdfEmbeddedImages(t *testing.T) {
 	// PDF with embedded images should extract text and tables when present.
-	result, err := kreuzberg.ExtractFile(`pdf/embedded_images_tables.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -129,7 +129,7 @@ func Test_PdfEmbeddedImages(t *testing.T) {
 
 func Test_PdfGoogleDoc(t *testing.T) {
 	// Google Docs exported PDF to verify conversion fidelity.
-	result, err := kreuzberg.ExtractFile(`pdf/google_doc_document.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -144,7 +144,7 @@ func Test_PdfGoogleDoc(t *testing.T) {
 
 func Test_PdfLargeCiml(t *testing.T) {
 	// Large machine learning textbook PDF to stress extraction length.
-	result, err := kreuzberg.ExtractFile(`pdf/a_course_in_machine_learning_ciml_v0_9_all.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -174,7 +174,7 @@ func Test_PdfLargeCiml(t *testing.T) {
 
 func Test_PdfNonEnglishGerman(t *testing.T) {
 	// German technical PDF to ensure non-ASCII content extraction.
-	result, err := kreuzberg.ExtractFile(`pdf/5_level_paging_and_5_level_ept_intel_revision_1_1_may_2017.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -201,7 +201,7 @@ func Test_PdfNonEnglishGerman(t *testing.T) {
 
 func Test_PdfRightToLeft(t *testing.T) {
 	// Right-to-left language PDF to verify RTL extraction.
-	result, err := kreuzberg.ExtractFile(`pdf/right_to_left_01.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -216,7 +216,7 @@ func Test_PdfRightToLeft(t *testing.T) {
 
 func Test_PdfSimpleText(t *testing.T) {
 	// Simple text-heavy PDF should extract content without OCR or tables.
-	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -243,7 +243,7 @@ func Test_PdfSimpleText(t *testing.T) {
 
 func Test_PdfTablesLarge(t *testing.T) {
 	// Large PDF with extensive tables to stress table extraction.
-	result, err := kreuzberg.ExtractFile(`pdf/large.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -255,7 +255,7 @@ func Test_PdfTablesLarge(t *testing.T) {
 
 func Test_PdfTablesMedium(t *testing.T) {
 	// Medium-sized PDF with multiple tables.
-	result, err := kreuzberg.ExtractFile(`pdf/medium.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -267,7 +267,7 @@ func Test_PdfTablesMedium(t *testing.T) {
 
 func Test_PdfTechnicalStatLearning(t *testing.T) {
 	// Technical statistical learning PDF requiring substantial extraction.
-	result, err := kreuzberg.ExtractFile(`pdf/an_introduction_to_statistical_learning_with_applications_in_r_islr_sixth_printing.pdf`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

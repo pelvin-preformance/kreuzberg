@@ -546,6 +546,18 @@ final class NativeLib {
         LIB.find("kreuzberg_register_default_extractors").orElseThrow(),
         FunctionDescriptor.ofVoid()
     );
+    static final MethodHandle KREUZBERG_UNREGISTER_EMBEDDING_BACKEND = LINKER.downcallHandle(
+        LIB.find("kreuzberg_unregister_embedding_backend").orElseThrow(),
+        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
+    );
+    static final MethodHandle KREUZBERG_LIST_EMBEDDING_BACKENDS = LINKER.downcallHandle(
+        LIB.find("kreuzberg_list_embedding_backends").orElseThrow(),
+        FunctionDescriptor.of(ValueLayout.ADDRESS)
+    );
+    static final MethodHandle KREUZBERG_CLEAR_EMBEDDING_BACKENDS = LINKER.downcallHandle(
+        LIB.find("kreuzberg_clear_embedding_backends").orElseThrow(),
+        FunctionDescriptor.ofVoid()
+    );
     static final MethodHandle KREUZBERG_UNREGISTER_EXTRACTOR = LINKER.downcallHandle(
         LIB.find("kreuzberg_unregister_extractor").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
@@ -576,6 +588,10 @@ final class NativeLib {
     );
     static final MethodHandle KREUZBERG_GET_OCR_BACKEND_REGISTRY = LINKER.downcallHandle(
         LIB.find("kreuzberg_get_ocr_backend_registry").orElseThrow(),
+        FunctionDescriptor.of(ValueLayout.ADDRESS)
+    );
+    static final MethodHandle KREUZBERG_GET_EMBEDDING_BACKEND_REGISTRY = LINKER.downcallHandle(
+        LIB.find("kreuzberg_get_embedding_backend_registry").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_GET_DOCUMENT_EXTRACTOR_REGISTRY = LINKER.downcallHandle(

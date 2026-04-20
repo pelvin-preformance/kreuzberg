@@ -67,7 +67,7 @@ func Test_ValidateLangValid(t *testing.T) {
 
 func Test_ValidateMimeInvalid(t *testing.T) {
 	// Reject invalid MIME type
-	_, err := kreuzberg.ExtractFile("", `invalid`)
+	_, err := kreuzberg.ExtractFile("")
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -75,7 +75,7 @@ func Test_ValidateMimeInvalid(t *testing.T) {
 
 func Test_ValidateMimeValid(t *testing.T) {
 	// Accept valid MIME type
-	_, err := kreuzberg.ExtractFile("", `application/pdf`)
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

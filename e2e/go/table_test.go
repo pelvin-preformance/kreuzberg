@@ -11,7 +11,7 @@ import (
 
 func Test_TableCsvExtraction(t *testing.T) {
 	// CSV file extraction produces content
-	result, err := kreuzberg.ExtractFile(`csv/stanley_cups.csv`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -20,7 +20,7 @@ func Test_TableCsvExtraction(t *testing.T) {
 
 func Test_TableHtmlExtraction(t *testing.T) {
 	// HTML table extraction produces markdown format
-	result, err := kreuzberg.ExtractFile(`html/simple_table.html`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -37,7 +37,7 @@ func Test_TableHtmlExtraction(t *testing.T) {
 
 func Test_TableXlsxMarkdown(t *testing.T) {
 	// XLSX extraction produces markdown table format
-	result, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

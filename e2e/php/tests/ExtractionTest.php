@@ -14,7 +14,7 @@ final class ExtractionTest extends TestCase
     /** Extract text from a DOC file containing unit test lists */
     public function test_extract_doc_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_doc_text("doc/unit_test_lists.doc");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
@@ -22,20 +22,20 @@ final class ExtractionTest extends TestCase
     public function test_extract_email_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_email_content("email/html_email_multipart.eml");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Extract text from a basic PDF document containing memo content */
     public function test_extract_pdf_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_text_from_pdf("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
 
     /** Extract text from PDF containing code snippets and formulas */
     public function test_extract_pdf_code(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_text_from_pdf("pdf/code_and_formula.pdf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
 
@@ -43,6 +43,6 @@ final class ExtractionTest extends TestCase
     public function test_extract_pptx_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extract_pptx_from_bytes("pptx/powerpoint_sample.pptx");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 }

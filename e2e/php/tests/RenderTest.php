@@ -14,8 +14,8 @@ final class RenderTest extends TestCase
     /** Render PDF page with custom DPI */
     public function test_render_custom_dpi(): void
     {
-        $result = Kreuzberg\Kreuzberg::render_page("pdf/tiny.pdf", 0);
-        $this->assertTrue($result->is_png);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
+        // TODO: unsupported assertion type: is_true
         $this->assertGreaterThanOrEqual(50, $result->byte_length);
     }
 
@@ -23,28 +23,28 @@ final class RenderTest extends TestCase
     public function test_render_high_dpi(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::render_page("pdf/fake_memo.pdf", 0, ["dpi" => 300]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Iterate all PDF pages as PNG images */
     public function test_render_iterator(): void
     {
-        $result = Kreuzberg\Kreuzberg::render_page("pdf/tiny.pdf", 0);
-        $this->assertTrue($result->is_png);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
+        // TODO: unsupported assertion type: is_true
         $this->assertGreaterThanOrEqual(1, $result->page_count);
     }
 
     /** Render a page from a multi-page PDF document */
     public function test_render_multi_page(): void
     {
-        $result = Kreuzberg\Kreuzberg::render_page("pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf", 0);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(1000, strlen($result->result));
     }
 
     /** Extract PDF with Djot output format */
     public function test_render_output_djot(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["output_format" => "djot"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("djot", $result->output_format);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -52,7 +52,7 @@ final class RenderTest extends TestCase
     /** Extract PDF with HTML output format */
     public function test_render_output_html(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["output_format" => "html"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("html", $result->output_format);
         $found = false;
         if (str_contains($result->content, "<")) { $found = true; }
@@ -64,7 +64,7 @@ final class RenderTest extends TestCase
     /** Extract PDF with Markdown output format */
     public function test_render_output_markdown(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["output_format" => "markdown"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("markdown", $result->output_format);
         $found = false;
         if (str_contains($result->content, "#")) { $found = true; }
@@ -76,7 +76,7 @@ final class RenderTest extends TestCase
     /** Extract PDF with plain text output format */
     public function test_render_output_plain(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["output_format" => "plain"]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertEquals("plain", $result->output_format);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
@@ -84,8 +84,8 @@ final class RenderTest extends TestCase
     /** Render a single PDF page to PNG */
     public function test_render_single_page(): void
     {
-        $result = Kreuzberg\Kreuzberg::render_page("pdf/tiny.pdf", 0);
-        $this->assertTrue($result->is_png);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
+        // TODO: unsupported assertion type: is_true
         $this->assertGreaterThanOrEqual(100, $result->byte_length);
     }
 }

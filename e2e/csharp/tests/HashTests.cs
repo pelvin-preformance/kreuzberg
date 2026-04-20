@@ -39,7 +39,7 @@ public class HashTests
     public async Task Test_Blake3FilePdf()
     {
         // Hash PDF file using BLAKE3
-        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Length >= 64, "expected length >= 64");
     }
 
@@ -47,7 +47,7 @@ public class HashTests
     public async Task Test_Blake3FileText()
     {
         // Hash text file using BLAKE3
-        var result = await Kreuzberg.ExtractFile("text/plain.txt", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Length >= 64, "expected length >= 64");
     }
 

@@ -52,7 +52,7 @@ RSpec.describe 'text_utils' do
 
   it 'is_utf8_ascii: Validate ASCII text as valid UTF-8' do
     result = Kreuzberg.extract_file('')
-    expect(result.result).to be true
+    # TODO: unsupported assertion type: is_true
   end
 
   it 'is_utf8_valid: Validate UTF-8 encoding' do

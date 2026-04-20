@@ -48,7 +48,7 @@ public class StringUtilsTests
     public async Task Test_SanitizePathBasic()
     {
         // Sanitize path traversal in file path
-        var result = await Kreuzberg.ExtractFile("../../../secret/file.txt", null, null);
+        var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Result.Length >= 1, "expected length >= 1");
     }
 

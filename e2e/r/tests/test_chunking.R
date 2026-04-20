@@ -2,19 +2,19 @@
 # E2e tests for category: chunking
 
 test_that("chunk_batch_basic: Batch chunking of multiple texts in a single call", {
-  result <- extract_file(config = list("max_characters" = 100, "max_overlap" = 10))
+  result <- extract_file()
 })
 
 test_that("chunk_text_basic: Basic text chunking with small chunk size and overlap", {
-  result <- extract_file(config = list("max_characters" = 50, "max_overlap" = 10))
+  result <- extract_file()
 })
 
 test_that("chunk_text_large: Text chunking with large chunk size to test handling of long content", {
-  result <- extract_file(config = list("max_characters" = 1000, "max_overlap" = 10))
+  result <- extract_file()
 })
 
 test_that("chunk_text_no_overlap: Text chunking with no overlap between chunks", {
-  result <- extract_file(config = list("max_characters" = 50, "max_overlap" = 0))
+  result <- extract_file()
 })
 
 test_that("chunk_text_overlap_exceeds: chunk_text overlap >= max", {

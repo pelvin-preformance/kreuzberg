@@ -1750,6 +1750,30 @@ public final class Kreuzberg {
     }
 
     /**
+     * Unregister an embedding backend by name, calling its `shutdown()` method.
+     *
+     * No-op if the backend is not registered.
+     */
+    public static void unregisterEmbeddingBackend(String name) throws KreuzbergRsException {
+        java.util.Objects.requireNonNull(name, "name must not be null");
+        KreuzbergRs.unregisterEmbeddingBackend(name);
+    }
+
+    /**
+     * List the names of all registered embedding backends.
+     */
+    public static List<String> listEmbeddingBackends() throws KreuzbergRsException {
+        return KreuzbergRs.listEmbeddingBackends();
+    }
+
+    /**
+     * Shutdown and remove every registered embedding backend.
+     */
+    public static void clearEmbeddingBackends() throws KreuzbergRsException {
+        KreuzbergRs.clearEmbeddingBackends();
+    }
+
+    /**
      * Unregister a document extractor by name.
      *
      * Removes the extractor from the global registry and calls its `shutdown()` method.
@@ -1947,6 +1971,13 @@ public final class Kreuzberg {
      */
     public static String getOcrBackendRegistry() throws KreuzbergRsException {
         return KreuzbergRs.getOcrBackendRegistry();
+    }
+
+    /**
+     * Get the global embedding backend registry.
+     */
+    public static String getEmbeddingBackendRegistry() throws KreuzbergRsException {
+        return KreuzbergRs.getEmbeddingBackendRegistry();
     }
 
     /**

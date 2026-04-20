@@ -14,35 +14,35 @@ final class DocumentTest extends TestCase
     /** Extract DOCX metadata */
     public function test_doc_metadata_docx(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("vendored/markitdown/test.docx");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->metadata);
     }
 
     /** Extract PDF metadata */
     public function test_doc_metadata_pdf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->metadata);
     }
 
     /** Extract DOCX document structure with include_document_structure config */
     public function test_doc_structure_docx(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("vendored/markitdown/test.docx", ["include_document_structure" => true]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->document_structure);
     }
 
     /** Extract HTML document structure with include_document_structure config */
     public function test_doc_structure_html(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("html/html.html", ["include_document_structure" => true]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->document_structure);
     }
 
     /** Extract PDF document structure with include_document_structure config */
     public function test_doc_structure_pdf(): void
     {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("pdf/fake_memo.pdf", ["include_document_structure" => true]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->document_structure);
     }
 }

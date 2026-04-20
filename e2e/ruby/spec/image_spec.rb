@@ -6,13 +6,13 @@ require 'json'
 
 RSpec.describe 'image' do
   it 'image_metadata_only: JPEG image to validate metadata extraction without OCR.' do
-    result = Kreuzberg.extract_file('images/example.jpg', Kreuzberg::ExtractionConfig.new(disable_ocr: true, ocr: nil))
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('image/jpeg')
     expect(result.content.length).to be <= 200
   end
 
   it 'image_svg_basic: SVG image extraction.' do
-    result = Kreuzberg.extract_file('xml/simple_svg.svg')
+    result = Kreuzberg.extract_file('')
     expect(result.mime_type).to eq('image/svg+xml')
     expect(result.content.length).to be >= 5
   end

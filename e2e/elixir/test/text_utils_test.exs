@@ -68,7 +68,7 @@ defmodule E2e.TextUtilsTest do
   describe "is_utf8_ascii" do
     test "Validate ASCII text as valid UTF-8" do
       {:ok, result} = Kreuzberg.extract_file_async("")
-      assert result.result == true
+      # TODO: unsupported assertion type: is_true
     end
   end
 

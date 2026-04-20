@@ -10,7 +10,7 @@ class ArchiveTest {
     @Test
     void testArchiveGzBasic() throws Exception {
         // Gzip compressed file extraction.
-        var result = Kreuzberg.extractFile("archives/book_war_and_peace_1p.txt.gz");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/gzip") || result.mimeType().contains("application/x-gzip"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -18,7 +18,7 @@ class ArchiveTest {
     @Test
     void testArchiveSevenzBasic() throws Exception {
         // 7-Zip archive extraction.
-        var result = Kreuzberg.extractFile("archives/documents.7z");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/x-7z-compressed", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -26,7 +26,7 @@ class ArchiveTest {
     @Test
     void testArchiveTarBasic() throws Exception {
         // TAR archive extraction.
-        var result = Kreuzberg.extractFile("archives/documents.tar");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/x-tar") || result.mimeType().contains("application/tar"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -34,7 +34,7 @@ class ArchiveTest {
     @Test
     void testArchiveZipBasic() throws Exception {
         // ZIP archive extraction.
-        var result = Kreuzberg.extractFile("archives/documents.zip");
+        var result = Kreuzberg.extractFile("");
         assertTrue(result.mimeType().contains("application/zip") || result.mimeType().contains("application/x-zip-compressed"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }

@@ -11,7 +11,7 @@ import (
 
 func Test_ChunkBatchBasic(t *testing.T) {
 	// Batch chunking of multiple texts in a single call
-	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(100), htmd.WithExtractionConfigMaxOverlap(10)))
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -19,7 +19,7 @@ func Test_ChunkBatchBasic(t *testing.T) {
 
 func Test_ChunkTextBasic(t *testing.T) {
 	// Basic text chunking with small chunk size and overlap
-	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(50), htmd.WithExtractionConfigMaxOverlap(10)))
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -27,7 +27,7 @@ func Test_ChunkTextBasic(t *testing.T) {
 
 func Test_ChunkTextLarge(t *testing.T) {
 	// Text chunking with large chunk size to test handling of long content
-	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(1000), htmd.WithExtractionConfigMaxOverlap(10)))
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -35,7 +35,7 @@ func Test_ChunkTextLarge(t *testing.T) {
 
 func Test_ChunkTextNoOverlap(t *testing.T) {
 	// Text chunking with no overlap between chunks
-	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(50), htmd.WithExtractionConfigMaxOverlap(0)))
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

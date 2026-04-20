@@ -4,36 +4,31 @@ package dev.kreuzberg.e2e;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.kreuzberg.Kreuzberg;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import dev.kreuzberg.ExtractionConfig;
 
 /** E2e tests for category: chunking. */
 class ChunkingTest {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module());
     @Test
     void testChunkBatchBasic() throws Exception {
         // Batch chunking of multiple texts in a single call
-        var result = Kreuzberg.extractFile("", config);
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
     void testChunkTextBasic() throws Exception {
         // Basic text chunking with small chunk size and overlap
-        var result = Kreuzberg.extractFile("", config);
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
     void testChunkTextLarge() throws Exception {
         // Text chunking with large chunk size to test handling of long content
-        var result = Kreuzberg.extractFile("", config);
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
     void testChunkTextNoOverlap() throws Exception {
         // Text chunking with no overlap between chunks
-        var result = Kreuzberg.extractFile("", config);
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test

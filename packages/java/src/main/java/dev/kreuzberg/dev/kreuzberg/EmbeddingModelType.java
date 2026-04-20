@@ -12,7 +12,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonSubTypes({
     @JsonSubTypes.Type(value = EmbeddingModelType.Preset.class, name = "preset"),
     @JsonSubTypes.Type(value = EmbeddingModelType.Custom.class, name = "custom"),
-    @JsonSubTypes.Type(value = EmbeddingModelType.Llm.class, name = "llm")
+    @JsonSubTypes.Type(value = EmbeddingModelType.Llm.class, name = "llm"),
+    @JsonSubTypes.Type(value = EmbeddingModelType.Plugin.class, name = "plugin")
 })
 public sealed interface EmbeddingModelType {
 
@@ -28,5 +29,8 @@ public sealed interface EmbeddingModelType {
 
     /** Provider-hosted embedding model via liter-llm. */
     record Llm(@JsonProperty("llm") LlmConfig llm) implements EmbeddingModelType { }
+
+    /** In-process embedding backend registered via the plugin system. */
+    record Plugin(@JsonProperty("name") String name) implements EmbeddingModelType { }
 
 }

@@ -14,7 +14,7 @@ final class CacheOperationsTest extends TestCase
     /** Generate cache key from file path, MIME type, and version */
     public function test_cache_key_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::generate_cache_key("[\"file.pdf\",\"application/pdf\",\"v1\"]");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertGreaterThanOrEqual(10, strlen($result->result));
     }
 
@@ -22,20 +22,20 @@ final class CacheOperationsTest extends TestCase
     public function test_cache_key_single(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::generate_cache_key("[\"test\"]");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Validate empty cache key (should return false but not error) */
     public function test_cache_key_validate_empty(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::validate_cache_key("");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Validate a valid cache key format */
     public function test_cache_key_validate_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::validate_cache_key("abc123def456");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 }

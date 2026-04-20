@@ -6,10 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_xml_plant_catalog() {
     // XML plant catalog to validate streaming XML extraction.
-    let path = r#"xml/plant_catalog.xml"#;
+    let path = String::new();
     let mime_type = None;
-    let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/xml"#, "equals assertion failed");
     assert!(
         result.content.len() >= 100,

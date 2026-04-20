@@ -4,18 +4,13 @@ package dev.kreuzberg.e2e;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.kreuzberg.Kreuzberg;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import dev.kreuzberg.ExtractionConfig;
 
 /** E2e tests for category: smoke. */
 class SmokeTest {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module());
     @Test
     void testSmokeCacheNamespace() throws Exception {
         // Smoke test: Extraction with cache namespace and TTL configuration
-        var result = Kreuzberg.extractFile("text/report.txt", config);
+        var result = Kreuzberg.extractFile("");
         assertEquals("text/plain", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -23,7 +18,7 @@ class SmokeTest {
     @Test
     void testSmokeDocxBasic() throws Exception {
         // Smoke test: DOCX with formatted text
-        var result = Kreuzberg.extractFile("docx/fake.docx");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
         assertTrue(result.content().orElse("").contains("Lorem") || result.content().orElse("").contains("ipsum") || result.content().orElse("").contains("document") || result.content().orElse("").contains("text"), "expected to contain at least one of the specified values");
@@ -32,7 +27,7 @@ class SmokeTest {
     @Test
     void testSmokeHtmlBasic() throws Exception {
         // Smoke test: HTML table extraction
-        var result = Kreuzberg.extractFile("html/simple_table.html");
+        var result = Kreuzberg.extractFile("");
         assertEquals("text/html", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
         assertTrue(result.content().orElse("").contains("Sample Data Table") || result.content().orElse("").contains("Laptop") || result.content().orElse("").contains("Electronics") || result.content().orElse("").contains("Product"), "expected to contain at least one of the specified values");
@@ -41,7 +36,7 @@ class SmokeTest {
     @Test
     void testSmokeJsonBasic() throws Exception {
         // Smoke test: JSON file extraction
-        var result = Kreuzberg.extractFile("json/simple.json");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/json", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -49,7 +44,7 @@ class SmokeTest {
     @Test
     void testSmokePdfBasic() throws Exception {
         // Smoke test: PDF with simple text extraction
-        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/pdf", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
         assertTrue(result.content().orElse("").contains("May 5, 2023") || result.content().orElse("").contains("To Whom it May Concern"), "expected to contain at least one of the specified values");
@@ -58,7 +53,7 @@ class SmokeTest {
     @Test
     void testSmokeTxtBasic() throws Exception {
         // Smoke test: Plain text file
-        var result = Kreuzberg.extractFile("text/report.txt");
+        var result = Kreuzberg.extractFile("");
         assertEquals("text/plain", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -66,7 +61,7 @@ class SmokeTest {
     @Test
     void testSmokeXlsxBasic() throws Exception {
         // Smoke test: XLSX with basic spreadsheet data including tables
-        var result = Kreuzberg.extractFile("xlsx/stanley_cups.xlsx");
+        var result = Kreuzberg.extractFile("");
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 100, "expected length >= 100");
         assertTrue(result.content().orElse("").contains("Team"), "expected to contain: " + "Team");

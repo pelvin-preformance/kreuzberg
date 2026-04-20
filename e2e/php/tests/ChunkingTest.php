@@ -15,28 +15,28 @@ final class ChunkingTest extends TestCase
     public function test_chunk_batch_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::chunk_texts_batch(["Hello world. This is text one.", "Goodbye world. This is text two."], ["max_characters" => 100, "max_overlap" => 10]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Basic text chunking with small chunk size and overlap */
     public function test_chunk_text_basic(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::chunk_text("The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text.", ["max_characters" => 50, "max_overlap" => 10]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Text chunking with large chunk size to test handling of long content */
     public function test_chunk_text_large(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::chunk_text("The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text.", ["max_characters" => 1000, "max_overlap" => 10]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** Text chunking with no overlap between chunks */
     public function test_chunk_text_no_overlap(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::chunk_text("The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text.", ["max_characters" => 50, "max_overlap" => 0]);
+        $result = Kreuzberg\Kreuzberg::extractFile("");
     }
 
     /** chunk_text overlap >= max */

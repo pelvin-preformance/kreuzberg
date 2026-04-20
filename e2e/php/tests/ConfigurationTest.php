@@ -14,7 +14,7 @@ final class ConfigurationTest extends TestCase
     /** Discover configuration from current or parent directories */
     public function test_config_discover(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->result->chunking);
         $this->assertEquals(50, $result->result->chunking->max_chars);
     }
@@ -22,7 +22,7 @@ final class ConfigurationTest extends TestCase
     /** Load configuration from a TOML file */
     public function test_config_from_file(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile("");
         $this->assertNotEmpty($result->result->chunking);
         $this->assertEquals(100, $result->result->chunking->max_chars);
         $this->assertEquals(20, $result->result->chunking->max_overlap);

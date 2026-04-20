@@ -6,22 +6,22 @@ require 'json'
 
 RSpec.describe 'parsing' do
   it 'parse_json: Parse JSON document format' do
-    result = Kreuzberg.extract_file('json/simple.json')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
   end
 
   it 'parse_toml: Parse TOML document format' do
-    result = Kreuzberg.extract_file('data_formats/cargo.toml')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
   end
 
   it 'parse_xml: Parse XML document format' do
-    result = Kreuzberg.extract_file('xml/simple_note.xml')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
   end
 
   it 'parse_yaml: Parse YAML document format' do
-    result = Kreuzberg.extract_file('test_fixtures/config.yaml')
+    result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
   end
 end

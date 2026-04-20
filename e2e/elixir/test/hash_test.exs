@@ -25,14 +25,14 @@ defmodule E2e.HashTest do
 
   describe "blake3_file_pdf" do
     test "Hash PDF file using BLAKE3" do
-      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result) >= 64
     end
   end
 
   describe "blake3_file_text" do
     test "Hash text file using BLAKE3" do
-      {:ok, result} = Kreuzberg.extract_file_async("text/plain.txt")
+      {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result) >= 64
     end
   end

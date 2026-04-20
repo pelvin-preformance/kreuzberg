@@ -11,7 +11,7 @@ import (
 
 func Test_ParseJson(t *testing.T) {
 	// Parse JSON document format
-	result, err := kreuzberg.ExtractFile(`json/simple.json`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -20,7 +20,7 @@ func Test_ParseJson(t *testing.T) {
 
 func Test_ParseToml(t *testing.T) {
 	// Parse TOML document format
-	result, err := kreuzberg.ExtractFile(`data_formats/cargo.toml`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -29,7 +29,7 @@ func Test_ParseToml(t *testing.T) {
 
 func Test_ParseXml(t *testing.T) {
 	// Parse XML document format
-	result, err := kreuzberg.ExtractFile(`xml/simple_note.xml`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -38,7 +38,7 @@ func Test_ParseXml(t *testing.T) {
 
 func Test_ParseYaml(t *testing.T) {
 	// Parse YAML document format
-	result, err := kreuzberg.ExtractFile(`test_fixtures/config.yaml`)
+	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

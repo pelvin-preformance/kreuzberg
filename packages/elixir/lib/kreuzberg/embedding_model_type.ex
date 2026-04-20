@@ -7,4 +7,5 @@ defmodule Kreuzberg.EmbeddingModelType do
   @type preset :: %{type: :preset, name: term()}
   @type custom :: %{type: :custom, model_id: term(), dimensions: term()}
   @type llm :: %{type: :llm, llm: term()}
+  @type plugin :: %{type: :plugin, name: term()}
 end

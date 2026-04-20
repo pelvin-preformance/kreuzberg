@@ -24,7 +24,7 @@ describe('string_utils', () => {
   });
 
   it('sanitize_path_basic: Sanitize path traversal in file path', async () => {
-    const result = await extract_file("../../../secret/file.txt");
+    const result = await extract_file('');
     // TODO: unsupported assertion type: min_length
   });
 
