@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_email_eml_html_body() -> None:
     """EML with HTML body content."""
-    path = ""
+    path = "email/html_only.eml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "message/rfc822"
     assert len(result.content) >= 10
@@ -18,7 +18,7 @@ async def test_email_eml_html_body() -> None:
 @pytest.mark.asyncio
 async def test_email_eml_multipart() -> None:
     """EML with multipart MIME content."""
-    path = ""
+    path = "email/html_email_multipart.eml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "message/rfc822"
     assert len(result.content) >= 10
@@ -27,7 +27,7 @@ async def test_email_eml_multipart() -> None:
 @pytest.mark.asyncio
 async def test_email_eml_utf16() -> None:
     """UTF-16 encoded EML file with BOM."""
-    path = ""
+    path = "vendored/unstructured/eml/fake-email-utf-16.eml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "message/rfc822"
     assert len(result.content) >= 50
@@ -38,7 +38,7 @@ async def test_email_eml_utf16() -> None:
 @pytest.mark.asyncio
 async def test_email_msg_basic() -> None:
     """Outlook MSG file extraction."""
-    path = ""
+    path = "email/fake_email.msg"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.ms-outlook"
     assert len(result.content) >= 10
@@ -47,7 +47,7 @@ async def test_email_msg_basic() -> None:
 @pytest.mark.asyncio
 async def test_email_pst_empty() -> None:
     """Empty Outlook PST archive with no messages."""
-    path = ""
+    path = "email/empty.pst"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.ms-outlook-pst"
 
@@ -55,7 +55,7 @@ async def test_email_pst_empty() -> None:
 @pytest.mark.asyncio
 async def test_email_sample_eml() -> None:
     """Sample EML email file to verify email parsing."""
-    path = ""
+    path = "email/sample_email.eml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "message/rfc822"
     assert len(result.content) >= 20

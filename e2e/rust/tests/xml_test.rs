@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_xml_plant_catalog() {
     // XML plant catalog to validate streaming XML extraction.
-    let path = String::new();
+    let path = r#"xml/plant_catalog.xml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

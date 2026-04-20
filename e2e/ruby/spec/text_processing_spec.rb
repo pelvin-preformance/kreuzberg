@@ -6,12 +6,12 @@ require 'json'
 
 RSpec.describe 'text_processing' do
   it 'text_clean_extracted: Extract and clean text content from document' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('json/simple.json')
     expect(result.content.length).to be >= 5
   end
 
   it 'text_normalize_whitespace: Extract text with whitespace normalization (no consecutive spaces)' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf')
     expect(result.content.to_s).not_to include('  ')
   end
 end

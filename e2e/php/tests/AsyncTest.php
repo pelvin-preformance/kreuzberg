@@ -14,7 +14,7 @@ final class AsyncTest extends TestCase
     /** Async extract_bytes call on PDF document */
     public function test_async_extract_bytes(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", "application/pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class AsyncTest extends TestCase
     /** Async extract_file call on PDF document */
     public function test_async_extract_file(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", "application/pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
@@ -30,14 +30,14 @@ final class AsyncTest extends TestCase
     /** Async extract_file call on DOCX document */
     public function test_async_extract_file_docx(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
 
     /** Async extract_file call on HTML document */
     public function test_async_extract_file_html(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("html/simple_table.html", "text/html");
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
@@ -45,13 +45,13 @@ final class AsyncTest extends TestCase
     public function test_async_extract_file_image(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("images/test_hello_world.png", "image/png");
     }
 
     /** Async extract_file call with output format and chunking config */
     public function test_async_extract_file_with_config(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", "application/pdf", ["chunking" => ["max_characters" => 500, "max_overlap" => 50], "output_format" => "markdown"]);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 }

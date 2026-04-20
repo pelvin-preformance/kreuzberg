@@ -2,34 +2,34 @@
 # E2e tests for category: validate
 
 test_that("validate_chunking_overlap_exceeds: Reject chunking config where overlap exceeds max_characters", {
-  expect_error(extract_file())
+  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_characters" = 10, "max_overlap" = 100))))
 })
 
 test_that("validate_chunking_valid: Accept valid chunking config", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_characters" = 1000, "max_overlap" = 200)))
   expect_true(nchar(result$content) >= 10)
 })
 
 test_that("validate_confidence_over: Reject confidence threshold over 1.0", {
-  expect_error(extract_file())
+  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("confidence_threshold" = 2.0))))
 })
 
 test_that("validate_confidence_valid: Accept valid confidence threshold", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("confidence_threshold" = 0.8)))
 })
 
 test_that("validate_dpi_negative: Reject negative DPI in OCR config", {
-  expect_error(extract_file())
+  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("dpi" = -1))))
 })
 
 test_that("validate_dpi_valid: Accept valid DPI in OCR config", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("ocr" = list("dpi" = 300)))
 })
 
 test_that("validate_output_format_invalid: Reject invalid output format", {
-  expect_error(extract_file())
+  expect_error(extract_file(path = "pdf/fake_memo.pdf", config = list("output_format" = "nonexistent_format")))
 })
 
 test_that("validate_output_format_valid: Accept valid output format", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("output_format" = "markdown"))
 })

@@ -12,7 +12,7 @@ import (
 
 func Test_ImageMetadataOnly(t *testing.T) {
 	// JPEG image to validate metadata extraction without OCR.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`images/example.jpg`, htmd.NewExtractionConfig(htmd.WithExtractionConfigDisableOcr(true), htmd.WithExtractionConfigOcr(nil)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -24,7 +24,7 @@ func Test_ImageMetadataOnly(t *testing.T) {
 
 func Test_ImageSvgBasic(t *testing.T) {
 	// SVG image extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xml/simple_svg.svg`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

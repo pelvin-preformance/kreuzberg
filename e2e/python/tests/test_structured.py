@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_structured_csv_basic() -> None:
     """CSV data file extraction."""
-    path = ""
+    path = "csv/stanley_cups.csv"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/csv"
     assert len(result.content) >= 20
@@ -18,7 +18,7 @@ async def test_structured_csv_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_enw_basic() -> None:
     """EndNote ENW citation format extraction."""
-    path = ""
+    path = "data_formats/sample.enw"
     result = await extract_file(path=path)
     assert any(
         v in result.mime_type for v in ["application/x-endnote-refer", "application/x-endnote+xml", "text/plain"]
@@ -28,7 +28,7 @@ async def test_structured_enw_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_json_basic() -> None:
     """Structured JSON extraction should stream and preserve content."""
-    path = ""
+    path = "json/sample_document.json"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/json"
     assert len(result.content) >= 20
@@ -39,7 +39,7 @@ async def test_structured_json_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_json_simple() -> None:
     """Simple JSON document to verify structured extraction."""
-    path = ""
+    path = "json/simple.json"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/json"
     assert len(result.content) >= 10
@@ -50,7 +50,7 @@ async def test_structured_json_simple() -> None:
 @pytest.mark.asyncio
 async def test_structured_nbib_basic() -> None:
     """PubMed NBIB citation format extraction."""
-    path = ""
+    path = "data_formats/sample.nbib"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/nbib", "application/x-pubmed", "text/plain"])
     assert result.content
@@ -59,7 +59,7 @@ async def test_structured_nbib_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_ris_basic() -> None:
     """RIS citation format extraction."""
-    path = ""
+    path = "data_formats/sample.ris"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-research-info-systems", "text/plain"])
     assert result.content
@@ -68,7 +68,7 @@ async def test_structured_ris_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_toml_basic() -> None:
     """TOML configuration file extraction."""
-    path = ""
+    path = "data_formats/cargo.toml"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/toml", "text/toml"])
     assert len(result.content) >= 10
@@ -77,7 +77,7 @@ async def test_structured_toml_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_tsv_basic() -> None:
     """TSV (tab-separated values) data file extraction."""
-    path = ""
+    path = "data_formats/employees.tsv"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/tab-separated-values", "text/plain"])
     assert len(result.content) >= 10
@@ -86,7 +86,7 @@ async def test_structured_tsv_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_yaml_basic() -> None:
     """YAML file text extraction."""
-    path = ""
+    path = "yaml/simple.yaml"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/yaml", "text/yaml", "text/x-yaml", "application/x-yaml"])
     assert len(result.content) >= 10
@@ -95,7 +95,7 @@ async def test_structured_yaml_basic() -> None:
 @pytest.mark.asyncio
 async def test_structured_yaml_simple() -> None:
     """Simple YAML document to validate structured extraction."""
-    path = ""
+    path = "yaml/simple.yaml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-yaml"
     assert len(result.content) >= 10

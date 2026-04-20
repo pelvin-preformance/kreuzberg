@@ -5,28 +5,28 @@ defmodule E2e.FormatSpecificTest do
 
   describe "format_csv" do
     test "CSV file extraction using extract_file_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("csv/data_table.csv")
       assert String.length(result.content) >= 5
     end
   end
 
   describe "format_docx_standalone" do
     test "Standalone DOCX extraction using extract_bytes_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
       assert String.length(result.content) >= 20
     end
   end
 
   describe "format_email_eml" do
     test "Email EML file extraction using extract_file_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/html_email_multipart.eml")
       assert String.length(result.content) >= 10
     end
   end
 
   describe "format_pdf_text" do
     test "Standalone PDF text extraction using extract_bytes_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", "application/pdf")
       assert String.length(result.content) >= 50
       assert Enum.any?(["Mallori", "May"], fn v -> String.contains?(to_string(result.content), v) end)
     end
@@ -34,20 +34,20 @@ defmodule E2e.FormatSpecificTest do
 
   describe "format_pptx" do
     test "PPTX presentation extraction using extract_bytes_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/simple.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")
     end
   end
 
   describe "format_rtf" do
     test "RTF file extraction using extract_file_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("rtf/extraction_test.rtf")
       assert String.length(result.content) >= 5
     end
   end
 
   describe "format_xlsx" do
     test "XLSX spreadsheet extraction using extract_bytes_sync" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/stanley_cups.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     end
   end
 end

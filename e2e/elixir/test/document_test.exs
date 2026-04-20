@@ -5,35 +5,35 @@ defmodule E2e.DocumentTest do
 
   describe "doc_metadata_docx" do
     test "Extract DOCX metadata" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("vendored/markitdown/test.docx")
       assert result.metadata != ""
     end
   end
 
   describe "doc_metadata_pdf" do
     test "Extract PDF metadata" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
       assert result.metadata != ""
     end
   end
 
   describe "doc_structure_docx" do
     test "Extract DOCX document structure with include_document_structure config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("vendored/markitdown/test.docx", %{"include_document_structure" => true})
       assert result.document_structure != ""
     end
   end
 
   describe "doc_structure_html" do
     test "Extract HTML document structure with include_document_structure config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("html/html.html", %{"include_document_structure" => true})
       assert result.document_structure != ""
     end
   end
 
   describe "doc_structure_pdf" do
     test "Extract PDF document structure with include_document_structure config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"include_document_structure" => true})
       assert result.document_structure != ""
     end
   end

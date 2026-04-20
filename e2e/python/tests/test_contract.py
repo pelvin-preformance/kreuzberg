@@ -3,13 +3,13 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_api_batch_bytes_async() -> None:
     """Tests async batch bytes extraction API (batch_extract_bytes)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -20,7 +20,7 @@ async def test_api_batch_bytes_async() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_bytes_sync() -> None:
     """Tests sync batch bytes extraction API (batch_extract_bytes_sync)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -31,7 +31,7 @@ async def test_api_batch_bytes_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_bytes_with_configs_async() -> None:
     """Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -41,7 +41,7 @@ async def test_api_batch_bytes_with_configs_async() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_bytes_with_configs_sync() -> None:
     """Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -51,7 +51,7 @@ async def test_api_batch_bytes_with_configs_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_file_async() -> None:
     """Tests async batch file extraction API (batch_extract_file)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -62,7 +62,7 @@ async def test_api_batch_file_async() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_file_sync() -> None:
     """Tests sync batch file extraction API (batch_extract_file_sync)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -73,7 +73,7 @@ async def test_api_batch_file_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_file_with_configs_async() -> None:
     """Tests async batch file extraction with per-file configs (batch_extract_files with file_configs parameter)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -83,7 +83,7 @@ async def test_api_batch_file_with_configs_async() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_file_with_configs_sync() -> None:
     """Tests sync batch file extraction with per-file configs (batch_extract_files_sync with file_configs parameter)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -93,8 +93,9 @@ async def test_api_batch_file_with_configs_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_file_with_timeout_sync() -> None:
     """Tests sync batch file extraction with per-file timeout config override."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(extraction_timeout_secs=300)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
 
@@ -102,7 +103,7 @@ async def test_api_batch_file_with_timeout_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_extract_bytes_async() -> None:
     """Tests async bytes extraction API (extract_bytes)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -113,7 +114,7 @@ async def test_api_extract_bytes_async() -> None:
 @pytest.mark.asyncio
 async def test_api_extract_bytes_sync() -> None:
     """Tests sync bytes extraction API (extract_bytes_sync)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -124,7 +125,7 @@ async def test_api_extract_bytes_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_extract_file_async() -> None:
     """Tests async file extraction API (extract_file)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -135,7 +136,7 @@ async def test_api_extract_file_async() -> None:
 @pytest.mark.asyncio
 async def test_api_extract_file_sync() -> None:
     """Tests sync file extraction API (extract_file_sync)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -146,8 +147,9 @@ async def test_api_extract_file_sync() -> None:
 @pytest.mark.asyncio
 async def test_config_acceleration_cpu_provider() -> None:
     """Tests explicit CPU acceleration provider configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(acceleration={"device_id": 0, "provider": "cpu"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
     assert result.content is not None
@@ -157,8 +159,9 @@ async def test_config_acceleration_cpu_provider() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking() -> None:
     """Tests chunking configuration with chunk assertions."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_chars": 500, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -169,8 +172,9 @@ async def test_config_chunking() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_heading_context() -> None:
     """Tests markdown chunker populates heading context on chunks."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "markdown/extraction_test.md"
+    config = ExtractionConfig(chunking={"chunker_type": "markdown", "max_chars": 300, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
     assert result.chunks_have_content is True
@@ -181,8 +185,9 @@ async def test_config_chunking_heading_context() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_markdown() -> None:
     """Tests markdown-aware chunker type."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"chunker_type": "markdown", "max_chars": 500, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -193,8 +198,9 @@ async def test_config_chunking_markdown() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_no_headings() -> None:
     """Tests markdown chunker on text with no headings produces null heading_context."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "text/book_war_and_peace_1p.txt"
+    config = ExtractionConfig(chunking={"chunker_type": "markdown", "max_chars": 300, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
     assert result.chunks_have_content is True
@@ -204,8 +210,11 @@ async def test_config_chunking_no_headings() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_prepend_heading_context() -> None:
     """Tests markdown chunker prepends heading hierarchy to chunk content."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "markdown/extraction_test.md"
+    config = ExtractionConfig(
+        chunking={"chunker_type": "markdown", "max_chars": 300, "max_overlap": 50, "prepend_heading_context": True}
+    )
+    result = await extract_file(path=path, config=config)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
     assert result.chunks_have_content is True
@@ -217,8 +226,9 @@ async def test_config_chunking_prepend_heading_context() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_semantic() -> None:
     """Semantic chunker with defaults on a multi-section document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "semantic/annual_report.txt"
+    config = ExtractionConfig(chunking={"chunker_type": "semantic"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/plain"
     assert len(result.content) >= 100
 
@@ -227,8 +237,9 @@ async def test_config_chunking_semantic() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_semantic_small() -> None:
     """Semantic chunker with small budget produces more granular chunks."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "semantic/annual_report.txt"
+    config = ExtractionConfig(chunking={"chunker_type": "semantic", "max_chars": 200})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/plain"
     assert len(result.content) >= 100
 
@@ -237,8 +248,9 @@ async def test_config_chunking_semantic_small() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_semantic_threshold() -> None:
     """Semantic chunker with explicit topic threshold on mixed-topic text."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "semantic/mixed_topics.txt"
+    config = ExtractionConfig(chunking={"chunker_type": "semantic", "topic_threshold": 0.5})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/plain"
     assert len(result.content) >= 100
 
@@ -247,8 +259,9 @@ async def test_config_chunking_semantic_threshold() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_small() -> None:
     """Tests chunking with very small chunk size produces more chunks."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_chars": 100, "max_overlap": 20})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
@@ -258,8 +271,9 @@ async def test_config_chunking_small() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_text() -> None:
     """Tests text chunker type (generic whitespace/punctuation splitter)."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"chunker_type": "text", "max_chars": 500, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -272,8 +286,11 @@ async def test_config_chunking_text() -> None:
 @pytest.mark.asyncio
 async def test_config_chunking_tokenizer() -> None:
     """Tests token-based chunk sizing with HuggingFace tokenizer."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "markdown/comprehensive.md"
+    config = ExtractionConfig(
+        chunking={"max_chars": 200, "max_overlap": 40, "sizing": {"model": "Xenova/gpt-4o", "type": "tokenizer"}}
+    )
+    result = await extract_file(path=path, config=config)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
     assert result.chunks_have_content is True
@@ -282,8 +299,9 @@ async def test_config_chunking_tokenizer() -> None:
 @pytest.mark.asyncio
 async def test_config_disable_ocr() -> None:
     """Tests disable_ocr configuration option - OCR is skipped for images."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(disable_ocr=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) <= 5
 
@@ -292,8 +310,9 @@ async def test_config_disable_ocr() -> None:
 @pytest.mark.asyncio
 async def test_config_djot_content() -> None:
     """Tests djot output format converts content to djot markup."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="djot")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "djot"
@@ -302,8 +321,9 @@ async def test_config_djot_content() -> None:
 @pytest.mark.asyncio
 async def test_config_document_structure() -> None:
     """Tests include_document_structure config produces document tree."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.document_structure
     assert len(result.document_structure.nodes) >= 1
@@ -313,7 +333,7 @@ async def test_config_document_structure() -> None:
 @pytest.mark.asyncio
 async def test_config_document_structure_disabled() -> None:
     """Tests document field is null when include_document_structure is false."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
 
@@ -322,8 +342,9 @@ async def test_config_document_structure_disabled() -> None:
 @pytest.mark.asyncio
 async def test_config_document_structure_groups() -> None:
     """Tests document structure extraction with group node assertion on DOCX with headings."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/unit_test_headers.docx"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert any(
         v in result.mime_type for v in ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
     )
@@ -335,8 +356,9 @@ async def test_config_document_structure_groups() -> None:
 @pytest.mark.asyncio
 async def test_config_document_structure_headings() -> None:
     """Tests document structure extraction with heading nodes on a DOCX."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/unit_test_headers.docx"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert any(
         v in result.mime_type for v in ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
     )
@@ -349,8 +371,9 @@ async def test_config_document_structure_headings() -> None:
 @pytest.mark.asyncio
 async def test_config_document_structure_with_headings() -> None:
     """Tests document structure with DOCX heading-driven nesting."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/fake.docx"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert result.document_structure
     assert len(result.document_structure.nodes) >= 1
@@ -360,8 +383,9 @@ async def test_config_document_structure_with_headings() -> None:
 @pytest.mark.asyncio
 async def test_config_element_types() -> None:
     """Tests element-based result format with element type assertions on DOCX."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/unit_test_headers.docx"
+    config = ExtractionConfig(result_format="element_based")
+    result = await extract_file(path=path, config=config)
     assert any(
         v in result.mime_type for v in ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"]
     )
@@ -373,8 +397,9 @@ async def test_config_element_types() -> None:
 @pytest.mark.asyncio
 async def test_config_email_msg_fallback_codepage() -> None:
     """Tests MSG extraction with custom fallback codepage for Cyrillic."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "email/fake_email.msg"
+    config = ExtractionConfig(email={"msg_fallback_codepage": 1251})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/vnd.ms-outlook"
     assert len(result.content) >= 10
 
@@ -382,8 +407,9 @@ async def test_config_email_msg_fallback_codepage() -> None:
 @pytest.mark.asyncio
 async def test_config_extraction_timeout() -> None:
     """Tests that extraction_timeout_secs config field is accepted and does not affect fast extractions."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(extraction_timeout_secs=300)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
 
@@ -392,8 +418,9 @@ async def test_config_extraction_timeout() -> None:
 @pytest.mark.asyncio
 async def test_config_force_ocr() -> None:
     """Tests force_ocr configuration option."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(force_ocr=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5
 
@@ -402,8 +429,9 @@ async def test_config_force_ocr() -> None:
 @pytest.mark.asyncio
 async def test_config_force_ocr_pages() -> None:
     """Tests that force_ocr_pages config field is accepted for selective page OCR."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(force_ocr_pages=[1], ocr={"backend": "tesseract", "language": "eng"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 1
 
@@ -411,8 +439,9 @@ async def test_config_force_ocr_pages() -> None:
 @pytest.mark.asyncio
 async def test_config_html_options() -> None:
     """Tests extraction with HTML conversion options configured."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "html/complex_table.html"
+    config = ExtractionConfig(html_options={"extract_metadata": True})
+    result = await extract_file(path=path, config=config)
     assert any(v in result.mime_type for v in ["text/html"])
     assert len(result.content) >= 10
     assert result.content
@@ -421,8 +450,11 @@ async def test_config_html_options() -> None:
 @pytest.mark.asyncio
 async def test_config_html_styled_custom_css() -> None:
     """HTML output with inline user CSS string is embedded verbatim in the style block."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        html_output={"css": ".kb-p { color: red; }", "embed_css": True, "theme": "unstyled"}, output_format="html"
+    )
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "html"
     assert result.content is not None
     assert ".kb-p { color: red; }" in result.content
@@ -433,8 +465,9 @@ async def test_config_html_styled_custom_css() -> None:
 @pytest.mark.asyncio
 async def test_config_html_styled_default() -> None:
     """HTML output with default theme emits kb-* class hooks and an embedded style block."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(html_output={"embed_css": True, "theme": "default"}, output_format="html")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.output_format.strip() == "html"
     assert result.content is not None
@@ -450,8 +483,9 @@ async def test_config_html_styled_default() -> None:
 @pytest.mark.asyncio
 async def test_config_html_styled_no_embed() -> None:
     """HTML output with embed_css false emits class hooks but no style block."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(html_output={"embed_css": False, "theme": "default"}, output_format="html")
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "html"
     assert result.content is not None
     assert "kb-doc" in result.content
@@ -462,8 +496,9 @@ async def test_config_html_styled_no_embed() -> None:
 @pytest.mark.asyncio
 async def test_config_images() -> None:
     """Tests image extraction configuration with image assertions."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/embedded_images_tables.pdf"
+    config = ExtractionConfig(images={"extract_images": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.images) >= 1
 
@@ -471,8 +506,9 @@ async def test_config_images() -> None:
 @pytest.mark.asyncio
 async def test_config_images_with_formats() -> None:
     """Tests image extraction on PPTX containing embedded images."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pptx/powerpoint_with_image.pptx"
+    config = ExtractionConfig(images={"extract_images": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     assert len(result.images) >= 1
 
@@ -481,8 +517,9 @@ async def test_config_images_with_formats() -> None:
 @pytest.mark.asyncio
 async def test_config_keywords() -> None:
     """Tests keyword extraction via YAKE algorithm."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(keywords={"algorithm": "yake", "max_keywords": 10})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.keywords
@@ -492,8 +529,9 @@ async def test_config_keywords() -> None:
 @pytest.mark.asyncio
 async def test_config_language_detection() -> None:
     """Tests language detection configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(language_detection={"enabled": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert "eng" in result.detected_languages
@@ -503,8 +541,9 @@ async def test_config_language_detection() -> None:
 @pytest.mark.asyncio
 async def test_config_language_detection_multi() -> None:
     """Tests language detection with detect_multiple and min_confidence options."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(language_detection={"detect_multiple": True, "enabled": True, "min_confidence": 0.3})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert "eng" in result.detected_languages
@@ -514,8 +553,9 @@ async def test_config_language_detection_multi() -> None:
 @pytest.mark.asyncio
 async def test_config_language_multi() -> None:
     """Tests multi-language detection config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(language_detection={"detect_multiple": True, "enabled": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert "eng" in result.detected_languages
@@ -525,8 +565,18 @@ async def test_config_language_multi() -> None:
 @pytest.mark.asyncio
 async def test_config_llm_embeddings() -> None:
     """Tests VLM embeddings via liter-llm provider-hosted embedding model."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        chunking={
+            "embedding": {
+                "model": {"llm": {"model": "openai/text-embedding-3-small"}, "type": "llm"},
+                "normalize": True,
+            },
+            "max_chars": 500,
+            "max_overlap": 50,
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -538,8 +588,19 @@ async def test_config_llm_embeddings() -> None:
 @pytest.mark.asyncio
 async def test_config_llm_structured_extraction() -> None:
     """Tests structured extraction via liter-llm with JSON schema."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        structured_extraction={
+            "llm": {"model": "openai/gpt-4o"},
+            "schema": {
+                "properties": {"date": {"type": "string"}, "summary": {"type": "string"}, "title": {"type": "string"}},
+                "required": ["title"],
+                "type": "object",
+            },
+            "schema_name": "memo_data",
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.structured_output
@@ -549,8 +610,24 @@ async def test_config_llm_structured_extraction() -> None:
 @pytest.mark.asyncio
 async def test_config_llm_structured_extraction_with_prompt() -> None:
     """Tests structured extraction with custom prompt."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        structured_extraction={
+            "llm": {"model": "openai/gpt-4o"},
+            "prompt": "Extract the sender and recipient from this memo document. If not found, use 'unknown'.",
+            "schema": {
+                "properties": {
+                    "recipient": {"type": "string"},
+                    "sender": {"type": "string"},
+                    "subject": {"type": "string"},
+                },
+                "required": ["sender", "recipient"],
+                "type": "object",
+            },
+            "schema_name": "memo_parties",
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.structured_output
@@ -562,8 +639,9 @@ async def test_config_llm_structured_extraction_with_prompt() -> None:
 @pytest.mark.asyncio
 async def test_config_llm_vlm_ocr() -> None:
     """Tests VLM OCR backend via liter-llm vision model."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(ocr={"backend": "vlm", "language": "eng", "vlm_config": {"model": "openai/gpt-4o"}})
+    result = await extract_file(path=path, config=config)
     assert result.content
     assert len(result.content) >= 5
 
@@ -572,8 +650,9 @@ async def test_config_llm_vlm_ocr() -> None:
 @pytest.mark.asyncio
 async def test_config_pages() -> None:
     """Tests page extraction and page marker configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(pages={"extract_pages": True, "insert_page_markers": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content is not None
@@ -584,8 +663,9 @@ async def test_config_pages() -> None:
 @pytest.mark.asyncio
 async def test_config_pages_exact_count() -> None:
     """Tests page extraction with exact page count assertion on multi-page PDF."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/multi_page.pdf"
+    config = ExtractionConfig(pages={"extract_pages": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.pages) == 5
@@ -595,8 +675,9 @@ async def test_config_pages_exact_count() -> None:
 @pytest.mark.asyncio
 async def test_config_pages_extract() -> None:
     """Tests page extraction config producing per-page content array."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(pages={"extract_pages": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.pages) >= 1
@@ -606,8 +687,9 @@ async def test_config_pages_extract() -> None:
 @pytest.mark.asyncio
 async def test_config_pages_markers() -> None:
     """Tests page marker insertion in extracted content."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(pages={"insert_page_markers": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content is not None
@@ -620,8 +702,9 @@ async def test_config_pages_markers() -> None:
 @pytest.mark.asyncio
 async def test_config_pdf_annotations_count() -> None:
     """Tests PDF annotation extraction with min_count assertion."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "vendored/pdfplumber/pdf/annotations.pdf"
+    config = ExtractionConfig(pdf_options={"extract_annotations": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.annotations
     assert len(result.annotations) >= 3
@@ -631,8 +714,11 @@ async def test_config_pdf_annotations_count() -> None:
 @pytest.mark.asyncio
 async def test_config_pdf_hierarchy() -> None:
     """Tests PDF hierarchy extraction config with block-level structure."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        pages={"extract_pages": True}, pdf_options={"hierarchy": {"enabled": True, "include_bbox": True}}
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
 
@@ -641,8 +727,9 @@ async def test_config_pdf_hierarchy() -> None:
 @pytest.mark.asyncio
 async def test_config_pdf_margins() -> None:
     """Tests PDF margin exclusion configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(pdf_options={"bottom_margin_fraction": 0.1, "top_margin_fraction": 0.1})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5
 
@@ -650,8 +737,9 @@ async def test_config_pdf_margins() -> None:
 @pytest.mark.asyncio
 async def test_config_postprocessor() -> None:
     """Tests postprocessor config is accepted and extraction succeeds."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(postprocessor={"enabled": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content
@@ -660,7 +748,7 @@ async def test_config_postprocessor() -> None:
 @pytest.mark.asyncio
 async def test_config_processing_warnings_empty() -> None:
     """Tests that a clean PDF extraction produces no processing warnings."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
@@ -670,8 +758,9 @@ async def test_config_processing_warnings_empty() -> None:
 @pytest.mark.asyncio
 async def test_config_quality_disabled() -> None:
     """Tests extraction with quality processing explicitly disabled."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(enable_quality_processing=False)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content
@@ -681,8 +770,9 @@ async def test_config_quality_disabled() -> None:
 @pytest.mark.asyncio
 async def test_config_quality_enabled() -> None:
     """Tests quality scoring produces a score value in [0.0, 1.0]."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(enable_quality_processing=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.quality_score
@@ -694,8 +784,9 @@ async def test_config_quality_enabled() -> None:
 @pytest.mark.asyncio
 async def test_config_quality_score_range() -> None:
     """Tests quality scoring produces a score with minimum bound assertion."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(enable_quality_processing=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.quality_score
     assert result.quality_score >= 0.1
@@ -704,8 +795,11 @@ async def test_config_quality_score_range() -> None:
 @pytest.mark.asyncio
 async def test_config_security_limits() -> None:
     """Tests archive extraction with custom security limits."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "archives/documents.zip"
+    config = ExtractionConfig(
+        security_limits={"max_archive_size": 104857600, "max_compression_ratio": 50, "max_files_in_archive": 100}
+    )
+    result = await extract_file(path=path, config=config)
     assert any(v in result.mime_type for v in ["application/zip", "application/x-zip-compressed"])
     assert len(result.content) >= 10
 
@@ -714,8 +808,9 @@ async def test_config_security_limits() -> None:
 @pytest.mark.asyncio
 async def test_config_structured_output() -> None:
     """Tests structured (JSON) output format config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="structured")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "structured"
@@ -724,7 +819,7 @@ async def test_config_structured_output() -> None:
 @pytest.mark.asyncio
 async def test_config_tables_content() -> None:
     """Tests table extraction with content_contains_any assertion on DOCX with tables."""
-    path = ""
+    path = "docx/docx_tables.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.tables) >= 1
@@ -734,8 +829,23 @@ async def test_config_tables_content() -> None:
 @pytest.mark.asyncio
 async def test_config_tree_sitter() -> None:
     """Tests tree-sitter configuration round-trip."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "code/hello.py"
+    config = ExtractionConfig(
+        tree_sitter={
+            "groups": ["web"],
+            "languages": ["python", "rust"],
+            "process": {
+                "comments": False,
+                "diagnostics": False,
+                "docstrings": False,
+                "exports": True,
+                "imports": True,
+                "structure": True,
+                "symbols": False,
+            },
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 5
 
@@ -744,8 +854,22 @@ async def test_config_tree_sitter() -> None:
 @pytest.mark.asyncio
 async def test_config_tree_sitter_process() -> None:
     """Tests tree-sitter process config with all options enabled."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "code/hello.py"
+    config = ExtractionConfig(
+        tree_sitter={
+            "process": {
+                "chunk_max_size": 2000,
+                "comments": True,
+                "diagnostics": True,
+                "docstrings": True,
+                "exports": True,
+                "imports": True,
+                "structure": True,
+                "symbols": True,
+            }
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 5
 
@@ -753,8 +877,9 @@ async def test_config_tree_sitter_process() -> None:
 @pytest.mark.asyncio
 async def test_config_use_cache_false() -> None:
     """Tests use_cache=false configuration option."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(use_cache=False)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
 
@@ -762,8 +887,9 @@ async def test_config_use_cache_false() -> None:
 @pytest.mark.asyncio
 async def test_output_format_bytes_markdown() -> None:
     """Tests markdown output format via bytes extraction API."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "markdown"
@@ -772,8 +898,9 @@ async def test_output_format_bytes_markdown() -> None:
 @pytest.mark.asyncio
 async def test_output_format_djot() -> None:
     """Tests Djot output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="djot")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "djot"
@@ -782,8 +909,9 @@ async def test_output_format_djot() -> None:
 @pytest.mark.asyncio
 async def test_output_format_html() -> None:
     """Tests HTML output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="html")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "html"
@@ -792,8 +920,9 @@ async def test_output_format_html() -> None:
 @pytest.mark.asyncio
 async def test_output_format_markdown() -> None:
     """Tests Markdown output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "markdown"
@@ -802,8 +931,9 @@ async def test_output_format_markdown() -> None:
 @pytest.mark.asyncio
 async def test_output_format_plain() -> None:
     """Tests Plain output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="plain")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "plain"
@@ -812,8 +942,9 @@ async def test_output_format_plain() -> None:
 @pytest.mark.asyncio
 async def test_result_format_element_based() -> None:
     """Tests ElementBased result format with element assertions."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(result_format="element_based")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.result_format.strip() == "element_based"
     assert len(result.elements) >= 1
@@ -822,8 +953,9 @@ async def test_result_format_element_based() -> None:
 @pytest.mark.asyncio
 async def test_result_format_unified() -> None:
     """Tests Unified result format (default)."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(result_format="unified")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.result_format.strip() == "unified"

@@ -12,7 +12,7 @@ import (
 
 func Test_StructuredCsvBasic(t *testing.T) {
 	// CSV data file extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`csv/stanley_cups.csv`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -24,7 +24,7 @@ func Test_StructuredCsvBasic(t *testing.T) {
 
 func Test_StructuredEnwBasic(t *testing.T) {
 	// EndNote ENW citation format extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/sample.enw`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -47,7 +47,7 @@ func Test_StructuredEnwBasic(t *testing.T) {
 
 func Test_StructuredJsonBasic(t *testing.T) {
 	// Structured JSON extraction should stream and preserve content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`json/sample_document.json`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -71,7 +71,7 @@ func Test_StructuredJsonBasic(t *testing.T) {
 
 func Test_StructuredJsonSimple(t *testing.T) {
 	// Simple JSON document to verify structured extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`json/simple.json`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -95,7 +95,7 @@ func Test_StructuredJsonSimple(t *testing.T) {
 
 func Test_StructuredNbibBasic(t *testing.T) {
 	// PubMed NBIB citation format extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/sample.nbib`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -121,7 +121,7 @@ func Test_StructuredNbibBasic(t *testing.T) {
 
 func Test_StructuredRisBasic(t *testing.T) {
 	// RIS citation format extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/sample.ris`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -144,7 +144,7 @@ func Test_StructuredRisBasic(t *testing.T) {
 
 func Test_StructuredTomlBasic(t *testing.T) {
 	// TOML configuration file extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/cargo.toml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -165,7 +165,7 @@ func Test_StructuredTomlBasic(t *testing.T) {
 
 func Test_StructuredTsvBasic(t *testing.T) {
 	// TSV (tab-separated values) data file extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/employees.tsv`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -186,7 +186,7 @@ func Test_StructuredTsvBasic(t *testing.T) {
 
 func Test_StructuredYamlBasic(t *testing.T) {
 	// YAML file text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`yaml/simple.yaml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -213,7 +213,7 @@ func Test_StructuredYamlBasic(t *testing.T) {
 
 func Test_StructuredYamlSimple(t *testing.T) {
 	// Simple YAML document to validate structured extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`yaml/simple.yaml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

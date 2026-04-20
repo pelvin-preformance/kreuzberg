@@ -12,7 +12,7 @@ import (
 
 func Test_XmlPlantCatalog(t *testing.T) {
 	// XML plant catalog to validate streaming XML extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xml/plant_catalog.xml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

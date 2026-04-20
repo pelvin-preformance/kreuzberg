@@ -14,7 +14,7 @@ final class XmlTest extends TestCase
     /** XML plant catalog to validate streaming XML extraction. */
     public function test_xml_plant_catalog(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("xml/plant_catalog.xml");
         $this->assertEquals("application/xml", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
     }

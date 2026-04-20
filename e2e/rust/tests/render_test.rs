@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_render_custom_dpi() {
     // Render PDF page with custom DPI
-    let path = String::new();
+    let path = r#"pdf/tiny.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -17,16 +17,17 @@ async fn test_render_custom_dpi() {
 #[tokio::test]
 async fn test_render_high_dpi() {
     // Render PDF page with high DPI setting (300 DPI)
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"dpi": 300});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
 async fn test_render_iterator() {
     // Iterate all PDF pages as PNG images
-    let path = String::new();
+    let path = r#"pdf/tiny.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -37,7 +38,7 @@ async fn test_render_iterator() {
 #[tokio::test]
 async fn test_render_multi_page() {
     // Render a page from a multi-page PDF document
-    let path = String::new();
+    let path = r#"pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -51,9 +52,10 @@ async fn test_render_multi_page() {
 #[tokio::test]
 async fn test_render_output_djot() {
     // Extract PDF with Djot output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "djot"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.output_format.trim(), r#"djot"#, "equals assertion failed");
     assert!(
@@ -66,9 +68,10 @@ async fn test_render_output_djot() {
 #[tokio::test]
 async fn test_render_output_html() {
     // Extract PDF with HTML output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "html"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
@@ -81,9 +84,10 @@ async fn test_render_output_html() {
 #[tokio::test]
 async fn test_render_output_markdown() {
     // Extract PDF with Markdown output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "markdown"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.output_format.trim(), r#"markdown"#, "equals assertion failed");
@@ -96,9 +100,10 @@ async fn test_render_output_markdown() {
 #[tokio::test]
 async fn test_render_output_plain() {
     // Extract PDF with plain text output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "plain"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.output_format.trim(), r#"plain"#, "equals assertion failed");
     assert!(
@@ -111,7 +116,7 @@ async fn test_render_output_plain() {
 #[tokio::test]
 async fn test_render_single_page() {
     // Render a single PDF page to PNG
-    let path = String::new();
+    let path = r#"pdf/tiny.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

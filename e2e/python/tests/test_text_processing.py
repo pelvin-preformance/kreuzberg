@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_text_clean_extracted() -> None:
     """Extract and clean text content from document."""
-    path = ""
+    path = "json/simple.json"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -17,6 +17,6 @@ async def test_text_clean_extracted() -> None:
 @pytest.mark.asyncio
 async def test_text_normalize_whitespace() -> None:
     """Extract text with whitespace normalization (no consecutive spaces)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.content is None or "  " not in result.content

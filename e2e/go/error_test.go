@@ -11,7 +11,7 @@ import (
 
 func Test_ErrorEmptyBytes(t *testing.T) {
 	// Graceful handling of empty bytes (should not error)
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile("", `text/plain`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -19,7 +19,7 @@ func Test_ErrorEmptyBytes(t *testing.T) {
 
 func Test_ErrorEmptyMime(t *testing.T) {
 	// Error when extracting with empty MIME type
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile("", ``)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -27,7 +27,7 @@ func Test_ErrorEmptyMime(t *testing.T) {
 
 func Test_ErrorFileNotFound(t *testing.T) {
 	// Error when file does not exist (sync)
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`nonexistent/file.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -35,7 +35,7 @@ func Test_ErrorFileNotFound(t *testing.T) {
 
 func Test_ErrorFileNotFoundAsync(t *testing.T) {
 	// Error when file does not exist (async)
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`nonexistent/file.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -43,7 +43,7 @@ func Test_ErrorFileNotFoundAsync(t *testing.T) {
 
 func Test_ErrorInvalidChunkOverlap(t *testing.T) {
 	// Error when chunk overlap exceeds max_characters
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_characters":10,"overlap_characters":100}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -51,7 +51,7 @@ func Test_ErrorInvalidChunkOverlap(t *testing.T) {
 
 func Test_ErrorInvalidConfidence(t *testing.T) {
 	// Error when OCR confidence threshold is out of range
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"confidence_threshold":2.0}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -59,7 +59,7 @@ func Test_ErrorInvalidConfidence(t *testing.T) {
 
 func Test_ErrorInvalidDpi(t *testing.T) {
 	// Error when OCR DPI is invalid (negative)
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"dpi":-1}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -67,7 +67,7 @@ func Test_ErrorInvalidDpi(t *testing.T) {
 
 func Test_ErrorInvalidMimeFormat(t *testing.T) {
 	// Error when extracting with invalid MIME type format
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile("", `not-a-mime`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -75,7 +75,7 @@ func Test_ErrorInvalidMimeFormat(t *testing.T) {
 
 func Test_ErrorInvalidOcrLanguage(t *testing.T) {
 	// Error when OCR language pack is not available
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`images/balance_sheet_1.png`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"force_ocr":true,"language":"zzz_nonexistent"}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -83,7 +83,7 @@ func Test_ErrorInvalidOcrLanguage(t *testing.T) {
 
 func Test_ErrorPdfCorrupt(t *testing.T) {
 	// Error when PDF is truncated/corrupt
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/corrupt_truncated.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -91,7 +91,7 @@ func Test_ErrorPdfCorrupt(t *testing.T) {
 
 func Test_ErrorPdfNeedsPassword(t *testing.T) {
 	// Error when password-protected PDF is accessed without password
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/password_protected.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -99,7 +99,7 @@ func Test_ErrorPdfNeedsPassword(t *testing.T) {
 
 func Test_ErrorPdfPageOutOfRange(t *testing.T) {
 	// Graceful handling of out-of-range page extraction
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigPages(`999-1000`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -107,7 +107,7 @@ func Test_ErrorPdfPageOutOfRange(t *testing.T) {
 
 func Test_ErrorPdfWrongPassword(t *testing.T) {
 	// Error when PDF password is incorrect
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/password_protected.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigPdf(`{"password":"wrongpassword"}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -115,7 +115,7 @@ func Test_ErrorPdfWrongPassword(t *testing.T) {
 
 func Test_ErrorRenderCorruptPdf(t *testing.T) {
 	// Error when rendering page from corrupt PDF
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/corrupt_truncated.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -123,7 +123,7 @@ func Test_ErrorRenderCorruptPdf(t *testing.T) {
 
 func Test_ErrorRenderInvalidPage(t *testing.T) {
 	// Error when rendering page number exceeds document page count
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -131,7 +131,7 @@ func Test_ErrorRenderInvalidPage(t *testing.T) {
 
 func Test_ErrorSecurityArchiveFiles(t *testing.T) {
 	// Error when archive file count exceeds security limit
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`archives/documents.zip`, htmd.NewExtractionConfig(htmd.WithExtractionConfigSecurityLimits(`{"max_files_in_archive":0}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -139,7 +139,7 @@ func Test_ErrorSecurityArchiveFiles(t *testing.T) {
 
 func Test_ErrorSecurityArchiveSize(t *testing.T) {
 	// Error when archive size exceeds security limit
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`archives/documents.zip`, htmd.NewExtractionConfig(htmd.WithExtractionConfigSecurityLimits(`{"max_archive_size":1}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -147,7 +147,7 @@ func Test_ErrorSecurityArchiveSize(t *testing.T) {
 
 func Test_ErrorSecurityContentTooLarge(t *testing.T) {
 	// Error when content exceeds security limit for max size
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigSecurityLimits(`{"max_content_size":10}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -155,7 +155,7 @@ func Test_ErrorSecurityContentTooLarge(t *testing.T) {
 
 func Test_ErrorSecurityNestingDepth(t *testing.T) {
 	// Error when XML nesting depth exceeds security limit
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`html/complex_table.html`, htmd.NewExtractionConfig(htmd.WithExtractionConfigSecurityLimits(`{"max_nesting_depth":1}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -163,7 +163,7 @@ func Test_ErrorSecurityNestingDepth(t *testing.T) {
 
 func Test_ErrorTimeoutExtraction(t *testing.T) {
 	// Error when extraction times out
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/large.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigExtractionTimeoutSecs(1)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -171,7 +171,7 @@ func Test_ErrorTimeoutExtraction(t *testing.T) {
 
 func Test_ErrorUnsupportedMime(t *testing.T) {
 	// Error when extracting with unsupported MIME type
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile("", `application/x-nonexistent`)
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}

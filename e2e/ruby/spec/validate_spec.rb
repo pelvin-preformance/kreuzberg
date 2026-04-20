@@ -6,38 +6,38 @@ require 'json'
 
 RSpec.describe 'validate' do
   it 'validate_chunking_overlap_exceeds: Reject chunking config where overlap exceeds max_characters' do
-    expect { Kreuzberg.extract_file('') }.to raise_error
+    expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_characters' => 10, 'max_overlap' => 100 })) }.to raise_error
   end
 
   it 'validate_chunking_valid: Accept valid chunking config' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_characters' => 1000, 'max_overlap' => 200 }))
     expect(result.content.length).to be >= 10
   end
 
   it 'validate_confidence_over: Reject confidence threshold over 1.0' do
-    expect { Kreuzberg.extract_file('') }.to raise_error
+    expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'confidence_threshold' => 2.0 })) }.to raise_error
   end
 
   it 'validate_confidence_valid: Accept valid confidence threshold' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'confidence_threshold' => 0.8 }))
     expect(result).not_to be_nil
   end
 
   it 'validate_dpi_negative: Reject negative DPI in OCR config' do
-    expect { Kreuzberg.extract_file('') }.to raise_error
+    expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'dpi' => -1 })) }.to raise_error
   end
 
   it 'validate_dpi_valid: Accept valid DPI in OCR config' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'dpi' => 300 }))
     expect(result).not_to be_nil
   end
 
   it 'validate_output_format_invalid: Reject invalid output format' do
-    expect { Kreuzberg.extract_file('') }.to raise_error
+    expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'nonexistent_format')) }.to raise_error
   end
 
   it 'validate_output_format_valid: Accept valid output format' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
     expect(result).not_to be_nil
   end
 end

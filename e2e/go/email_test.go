@@ -12,7 +12,7 @@ import (
 
 func Test_EmailEmlHtmlBody(t *testing.T) {
 	// EML with HTML body content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`email/html_only.eml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -24,7 +24,7 @@ func Test_EmailEmlHtmlBody(t *testing.T) {
 
 func Test_EmailEmlMultipart(t *testing.T) {
 	// EML with multipart MIME content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`email/html_email_multipart.eml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -36,7 +36,7 @@ func Test_EmailEmlMultipart(t *testing.T) {
 
 func Test_EmailEmlUtf16(t *testing.T) {
 	// UTF-16 encoded EML file with BOM.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`vendored/unstructured/eml/fake-email-utf-16.eml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -60,7 +60,7 @@ func Test_EmailEmlUtf16(t *testing.T) {
 
 func Test_EmailMsgBasic(t *testing.T) {
 	// Outlook MSG file extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`email/fake_email.msg`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -72,7 +72,7 @@ func Test_EmailMsgBasic(t *testing.T) {
 
 func Test_EmailPstEmpty(t *testing.T) {
 	// Empty Outlook PST archive with no messages.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`email/empty.pst`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -83,7 +83,7 @@ func Test_EmailPstEmpty(t *testing.T) {
 
 func Test_EmailSampleEml(t *testing.T) {
 	// Sample EML email file to verify email parsing.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`email/sample_email.eml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

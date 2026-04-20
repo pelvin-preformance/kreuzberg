@@ -12,7 +12,7 @@ import (
 
 func Test_TextCleanExtracted(t *testing.T) {
 	// Extract and clean text content from document
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`json/simple.json`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -21,7 +21,7 @@ func Test_TextCleanExtracted(t *testing.T) {
 
 func Test_TextNormalizeWhitespace(t *testing.T) {
 	// Extract text with whitespace normalization (no consecutive spaces)
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

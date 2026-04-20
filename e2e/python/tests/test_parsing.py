@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_parse_json() -> None:
     """Parse JSON document format."""
-    path = ""
+    path = "json/simple.json"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -17,7 +17,7 @@ async def test_parse_json() -> None:
 @pytest.mark.asyncio
 async def test_parse_toml() -> None:
     """Parse TOML document format."""
-    path = ""
+    path = "data_formats/cargo.toml"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -25,7 +25,7 @@ async def test_parse_toml() -> None:
 @pytest.mark.asyncio
 async def test_parse_xml() -> None:
     """Parse XML document format."""
-    path = ""
+    path = "xml/simple_note.xml"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -33,6 +33,6 @@ async def test_parse_xml() -> None:
 @pytest.mark.asyncio
 async def test_parse_yaml() -> None:
     """Parse YAML document format."""
-    path = ""
+    path = "test_fixtures/config.yaml"
     result = await extract_file(path=path)
     assert len(result.content) >= 5

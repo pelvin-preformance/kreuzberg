@@ -5,7 +5,7 @@ defmodule E2e.AsyncTest do
 
   describe "async_extract_bytes" do
     test "Async extract_bytes call on PDF document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", "application/pdf")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 50
     end
@@ -13,7 +13,7 @@ defmodule E2e.AsyncTest do
 
   describe "async_extract_file" do
     test "Async extract_file call on PDF document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", "application/pdf")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 50
     end
@@ -21,27 +21,27 @@ defmodule E2e.AsyncTest do
 
   describe "async_extract_file_docx" do
     test "Async extract_file call on DOCX document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
       assert String.length(result.content) >= 20
     end
   end
 
   describe "async_extract_file_html" do
     test "Async extract_file call on HTML document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("html/simple_table.html", "text/html")
       assert String.length(result.content) >= 10
     end
   end
 
   describe "async_extract_file_image" do
     test "Async extract_file call on image document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("images/test_hello_world.png", "image/png")
     end
   end
 
   describe "async_extract_file_with_config" do
     test "Async extract_file call with output format and chunking config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", "application/pdf", %{"chunking" => %{"max_characters" => 500, "max_overlap" => 50}, "output_format" => "markdown"})
       assert String.length(result.content) >= 10
     end
   end

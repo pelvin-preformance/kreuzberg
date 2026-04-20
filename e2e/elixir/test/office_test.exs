@@ -5,7 +5,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_bibtex_basic" do
     test "BibTeX bibliography extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("bibtex/comprehensive.bib")
       assert Enum.any?(["application/x-bibtex", "text/x-bibtex"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -13,7 +13,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_commonmark_basic" do
     test "CommonMark (.commonmark) text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("markdown/sample.commonmark")
       assert Enum.any?(["text/markdown", "text/plain", "text/x-commonmark"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 5
     end
@@ -21,7 +21,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_djot_basic" do
     test "Djot markup text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("markdown/tables.djot")
       assert Enum.any?(["text/x-djot", "text/djot"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -29,7 +29,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docbook_basic" do
     test "DocBook XML document extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docbook/docbook-reader.docbook")
       assert Enum.any?(["application/docbook+xml", "text/docbook"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -37,7 +37,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_basic" do
     test "DOCX document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/sample_document.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 10
     end
@@ -45,7 +45,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_equations" do
     test "DOCX file containing equations to validate math extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/equations.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
     end
@@ -53,7 +53,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_fake" do
     test "Simple DOCX document to verify baseline extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/fake.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
     end
@@ -61,7 +61,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_formatting" do
     test "DOCX document heavy on formatting for style preservation." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/unit_test_formatting.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
     end
@@ -69,7 +69,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_headers" do
     test "DOCX document with complex headers." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/unit_test_headers.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
     end
@@ -77,7 +77,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_lists" do
     test "DOCX document emphasizing list formatting." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/unit_test_lists.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
     end
@@ -85,7 +85,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_docx_tables" do
     test "DOCX document containing tables for table-aware extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/docx_tables.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 50
       assert String.contains?(to_string(result.content), "Simple uniform table")
@@ -98,7 +98,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_epub_basic" do
     test "EPUB book extraction with text content." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("epub/features.epub")
       assert String.trim(result.mime_type) == "application/epub+zip"
       assert String.length(result.content) >= 50
     end
@@ -106,7 +106,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_fb2_basic" do
     test "FictionBook (FB2) document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("fictionbook/basic.fb2")
       assert String.trim(result.mime_type) == "application/x-fictionbook+xml"
       assert String.length(result.content) >= 10
     end
@@ -114,7 +114,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_fictionbook_basic" do
     test "FictionBook (.fb2) text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("fictionbook/basic.fb2")
       assert Enum.any?(["application/x-fictionbook+xml", "application/x-fictionbook"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -122,7 +122,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_jats_basic" do
     test "JATS scientific article extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("jats/sample_article.jats")
       assert Enum.any?(["application/x-jats+xml", "text/jats"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -130,7 +130,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_jupyter_basic" do
     test "Jupyter notebook extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("jupyter/rank.ipynb")
       assert String.trim(result.mime_type) == "application/x-ipynb+json"
       assert String.length(result.content) >= 10
     end
@@ -138,7 +138,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_keynote_basic" do
     test "Keynote document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("iwork/test.key")
       assert String.trim(result.mime_type) == "application/x-iwork-keynote-sffkey"
       assert String.length(result.content) >= 5
     end
@@ -146,7 +146,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_latex_basic" do
     test "LaTeX document text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("latex/basic_sections.tex")
       assert Enum.any?(["application/x-latex", "text/x-latex"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 20
     end
@@ -154,7 +154,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_markdown_basic" do
     test "Markdown document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("markdown/comprehensive.md")
       assert String.trim(result.mime_type) == "text/markdown"
       assert String.length(result.content) >= 10
     end
@@ -162,7 +162,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_numbers_basic" do
     test "Numbers document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("iwork/test.numbers")
       assert String.trim(result.mime_type) == "application/x-iwork-numbers-sffnumbers"
       assert String.length(result.content) >= 10
     end
@@ -170,7 +170,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_ods_basic" do
     test "Basic ODS spreadsheet extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("data_formats/test_01.ods")
       assert String.trim(result.mime_type) == "application/vnd.oasis.opendocument.spreadsheet"
       assert String.length(result.content) >= 10
     end
@@ -178,7 +178,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_odt_bold" do
     test "ODT document with bold formatting." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("odt/bold.odt")
       assert String.trim(result.mime_type) == "application/vnd.oasis.opendocument.text"
       assert String.length(result.content) >= 10
     end
@@ -186,7 +186,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_odt_list" do
     test "ODT document containing unordered lists with nesting." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("odt/unorderedList.odt")
       assert String.trim(result.mime_type) == "application/vnd.oasis.opendocument.text"
       assert String.length(result.content) >= 30
       assert Enum.any?(["list item", "New level", "Pushed us"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -195,7 +195,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_odt_simple" do
     test "Basic ODT document with paragraphs and headings." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("odt/simple.odt")
       assert String.trim(result.mime_type) == "application/vnd.oasis.opendocument.text"
       assert String.length(result.content) >= 50
       assert Enum.any?(["favorite things", "Parrots", "Analysis"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -204,7 +204,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_odt_table" do
     test "ODT document with a table structure." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("odt/table.odt")
       assert String.trim(result.mime_type) == "application/vnd.oasis.opendocument.text"
       assert String.length(result.content) >= 10
       assert length(result.tables) >= 1
@@ -213,7 +213,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_opml_basic" do
     test "OPML outline document extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("opml/outline.opml")
       assert Enum.any?(["application/xml+opml", "text/x-opml", "application/x-opml+xml"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -221,7 +221,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_org_basic" do
     test "Org-mode document text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("org/comprehensive.org")
       assert Enum.any?(["text/x-org", "text/org"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 20
     end
@@ -229,7 +229,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_pages_basic" do
     test "Pages document extraction baseline." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("iwork/test.pages")
       assert String.trim(result.mime_type) == "application/x-iwork-pages-sffpages"
       assert String.length(result.content) >= 5
     end
@@ -237,7 +237,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_ppsx_slideshow" do
     test "PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/sample.ppsx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
       assert String.length(result.content) >= 10
     end
@@ -245,7 +245,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_pptm_basic" do
     test "PowerPoint macro-enabled presentation (.pptm) extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/powerpoint_with_image.pptm")
       assert Enum.any?(["application/vnd.ms-powerpoint.presentation.macroEnabled.12", "application/vnd.openxmlformats-officedocument.presentationml.presentation"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert result.content != ""
     end
@@ -253,7 +253,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_pptx_basic" do
     test "PPTX deck should extract slides content." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/simple.pptx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       assert String.length(result.content) >= 50
     end
@@ -261,7 +261,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_pptx_images" do
     test "PPTX presentation containing images to ensure metadata extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/powerpoint_with_image.pptx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       assert String.length(result.content) >= 15
     end
@@ -269,7 +269,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_pptx_pitch_deck" do
     test "Pitch deck PPTX used to validate large slide extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pptx/pitch_deck_presentation.pptx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       assert String.length(result.content) >= 100
     end
@@ -277,7 +277,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_rst_basic" do
     test "reStructuredText document extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("rst/restructured_text.rst")
       assert Enum.any?(["text/x-rst", "text/prs.fallenstein.rst"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 20
     end
@@ -285,7 +285,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_rtf_basic" do
     test "RTF document text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("rtf/extraction_test.rtf")
       assert Enum.any?(["application/rtf", "text/rtf"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -293,7 +293,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_typst_basic" do
     test "Typst document text extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("typst/headings.typ")
       assert Enum.any?(["application/x-typst", "text/x-typst"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -301,7 +301,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xls_legacy" do
     test "Legacy XLS spreadsheet to ensure backward compatibility." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xls/test_excel.xls")
       assert String.trim(result.mime_type) == "application/vnd.ms-excel"
       assert String.length(result.content) >= 10
     end
@@ -309,7 +309,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xlsb_basic" do
     test "Excel binary workbook (.xlsb) extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/test_xlsb.xlsb")
       assert Enum.any?(["application/vnd.ms-excel.sheet.binary.macroEnabled.12", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert result.content != ""
     end
@@ -317,7 +317,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xlsm_basic" do
     test "Excel macro-enabled workbook (.xlsm) extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/test_01.xlsm")
       assert Enum.any?(["application/vnd.ms-excel.sheet.macroEnabled.12", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert result.content != ""
     end
@@ -325,7 +325,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xlsx_basic" do
     test "XLSX spreadsheet should produce metadata and table content." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/stanley_cups.xlsx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       assert String.length(result.content) >= 100
       assert String.contains?(to_string(result.content), "Team")
@@ -339,7 +339,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xlsx_multi_sheet" do
     test "XLSX workbook with multiple sheets." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/excel_multi_sheet.xlsx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       assert String.length(result.content) >= 20
       assert result.metadata.sheet_count >= 2
@@ -348,7 +348,7 @@ defmodule E2e.OfficeTest do
 
   describe "office_xlsx_office_example" do
     test "Simple XLSX spreadsheet shipped alongside office integration tests." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/test_01.xlsx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       assert String.length(result.content) >= 10
     end

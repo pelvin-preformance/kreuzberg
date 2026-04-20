@@ -5,13 +5,13 @@ defmodule E2e.LanguageTest do
 
   describe "lang_detect_config" do
     test "Language detection with specific language config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("semantic/mixed_topics.txt", %{"language_detection" => %{"enabled" => true, "languages" => ["en", "de", "fr"]}})
     end
   end
 
   describe "lang_detect_english" do
     test "Language detection works on English text" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("semantic/mixed_topics.txt", %{"language_detection" => %{"enabled" => true}})
     end
   end
 end

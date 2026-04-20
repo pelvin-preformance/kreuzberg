@@ -10,7 +10,7 @@ class HtmlTest {
     @Test
     void testHtmlComplexLayout() throws Exception {
         // Large Wikipedia HTML page to validate complex conversion.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("html/taylor_swift.html");
         assertEquals("text/html", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 1000, "expected length >= 1000");
     }
@@ -18,7 +18,7 @@ class HtmlTest {
     @Test
     void testHtmlSimpleTable() throws Exception {
         // HTML table converted to markdown should retain structure.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("html/simple_table.html");
         assertEquals("text/html", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 100, "expected length >= 100");
         assertTrue(result.content().orElse("").contains("Product"), "expected to contain: " + "Product");

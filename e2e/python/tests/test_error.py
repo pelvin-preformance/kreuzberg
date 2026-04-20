@@ -3,28 +3,30 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_error_empty_bytes() -> None:
     """Graceful handling of empty bytes (should not error)."""
     path = ""
-    _ = await extract_file(path=path)
+    mime_type = "text/plain"
+    _ = await extract_file(path=path, mime_type=mime_type)
 
 
 @pytest.mark.asyncio
 async def test_error_empty_mime() -> None:
     """Error when extracting with empty MIME type."""
     path = ""
+    mime_type = ""
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, mime_type=mime_type)
 
 
 @pytest.mark.asyncio
 async def test_error_file_not_found() -> None:
     """Error when file does not exist (sync)."""
-    path = ""
+    path = "nonexistent/file.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -32,7 +34,7 @@ async def test_error_file_not_found() -> None:
 @pytest.mark.asyncio
 async def test_error_file_not_found_async() -> None:
     """Error when file does not exist (async)."""
-    path = ""
+    path = "nonexistent/file.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -40,47 +42,52 @@ async def test_error_file_not_found_async() -> None:
 @pytest.mark.asyncio
 async def test_error_invalid_chunk_overlap() -> None:
     """Error when chunk overlap exceeds max_characters."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_characters": 10, "overlap_characters": 100})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_invalid_confidence() -> None:
     """Error when OCR confidence threshold is out of range."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"confidence_threshold": 2.0})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_invalid_dpi() -> None:
     """Error when OCR DPI is invalid (negative)."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"dpi": -1})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_invalid_mime_format() -> None:
     """Error when extracting with invalid MIME type format."""
     path = ""
+    mime_type = "not-a-mime"
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, mime_type=mime_type)
 
 
 @pytest.mark.asyncio
 async def test_error_invalid_ocr_language() -> None:
     """Error when OCR language pack is not available."""
-    path = ""
+    path = "images/balance_sheet_1.png"
+    config = ExtractionConfig(ocr={"force_ocr": True, "language": "zzz_nonexistent"})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_pdf_corrupt() -> None:
     """Error when PDF is truncated/corrupt."""
-    path = ""
+    path = "pdf/corrupt_truncated.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -88,7 +95,7 @@ async def test_error_pdf_corrupt() -> None:
 @pytest.mark.asyncio
 async def test_error_pdf_needs_password() -> None:
     """Error when password-protected PDF is accessed without password."""
-    path = ""
+    path = "pdf/password_protected.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -96,22 +103,24 @@ async def test_error_pdf_needs_password() -> None:
 @pytest.mark.asyncio
 async def test_error_pdf_page_out_of_range() -> None:
     """Graceful handling of out-of-range page extraction."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(pages="999-1000")
+    _ = await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_pdf_wrong_password() -> None:
     """Error when PDF password is incorrect."""
-    path = ""
+    path = "pdf/password_protected.pdf"
+    config = ExtractionConfig(pdf={"password": "wrongpassword"})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_render_corrupt_pdf() -> None:
     """Error when rendering page from corrupt PDF."""
-    path = ""
+    path = "pdf/corrupt_truncated.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -119,7 +128,7 @@ async def test_error_render_corrupt_pdf() -> None:
 @pytest.mark.asyncio
 async def test_error_render_invalid_page() -> None:
     """Error when rendering page number exceeds document page count."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     with pytest.raises(Exception):
         await extract_file(path=path)
 
@@ -127,46 +136,52 @@ async def test_error_render_invalid_page() -> None:
 @pytest.mark.asyncio
 async def test_error_security_archive_files() -> None:
     """Error when archive file count exceeds security limit."""
-    path = ""
+    path = "archives/documents.zip"
+    config = ExtractionConfig(security_limits={"max_files_in_archive": 0})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_security_archive_size() -> None:
     """Error when archive size exceeds security limit."""
-    path = ""
+    path = "archives/documents.zip"
+    config = ExtractionConfig(security_limits={"max_archive_size": 1})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_security_content_too_large() -> None:
     """Error when content exceeds security limit for max size."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(security_limits={"max_content_size": 10})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_security_nesting_depth() -> None:
     """Error when XML nesting depth exceeds security limit."""
-    path = ""
+    path = "html/complex_table.html"
+    config = ExtractionConfig(security_limits={"max_nesting_depth": 1})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_timeout_extraction() -> None:
     """Error when extraction times out."""
-    path = ""
+    path = "pdf/large.pdf"
+    config = ExtractionConfig(extraction_timeout_secs=1)
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_error_unsupported_mime() -> None:
     """Error when extracting with unsupported MIME type."""
     path = ""
+    mime_type = "application/x-nonexistent"
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, mime_type=mime_type)

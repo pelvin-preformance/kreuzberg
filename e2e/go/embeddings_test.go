@@ -14,7 +14,7 @@ import (
 
 func Test_EmbeddingDisabled(t *testing.T) {
 	// Tests chunking without embeddings - chunks should not have embedding vectors
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_chars":500,"max_overlap":50}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

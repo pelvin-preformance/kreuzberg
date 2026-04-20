@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_structured_csv_basic() {
     // CSV data file extraction.
-    let path = String::new();
+    let path = r#"csv/stanley_cups.csv"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -21,7 +21,7 @@ async fn test_structured_csv_basic() {
 #[tokio::test]
 async fn test_structured_enw_basic() {
     // EndNote ENW citation format extraction.
-    let path = String::new();
+    let path = r#"data_formats/sample.enw"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -36,7 +36,7 @@ async fn test_structured_enw_basic() {
 #[tokio::test]
 async fn test_structured_json_basic() {
     // Structured JSON extraction should stream and preserve content.
-    let path = String::new();
+    let path = r#"json/sample_document.json"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -56,7 +56,7 @@ async fn test_structured_json_basic() {
 #[tokio::test]
 async fn test_structured_json_simple() {
     // Simple JSON document to verify structured extraction.
-    let path = String::new();
+    let path = r#"json/simple.json"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -76,7 +76,7 @@ async fn test_structured_json_simple() {
 #[tokio::test]
 async fn test_structured_nbib_basic() {
     // PubMed NBIB citation format extraction.
-    let path = String::new();
+    let path = r#"data_formats/sample.nbib"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -92,7 +92,7 @@ async fn test_structured_nbib_basic() {
 #[tokio::test]
 async fn test_structured_ris_basic() {
     // RIS citation format extraction.
-    let path = String::new();
+    let path = r#"data_formats/sample.ris"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -107,7 +107,7 @@ async fn test_structured_ris_basic() {
 #[tokio::test]
 async fn test_structured_toml_basic() {
     // TOML configuration file extraction.
-    let path = String::new();
+    let path = r#"data_formats/cargo.toml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -125,7 +125,7 @@ async fn test_structured_toml_basic() {
 #[tokio::test]
 async fn test_structured_tsv_basic() {
     // TSV (tab-separated values) data file extraction.
-    let path = String::new();
+    let path = r#"data_formats/employees.tsv"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -143,7 +143,7 @@ async fn test_structured_tsv_basic() {
 #[tokio::test]
 async fn test_structured_yaml_basic() {
     // YAML file text extraction.
-    let path = String::new();
+    let path = r#"yaml/simple.yaml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -164,7 +164,7 @@ async fn test_structured_yaml_basic() {
 #[tokio::test]
 async fn test_structured_yaml_simple() {
     // Simple YAML document to validate structured extraction.
-    let path = String::new();
+    let path = r#"yaml/simple.yaml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

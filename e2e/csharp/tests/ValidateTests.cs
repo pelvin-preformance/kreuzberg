@@ -16,14 +16,14 @@ public class ValidateTests
     public async Task Test_ValidateChunkingOverlapExceeds()
     {
         // Reject chunking config where overlap exceeds max_characters
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_characters\":10,\"max_overlap\":100}" }));
     }
 
     [Fact]
     public async Task Test_ValidateChunkingValid()
     {
         // Accept valid chunking config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_characters\":1000,\"max_overlap\":200}" });
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
 
@@ -31,41 +31,41 @@ public class ValidateTests
     public async Task Test_ValidateConfidenceOver()
     {
         // Reject confidence threshold over 1.0
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"confidence_threshold\":2.0}" }));
     }
 
     [Fact]
     public async Task Test_ValidateConfidenceValid()
     {
         // Accept valid confidence threshold
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"confidence_threshold\":0.8}" });
     }
 
     [Fact]
     public async Task Test_ValidateDpiNegative()
     {
         // Reject negative DPI in OCR config
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"dpi\":-1}" }));
     }
 
     [Fact]
     public async Task Test_ValidateDpiValid()
     {
         // Accept valid DPI in OCR config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"dpi\":300}" });
     }
 
     [Fact]
     public async Task Test_ValidateOutputFormatInvalid()
     {
         // Reject invalid output format
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "nonexistent_format" }));
     }
 
     [Fact]
     public async Task Test_ValidateOutputFormatValid()
     {
         // Accept valid output format
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "markdown" });
     }
 }

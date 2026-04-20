@@ -2,11 +2,11 @@
 # E2e tests for category: text_processing
 
 test_that("text_clean_extracted: Extract and clean text content from document", {
-  result <- extract_file()
+  result <- extract_file(path = "json/simple.json")
   expect_true(nchar(result$content) >= 5)
 })
 
 test_that("text_normalize_whitespace: Extract text with whitespace normalization (no consecutive spaces)", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf")
   expect_false(grepl("  ", result$content, fixed = TRUE))
 })

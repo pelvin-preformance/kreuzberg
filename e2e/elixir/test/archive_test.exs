@@ -5,7 +5,7 @@ defmodule E2e.ArchiveTest do
 
   describe "archive_gz_basic" do
     test "Gzip compressed file extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("archives/book_war_and_peace_1p.txt.gz")
       assert Enum.any?(["application/gzip", "application/x-gzip"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -13,7 +13,7 @@ defmodule E2e.ArchiveTest do
 
   describe "archive_sevenz_basic" do
     test "7-Zip archive extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("archives/documents.7z")
       assert String.trim(result.mime_type) == "application/x-7z-compressed"
       assert String.length(result.content) >= 10
     end
@@ -21,7 +21,7 @@ defmodule E2e.ArchiveTest do
 
   describe "archive_tar_basic" do
     test "TAR archive extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("archives/documents.tar")
       assert Enum.any?(["application/x-tar", "application/tar"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end
@@ -29,7 +29,7 @@ defmodule E2e.ArchiveTest do
 
   describe "archive_zip_basic" do
     test "ZIP archive extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("archives/documents.zip")
       assert Enum.any?(["application/zip", "application/x-zip-compressed"], fn v -> String.contains?(to_string(result.mime_type), v) end)
       assert String.length(result.content) >= 10
     end

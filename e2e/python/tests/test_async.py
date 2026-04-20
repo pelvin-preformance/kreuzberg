@@ -3,14 +3,15 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_async_extract_bytes() -> None:
     """Async extract_bytes call on PDF document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    mime_type = "application/pdf"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
 
@@ -18,8 +19,9 @@ async def test_async_extract_bytes() -> None:
 @pytest.mark.asyncio
 async def test_async_extract_file() -> None:
     """Async extract_file call on PDF document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    mime_type = "application/pdf"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
 
@@ -27,29 +29,34 @@ async def test_async_extract_file() -> None:
 @pytest.mark.asyncio
 async def test_async_extract_file_docx() -> None:
     """Async extract_file call on DOCX document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/fake.docx"
+    mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert len(result.content) >= 20
 
 
 @pytest.mark.asyncio
 async def test_async_extract_file_html() -> None:
     """Async extract_file call on HTML document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "html/simple_table.html"
+    mime_type = "text/html"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert len(result.content) >= 10
 
 
 @pytest.mark.asyncio
 async def test_async_extract_file_image() -> None:
     """Async extract_file call on image document."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    mime_type = "image/png"
+    _ = await extract_file(path=path, mime_type=mime_type)
 
 
 @pytest.mark.asyncio
 async def test_async_extract_file_with_config() -> None:
     """Async extract_file call with output format and chunking config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    mime_type = "application/pdf"
+    config = ExtractionConfig(chunking={"max_characters": 500, "max_overlap": 50}, output_format="markdown")
+    result = await extract_file(path=path, mime_type=mime_type, config=config)
     assert len(result.content) >= 10

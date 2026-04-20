@@ -16,7 +16,7 @@ public class EmbeddingsTests
     public async Task Test_EmbeddingDisabled()
     {
         // Tests chunking without embeddings - chunks should not have embedding vectors
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_chars\":500,\"max_overlap\":50}" });
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");

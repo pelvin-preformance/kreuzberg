@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_format_csv() -> None:
     """CSV file extraction using extract_file_sync."""
-    path = ""
+    path = "csv/data_table.csv"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -17,15 +17,16 @@ async def test_format_csv() -> None:
 @pytest.mark.asyncio
 async def test_format_docx_standalone() -> None:
     """Standalone DOCX extraction using extract_bytes_sync."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "docx/fake.docx"
+    mime_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert len(result.content) >= 20
 
 
 @pytest.mark.asyncio
 async def test_format_email_eml() -> None:
     """Email EML file extraction using extract_file_sync."""
-    path = ""
+    path = "email/html_email_multipart.eml"
     result = await extract_file(path=path)
     assert len(result.content) >= 10
 
@@ -34,15 +35,16 @@ async def test_format_email_eml() -> None:
 @pytest.mark.asyncio
 async def test_format_pdf_password() -> None:
     """Password-protected PDF extraction (skipped - requires known password)."""
-    path = ""
+    path = "pdf/password_protected.pdf"
     _ = await extract_file(path=path)
 
 
 @pytest.mark.asyncio
 async def test_format_pdf_text() -> None:
     """Standalone PDF text extraction using extract_bytes_sync."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    mime_type = "application/pdf"
+    result = await extract_file(path=path, mime_type=mime_type)
     assert len(result.content) >= 50
     assert result.content is not None
     assert any(v in result.content for v in ["Mallori", "May"])
@@ -51,14 +53,15 @@ async def test_format_pdf_text() -> None:
 @pytest.mark.asyncio
 async def test_format_pptx() -> None:
     """PPTX presentation extraction using extract_bytes_sync."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pptx/simple.pptx"
+    mime_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    _ = await extract_file(path=path, mime_type=mime_type)
 
 
 @pytest.mark.asyncio
 async def test_format_rtf() -> None:
     """RTF file extraction using extract_file_sync."""
-    path = ""
+    path = "rtf/extraction_test.rtf"
     result = await extract_file(path=path)
     assert len(result.content) >= 5
 
@@ -66,5 +69,6 @@ async def test_format_rtf() -> None:
 @pytest.mark.asyncio
 async def test_format_xlsx() -> None:
     """XLSX spreadsheet extraction using extract_bytes_sync."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "xlsx/stanley_cups.xlsx"
+    mime_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    _ = await extract_file(path=path, mime_type=mime_type)

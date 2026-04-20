@@ -6,46 +6,46 @@ require 'json'
 
 RSpec.describe 'smoke' do
   it 'smoke_cache_namespace: Smoke test: Extraction with cache namespace and TTL configuration' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('text/report.txt', Kreuzberg::ExtractionConfig.new(cache_namespace: 'test_tenant', cache_ttl_secs: 3600, use_cache: true))
     expect(result.mime_type).to eq('text/plain')
     expect(result.content.length).to be >= 5
   end
 
   it 'smoke_docx_basic: Smoke test: DOCX with formatted text' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('docx/fake.docx')
     expect(result.mime_type).to eq('application/vnd.openxmlformats-officedocument.wordprocessingml.document')
     expect(result.content.length).to be >= 20
     expect(['Lorem', 'ipsum', 'document', 'text'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'smoke_html_basic: Smoke test: HTML table extraction' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('html/simple_table.html')
     expect(result.mime_type).to eq('text/html')
     expect(result.content.length).to be >= 10
     expect(['Sample Data Table', 'Laptop', 'Electronics', 'Product'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'smoke_json_basic: Smoke test: JSON file extraction' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('json/simple.json')
     expect(result.mime_type).to eq('application/json')
     expect(result.content.length).to be >= 5
   end
 
   it 'smoke_pdf_basic: Smoke test: PDF with simple text extraction' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf')
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 50
     expect(['May 5, 2023', 'To Whom it May Concern'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'smoke_txt_basic: Smoke test: Plain text file' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('text/report.txt')
     expect(result.mime_type).to eq('text/plain')
     expect(result.content.length).to be >= 5
   end
 
   it 'smoke_xlsx_basic: Smoke test: XLSX with basic spreadsheet data including tables' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('xlsx/stanley_cups.xlsx')
     expect(result.mime_type).to eq('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     expect(result.content.length).to be >= 100
     expect(result.content.to_s).to include('Team')

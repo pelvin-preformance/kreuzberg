@@ -10,7 +10,7 @@ class OfficeTest {
     @Test
     void testOfficeBibtexBasic() throws Exception {
         // BibTeX bibliography extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("bibtex/comprehensive.bib");
         assertTrue(result.mimeType().contains("application/x-bibtex") || result.mimeType().contains("text/x-bibtex"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -18,7 +18,7 @@ class OfficeTest {
     @Test
     void testOfficeCommonmarkBasic() throws Exception {
         // CommonMark (.commonmark) text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("markdown/sample.commonmark");
         assertTrue(result.mimeType().contains("text/markdown") || result.mimeType().contains("text/plain") || result.mimeType().contains("text/x-commonmark"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -26,7 +26,7 @@ class OfficeTest {
     @Test
     void testOfficeDjotBasic() throws Exception {
         // Djot markup text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("markdown/tables.djot");
         assertTrue(result.mimeType().contains("text/x-djot") || result.mimeType().contains("text/djot"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -34,7 +34,7 @@ class OfficeTest {
     @Test
     void testOfficeDocbookBasic() throws Exception {
         // DocBook XML document extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docbook/docbook-reader.docbook");
         assertTrue(result.mimeType().contains("application/docbook+xml") || result.mimeType().contains("text/docbook"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -42,7 +42,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxBasic() throws Exception {
         // DOCX document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/sample_document.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -50,7 +50,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxEquations() throws Exception {
         // DOCX file containing equations to validate math extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/equations.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -58,7 +58,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxFake() throws Exception {
         // Simple DOCX document to verify baseline extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/fake.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -66,7 +66,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxFormatting() throws Exception {
         // DOCX document heavy on formatting for style preservation.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/unit_test_formatting.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -74,7 +74,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxHeaders() throws Exception {
         // DOCX document with complex headers.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/unit_test_headers.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -82,7 +82,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxLists() throws Exception {
         // DOCX document emphasizing list formatting.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/unit_test_lists.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -90,7 +90,7 @@ class OfficeTest {
     @Test
     void testOfficeDocxTables() throws Exception {
         // DOCX document containing tables for table-aware extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("docx/docx_tables.docx");
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
         assertTrue(result.content().orElse("").contains("Simple uniform table"), "expected to contain: " + "Simple uniform table");
@@ -103,7 +103,7 @@ class OfficeTest {
     @Test
     void testOfficeEpubBasic() throws Exception {
         // EPUB book extraction with text content.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("epub/features.epub");
         assertEquals("application/epub+zip", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
     }
@@ -111,7 +111,7 @@ class OfficeTest {
     @Test
     void testOfficeFb2Basic() throws Exception {
         // FictionBook (FB2) document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("fictionbook/basic.fb2");
         assertEquals("application/x-fictionbook+xml", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -119,7 +119,7 @@ class OfficeTest {
     @Test
     void testOfficeFictionbookBasic() throws Exception {
         // FictionBook (.fb2) text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("fictionbook/basic.fb2");
         assertTrue(result.mimeType().contains("application/x-fictionbook+xml") || result.mimeType().contains("application/x-fictionbook"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -127,7 +127,7 @@ class OfficeTest {
     @Test
     void testOfficeJatsBasic() throws Exception {
         // JATS scientific article extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("jats/sample_article.jats");
         assertTrue(result.mimeType().contains("application/x-jats+xml") || result.mimeType().contains("text/jats"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -135,7 +135,7 @@ class OfficeTest {
     @Test
     void testOfficeJupyterBasic() throws Exception {
         // Jupyter notebook extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("jupyter/rank.ipynb");
         assertEquals("application/x-ipynb+json", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -143,7 +143,7 @@ class OfficeTest {
     @Test
     void testOfficeKeynoteBasic() throws Exception {
         // Keynote document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("iwork/test.key");
         assertEquals("application/x-iwork-keynote-sffkey", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -151,7 +151,7 @@ class OfficeTest {
     @Test
     void testOfficeLatexBasic() throws Exception {
         // LaTeX document text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("latex/basic_sections.tex");
         assertTrue(result.mimeType().contains("application/x-latex") || result.mimeType().contains("text/x-latex"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -159,7 +159,7 @@ class OfficeTest {
     @Test
     void testOfficeMarkdownBasic() throws Exception {
         // Markdown document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("markdown/comprehensive.md");
         assertEquals("text/markdown", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -167,7 +167,7 @@ class OfficeTest {
     @Test
     void testOfficeNumbersBasic() throws Exception {
         // Numbers document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("iwork/test.numbers");
         assertEquals("application/x-iwork-numbers-sffnumbers", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -175,7 +175,7 @@ class OfficeTest {
     @Test
     void testOfficeOdsBasic() throws Exception {
         // Basic ODS spreadsheet extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("data_formats/test_01.ods");
         assertEquals("application/vnd.oasis.opendocument.spreadsheet", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -183,7 +183,7 @@ class OfficeTest {
     @Test
     void testOfficeOdtBold() throws Exception {
         // ODT document with bold formatting.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("odt/bold.odt");
         assertEquals("application/vnd.oasis.opendocument.text", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -191,7 +191,7 @@ class OfficeTest {
     @Test
     void testOfficeOdtList() throws Exception {
         // ODT document containing unordered lists with nesting.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("odt/unorderedList.odt");
         assertEquals("application/vnd.oasis.opendocument.text", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 30, "expected length >= 30");
         assertTrue(result.content().orElse("").contains("list item") || result.content().orElse("").contains("New level") || result.content().orElse("").contains("Pushed us"), "expected to contain at least one of the specified values");
@@ -200,7 +200,7 @@ class OfficeTest {
     @Test
     void testOfficeOdtSimple() throws Exception {
         // Basic ODT document with paragraphs and headings.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("odt/simple.odt");
         assertEquals("application/vnd.oasis.opendocument.text", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
         assertTrue(result.content().orElse("").contains("favorite things") || result.content().orElse("").contains("Parrots") || result.content().orElse("").contains("Analysis"), "expected to contain at least one of the specified values");
@@ -209,7 +209,7 @@ class OfficeTest {
     @Test
     void testOfficeOdtTable() throws Exception {
         // ODT document with a table structure.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("odt/table.odt");
         assertEquals("application/vnd.oasis.opendocument.text", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
         assertTrue(result.tables().size() >= 1, "expected at least 1 elements");
@@ -218,7 +218,7 @@ class OfficeTest {
     @Test
     void testOfficeOpmlBasic() throws Exception {
         // OPML outline document extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("opml/outline.opml");
         assertTrue(result.mimeType().contains("application/xml+opml") || result.mimeType().contains("text/x-opml") || result.mimeType().contains("application/x-opml+xml"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -226,7 +226,7 @@ class OfficeTest {
     @Test
     void testOfficeOrgBasic() throws Exception {
         // Org-mode document text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("org/comprehensive.org");
         assertTrue(result.mimeType().contains("text/x-org") || result.mimeType().contains("text/org"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -234,7 +234,7 @@ class OfficeTest {
     @Test
     void testOfficePagesBasic() throws Exception {
         // Pages document extraction baseline.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("iwork/test.pages");
         assertEquals("application/x-iwork-pages-sffpages", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -242,7 +242,7 @@ class OfficeTest {
     @Test
     void testOfficePpsxSlideshow() throws Exception {
         // PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pptx/sample.ppsx");
         assertEquals("application/vnd.openxmlformats-officedocument.presentationml.slideshow", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -250,7 +250,7 @@ class OfficeTest {
     @Test
     void testOfficePptmBasic() throws Exception {
         // PowerPoint macro-enabled presentation (.pptm) extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pptx/powerpoint_with_image.pptm");
         assertTrue(result.mimeType().contains("application/vnd.ms-powerpoint.presentation.macroEnabled.12") || result.mimeType().contains("application/vnd.openxmlformats-officedocument.presentationml.presentation"), "expected to contain at least one of the specified values");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
     }
@@ -258,7 +258,7 @@ class OfficeTest {
     @Test
     void testOfficePptxBasic() throws Exception {
         // PPTX deck should extract slides content.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pptx/simple.pptx");
         assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
     }
@@ -266,7 +266,7 @@ class OfficeTest {
     @Test
     void testOfficePptxImages() throws Exception {
         // PPTX presentation containing images to ensure metadata extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pptx/powerpoint_with_image.pptx");
         assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 15, "expected length >= 15");
     }
@@ -274,7 +274,7 @@ class OfficeTest {
     @Test
     void testOfficePptxPitchDeck() throws Exception {
         // Pitch deck PPTX used to validate large slide extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pptx/pitch_deck_presentation.pptx");
         assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 100, "expected length >= 100");
     }
@@ -282,7 +282,7 @@ class OfficeTest {
     @Test
     void testOfficeRstBasic() throws Exception {
         // reStructuredText document extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("rst/restructured_text.rst");
         assertTrue(result.mimeType().contains("text/x-rst") || result.mimeType().contains("text/prs.fallenstein.rst"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }
@@ -290,7 +290,7 @@ class OfficeTest {
     @Test
     void testOfficeRtfBasic() throws Exception {
         // RTF document text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("rtf/extraction_test.rtf");
         assertTrue(result.mimeType().contains("application/rtf") || result.mimeType().contains("text/rtf"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -298,7 +298,7 @@ class OfficeTest {
     @Test
     void testOfficeTypstBasic() throws Exception {
         // Typst document text extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("typst/headings.typ");
         assertTrue(result.mimeType().contains("application/x-typst") || result.mimeType().contains("text/x-typst"), "expected to contain at least one of the specified values");
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -306,7 +306,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsLegacy() throws Exception {
         // Legacy XLS spreadsheet to ensure backward compatibility.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xls/test_excel.xls");
         assertEquals("application/vnd.ms-excel", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -314,7 +314,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsbBasic() throws Exception {
         // Excel binary workbook (.xlsb) extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xlsx/test_xlsb.xlsb");
         assertTrue(result.mimeType().contains("application/vnd.ms-excel.sheet.binary.macroEnabled.12") || result.mimeType().contains("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "expected to contain at least one of the specified values");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
     }
@@ -322,7 +322,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsmBasic() throws Exception {
         // Excel macro-enabled workbook (.xlsm) extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xlsx/test_01.xlsm");
         assertTrue(result.mimeType().contains("application/vnd.ms-excel.sheet.macroEnabled.12") || result.mimeType().contains("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "expected to contain at least one of the specified values");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
     }
@@ -330,7 +330,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsxBasic() throws Exception {
         // XLSX spreadsheet should produce metadata and table content.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xlsx/stanley_cups.xlsx");
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 100, "expected length >= 100");
         assertTrue(result.content().orElse("").contains("Team"), "expected to contain: " + "Team");
@@ -344,7 +344,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsxMultiSheet() throws Exception {
         // XLSX workbook with multiple sheets.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xlsx/excel_multi_sheet.xlsx");
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
         assertTrue(result.metadata().sheetCount() >= 2, "expected >= 2");
@@ -353,7 +353,7 @@ class OfficeTest {
     @Test
     void testOfficeXlsxOfficeExample() throws Exception {
         // Simple XLSX spreadsheet shipped alongside office integration tests.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xlsx/test_01.xlsx");
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }

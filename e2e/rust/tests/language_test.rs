@@ -6,17 +6,19 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_lang_detect_config() {
     // Language detection with specific language config
-    let path = String::new();
+    let path = r#"semantic/mixed_topics.txt"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"language_detection": {"enabled": true, "languages": ["en", "de", "fr"]}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
 async fn test_lang_detect_english() {
     // Language detection works on English text
-    let path = String::new();
+    let path = r#"semantic/mixed_topics.txt"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"language_detection": {"enabled": true}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }

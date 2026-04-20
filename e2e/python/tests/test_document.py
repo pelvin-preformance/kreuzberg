@@ -3,13 +3,13 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_doc_metadata_docx() -> None:
     """Extract DOCX metadata."""
-    path = ""
+    path = "vendored/markitdown/test.docx"
     result = await extract_file(path=path)
     assert result.metadata
 
@@ -17,7 +17,7 @@ async def test_doc_metadata_docx() -> None:
 @pytest.mark.asyncio
 async def test_doc_metadata_pdf() -> None:
     """Extract PDF metadata."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.metadata
 
@@ -25,22 +25,25 @@ async def test_doc_metadata_pdf() -> None:
 @pytest.mark.asyncio
 async def test_doc_structure_docx() -> None:
     """Extract DOCX document structure with include_document_structure config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "vendored/markitdown/test.docx"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert result.document_structure
 
 
 @pytest.mark.asyncio
 async def test_doc_structure_html() -> None:
     """Extract HTML document structure with include_document_structure config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "html/html.html"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert result.document_structure
 
 
 @pytest.mark.asyncio
 async def test_doc_structure_pdf() -> None:
     """Extract PDF document structure with include_document_structure config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(include_document_structure=True)
+    result = await extract_file(path=path, config=config)
     assert result.document_structure

@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_email_eml_html_body() {
     // EML with HTML body content.
-    let path = String::new();
+    let path = r#"email/html_only.eml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -21,7 +21,7 @@ async fn test_email_eml_html_body() {
 #[tokio::test]
 async fn test_email_eml_multipart() {
     // EML with multipart MIME content.
-    let path = String::new();
+    let path = r#"email/html_email_multipart.eml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -36,7 +36,7 @@ async fn test_email_eml_multipart() {
 #[tokio::test]
 async fn test_email_eml_utf16() {
     // UTF-16 encoded EML file with BOM.
-    let path = String::new();
+    let path = r#"vendored/unstructured/eml/fake-email-utf-16.eml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -52,7 +52,7 @@ async fn test_email_eml_utf16() {
 #[tokio::test]
 async fn test_email_msg_basic() {
     // Outlook MSG file extraction.
-    let path = String::new();
+    let path = r#"email/fake_email.msg"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -71,7 +71,7 @@ async fn test_email_msg_basic() {
 #[tokio::test]
 async fn test_email_pst_empty() {
     // Empty Outlook PST archive with no messages.
-    let path = String::new();
+    let path = r#"email/empty.pst"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -85,7 +85,7 @@ async fn test_email_pst_empty() {
 #[tokio::test]
 async fn test_email_sample_eml() {
     // Sample EML email file to verify email parsing.
-    let path = String::new();
+    let path = r#"email/sample_email.eml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

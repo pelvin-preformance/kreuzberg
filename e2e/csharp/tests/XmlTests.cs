@@ -16,7 +16,7 @@ public class XmlTests
     public async Task Test_XmlPlantCatalog()
     {
         // XML plant catalog to validate streaming XML extraction.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("xml/plant_catalog.xml", null, null);
         Assert.Equal("application/xml", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 100, "expected length >= 100");
     }

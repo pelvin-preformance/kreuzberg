@@ -6,9 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_embedding_disabled() {
     // Tests chunking without embeddings - chunks should not have embedding vectors
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"chunking": {"max_chars": 500, "max_overlap": 50}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(

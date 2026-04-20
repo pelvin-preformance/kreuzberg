@@ -4,56 +4,61 @@ package dev.kreuzberg.e2e;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.kreuzberg.Kreuzberg;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import dev.kreuzberg.ExtractionConfig;
 
 /** E2e tests for category: validate. */
 class ValidateTest {
+
+    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module());
     @Test
     void testValidateChunkingOverlapExceeds() throws Exception {
         // Reject chunking config where overlap exceeds max_characters
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("pdf/fake_memo.pdf", config));
     }
 
     @Test
     void testValidateChunkingValid() throws Exception {
         // Accept valid chunking config
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", config);
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
 
     @Test
     void testValidateConfidenceOver() throws Exception {
         // Reject confidence threshold over 1.0
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("pdf/fake_memo.pdf", config));
     }
 
     @Test
     void testValidateConfidenceValid() throws Exception {
         // Accept valid confidence threshold
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", config);
     }
 
     @Test
     void testValidateDpiNegative() throws Exception {
         // Reject negative DPI in OCR config
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("pdf/fake_memo.pdf", config));
     }
 
     @Test
     void testValidateDpiValid() throws Exception {
         // Accept valid DPI in OCR config
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", config);
     }
 
     @Test
     void testValidateOutputFormatInvalid() throws Exception {
         // Reject invalid output format
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("pdf/fake_memo.pdf", config));
     }
 
     @Test
     void testValidateOutputFormatValid() throws Exception {
         // Accept valid output format
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", config);
     }
 
 }

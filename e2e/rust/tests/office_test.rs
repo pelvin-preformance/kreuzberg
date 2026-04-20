@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_office_bibtex_basic() {
     // BibTeX bibliography extraction.
-    let path = String::new();
+    let path = r#"bibtex/comprehensive.bib"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -24,7 +24,7 @@ async fn test_office_bibtex_basic() {
 #[tokio::test]
 async fn test_office_commonmark_basic() {
     // CommonMark (.commonmark) text extraction.
-    let path = String::new();
+    let path = r#"markdown/sample.commonmark"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -44,7 +44,7 @@ async fn test_office_commonmark_basic() {
 #[tokio::test]
 async fn test_office_djot_basic() {
     // Djot markup text extraction.
-    let path = String::new();
+    let path = r#"markdown/tables.djot"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -62,7 +62,7 @@ async fn test_office_djot_basic() {
 #[tokio::test]
 async fn test_office_docbook_basic() {
     // DocBook XML document extraction.
-    let path = String::new();
+    let path = r#"docbook/docbook-reader.docbook"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -80,7 +80,7 @@ async fn test_office_docbook_basic() {
 #[tokio::test]
 async fn test_office_docx_basic() {
     // DOCX document extraction baseline.
-    let path = String::new();
+    let path = r#"docx/sample_document.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -99,7 +99,7 @@ async fn test_office_docx_basic() {
 #[tokio::test]
 async fn test_office_docx_equations() {
     // DOCX file containing equations to validate math extraction.
-    let path = String::new();
+    let path = r#"docx/equations.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -118,7 +118,7 @@ async fn test_office_docx_equations() {
 #[tokio::test]
 async fn test_office_docx_fake() {
     // Simple DOCX document to verify baseline extraction.
-    let path = String::new();
+    let path = r#"docx/fake.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -137,7 +137,7 @@ async fn test_office_docx_fake() {
 #[tokio::test]
 async fn test_office_docx_formatting() {
     // DOCX document heavy on formatting for style preservation.
-    let path = String::new();
+    let path = r#"docx/unit_test_formatting.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -156,7 +156,7 @@ async fn test_office_docx_formatting() {
 #[tokio::test]
 async fn test_office_docx_headers() {
     // DOCX document with complex headers.
-    let path = String::new();
+    let path = r#"docx/unit_test_headers.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -175,7 +175,7 @@ async fn test_office_docx_headers() {
 #[tokio::test]
 async fn test_office_docx_lists() {
     // DOCX document emphasizing list formatting.
-    let path = String::new();
+    let path = r#"docx/unit_test_lists.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -194,7 +194,7 @@ async fn test_office_docx_lists() {
 #[tokio::test]
 async fn test_office_docx_tables() {
     // DOCX document containing tables for table-aware extraction.
-    let path = String::new();
+    let path = r#"docx/docx_tables.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -231,7 +231,7 @@ async fn test_office_docx_tables() {
 #[tokio::test]
 async fn test_office_epub_basic() {
     // EPUB book extraction with text content.
-    let path = String::new();
+    let path = r#"epub/features.epub"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -250,7 +250,7 @@ async fn test_office_epub_basic() {
 #[tokio::test]
 async fn test_office_fb2_basic() {
     // FictionBook (FB2) document extraction baseline.
-    let path = String::new();
+    let path = r#"fictionbook/basic.fb2"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -269,7 +269,7 @@ async fn test_office_fb2_basic() {
 #[tokio::test]
 async fn test_office_fictionbook_basic() {
     // FictionBook (.fb2) text extraction.
-    let path = String::new();
+    let path = r#"fictionbook/basic.fb2"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -288,7 +288,7 @@ async fn test_office_fictionbook_basic() {
 #[tokio::test]
 async fn test_office_jats_basic() {
     // JATS scientific article extraction.
-    let path = String::new();
+    let path = r#"jats/sample_article.jats"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -306,7 +306,7 @@ async fn test_office_jats_basic() {
 #[tokio::test]
 async fn test_office_jupyter_basic() {
     // Jupyter notebook extraction.
-    let path = String::new();
+    let path = r#"jupyter/rank.ipynb"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -325,7 +325,7 @@ async fn test_office_jupyter_basic() {
 #[tokio::test]
 async fn test_office_keynote_basic() {
     // Keynote document extraction baseline.
-    let path = String::new();
+    let path = r#"iwork/test.key"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -344,7 +344,7 @@ async fn test_office_keynote_basic() {
 #[tokio::test]
 async fn test_office_latex_basic() {
     // LaTeX document text extraction.
-    let path = String::new();
+    let path = r#"latex/basic_sections.tex"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -362,7 +362,7 @@ async fn test_office_latex_basic() {
 #[tokio::test]
 async fn test_office_markdown_basic() {
     // Markdown document extraction baseline.
-    let path = String::new();
+    let path = r#"markdown/comprehensive.md"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -377,7 +377,7 @@ async fn test_office_markdown_basic() {
 #[tokio::test]
 async fn test_office_numbers_basic() {
     // Numbers document extraction baseline.
-    let path = String::new();
+    let path = r#"iwork/test.numbers"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -396,7 +396,7 @@ async fn test_office_numbers_basic() {
 #[tokio::test]
 async fn test_office_ods_basic() {
     // Basic ODS spreadsheet extraction.
-    let path = String::new();
+    let path = r#"data_formats/test_01.ods"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -415,7 +415,7 @@ async fn test_office_ods_basic() {
 #[tokio::test]
 async fn test_office_odt_bold() {
     // ODT document with bold formatting.
-    let path = String::new();
+    let path = r#"odt/bold.odt"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -434,7 +434,7 @@ async fn test_office_odt_bold() {
 #[tokio::test]
 async fn test_office_odt_list() {
     // ODT document containing unordered lists with nesting.
-    let path = String::new();
+    let path = r#"odt/unorderedList.odt"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -454,7 +454,7 @@ async fn test_office_odt_list() {
 #[tokio::test]
 async fn test_office_odt_simple() {
     // Basic ODT document with paragraphs and headings.
-    let path = String::new();
+    let path = r#"odt/simple.odt"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -474,7 +474,7 @@ async fn test_office_odt_simple() {
 #[tokio::test]
 async fn test_office_odt_table() {
     // ODT document with a table structure.
-    let path = String::new();
+    let path = r#"odt/table.odt"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -494,7 +494,7 @@ async fn test_office_odt_table() {
 #[tokio::test]
 async fn test_office_opml_basic() {
     // OPML outline document extraction.
-    let path = String::new();
+    let path = r#"opml/outline.opml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -514,7 +514,7 @@ async fn test_office_opml_basic() {
 #[tokio::test]
 async fn test_office_org_basic() {
     // Org-mode document text extraction.
-    let path = String::new();
+    let path = r#"org/comprehensive.org"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -532,7 +532,7 @@ async fn test_office_org_basic() {
 #[tokio::test]
 async fn test_office_pages_basic() {
     // Pages document extraction baseline.
-    let path = String::new();
+    let path = r#"iwork/test.pages"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -551,7 +551,7 @@ async fn test_office_pages_basic() {
 #[tokio::test]
 async fn test_office_ppsx_slideshow() {
     // PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2.
-    let path = String::new();
+    let path = r#"pptx/sample.ppsx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -570,7 +570,7 @@ async fn test_office_ppsx_slideshow() {
 #[tokio::test]
 async fn test_office_pptm_basic() {
     // PowerPoint macro-enabled presentation (.pptm) extraction.
-    let path = String::new();
+    let path = r#"pptx/powerpoint_with_image.pptm"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -589,7 +589,7 @@ async fn test_office_pptm_basic() {
 #[tokio::test]
 async fn test_office_pptx_basic() {
     // PPTX deck should extract slides content.
-    let path = String::new();
+    let path = r#"pptx/simple.pptx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -608,7 +608,7 @@ async fn test_office_pptx_basic() {
 #[tokio::test]
 async fn test_office_pptx_images() {
     // PPTX presentation containing images to ensure metadata extraction.
-    let path = String::new();
+    let path = r#"pptx/powerpoint_with_image.pptx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -627,7 +627,7 @@ async fn test_office_pptx_images() {
 #[tokio::test]
 async fn test_office_pptx_pitch_deck() {
     // Pitch deck PPTX used to validate large slide extraction.
-    let path = String::new();
+    let path = r#"pptx/pitch_deck_presentation.pptx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -646,7 +646,7 @@ async fn test_office_pptx_pitch_deck() {
 #[tokio::test]
 async fn test_office_rst_basic() {
     // reStructuredText document extraction.
-    let path = String::new();
+    let path = r#"rst/restructured_text.rst"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -664,7 +664,7 @@ async fn test_office_rst_basic() {
 #[tokio::test]
 async fn test_office_rtf_basic() {
     // RTF document text extraction.
-    let path = String::new();
+    let path = r#"rtf/extraction_test.rtf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -682,7 +682,7 @@ async fn test_office_rtf_basic() {
 #[tokio::test]
 async fn test_office_typst_basic() {
     // Typst document text extraction.
-    let path = String::new();
+    let path = r#"typst/headings.typ"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -700,7 +700,7 @@ async fn test_office_typst_basic() {
 #[tokio::test]
 async fn test_office_xls_legacy() {
     // Legacy XLS spreadsheet to ensure backward compatibility.
-    let path = String::new();
+    let path = r#"xls/test_excel.xls"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -719,7 +719,7 @@ async fn test_office_xls_legacy() {
 #[tokio::test]
 async fn test_office_xlsb_basic() {
     // Excel binary workbook (.xlsb) extraction.
-    let path = String::new();
+    let path = r#"xlsx/test_xlsb.xlsb"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -738,7 +738,7 @@ async fn test_office_xlsb_basic() {
 #[tokio::test]
 async fn test_office_xlsm_basic() {
     // Excel macro-enabled workbook (.xlsm) extraction.
-    let path = String::new();
+    let path = r#"xlsx/test_01.xlsm"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -757,7 +757,7 @@ async fn test_office_xlsm_basic() {
 #[tokio::test]
 async fn test_office_xlsx_basic() {
     // XLSX spreadsheet should produce metadata and table content.
-    let path = String::new();
+    let path = r#"xlsx/stanley_cups.xlsx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -795,7 +795,7 @@ async fn test_office_xlsx_basic() {
 #[tokio::test]
 async fn test_office_xlsx_multi_sheet() {
     // XLSX workbook with multiple sheets.
-    let path = String::new();
+    let path = r#"xlsx/excel_multi_sheet.xlsx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -815,7 +815,7 @@ async fn test_office_xlsx_multi_sheet() {
 #[tokio::test]
 async fn test_office_xlsx_office_example() {
     // Simple XLSX spreadsheet shipped alongside office integration tests.
-    let path = String::new();
+    let path = r#"xlsx/test_01.xlsx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

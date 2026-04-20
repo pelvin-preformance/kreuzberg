@@ -3,14 +3,15 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_token_reduction_aggressive() -> None:
     """Tests aggressive token reduction mode significantly reduces content."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(token_reduction={"mode": "aggressive"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5
     assert len(result.content) <= 150
@@ -20,8 +21,9 @@ async def test_token_reduction_aggressive() -> None:
 @pytest.mark.asyncio
 async def test_token_reduction_basic() -> None:
     """Tests basic token reduction on PDF document."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(token_reduction={"mode": "moderate"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5
     assert len(result.content) <= 200
@@ -31,8 +33,9 @@ async def test_token_reduction_basic() -> None:
 @pytest.mark.asyncio
 async def test_token_reduction_light() -> None:
     """Tests light token reduction mode preserves most content."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(token_reduction={"mode": "light"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content
@@ -41,8 +44,9 @@ async def test_token_reduction_light() -> None:
 @pytest.mark.asyncio
 async def test_token_reduction_with_chunking() -> None:
     """Tests token reduction combined with chunking."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_chars": 500, "max_overlap": 50}, token_reduction={"mode": "moderate"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5
     assert len(result.content) <= 200

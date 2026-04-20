@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_table_csv_extraction() {
     // CSV file extraction produces content
-    let path = String::new();
+    let path = r#"csv/stanley_cups.csv"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -20,9 +20,10 @@ async fn test_table_csv_extraction() {
 #[tokio::test]
 async fn test_table_html_extraction() {
     // HTML table extraction produces markdown format
-    let path = String::new();
+    let path = r#"html/simple_table.html"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "markdown"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(
@@ -34,9 +35,10 @@ async fn test_table_html_extraction() {
 #[tokio::test]
 async fn test_table_xlsx_markdown() {
     // XLSX extraction produces markdown table format
-    let path = String::new();
+    let path = r#"xlsx/stanley_cups.xlsx"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "markdown"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert!(

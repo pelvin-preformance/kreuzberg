@@ -6,9 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_token_reduction_aggressive() {
     // Tests aggressive token reduction mode significantly reduces content
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"token_reduction": {"mode": "aggressive"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
@@ -27,9 +28,10 @@ async fn test_token_reduction_aggressive() {
 #[tokio::test]
 async fn test_token_reduction_basic() {
     // Tests basic token reduction on PDF document
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"token_reduction": {"mode": "moderate"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
@@ -48,9 +50,10 @@ async fn test_token_reduction_basic() {
 #[tokio::test]
 async fn test_token_reduction_light() {
     // Tests light token reduction mode preserves most content
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"token_reduction": {"mode": "light"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
@@ -64,9 +67,11 @@ async fn test_token_reduction_light() {
 #[tokio::test]
 async fn test_token_reduction_with_chunking() {
     // Tests token reduction combined with chunking
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json =
+        serde_json::json!({"chunking": {"max_chars": 500, "max_overlap": 50}, "token_reduction": {"mode": "moderate"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(

@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_format_csv() {
     // CSV file extraction using extract_file_sync
-    let path = String::new();
+    let path = r#"csv/data_table.csv"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -20,8 +20,8 @@ async fn test_format_csv() {
 #[tokio::test]
 async fn test_format_docx_standalone() {
     // Standalone DOCX extraction using extract_bytes_sync
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"docx/fake.docx"#;
+    let mime_type = Some(r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
@@ -34,7 +34,7 @@ async fn test_format_docx_standalone() {
 #[tokio::test]
 async fn test_format_email_eml() {
     // Email EML file extraction using extract_file_sync
-    let path = String::new();
+    let path = r#"email/html_email_multipart.eml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -48,8 +48,8 @@ async fn test_format_email_eml() {
 #[tokio::test]
 async fn test_format_pdf_text() {
     // Standalone PDF text extraction using extract_bytes_sync
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"pdf/fake_memo.pdf"#;
+    let mime_type = Some(r#"application/pdf"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
@@ -63,8 +63,8 @@ async fn test_format_pdf_text() {
 #[tokio::test]
 async fn test_format_pptx() {
     // PPTX presentation extraction using extract_bytes_sync
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"pptx/simple.pptx"#;
+    let mime_type = Some(r#"application/vnd.openxmlformats-officedocument.presentationml.presentation"#);
     let config = None;
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
@@ -72,7 +72,7 @@ async fn test_format_pptx() {
 #[tokio::test]
 async fn test_format_rtf() {
     // RTF file extraction using extract_file_sync
-    let path = String::new();
+    let path = r#"rtf/extraction_test.rtf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -86,8 +86,8 @@ async fn test_format_rtf() {
 #[tokio::test]
 async fn test_format_xlsx() {
     // XLSX spreadsheet extraction using extract_bytes_sync
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"xlsx/stanley_cups.xlsx"#;
+    let mime_type = Some(r#"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"#);
     let config = None;
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }

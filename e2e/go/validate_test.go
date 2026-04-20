@@ -11,7 +11,7 @@ import (
 
 func Test_ValidateChunkingOverlapExceeds(t *testing.T) {
 	// Reject chunking config where overlap exceeds max_characters
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_characters":10,"max_overlap":100}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -19,7 +19,7 @@ func Test_ValidateChunkingOverlapExceeds(t *testing.T) {
 
 func Test_ValidateChunkingValid(t *testing.T) {
 	// Accept valid chunking config
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_characters":1000,"max_overlap":200}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -28,7 +28,7 @@ func Test_ValidateChunkingValid(t *testing.T) {
 
 func Test_ValidateConfidenceOver(t *testing.T) {
 	// Reject confidence threshold over 1.0
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"confidence_threshold":2.0}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -36,7 +36,7 @@ func Test_ValidateConfidenceOver(t *testing.T) {
 
 func Test_ValidateConfidenceValid(t *testing.T) {
 	// Accept valid confidence threshold
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"confidence_threshold":0.8}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -44,7 +44,7 @@ func Test_ValidateConfidenceValid(t *testing.T) {
 
 func Test_ValidateDpiNegative(t *testing.T) {
 	// Reject negative DPI in OCR config
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"dpi":-1}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -52,7 +52,7 @@ func Test_ValidateDpiNegative(t *testing.T) {
 
 func Test_ValidateDpiValid(t *testing.T) {
 	// Accept valid DPI in OCR config
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"dpi":300}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -60,7 +60,7 @@ func Test_ValidateDpiValid(t *testing.T) {
 
 func Test_ValidateOutputFormatInvalid(t *testing.T) {
 	// Reject invalid output format
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`nonexistent_format`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -68,7 +68,7 @@ func Test_ValidateOutputFormatInvalid(t *testing.T) {
 
 func Test_ValidateOutputFormatValid(t *testing.T) {
 	// Accept valid output format
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

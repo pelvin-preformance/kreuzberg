@@ -14,7 +14,7 @@ final class StructuredTest extends TestCase
     /** CSV data file extraction. */
     public function test_structured_csv_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("csv/stanley_cups.csv");
         $this->assertEquals("text/csv", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class StructuredTest extends TestCase
     /** EndNote ENW citation format extraction. */
     public function test_structured_enw_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("data_formats/sample.enw");
         $found = false;
         if (str_contains($result->mime_type, "application/x-endnote-refer")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-endnote+xml")) { $found = true; }
@@ -33,7 +33,7 @@ final class StructuredTest extends TestCase
     /** Structured JSON extraction should stream and preserve content. */
     public function test_structured_json_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("json/sample_document.json");
         $this->assertEquals("application/json", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
         $found = false;
@@ -45,7 +45,7 @@ final class StructuredTest extends TestCase
     /** Simple JSON document to verify structured extraction. */
     public function test_structured_json_simple(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("json/simple.json");
         $this->assertEquals("application/json", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -57,7 +57,7 @@ final class StructuredTest extends TestCase
     /** PubMed NBIB citation format extraction. */
     public function test_structured_nbib_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("data_formats/sample.nbib");
         $found = false;
         if (str_contains($result->mime_type, "application/nbib")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-pubmed")) { $found = true; }
@@ -69,7 +69,7 @@ final class StructuredTest extends TestCase
     /** RIS citation format extraction. */
     public function test_structured_ris_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("data_formats/sample.ris");
         $found = false;
         if (str_contains($result->mime_type, "application/x-research-info-systems")) { $found = true; }
         if (str_contains($result->mime_type, "text/plain")) { $found = true; }
@@ -80,7 +80,7 @@ final class StructuredTest extends TestCase
     /** TOML configuration file extraction. */
     public function test_structured_toml_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("data_formats/cargo.toml");
         $found = false;
         if (str_contains($result->mime_type, "application/toml")) { $found = true; }
         if (str_contains($result->mime_type, "text/toml")) { $found = true; }
@@ -91,7 +91,7 @@ final class StructuredTest extends TestCase
     /** TSV (tab-separated values) data file extraction. */
     public function test_structured_tsv_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("data_formats/employees.tsv");
         $found = false;
         if (str_contains($result->mime_type, "text/tab-separated-values")) { $found = true; }
         if (str_contains($result->mime_type, "text/plain")) { $found = true; }
@@ -102,7 +102,7 @@ final class StructuredTest extends TestCase
     /** YAML file text extraction. */
     public function test_structured_yaml_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("yaml/simple.yaml");
         $found = false;
         if (str_contains($result->mime_type, "application/yaml")) { $found = true; }
         if (str_contains($result->mime_type, "text/yaml")) { $found = true; }
@@ -115,7 +115,7 @@ final class StructuredTest extends TestCase
     /** Simple YAML document to validate structured extraction. */
     public function test_structured_yaml_simple(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("yaml/simple.yaml");
         $this->assertEquals("application/x-yaml", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }

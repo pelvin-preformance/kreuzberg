@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_xml_plant_catalog() -> None:
     """XML plant catalog to validate streaming XML extraction."""
-    path = ""
+    path = "xml/plant_catalog.xml"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/xml"
     assert len(result.content) >= 100

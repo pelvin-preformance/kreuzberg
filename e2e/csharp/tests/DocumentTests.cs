@@ -16,7 +16,7 @@ public class DocumentTests
     public async Task Test_DocMetadataDocx()
     {
         // Extract DOCX metadata
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("vendored/markitdown/test.docx", null, null);
         Assert.False(string.IsNullOrEmpty(result.Metadata?.ToString()));
     }
 
@@ -24,7 +24,7 @@ public class DocumentTests
     public async Task Test_DocMetadataPdf()
     {
         // Extract PDF metadata
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, null);
         Assert.False(string.IsNullOrEmpty(result.Metadata?.ToString()));
     }
 
@@ -32,7 +32,7 @@ public class DocumentTests
     public async Task Test_DocStructureDocx()
     {
         // Extract DOCX document structure with include_document_structure config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("vendored/markitdown/test.docx", null, new ExtractionConfig { IncludeDocumentStructure = true });
         Assert.False(string.IsNullOrEmpty(result.DocumentStructure?.ToString()));
     }
 
@@ -40,7 +40,7 @@ public class DocumentTests
     public async Task Test_DocStructureHtml()
     {
         // Extract HTML document structure with include_document_structure config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("html/html.html", null, new ExtractionConfig { IncludeDocumentStructure = true });
         Assert.False(string.IsNullOrEmpty(result.DocumentStructure?.ToString()));
     }
 
@@ -48,7 +48,7 @@ public class DocumentTests
     public async Task Test_DocStructurePdf()
     {
         // Extract PDF document structure with include_document_structure config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { IncludeDocumentStructure = true });
         Assert.False(string.IsNullOrEmpty(result.DocumentStructure?.ToString()));
     }
 }

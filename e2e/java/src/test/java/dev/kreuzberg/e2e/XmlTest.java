@@ -10,7 +10,7 @@ class XmlTest {
     @Test
     void testXmlPlantCatalog() throws Exception {
         // XML plant catalog to validate streaming XML extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("xml/plant_catalog.xml");
         assertEquals("application/xml", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 100, "expected length >= 100");
     }

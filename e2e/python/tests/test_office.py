@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_office_bibtex_basic() -> None:
     """BibTeX bibliography extraction."""
-    path = ""
+    path = "bibtex/comprehensive.bib"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-bibtex", "text/x-bibtex"])
     assert len(result.content) >= 10
@@ -18,7 +18,7 @@ async def test_office_bibtex_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_commonmark_basic() -> None:
     """CommonMark (.commonmark) text extraction."""
-    path = ""
+    path = "markdown/sample.commonmark"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/markdown", "text/plain", "text/x-commonmark"])
     assert len(result.content) >= 5
@@ -28,7 +28,7 @@ async def test_office_commonmark_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_dbf_basic() -> None:
     """dBASE (.dbf) table extraction as markdown."""
-    path = ""
+    path = "dbf/stations.dbf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-dbf"
     assert len(result.content) >= 10
@@ -39,7 +39,7 @@ async def test_office_dbf_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_djot_basic() -> None:
     """Djot markup text extraction."""
-    path = ""
+    path = "markdown/tables.djot"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/x-djot", "text/djot"])
     assert len(result.content) >= 10
@@ -49,7 +49,7 @@ async def test_office_djot_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_doc_legacy() -> None:
     """Legacy .doc document extraction via native OLE/CFB parsing."""
-    path = ""
+    path = "doc/unit_test_lists.doc"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/msword"
     assert len(result.content) >= 20
@@ -58,7 +58,7 @@ async def test_office_doc_legacy() -> None:
 @pytest.mark.asyncio
 async def test_office_docbook_basic() -> None:
     """DocBook XML document extraction."""
-    path = ""
+    path = "docbook/docbook-reader.docbook"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/docbook+xml", "text/docbook"])
     assert len(result.content) >= 10
@@ -67,7 +67,7 @@ async def test_office_docbook_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_basic() -> None:
     """DOCX document extraction baseline."""
-    path = ""
+    path = "docx/sample_document.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 10
@@ -76,7 +76,7 @@ async def test_office_docx_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_equations() -> None:
     """DOCX file containing equations to validate math extraction."""
-    path = ""
+    path = "docx/equations.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -85,7 +85,7 @@ async def test_office_docx_equations() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_fake() -> None:
     """Simple DOCX document to verify baseline extraction."""
-    path = ""
+    path = "docx/fake.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -94,7 +94,7 @@ async def test_office_docx_fake() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_formatting() -> None:
     """DOCX document heavy on formatting for style preservation."""
-    path = ""
+    path = "docx/unit_test_formatting.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -103,7 +103,7 @@ async def test_office_docx_formatting() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_headers() -> None:
     """DOCX document with complex headers."""
-    path = ""
+    path = "docx/unit_test_headers.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -112,7 +112,7 @@ async def test_office_docx_headers() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_lists() -> None:
     """DOCX document emphasizing list formatting."""
-    path = ""
+    path = "docx/unit_test_lists.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -121,7 +121,7 @@ async def test_office_docx_lists() -> None:
 @pytest.mark.asyncio
 async def test_office_docx_tables() -> None:
     """DOCX document containing tables for table-aware extraction."""
-    path = ""
+    path = "docx/docx_tables.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 50
@@ -139,7 +139,7 @@ async def test_office_docx_tables() -> None:
 @pytest.mark.asyncio
 async def test_office_epub_basic() -> None:
     """EPUB book extraction with text content."""
-    path = ""
+    path = "epub/features.epub"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/epub+zip"
     assert len(result.content) >= 50
@@ -148,7 +148,7 @@ async def test_office_epub_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_fb2_basic() -> None:
     """FictionBook (FB2) document extraction baseline."""
-    path = ""
+    path = "fictionbook/basic.fb2"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-fictionbook+xml"
     assert len(result.content) >= 10
@@ -157,7 +157,7 @@ async def test_office_fb2_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_fictionbook_basic() -> None:
     """FictionBook (.fb2) text extraction."""
-    path = ""
+    path = "fictionbook/basic.fb2"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-fictionbook+xml", "application/x-fictionbook"])
     assert len(result.content) >= 10
@@ -167,7 +167,7 @@ async def test_office_fictionbook_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_hwp_basic() -> None:
     """Hangul Word Processor (.hwp) text extraction."""
-    path = ""
+    path = "hwp/converted_output.hwp"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-hwp"
     assert len(result.content) >= 10
@@ -179,7 +179,7 @@ async def test_office_hwp_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_hwp_styled() -> None:
     """Hangul Word Processor (.hwp) styled document extraction."""
-    path = ""
+    path = "hwp/styled_document.hwp"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-hwp"
 
@@ -187,7 +187,7 @@ async def test_office_hwp_styled() -> None:
 @pytest.mark.asyncio
 async def test_office_jats_basic() -> None:
     """JATS scientific article extraction."""
-    path = ""
+    path = "jats/sample_article.jats"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-jats+xml", "text/jats"])
     assert len(result.content) >= 10
@@ -196,7 +196,7 @@ async def test_office_jats_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_jupyter_basic() -> None:
     """Jupyter notebook extraction."""
-    path = ""
+    path = "jupyter/rank.ipynb"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-ipynb+json"
     assert len(result.content) >= 10
@@ -205,7 +205,7 @@ async def test_office_jupyter_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_keynote_basic() -> None:
     """Keynote document extraction baseline."""
-    path = ""
+    path = "iwork/test.key"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-iwork-keynote-sffkey"
     assert len(result.content) >= 5
@@ -214,7 +214,7 @@ async def test_office_keynote_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_latex_basic() -> None:
     """LaTeX document text extraction."""
-    path = ""
+    path = "latex/basic_sections.tex"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-latex", "text/x-latex"])
     assert len(result.content) >= 20
@@ -223,7 +223,7 @@ async def test_office_latex_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_markdown_basic() -> None:
     """Markdown document extraction baseline."""
-    path = ""
+    path = "markdown/comprehensive.md"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/markdown"
     assert len(result.content) >= 10
@@ -233,7 +233,7 @@ async def test_office_markdown_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_mdx_basic() -> None:
     """MDX document extraction with JSX stripping and frontmatter."""
-    path = ""
+    path = "markdown/sample.mdx"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/mdx", "text/x-mdx"])
     assert len(result.content) >= 50
@@ -249,7 +249,7 @@ async def test_office_mdx_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_mdx_getting_started() -> None:
     """Real-world MDX extraction from mdx-js/mdx getting-started.mdx with imports, exports, JSX components, code blocks, and reference links."""
-    path = ""
+    path = "markdown/mdx_getting_started.mdx"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/mdx", "text/x-mdx"])
     assert len(result.content) >= 2000
@@ -279,7 +279,7 @@ async def test_office_mdx_getting_started() -> None:
 @pytest.mark.asyncio
 async def test_office_mdx_troubleshooting() -> None:
     """Real-world MDX extraction from mdx-js/mdx troubleshooting-mdx.mdx with error documentation, code blocks, and JSX comments."""
-    path = ""
+    path = "markdown/mdx_troubleshooting.mdx"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/mdx", "text/x-mdx"])
     assert len(result.content) >= 2000
@@ -299,7 +299,7 @@ async def test_office_mdx_troubleshooting() -> None:
 @pytest.mark.asyncio
 async def test_office_mdx_using_mdx() -> None:
     """Real-world MDX extraction from mdx-js/mdx using-mdx.mdx with complex JSX examples, component passing, and MDX provider patterns."""
-    path = ""
+    path = "markdown/mdx_using_mdx.mdx"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/mdx", "text/x-mdx"])
     assert len(result.content) >= 2000
@@ -322,7 +322,7 @@ async def test_office_mdx_using_mdx() -> None:
 @pytest.mark.asyncio
 async def test_office_numbers_basic() -> None:
     """Numbers document extraction baseline."""
-    path = ""
+    path = "iwork/test.numbers"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-iwork-numbers-sffnumbers"
     assert len(result.content) >= 10
@@ -331,7 +331,7 @@ async def test_office_numbers_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_ods_basic() -> None:
     """Basic ODS spreadsheet extraction."""
-    path = ""
+    path = "data_formats/test_01.ods"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.oasis.opendocument.spreadsheet"
     assert len(result.content) >= 10
@@ -340,7 +340,7 @@ async def test_office_ods_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_odt_bold() -> None:
     """ODT document with bold formatting."""
-    path = ""
+    path = "odt/bold.odt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.oasis.opendocument.text"
     assert len(result.content) >= 10
@@ -349,7 +349,7 @@ async def test_office_odt_bold() -> None:
 @pytest.mark.asyncio
 async def test_office_odt_list() -> None:
     """ODT document containing unordered lists with nesting."""
-    path = ""
+    path = "odt/unorderedList.odt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.oasis.opendocument.text"
     assert len(result.content) >= 30
@@ -360,7 +360,7 @@ async def test_office_odt_list() -> None:
 @pytest.mark.asyncio
 async def test_office_odt_simple() -> None:
     """Basic ODT document with paragraphs and headings."""
-    path = ""
+    path = "odt/simple.odt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.oasis.opendocument.text"
     assert len(result.content) >= 50
@@ -371,7 +371,7 @@ async def test_office_odt_simple() -> None:
 @pytest.mark.asyncio
 async def test_office_odt_table() -> None:
     """ODT document with a table structure."""
-    path = ""
+    path = "odt/table.odt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.oasis.opendocument.text"
     assert len(result.content) >= 10
@@ -381,7 +381,7 @@ async def test_office_odt_table() -> None:
 @pytest.mark.asyncio
 async def test_office_opml_basic() -> None:
     """OPML outline document extraction."""
-    path = ""
+    path = "opml/outline.opml"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/xml+opml", "text/x-opml", "application/x-opml+xml"])
     assert len(result.content) >= 10
@@ -390,7 +390,7 @@ async def test_office_opml_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_org_basic() -> None:
     """Org-mode document text extraction."""
-    path = ""
+    path = "org/comprehensive.org"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/x-org", "text/org"])
     assert len(result.content) >= 20
@@ -399,7 +399,7 @@ async def test_office_org_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_pages_basic() -> None:
     """Pages document extraction baseline."""
-    path = ""
+    path = "iwork/test.pages"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-iwork-pages-sffpages"
     assert len(result.content) >= 5
@@ -408,7 +408,7 @@ async def test_office_pages_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_ppsx_slideshow() -> None:
     """PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2."""
-    path = ""
+    path = "pptx/sample.ppsx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
     assert len(result.content) >= 10
@@ -418,7 +418,7 @@ async def test_office_ppsx_slideshow() -> None:
 @pytest.mark.asyncio
 async def test_office_ppt_legacy() -> None:
     """Legacy PowerPoint .ppt extraction via native OLE/CFB parsing."""
-    path = ""
+    path = "ppt/simple.ppt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.ms-powerpoint"
     assert len(result.content) >= 10
@@ -427,7 +427,7 @@ async def test_office_ppt_legacy() -> None:
 @pytest.mark.asyncio
 async def test_office_pptm_basic() -> None:
     """PowerPoint macro-enabled presentation (.pptm) extraction."""
-    path = ""
+    path = "pptx/powerpoint_with_image.pptm"
     result = await extract_file(path=path)
     assert any(
         v in result.mime_type
@@ -442,7 +442,7 @@ async def test_office_pptm_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_pptx_basic() -> None:
     """PPTX deck should extract slides content."""
-    path = ""
+    path = "pptx/simple.pptx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     assert len(result.content) >= 50
@@ -451,7 +451,7 @@ async def test_office_pptx_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_pptx_images() -> None:
     """PPTX presentation containing images to ensure metadata extraction."""
-    path = ""
+    path = "pptx/powerpoint_with_image.pptx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     assert len(result.content) >= 15
@@ -460,7 +460,7 @@ async def test_office_pptx_images() -> None:
 @pytest.mark.asyncio
 async def test_office_pptx_pitch_deck() -> None:
     """Pitch deck PPTX used to validate large slide extraction."""
-    path = ""
+    path = "pptx/pitch_deck_presentation.pptx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     assert len(result.content) >= 100
@@ -469,7 +469,7 @@ async def test_office_pptx_pitch_deck() -> None:
 @pytest.mark.asyncio
 async def test_office_rst_basic() -> None:
     """reStructuredText document extraction."""
-    path = ""
+    path = "rst/restructured_text.rst"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["text/x-rst", "text/prs.fallenstein.rst"])
     assert len(result.content) >= 20
@@ -478,7 +478,7 @@ async def test_office_rst_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_rtf_basic() -> None:
     """RTF document text extraction."""
-    path = ""
+    path = "rtf/extraction_test.rtf"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/rtf", "text/rtf"])
     assert len(result.content) >= 10
@@ -487,7 +487,7 @@ async def test_office_rtf_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_typst_basic() -> None:
     """Typst document text extraction."""
-    path = ""
+    path = "typst/headings.typ"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-typst", "text/x-typst"])
     assert len(result.content) >= 10
@@ -496,7 +496,7 @@ async def test_office_typst_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_xls_legacy() -> None:
     """Legacy XLS spreadsheet to ensure backward compatibility."""
-    path = ""
+    path = "xls/test_excel.xls"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.ms-excel"
     assert len(result.content) >= 10
@@ -505,7 +505,7 @@ async def test_office_xls_legacy() -> None:
 @pytest.mark.asyncio
 async def test_office_xlsb_basic() -> None:
     """Excel binary workbook (.xlsb) extraction."""
-    path = ""
+    path = "xlsx/test_xlsb.xlsb"
     result = await extract_file(path=path)
     assert any(
         v in result.mime_type
@@ -520,7 +520,7 @@ async def test_office_xlsb_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_xlsm_basic() -> None:
     """Excel macro-enabled workbook (.xlsm) extraction."""
-    path = ""
+    path = "xlsx/test_01.xlsm"
     result = await extract_file(path=path)
     assert any(
         v in result.mime_type
@@ -535,7 +535,7 @@ async def test_office_xlsm_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_xlsx_basic() -> None:
     """XLSX spreadsheet should produce metadata and table content."""
-    path = ""
+    path = "xlsx/stanley_cups.xlsx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     assert len(result.content) >= 100
@@ -553,7 +553,7 @@ async def test_office_xlsx_basic() -> None:
 @pytest.mark.asyncio
 async def test_office_xlsx_multi_sheet() -> None:
     """XLSX workbook with multiple sheets."""
-    path = ""
+    path = "xlsx/excel_multi_sheet.xlsx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     assert len(result.content) >= 20
@@ -563,7 +563,7 @@ async def test_office_xlsx_multi_sheet() -> None:
 @pytest.mark.asyncio
 async def test_office_xlsx_office_example() -> None:
     """Simple XLSX spreadsheet shipped alongside office integration tests."""
-    path = ""
+    path = "xlsx/test_01.xlsx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     assert len(result.content) >= 10

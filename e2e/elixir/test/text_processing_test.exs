@@ -5,14 +5,14 @@ defmodule E2e.TextProcessingTest do
 
   describe "text_clean_extracted" do
     test "Extract and clean text content from document" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("json/simple.json")
       assert String.length(result.content) >= 5
     end
   end
 
   describe "text_normalize_whitespace" do
     test "Extract text with whitespace normalization (no consecutive spaces)" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
       refute String.contains?(to_string(result.content), "  ")
     end
   end

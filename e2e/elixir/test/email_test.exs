@@ -5,7 +5,7 @@ defmodule E2e.EmailTest do
 
   describe "email_eml_html_body" do
     test "EML with HTML body content." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/html_only.eml")
       assert String.trim(result.mime_type) == "message/rfc822"
       assert String.length(result.content) >= 10
     end
@@ -13,7 +13,7 @@ defmodule E2e.EmailTest do
 
   describe "email_eml_multipart" do
     test "EML with multipart MIME content." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/html_email_multipart.eml")
       assert String.trim(result.mime_type) == "message/rfc822"
       assert String.length(result.content) >= 10
     end
@@ -21,7 +21,7 @@ defmodule E2e.EmailTest do
 
   describe "email_eml_utf16" do
     test "UTF-16 encoded EML file with BOM." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("vendored/unstructured/eml/fake-email-utf-16.eml")
       assert String.trim(result.mime_type) == "message/rfc822"
       assert String.length(result.content) >= 50
       assert Enum.any?(["Test Email", "Roses are red"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -30,7 +30,7 @@ defmodule E2e.EmailTest do
 
   describe "email_msg_basic" do
     test "Outlook MSG file extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/fake_email.msg")
       assert String.trim(result.mime_type) == "application/vnd.ms-outlook"
       assert String.length(result.content) >= 10
     end
@@ -38,14 +38,14 @@ defmodule E2e.EmailTest do
 
   describe "email_pst_empty" do
     test "Empty Outlook PST archive with no messages." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/empty.pst")
       assert String.trim(result.mime_type) == "application/vnd.ms-outlook-pst"
     end
   end
 
   describe "email_sample_eml" do
     test "Sample EML email file to verify email parsing." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("email/sample_email.eml")
       assert String.trim(result.mime_type) == "message/rfc822"
       assert String.length(result.content) >= 20
     end

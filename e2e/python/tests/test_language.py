@@ -3,18 +3,20 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_lang_detect_config() -> None:
     """Language detection with specific language config."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "semantic/mixed_topics.txt"
+    config = ExtractionConfig(language_detection={"enabled": True, "languages": ["en", "de", "fr"]})
+    _ = await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_lang_detect_english() -> None:
     """Language detection works on English text."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "semantic/mixed_topics.txt"
+    config = ExtractionConfig(language_detection={"enabled": True})
+    _ = await extract_file(path=path, config=config)

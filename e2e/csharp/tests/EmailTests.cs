@@ -16,7 +16,7 @@ public class EmailTests
     public async Task Test_EmailEmlHtmlBody()
     {
         // EML with HTML body content.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("email/html_only.eml", null, null);
         Assert.Equal("message/rfc822", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -25,7 +25,7 @@ public class EmailTests
     public async Task Test_EmailEmlMultipart()
     {
         // EML with multipart MIME content.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("email/html_email_multipart.eml", null, null);
         Assert.Equal("message/rfc822", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -34,7 +34,7 @@ public class EmailTests
     public async Task Test_EmailEmlUtf16()
     {
         // UTF-16 encoded EML file with BOM.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("vendored/unstructured/eml/fake-email-utf-16.eml", null, null);
         Assert.Equal("message/rfc822", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
         Assert.True(result.Content.ToString().Contains("Test Email") || result.Content.ToString().Contains("Roses are red"), "expected to contain at least one of the specified values");
@@ -44,7 +44,7 @@ public class EmailTests
     public async Task Test_EmailMsgBasic()
     {
         // Outlook MSG file extraction.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("email/fake_email.msg", null, null);
         Assert.Equal("application/vnd.ms-outlook", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
@@ -53,7 +53,7 @@ public class EmailTests
     public async Task Test_EmailPstEmpty()
     {
         // Empty Outlook PST archive with no messages.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("email/empty.pst", null, null);
         Assert.Equal("application/vnd.ms-outlook-pst", result.MimeType.Trim());
     }
 
@@ -61,7 +61,7 @@ public class EmailTests
     public async Task Test_EmailSampleEml()
     {
         // Sample EML email file to verify email parsing.
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("email/sample_email.eml", null, null);
         Assert.Equal("message/rfc822", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 20, "expected length >= 20");
     }

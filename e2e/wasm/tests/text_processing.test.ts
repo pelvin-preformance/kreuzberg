@@ -4,12 +4,12 @@ import { extract_file } from 'kreuzberg';
 
 describe('text_processing', () => {
   it('text_clean_extracted: Extract and clean text content from document', async () => {
-    const result = await extract_file('');
+    const result = await extract_file("json/simple.json");
     // TODO: unsupported assertion type: min_length
   });
 
   it('text_normalize_whitespace: Extract text with whitespace normalization (no consecutive spaces)', async () => {
-    const result = await extract_file('');
+    const result = await extract_file("pdf/fake_memo.pdf");
     expect(result.content).not.toContain("  ");
   });
 });

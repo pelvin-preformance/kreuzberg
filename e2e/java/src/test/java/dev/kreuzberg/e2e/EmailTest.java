@@ -10,7 +10,7 @@ class EmailTest {
     @Test
     void testEmailEmlHtmlBody() throws Exception {
         // EML with HTML body content.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("email/html_only.eml");
         assertEquals("message/rfc822", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -18,7 +18,7 @@ class EmailTest {
     @Test
     void testEmailEmlMultipart() throws Exception {
         // EML with multipart MIME content.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("email/html_email_multipart.eml");
         assertEquals("message/rfc822", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -26,7 +26,7 @@ class EmailTest {
     @Test
     void testEmailEmlUtf16() throws Exception {
         // UTF-16 encoded EML file with BOM.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("vendored/unstructured/eml/fake-email-utf-16.eml");
         assertEquals("message/rfc822", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 50, "expected length >= 50");
         assertTrue(result.content().orElse("").contains("Test Email") || result.content().orElse("").contains("Roses are red"), "expected to contain at least one of the specified values");
@@ -35,7 +35,7 @@ class EmailTest {
     @Test
     void testEmailMsgBasic() throws Exception {
         // Outlook MSG file extraction.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("email/fake_email.msg");
         assertEquals("application/vnd.ms-outlook", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
     }
@@ -43,14 +43,14 @@ class EmailTest {
     @Test
     void testEmailPstEmpty() throws Exception {
         // Empty Outlook PST archive with no messages.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("email/empty.pst");
         assertEquals("application/vnd.ms-outlook-pst", result.mimeType().trim());
     }
 
     @Test
     void testEmailSampleEml() throws Exception {
         // Sample EML email file to verify email parsing.
-        var result = Kreuzberg.extractFile("");
+        var result = Kreuzberg.extractFile("email/sample_email.eml");
         assertEquals("message/rfc822", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
     }

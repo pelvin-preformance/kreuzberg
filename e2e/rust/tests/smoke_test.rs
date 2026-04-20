@@ -6,9 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_smoke_cache_namespace() {
     // Smoke test: Extraction with cache namespace and TTL configuration
-    let path = String::new();
+    let path = r#"text/report.txt"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"cache_namespace": "test_tenant", "cache_ttl_secs": 3600, "use_cache": true});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"text/plain"#, "equals assertion failed");
     assert!(
@@ -21,7 +22,7 @@ async fn test_smoke_cache_namespace() {
 #[tokio::test]
 async fn test_smoke_docx_basic() {
     // Smoke test: DOCX with formatted text
-    let path = String::new();
+    let path = r#"docx/fake.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -44,7 +45,7 @@ async fn test_smoke_docx_basic() {
 #[tokio::test]
 async fn test_smoke_html_basic() {
     // Smoke test: HTML table extraction
-    let path = String::new();
+    let path = r#"html/simple_table.html"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -63,7 +64,7 @@ async fn test_smoke_html_basic() {
 #[tokio::test]
 async fn test_smoke_json_basic() {
     // Smoke test: JSON file extraction
-    let path = String::new();
+    let path = r#"json/simple.json"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -82,7 +83,7 @@ async fn test_smoke_json_basic() {
 #[tokio::test]
 async fn test_smoke_pdf_basic() {
     // Smoke test: PDF with simple text extraction
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -98,7 +99,7 @@ async fn test_smoke_pdf_basic() {
 #[tokio::test]
 async fn test_smoke_txt_basic() {
     // Smoke test: Plain text file
-    let path = String::new();
+    let path = r#"text/report.txt"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -113,7 +114,7 @@ async fn test_smoke_txt_basic() {
 #[tokio::test]
 async fn test_smoke_xlsx_basic() {
     // Smoke test: XLSX with basic spreadsheet data including tables
-    let path = String::new();
+    let path = r#"xlsx/stanley_cups.xlsx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

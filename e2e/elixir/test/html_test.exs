@@ -5,7 +5,7 @@ defmodule E2e.HtmlTest do
 
   describe "html_complex_layout" do
     test "Large Wikipedia HTML page to validate complex conversion." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("html/taylor_swift.html")
       assert String.trim(result.mime_type) == "text/html"
       assert String.length(result.content) >= 1000
     end
@@ -13,7 +13,7 @@ defmodule E2e.HtmlTest do
 
   describe "html_simple_table" do
     test "HTML table converted to markdown should retain structure." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("html/simple_table.html")
       assert String.trim(result.mime_type) == "text/html"
       assert String.length(result.content) >= 100
       assert String.contains?(to_string(result.content), "Product")

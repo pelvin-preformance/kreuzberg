@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_html_complex_layout() {
     // Large Wikipedia HTML page to validate complex conversion.
-    let path = String::new();
+    let path = r#"html/taylor_swift.html"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -21,7 +21,7 @@ async fn test_html_complex_layout() {
 #[tokio::test]
 async fn test_html_simple_table() {
     // HTML table converted to markdown should retain structure.
-    let path = String::new();
+    let path = r#"html/simple_table.html"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

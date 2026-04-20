@@ -3,13 +3,13 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_table_csv_extraction() -> None:
     """CSV file extraction produces content."""
-    path = ""
+    path = "csv/stanley_cups.csv"
     result = await extract_file(path=path)
     assert len(result.content) >= 10
 
@@ -17,8 +17,9 @@ async def test_table_csv_extraction() -> None:
 @pytest.mark.asyncio
 async def test_table_html_extraction() -> None:
     """HTML table extraction produces markdown format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "html/simple_table.html"
+    config = ExtractionConfig(output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.content is not None
     assert any(v in result.content for v in ["|"])
 
@@ -26,7 +27,8 @@ async def test_table_html_extraction() -> None:
 @pytest.mark.asyncio
 async def test_table_xlsx_markdown() -> None:
     """XLSX extraction produces markdown table format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "xlsx/stanley_cups.xlsx"
+    config = ExtractionConfig(output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.content is not None
     assert any(v in result.content for v in ["|", "---"])

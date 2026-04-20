@@ -16,7 +16,7 @@ public class AsyncTests
     public async Task Test_AsyncExtractBytes()
     {
         // Async extract_bytes call on PDF document
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", "application/pdf", null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
     }
@@ -25,7 +25,7 @@ public class AsyncTests
     public async Task Test_AsyncExtractFile()
     {
         // Async extract_file call on PDF document
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", "application/pdf", null);
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 50, "expected length >= 50");
     }
@@ -34,7 +34,7 @@ public class AsyncTests
     public async Task Test_AsyncExtractFileDocx()
     {
         // Async extract_file call on DOCX document
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("docx/fake.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", null);
         Assert.True(result.Content.Length >= 20, "expected length >= 20");
     }
 
@@ -42,7 +42,7 @@ public class AsyncTests
     public async Task Test_AsyncExtractFileHtml()
     {
         // Async extract_file call on HTML document
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("html/simple_table.html", "text/html", null);
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
 
@@ -50,14 +50,14 @@ public class AsyncTests
     public async Task Test_AsyncExtractFileImage()
     {
         // Async extract_file call on image document
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("images/test_hello_world.png", "image/png", null);
     }
 
     [Fact]
     public async Task Test_AsyncExtractFileWithConfig()
     {
         // Async extract_file call with output format and chunking config
-        var result = await Kreuzberg.ExtractFile("", null, null);
+        var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", "application/pdf", new ExtractionConfig { Chunking = "{\"max_characters\":500,\"max_overlap\":50}", OutputFormat = "markdown" });
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
     }
 }

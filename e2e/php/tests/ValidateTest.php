@@ -15,13 +15,13 @@ final class ValidateTest extends TestCase
     public function test_validate_chunking_overlap_exceeds(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["chunking" => ["max_characters" => 10, "max_overlap" => 100]]);
     }
 
     /** Accept valid chunking config */
     public function test_validate_chunking_valid(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["chunking" => ["max_characters" => 1000, "max_overlap" => 200]]);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
@@ -29,41 +29,41 @@ final class ValidateTest extends TestCase
     public function test_validate_confidence_over(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["ocr" => ["confidence_threshold" => 2.0]]);
     }
 
     /** Accept valid confidence threshold */
     public function test_validate_confidence_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["ocr" => ["confidence_threshold" => 0.8]]);
     }
 
     /** Reject negative DPI in OCR config */
     public function test_validate_dpi_negative(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["ocr" => ["dpi" => -1]]);
     }
 
     /** Accept valid DPI in OCR config */
     public function test_validate_dpi_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["ocr" => ["dpi" => 300]]);
     }
 
     /** Reject invalid output format */
     public function test_validate_output_format_invalid(): void
     {
         $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::extractFile_async("");
+        Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "nonexistent_format"]);
     }
 
     /** Accept valid output format */
     public function test_validate_output_format_valid(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "markdown"]);
     }
 }

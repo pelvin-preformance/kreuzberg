@@ -5,7 +5,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_cache_namespace" do
     test "Smoke test: Extraction with cache namespace and TTL configuration" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("text/report.txt", %{"cache_namespace" => "test_tenant", "cache_ttl_secs" => 3600, "use_cache" => true})
       assert String.trim(result.mime_type) == "text/plain"
       assert String.length(result.content) >= 5
     end
@@ -13,7 +13,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_docx_basic" do
     test "Smoke test: DOCX with formatted text" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("docx/fake.docx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       assert String.length(result.content) >= 20
       assert Enum.any?(["Lorem", "ipsum", "document", "text"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -22,7 +22,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_html_basic" do
     test "Smoke test: HTML table extraction" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("html/simple_table.html")
       assert String.trim(result.mime_type) == "text/html"
       assert String.length(result.content) >= 10
       assert Enum.any?(["Sample Data Table", "Laptop", "Electronics", "Product"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -31,7 +31,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_json_basic" do
     test "Smoke test: JSON file extraction" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("json/simple.json")
       assert String.trim(result.mime_type) == "application/json"
       assert String.length(result.content) >= 5
     end
@@ -39,7 +39,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_pdf_basic" do
     test "Smoke test: PDF with simple text extraction" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 50
       assert Enum.any?(["May 5, 2023", "To Whom it May Concern"], fn v -> String.contains?(to_string(result.content), v) end)
@@ -48,7 +48,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_txt_basic" do
     test "Smoke test: Plain text file" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("text/report.txt")
       assert String.trim(result.mime_type) == "text/plain"
       assert String.length(result.content) >= 5
     end
@@ -56,7 +56,7 @@ defmodule E2e.SmokeTest do
 
   describe "smoke_xlsx_basic" do
     test "Smoke test: XLSX with basic spreadsheet data including tables" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xlsx/stanley_cups.xlsx")
       assert String.trim(result.mime_type) == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       assert String.length(result.content) >= 100
       assert String.contains?(to_string(result.content), "Team")

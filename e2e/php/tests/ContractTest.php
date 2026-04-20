@@ -14,7 +14,7 @@ final class ContractTest extends TestCase
     /** Tests async batch bytes extraction API (batch_extract_bytes) */
     public function test_api_batch_bytes_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -26,7 +26,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch bytes extraction API (batch_extract_bytes_sync) */
     public function test_api_batch_bytes_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -38,7 +38,7 @@ final class ContractTest extends TestCase
     /** Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter) */
     public function test_api_batch_bytes_with_configs_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -47,7 +47,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter) */
     public function test_api_batch_bytes_with_configs_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -56,7 +56,7 @@ final class ContractTest extends TestCase
     /** Tests async batch file extraction API (batch_extract_file) */
     public function test_api_batch_file_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -68,7 +68,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch file extraction API (batch_extract_file_sync) */
     public function test_api_batch_file_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -80,7 +80,7 @@ final class ContractTest extends TestCase
     /** Tests async batch file extraction with per-file configs (batch_extract_files with file_configs parameter) */
     public function test_api_batch_file_with_configs_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -89,7 +89,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch file extraction with per-file configs (batch_extract_files_sync with file_configs parameter) */
     public function test_api_batch_file_with_configs_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -98,7 +98,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch file extraction with per-file timeout config override */
     public function test_api_batch_file_with_timeout_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["extraction_timeout_secs" => 300]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -106,7 +106,7 @@ final class ContractTest extends TestCase
     /** Tests async bytes extraction API (extract_bytes) */
     public function test_api_extract_bytes_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -118,7 +118,7 @@ final class ContractTest extends TestCase
     /** Tests sync bytes extraction API (extract_bytes_sync) */
     public function test_api_extract_bytes_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -130,7 +130,7 @@ final class ContractTest extends TestCase
     /** Tests async file extraction API (extract_file) */
     public function test_api_extract_file_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -142,7 +142,7 @@ final class ContractTest extends TestCase
     /** Tests sync file extraction API (extract_file_sync) */
     public function test_api_extract_file_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -154,7 +154,7 @@ final class ContractTest extends TestCase
     /** Tests explicit CPU acceleration provider configuration */
     public function test_config_acceleration_cpu_provider(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["acceleration" => ["device_id" => 0, "provider" => "cpu"]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
@@ -166,7 +166,7 @@ final class ContractTest extends TestCase
     /** Tests chunking configuration with chunk assertions */
     public function test_config_chunking(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["chunking" => ["max_chars" => 500, "max_overlap" => 50]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertGreaterThanOrEqual(1, count($result->chunks));
@@ -176,7 +176,7 @@ final class ContractTest extends TestCase
     /** Tests text chunker type (generic whitespace/punctuation splitter) */
     public function test_config_chunking_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["chunking" => ["chunker_type" => "text", "max_chars" => 500, "max_overlap" => 50]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertGreaterThanOrEqual(1, count($result->chunks));
@@ -186,7 +186,7 @@ final class ContractTest extends TestCase
     /** Tests disable_ocr configuration option - OCR is skipped for images */
     public function test_config_disable_ocr(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("images/test_hello_world.png", ["disable_ocr" => true]);
         $this->assertEquals("image/png", $result->mime_type);
         $this->assertLessThanOrEqual(5, strlen($result->content));
     }
@@ -194,7 +194,7 @@ final class ContractTest extends TestCase
     /** Tests include_document_structure config produces document tree */
     public function test_config_document_structure(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["include_document_structure" => true]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertNotEmpty($result->document_structure);
         $this->assertGreaterThanOrEqual(1, count($result->document_structure->nodes));
@@ -204,14 +204,14 @@ final class ContractTest extends TestCase
     /** Tests document field is null when include_document_structure is false */
     public function test_config_document_structure_disabled(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
     }
 
     /** Tests document structure with DOCX heading-driven nesting */
     public function test_config_document_structure_with_headings(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("docx/fake.docx", ["include_document_structure" => true]);
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertNotEmpty($result->document_structure);
         $this->assertGreaterThanOrEqual(1, count($result->document_structure->nodes));
@@ -220,7 +220,7 @@ final class ContractTest extends TestCase
     /** Tests MSG extraction with custom fallback codepage for Cyrillic */
     public function test_config_email_msg_fallback_codepage(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/fake_email.msg", ["email" => ["msg_fallback_codepage" => 1251]]);
         $this->assertEquals("application/vnd.ms-outlook", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -228,7 +228,7 @@ final class ContractTest extends TestCase
     /** Tests that extraction_timeout_secs config field is accepted and does not affect fast extractions */
     public function test_config_extraction_timeout(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["extraction_timeout_secs" => 300]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -236,7 +236,7 @@ final class ContractTest extends TestCase
     /** Tests extraction with HTML conversion options configured */
     public function test_config_html_options(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("html/complex_table.html", ["html_options" => ["extract_metadata" => true]]);
         $found = false;
         if (str_contains($result->mime_type, "text/html")) { $found = true; }
         $this->assertTrue($found, 'expected to contain at least one of the specified values');
@@ -247,7 +247,7 @@ final class ContractTest extends TestCase
     /** HTML output with inline user CSS string is embedded verbatim in the style block */
     public function test_config_html_styled_custom_css(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["html_output" => ["css" => ".kb-p { color: red; }", "embed_css" => true, "theme" => "unstyled"], "output_format" => "html"]);
         $this->assertEquals("html", $result->output_format);
         $this->assertStringContainsString(".kb-p { color: red; }", $result->content);
         $this->assertStringContainsString("kb-doc", $result->content);
@@ -256,7 +256,7 @@ final class ContractTest extends TestCase
     /** HTML output with default theme emits kb-* class hooks and an embedded style block */
     public function test_config_html_styled_default(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["html_output" => ["embed_css" => true, "theme" => "default"], "output_format" => "html"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertEquals("html", $result->output_format);
         $this->assertStringContainsString("kb-doc", $result->content);
@@ -268,7 +268,7 @@ final class ContractTest extends TestCase
     /** HTML output with embed_css false emits class hooks but no style block */
     public function test_config_html_styled_no_embed(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["html_output" => ["embed_css" => false, "theme" => "default"], "output_format" => "html"]);
         $this->assertEquals("html", $result->output_format);
         $this->assertStringContainsString("kb-doc", $result->content);
         $this->assertStringContainsString("kb-content", $result->content);
@@ -277,7 +277,7 @@ final class ContractTest extends TestCase
     /** Tests image extraction configuration with image assertions */
     public function test_config_images(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/embedded_images_tables.pdf", ["images" => ["extract_images" => true]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(1, count($result->images));
     }
@@ -285,7 +285,7 @@ final class ContractTest extends TestCase
     /** Tests image extraction on PPTX containing embedded images */
     public function test_config_images_with_formats(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pptx/powerpoint_with_image.pptx", ["images" => ["extract_images" => true]]);
         $this->assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", $result->mime_type);
         $this->assertGreaterThanOrEqual(1, count($result->images));
     }
@@ -293,7 +293,7 @@ final class ContractTest extends TestCase
     /** Tests language detection configuration */
     public function test_config_language_detection(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["language_detection" => ["enabled" => true]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertStringContainsString("eng", $result->detected_languages);
@@ -303,7 +303,7 @@ final class ContractTest extends TestCase
     /** Tests language detection with detect_multiple and min_confidence options */
     public function test_config_language_detection_multi(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["language_detection" => ["detect_multiple" => true, "enabled" => true, "min_confidence" => 0.3]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertStringContainsString("eng", $result->detected_languages);
@@ -312,7 +312,7 @@ final class ContractTest extends TestCase
     /** Tests postprocessor config is accepted and extraction succeeds */
     public function test_config_postprocessor(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["postprocessor" => ["enabled" => true]]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertNotEmpty($result->content);
@@ -321,7 +321,7 @@ final class ContractTest extends TestCase
     /** Tests that a clean PDF extraction produces no processing warnings */
     public function test_config_processing_warnings_empty(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEmpty($result->processing_warnings);
@@ -330,7 +330,7 @@ final class ContractTest extends TestCase
     /** Tests extraction with quality processing explicitly disabled */
     public function test_config_quality_disabled(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["enable_quality_processing" => false]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertNotEmpty($result->content);
@@ -339,7 +339,7 @@ final class ContractTest extends TestCase
     /** Tests archive extraction with custom security limits */
     public function test_config_security_limits(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("archives/documents.zip", ["security_limits" => ["max_archive_size" => 104857600, "max_compression_ratio" => 50, "max_files_in_archive" => 100]]);
         $found = false;
         if (str_contains($result->mime_type, "application/zip")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-zip-compressed")) { $found = true; }
@@ -350,7 +350,7 @@ final class ContractTest extends TestCase
     /** Tests table extraction with content_contains_any assertion on DOCX with tables */
     public function test_config_tables_content(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("docx/docx_tables.docx");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(1, count($result->tables));
     }
@@ -358,7 +358,7 @@ final class ContractTest extends TestCase
     /** Tests use_cache=false configuration option */
     public function test_config_use_cache_false(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["use_cache" => false]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -366,7 +366,7 @@ final class ContractTest extends TestCase
     /** Tests markdown output format via bytes extraction API */
     public function test_output_format_bytes_markdown(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "markdown"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -375,7 +375,7 @@ final class ContractTest extends TestCase
     /** Tests Djot output format */
     public function test_output_format_djot(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "djot"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("djot", $result->output_format);
@@ -384,7 +384,7 @@ final class ContractTest extends TestCase
     /** Tests HTML output format */
     public function test_output_format_html(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "html"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("html", $result->output_format);
@@ -393,7 +393,7 @@ final class ContractTest extends TestCase
     /** Tests Markdown output format */
     public function test_output_format_markdown(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "markdown"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -402,7 +402,7 @@ final class ContractTest extends TestCase
     /** Tests Plain output format */
     public function test_output_format_plain(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["output_format" => "plain"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("plain", $result->output_format);
@@ -411,7 +411,7 @@ final class ContractTest extends TestCase
     /** Tests ElementBased result format with element assertions */
     public function test_result_format_element_based(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["result_format" => "element_based"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertEquals("element_based", $result->result_format);
         $this->assertGreaterThanOrEqual(1, count($result->elements));
@@ -420,7 +420,7 @@ final class ContractTest extends TestCase
     /** Tests Unified result format (default) */
     public function test_result_format_unified(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf", ["result_format" => "unified"]);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("unified", $result->result_format);

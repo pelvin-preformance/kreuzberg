@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(
@@ -12,8 +12,9 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_pdf_annotations() -> None:
     """PDF with annotations should extract annotation data when enabled."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/test_article.pdf"
+    config = ExtractionConfig(pdf_options={"extract_annotations": True})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.annotations
     assert len(result.annotations) >= 1
@@ -22,7 +23,7 @@ async def test_pdf_annotations() -> None:
 @pytest.mark.asyncio
 async def test_pdf_assembly_technical() -> None:
     """Assembly language technical manual with large body of text."""
-    path = ""
+    path = "pdf/assembly_language_for_beginners_al4_b_en.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 5000
@@ -34,7 +35,7 @@ async def test_pdf_assembly_technical() -> None:
 @pytest.mark.asyncio
 async def test_pdf_bayesian_data_analysis() -> None:
     """Bayesian data analysis textbook PDF with large content volume."""
-    path = ""
+    path = "pdf/bayesian_data_analysis_third_edition_13th_feb_2020.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10000
@@ -49,8 +50,9 @@ async def test_pdf_bayesian_data_analysis() -> None:
 @pytest.mark.asyncio
 async def test_pdf_bounding_boxes() -> None:
     """Tests bounding box extraction on PDF tables and images."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/tiny.pdf"
+    config = ExtractionConfig(images={"extract_images": True}, layout={"table_model": "tatr"}, output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
     assert len(result.tables) >= 1
@@ -60,7 +62,7 @@ async def test_pdf_bounding_boxes() -> None:
 @pytest.mark.asyncio
 async def test_pdf_code_and_formula() -> None:
     """PDF containing code snippets and formulas should retain substantial content."""
-    path = ""
+    path = "pdf/code_and_formula.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 100
@@ -69,7 +71,7 @@ async def test_pdf_code_and_formula() -> None:
 @pytest.mark.asyncio
 async def test_pdf_deep_learning() -> None:
     """Deep learning textbook PDF to ensure long-form extraction quality."""
-    path = ""
+    path = "pdf/fundamentals_of_deep_learning_2014.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 1000
@@ -81,7 +83,7 @@ async def test_pdf_deep_learning() -> None:
 @pytest.mark.asyncio
 async def test_pdf_embedded_images() -> None:
     """PDF with embedded images should extract text and tables when present."""
-    path = ""
+    path = "pdf/embedded_images_tables.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -91,7 +93,7 @@ async def test_pdf_embedded_images() -> None:
 @pytest.mark.asyncio
 async def test_pdf_google_doc() -> None:
     """Google Docs exported PDF to verify conversion fidelity."""
-    path = ""
+    path = "pdf/google_doc_document.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -101,7 +103,7 @@ async def test_pdf_google_doc() -> None:
 @pytest.mark.asyncio
 async def test_pdf_large_ciml() -> None:
     """Large machine learning textbook PDF to stress extraction length."""
-    path = ""
+    path = "pdf/a_course_in_machine_learning_ciml_v0_9_all.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10000
@@ -114,8 +116,10 @@ async def test_pdf_large_ciml() -> None:
 @pytest.mark.asyncio
 async def test_pdf_layout_detection() -> None:
     """PDF extraction with layout detection enabled should produce content from a document with mixed structure."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/docling.pdf"
+    mime_type = "application/pdf"
+    config = ExtractionConfig(layout={"table_model": "tatr"}, output_format="markdown", pages={"extract_pages": True})
+    result = await extract_file(path=path, mime_type=mime_type, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert result.content
     assert len(result.content) >= 100
@@ -124,7 +128,7 @@ async def test_pdf_layout_detection() -> None:
 @pytest.mark.asyncio
 async def test_pdf_non_english_german() -> None:
     """German technical PDF to ensure non-ASCII content extraction."""
-    path = ""
+    path = "pdf/5_level_paging_and_5_level_ept_intel_revision_1_1_may_2017.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 100
@@ -137,7 +141,7 @@ async def test_pdf_non_english_german() -> None:
 @pytest.mark.asyncio
 async def test_pdf_password_protected() -> None:
     """Copy-protected PDF should extract content (pdfium handles copy-protection transparently)."""
-    path = ""
+    path = "pdf/copy_protected.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -148,7 +152,7 @@ async def test_pdf_password_protected() -> None:
 @pytest.mark.asyncio
 async def test_pdf_right_to_left() -> None:
     """Right-to-left language PDF to verify RTL extraction."""
-    path = ""
+    path = "pdf/right_to_left_01.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -158,7 +162,7 @@ async def test_pdf_right_to_left() -> None:
 @pytest.mark.asyncio
 async def test_pdf_simple_text() -> None:
     """Simple text-heavy PDF should extract content without OCR or tables."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -169,7 +173,7 @@ async def test_pdf_simple_text() -> None:
 @pytest.mark.asyncio
 async def test_pdf_tables_large() -> None:
     """Large PDF with extensive tables to stress table extraction."""
-    path = ""
+    path = "pdf/large.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 500
@@ -178,7 +182,7 @@ async def test_pdf_tables_large() -> None:
 @pytest.mark.asyncio
 async def test_pdf_tables_medium() -> None:
     """Medium-sized PDF with multiple tables."""
-    path = ""
+    path = "pdf/medium.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 100
@@ -190,8 +194,9 @@ async def test_pdf_tables_medium() -> None:
 @pytest.mark.asyncio
 async def test_pdf_tables_small() -> None:
     """Small PDF containing tables to validate table extraction."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/tiny.pdf"
+    config = ExtractionConfig(layout={"table_model": "tatr"}, output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
     assert result.content is not None
@@ -208,7 +213,7 @@ async def test_pdf_tables_small() -> None:
 @pytest.mark.asyncio
 async def test_pdf_technical_stat_learning() -> None:
     """Technical statistical learning PDF requiring substantial extraction."""
-    path = ""
+    path = "pdf/an_introduction_to_statistical_learning_with_applications_in_r_islr_sixth_printing.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10000

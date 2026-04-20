@@ -7,7 +7,7 @@ use kreuzberg::extract_file;
 async fn test_error_empty_bytes() {
     // Graceful handling of empty bytes (should not error)
     let path = String::new();
-    let mime_type = None;
+    let mime_type = Some(r#"text/plain"#);
     let config = None;
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
@@ -16,7 +16,7 @@ async fn test_error_empty_bytes() {
 async fn test_error_empty_mime() {
     // Error when extracting with empty MIME type
     let path = String::new();
-    let mime_type = None;
+    let mime_type = Some(r#""#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
@@ -25,7 +25,7 @@ async fn test_error_empty_mime() {
 #[tokio::test]
 async fn test_error_file_not_found() {
     // Error when file does not exist (sync)
-    let path = String::new();
+    let path = r#"nonexistent/file.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -35,7 +35,7 @@ async fn test_error_file_not_found() {
 #[tokio::test]
 async fn test_error_file_not_found_async() {
     // Error when file does not exist (async)
-    let path = String::new();
+    let path = r#"nonexistent/file.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -45,9 +45,10 @@ async fn test_error_file_not_found_async() {
 #[tokio::test]
 async fn test_error_invalid_chunk_overlap() {
     // Error when chunk overlap exceeds max_characters
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"chunking": {"max_characters": 10, "overlap_characters": 100}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -55,9 +56,10 @@ async fn test_error_invalid_chunk_overlap() {
 #[tokio::test]
 async fn test_error_invalid_confidence() {
     // Error when OCR confidence threshold is out of range
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"confidence_threshold": 2.0}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -65,9 +67,10 @@ async fn test_error_invalid_confidence() {
 #[tokio::test]
 async fn test_error_invalid_dpi() {
     // Error when OCR DPI is invalid (negative)
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"dpi": -1}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -76,7 +79,7 @@ async fn test_error_invalid_dpi() {
 async fn test_error_invalid_mime_format() {
     // Error when extracting with invalid MIME type format
     let path = String::new();
-    let mime_type = None;
+    let mime_type = Some(r#"not-a-mime"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
@@ -85,9 +88,10 @@ async fn test_error_invalid_mime_format() {
 #[tokio::test]
 async fn test_error_invalid_ocr_language() {
     // Error when OCR language pack is not available
-    let path = String::new();
+    let path = r#"images/balance_sheet_1.png"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"force_ocr": true, "language": "zzz_nonexistent"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -95,7 +99,7 @@ async fn test_error_invalid_ocr_language() {
 #[tokio::test]
 async fn test_error_pdf_corrupt() {
     // Error when PDF is truncated/corrupt
-    let path = String::new();
+    let path = r#"pdf/corrupt_truncated.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -105,7 +109,7 @@ async fn test_error_pdf_corrupt() {
 #[tokio::test]
 async fn test_error_pdf_needs_password() {
     // Error when password-protected PDF is accessed without password
-    let path = String::new();
+    let path = r#"pdf/password_protected.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -115,18 +119,20 @@ async fn test_error_pdf_needs_password() {
 #[tokio::test]
 async fn test_error_pdf_page_out_of_range() {
     // Graceful handling of out-of-range page extraction
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"pages": "999-1000"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
 async fn test_error_pdf_wrong_password() {
     // Error when PDF password is incorrect
-    let path = String::new();
+    let path = r#"pdf/password_protected.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"pdf": {"password": "wrongpassword"}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -134,7 +140,7 @@ async fn test_error_pdf_wrong_password() {
 #[tokio::test]
 async fn test_error_render_corrupt_pdf() {
     // Error when rendering page from corrupt PDF
-    let path = String::new();
+    let path = r#"pdf/corrupt_truncated.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -144,7 +150,7 @@ async fn test_error_render_corrupt_pdf() {
 #[tokio::test]
 async fn test_error_render_invalid_page() {
     // Error when rendering page number exceeds document page count
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
@@ -154,9 +160,10 @@ async fn test_error_render_invalid_page() {
 #[tokio::test]
 async fn test_error_security_archive_files() {
     // Error when archive file count exceeds security limit
-    let path = String::new();
+    let path = r#"archives/documents.zip"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"security_limits": {"max_files_in_archive": 0}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -164,9 +171,10 @@ async fn test_error_security_archive_files() {
 #[tokio::test]
 async fn test_error_security_archive_size() {
     // Error when archive size exceeds security limit
-    let path = String::new();
+    let path = r#"archives/documents.zip"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"security_limits": {"max_archive_size": 1}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -174,9 +182,10 @@ async fn test_error_security_archive_size() {
 #[tokio::test]
 async fn test_error_security_content_too_large() {
     // Error when content exceeds security limit for max size
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"security_limits": {"max_content_size": 10}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -184,9 +193,10 @@ async fn test_error_security_content_too_large() {
 #[tokio::test]
 async fn test_error_security_nesting_depth() {
     // Error when XML nesting depth exceeds security limit
-    let path = String::new();
+    let path = r#"html/complex_table.html"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"security_limits": {"max_nesting_depth": 1}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -194,9 +204,10 @@ async fn test_error_security_nesting_depth() {
 #[tokio::test]
 async fn test_error_timeout_extraction() {
     // Error when extraction times out
-    let path = String::new();
+    let path = r#"pdf/large.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"extraction_timeout_secs": 1});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -205,7 +216,7 @@ async fn test_error_timeout_extraction() {
 async fn test_error_unsupported_mime() {
     // Error when extracting with unsupported MIME type
     let path = String::new();
-    let mime_type = None;
+    let mime_type = Some(r#"application/x-nonexistent"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");

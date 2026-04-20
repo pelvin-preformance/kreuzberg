@@ -3,15 +3,16 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(reason="Requires features: keywords-rake")
 @pytest.mark.asyncio
 async def test_keywords_rake() -> None:
     """Tests keyword extraction using RAKE algorithm."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(keywords={"algorithm": "rake", "max_keywords": 10})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.keywords
@@ -23,8 +24,9 @@ async def test_keywords_rake() -> None:
 @pytest.mark.asyncio
 async def test_keywords_yake() -> None:
     """Tests keyword extraction using YAKE algorithm."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(keywords={"algorithm": "yake", "max_keywords": 10})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.keywords

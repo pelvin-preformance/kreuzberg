@@ -3,15 +3,16 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(reason="Requires features: tesseract; Requires Tesseract OCR for image text extraction.")
 @pytest.mark.asyncio
 async def test_ocr_image_hello_world() -> None:
     """PNG image with visible English text for OCR validation."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "eng"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.content is not None
@@ -22,8 +23,9 @@ async def test_ocr_image_hello_world() -> None:
 @pytest.mark.asyncio
 async def test_ocr_image_no_text() -> None:
     """Image with no text to ensure OCR handles empty results gracefully."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/flower_no_text.jpg"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "eng"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/jpeg"
     assert len(result.content) <= 300
 
@@ -32,8 +34,11 @@ async def test_ocr_image_no_text() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_confidence_filter() -> None:
     """PaddleOCR with minimum confidence threshold filtering."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/ocr_image.jpg"
+    config = ExtractionConfig(
+        force_ocr=True, ocr={"backend": "paddle-ocr", "language": "en", "paddle_ocr_config": {"min_confidence": 80.0}}
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/jpeg"
     assert len(result.content) >= 1
 
@@ -42,8 +47,16 @@ async def test_ocr_paddle_confidence_filter() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_element_hierarchy() -> None:
     """Tests PaddleOCR with element hierarchy building enabled."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True,
+        ocr={
+            "backend": "paddle-ocr",
+            "element_config": {"build_hierarchy": True, "include_elements": True},
+            "language": "en",
+        },
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
@@ -55,8 +68,16 @@ async def test_ocr_paddle_element_hierarchy() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_element_levels() -> None:
     """Tests PaddleOCR with word-level element extraction."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True,
+        ocr={
+            "backend": "paddle-ocr",
+            "element_config": {"include_elements": True, "min_level": "word"},
+            "language": "en",
+        },
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
@@ -68,8 +89,9 @@ async def test_ocr_paddle_element_levels() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_image_chinese() -> None:
     """Chinese OCR with PaddleOCR - its core strength."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/chi_sim_image.jpeg"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "paddle-ocr", "language": "ch"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/jpeg"
     assert len(result.content) >= 1
 
@@ -78,8 +100,9 @@ async def test_ocr_paddle_image_chinese() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_image_english() -> None:
     """Simple English image OCR with PaddleOCR backend."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "paddle-ocr", "language": "en"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.content is not None
@@ -90,8 +113,12 @@ async def test_ocr_paddle_image_english() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_markdown() -> None:
     """PaddleOCR with markdown output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True,
+        ocr={"backend": "paddle-ocr", "language": "en", "paddle_ocr_config": {"output_format": "markdown"}},
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.content is not None
@@ -102,8 +129,9 @@ async def test_ocr_paddle_markdown() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_pdf_scanned() -> None:
     """Scanned PDF requires PaddleOCR to extract text."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/ocr_test.pdf"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "paddle-ocr", "language": "en"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 20
     assert result.content is not None
@@ -114,8 +142,11 @@ async def test_ocr_paddle_pdf_scanned() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_structured() -> None:
     """PaddleOCR with structured output preserving all metadata."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True, ocr={"backend": "paddle-ocr", "element_config": {"include_elements": True}, "language": "en"}
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
@@ -129,8 +160,13 @@ async def test_ocr_paddle_structured() -> None:
 @pytest.mark.asyncio
 async def test_ocr_paddle_table_detection() -> None:
     """Table detection and extraction with PaddleOCR."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/simple_table.png"
+    config = ExtractionConfig(
+        force_ocr=True,
+        ocr={"backend": "paddle-ocr", "language": "en", "paddle_ocr_config": {"enable_table_detection": True}},
+        output_format="markdown",
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 10
     assert result.content is not None
@@ -141,8 +177,9 @@ async def test_ocr_paddle_table_detection() -> None:
 @pytest.mark.asyncio
 async def test_ocr_pdf_image_only_german() -> None:
     """Image-only German PDF requiring OCR to extract text."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/image_only_german_pdf.pdf"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "deu"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 20
     assert result.metadata.format_type.strip() == "pdf"
@@ -152,8 +189,9 @@ async def test_ocr_pdf_image_only_german() -> None:
 @pytest.mark.asyncio
 async def test_ocr_pdf_rotated_90() -> None:
     """Rotated page PDF requiring OCR to verify orientation handling."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/ocr_test_rotated_90.pdf"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "eng"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
 
@@ -162,8 +200,9 @@ async def test_ocr_pdf_rotated_90() -> None:
 @pytest.mark.asyncio
 async def test_ocr_pdf_tesseract() -> None:
     """Scanned PDF requires OCR to extract text."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/ocr_test.pdf"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "eng"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 20
     assert result.content is not None
@@ -174,8 +213,11 @@ async def test_ocr_pdf_tesseract() -> None:
 @pytest.mark.asyncio
 async def test_ocr_tesseract_elements() -> None:
     """Tests Tesseract OCR with element-level structured output including geometry."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True, ocr={"backend": "tesseract", "element_config": {"include_elements": True}, "language": "eng"}
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
@@ -187,8 +229,16 @@ async def test_ocr_tesseract_elements() -> None:
 @pytest.mark.asyncio
 async def test_ocr_tesseract_elements_min_count() -> None:
     """Tests Tesseract OCR element output with min_count assertion."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/test_hello_world.png"
+    config = ExtractionConfig(
+        force_ocr=True,
+        ocr={
+            "backend": "tesseract",
+            "element_config": {"include_elements": True, "min_level": "line"},
+            "language": "eng",
+        },
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
@@ -199,7 +249,8 @@ async def test_ocr_tesseract_elements_min_count() -> None:
 @pytest.mark.asyncio
 async def test_ocr_tesseract_language_german() -> None:
     """Tests Tesseract OCR with German language configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/image_only_german_pdf.pdf"
+    config = ExtractionConfig(force_ocr=True, ocr={"backend": "tesseract", "language": "deu"})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 20

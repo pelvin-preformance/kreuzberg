@@ -3,13 +3,13 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_render_custom_dpi() -> None:
     """Render PDF page with custom DPI."""
-    path = ""
+    path = "pdf/tiny.pdf"
     result = await extract_file(path=path)
     assert result.is_png is True
     assert result.byte_length >= 50
@@ -18,14 +18,15 @@ async def test_render_custom_dpi() -> None:
 @pytest.mark.asyncio
 async def test_render_high_dpi() -> None:
     """Render PDF page with high DPI setting (300 DPI)."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(dpi=300)
+    _ = await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_render_iterator() -> None:
     """Iterate all PDF pages as PNG images."""
-    path = ""
+    path = "pdf/tiny.pdf"
     result = await extract_file(path=path)
     assert result.is_png is True
     assert result.page_count >= 1
@@ -34,7 +35,7 @@ async def test_render_iterator() -> None:
 @pytest.mark.asyncio
 async def test_render_multi_page() -> None:
     """Render a page from a multi-page PDF document."""
-    path = ""
+    path = "pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf"
     result = await extract_file(path=path)
     assert len(result.result) >= 1000
 
@@ -42,8 +43,9 @@ async def test_render_multi_page() -> None:
 @pytest.mark.asyncio
 async def test_render_output_djot() -> None:
     """Extract PDF with Djot output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="djot")
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "djot"
     assert len(result.content) >= 10
 
@@ -51,8 +53,9 @@ async def test_render_output_djot() -> None:
 @pytest.mark.asyncio
 async def test_render_output_html() -> None:
     """Extract PDF with HTML output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="html")
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "html"
     assert result.content is not None
     assert any(v in result.content for v in ["<", ">", "</"])
@@ -61,8 +64,9 @@ async def test_render_output_html() -> None:
 @pytest.mark.asyncio
 async def test_render_output_markdown() -> None:
     """Extract PDF with Markdown output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="markdown")
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "markdown"
     assert result.content is not None
     assert any(v in result.content for v in ["#", "**", "*"])
@@ -71,8 +75,9 @@ async def test_render_output_markdown() -> None:
 @pytest.mark.asyncio
 async def test_render_output_plain() -> None:
     """Extract PDF with plain text output format."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="plain")
+    result = await extract_file(path=path, config=config)
     assert result.output_format.strip() == "plain"
     assert len(result.content) >= 50
 
@@ -80,7 +85,7 @@ async def test_render_output_plain() -> None:
 @pytest.mark.asyncio
 async def test_render_single_page() -> None:
     """Render a single PDF page to PNG."""
-    path = ""
+    path = "pdf/tiny.pdf"
     result = await extract_file(path=path)
     assert result.is_png is True
     assert result.byte_length >= 100

@@ -6,13 +6,13 @@ require 'json'
 
 RSpec.describe 'html' do
   it 'html_complex_layout: Large Wikipedia HTML page to validate complex conversion.' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('html/taylor_swift.html')
     expect(result.mime_type).to eq('text/html')
     expect(result.content.length).to be >= 1000
   end
 
   it 'html_simple_table: HTML table converted to markdown should retain structure.' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('html/simple_table.html')
     expect(result.mime_type).to eq('text/html')
     expect(result.content.length).to be >= 100
     expect(result.content.to_s).to include('Product')

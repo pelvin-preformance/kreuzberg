@@ -6,53 +6,53 @@ require 'json'
 
 RSpec.describe 'render' do
   it 'render_custom_dpi: Render PDF page with custom DPI' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/tiny.pdf')
     expect(result.is_png).to be true
     expect(result.byte_length).to be >= 50
   end
 
   it 'render_high_dpi: Render PDF page with high DPI setting (300 DPI)' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(dpi: 300))
     expect(result).not_to be_nil
   end
 
   it 'render_iterator: Iterate all PDF pages as PNG images' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/tiny.pdf')
     expect(result.is_png).to be true
     expect(result.page_count).to be >= 1
   end
 
   it 'render_multi_page: Render a page from a multi-page PDF document' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf')
     expect(result.result.length).to be >= 1000
   end
 
   it 'render_output_djot: Extract PDF with Djot output format' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'djot'))
     expect(result.output_format).to eq('djot')
     expect(result.content.length).to be >= 10
   end
 
   it 'render_output_html: Extract PDF with HTML output format' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'html'))
     expect(result.output_format).to eq('html')
     expect(['<', '>', '</'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'render_output_markdown: Extract PDF with Markdown output format' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
     expect(result.output_format).to eq('markdown')
     expect(['#', '**', '*'].any? { |v| result.content.to_s.include?(v) }).to be(true)
   end
 
   it 'render_output_plain: Extract PDF with plain text output format' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'plain'))
     expect(result.output_format).to eq('plain')
     expect(result.content.length).to be >= 50
   end
 
   it 'render_single_page: Render a single PDF page to PNG' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/tiny.pdf')
     expect(result.is_png).to be true
     expect(result.byte_length).to be >= 100
   end

@@ -5,50 +5,50 @@ defmodule E2e.ValidateTest do
 
   describe "validate_chunking_overlap_exceeds" do
     test "Reject chunking config where overlap exceeds max_characters" do
-      assert {:error, _} = Kreuzberg.extract_file_async("")
+      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_characters" => 10, "max_overlap" => 100}})
     end
   end
 
   describe "validate_chunking_valid" do
     test "Accept valid chunking config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_characters" => 1000, "max_overlap" => 200}})
       assert String.length(result.content) >= 10
     end
   end
 
   describe "validate_confidence_over" do
     test "Reject confidence threshold over 1.0" do
-      assert {:error, _} = Kreuzberg.extract_file_async("")
+      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"confidence_threshold" => 2.0}})
     end
   end
 
   describe "validate_confidence_valid" do
     test "Accept valid confidence threshold" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"confidence_threshold" => 0.8}})
     end
   end
 
   describe "validate_dpi_negative" do
     test "Reject negative DPI in OCR config" do
-      assert {:error, _} = Kreuzberg.extract_file_async("")
+      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"dpi" => -1}})
     end
   end
 
   describe "validate_dpi_valid" do
     test "Accept valid DPI in OCR config" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"dpi" => 300}})
     end
   end
 
   describe "validate_output_format_invalid" do
     test "Reject invalid output format" do
-      assert {:error, _} = Kreuzberg.extract_file_async("")
+      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "nonexistent_format"})
     end
   end
 
   describe "validate_output_format_valid" do
     test "Accept valid output format" do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "markdown"})
     end
   end
 end

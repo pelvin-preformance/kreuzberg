@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_archive_gz_basic() -> None:
     """Gzip compressed file extraction."""
-    path = ""
+    path = "archives/book_war_and_peace_1p.txt.gz"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/gzip", "application/x-gzip"])
     assert len(result.content) >= 10
@@ -18,7 +18,7 @@ async def test_archive_gz_basic() -> None:
 @pytest.mark.asyncio
 async def test_archive_sevenz_basic() -> None:
     """7-Zip archive extraction."""
-    path = ""
+    path = "archives/documents.7z"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/x-7z-compressed"
     assert len(result.content) >= 10
@@ -27,7 +27,7 @@ async def test_archive_sevenz_basic() -> None:
 @pytest.mark.asyncio
 async def test_archive_tar_basic() -> None:
     """TAR archive extraction."""
-    path = ""
+    path = "archives/documents.tar"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/x-tar", "application/tar"])
     assert len(result.content) >= 10
@@ -36,7 +36,7 @@ async def test_archive_tar_basic() -> None:
 @pytest.mark.asyncio
 async def test_archive_zip_basic() -> None:
     """ZIP archive extraction."""
-    path = ""
+    path = "archives/documents.zip"
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/zip", "application/x-zip-compressed"])
     assert len(result.content) >= 10

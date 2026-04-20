@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(
@@ -13,7 +13,8 @@ from kreuzberg import extract_file
 async def test_embed_async() -> None:
     """Standalone embedding via async API path with balanced preset."""
     path = ""
-    result = await extract_file(path=path)
+    config = ExtractionConfig(model={"name": "balanced", "type": "preset"}, normalize=True)
+    result = await extract_file(path=path, config=config)
     assert len(result.embeddings) == 1
     assert result.embedding_dimensions == 768
     assert result.embeddings_valid is True
@@ -28,7 +29,8 @@ async def test_embed_async() -> None:
 async def test_embed_batch_texts() -> None:
     """Standalone embedding of a batch of 3 texts with fast preset."""
     path = ""
-    result = await extract_file(path=path)
+    config = ExtractionConfig(batch_size=32, model={"name": "fast", "type": "preset"}, normalize=True)
+    result = await extract_file(path=path, config=config)
     assert len(result.embeddings) == 3
     assert result.embedding_dimensions == 384
     assert result.embeddings_valid is True
@@ -42,7 +44,8 @@ async def test_embed_batch_texts() -> None:
 async def test_embed_empty_input() -> None:
     """Standalone embedding with empty text list returns empty result without error."""
     path = ""
-    result = await extract_file(path=path)
+    config = ExtractionConfig(model={"name": "balanced", "type": "preset"})
+    result = await extract_file(path=path, config=config)
     assert len(result.embeddings) == 0
     assert result.embeddings_valid is True
     assert result.embeddings_finite is True
@@ -55,7 +58,8 @@ async def test_embed_empty_input() -> None:
 async def test_embed_multilingual() -> None:
     """Standalone embedding with multilingual preset for non-English text."""
     path = ""
-    result = await extract_file(path=path)
+    config = ExtractionConfig(model={"name": "multilingual", "type": "preset"}, normalize=True)
+    result = await extract_file(path=path, config=config)
     assert len(result.embeddings) == 3
     assert result.embedding_dimensions == 768
     assert result.embeddings_valid is True
@@ -70,7 +74,8 @@ async def test_embed_multilingual() -> None:
 async def test_embed_single_text() -> None:
     """Standalone embedding of a single text with balanced preset."""
     path = ""
-    result = await extract_file(path=path)
+    config = ExtractionConfig(model={"name": "balanced", "type": "preset"}, normalize=True)
+    result = await extract_file(path=path, config=config)
     assert len(result.embeddings) == 1
     assert result.embedding_dimensions == 768
     assert result.embeddings_valid is True

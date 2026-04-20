@@ -14,7 +14,7 @@ final class EmailTest extends TestCase
     /** EML with HTML body content. */
     public function test_email_eml_html_body(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/html_only.eml");
         $this->assertEquals("message/rfc822", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class EmailTest extends TestCase
     /** EML with multipart MIME content. */
     public function test_email_eml_multipart(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/html_email_multipart.eml");
         $this->assertEquals("message/rfc822", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -30,7 +30,7 @@ final class EmailTest extends TestCase
     /** UTF-16 encoded EML file with BOM. */
     public function test_email_eml_utf16(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("vendored/unstructured/eml/fake-email-utf-16.eml");
         $this->assertEquals("message/rfc822", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
@@ -42,7 +42,7 @@ final class EmailTest extends TestCase
     /** Outlook MSG file extraction. */
     public function test_email_msg_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/fake_email.msg");
         $this->assertEquals("application/vnd.ms-outlook", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -50,14 +50,14 @@ final class EmailTest extends TestCase
     /** Empty Outlook PST archive with no messages. */
     public function test_email_pst_empty(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/empty.pst");
         $this->assertEquals("application/vnd.ms-outlook-pst", $result->mime_type);
     }
 
     /** Sample EML email file to verify email parsing. */
     public function test_email_sample_eml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("email/sample_email.eml");
         $this->assertEquals("message/rfc822", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }

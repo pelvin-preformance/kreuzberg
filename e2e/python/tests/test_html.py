@@ -9,7 +9,7 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_html_complex_layout() -> None:
     """Large Wikipedia HTML page to validate complex conversion."""
-    path = ""
+    path = "html/taylor_swift.html"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/html"
     assert len(result.content) >= 1000
@@ -18,7 +18,7 @@ async def test_html_complex_layout() -> None:
 @pytest.mark.asyncio
 async def test_html_simple_table() -> None:
     """HTML table converted to markdown should retain structure."""
-    path = ""
+    path = "html/simple_table.html"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/html"
     assert len(result.content) >= 100

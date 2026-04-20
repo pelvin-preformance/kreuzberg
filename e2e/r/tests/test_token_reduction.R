@@ -2,7 +2,7 @@
 # E2e tests for category: token_reduction
 
 test_that("token_reduction_aggressive: Tests aggressive token reduction mode significantly reduces content", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("token_reduction" = list("mode" = "aggressive")))
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 5)
   expect_true(nchar(result$content) <= 150)
@@ -10,7 +10,7 @@ test_that("token_reduction_aggressive: Tests aggressive token reduction mode sig
 })
 
 test_that("token_reduction_basic: Tests basic token reduction on PDF document", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("token_reduction" = list("mode" = "moderate")))
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 5)
   expect_true(nchar(result$content) <= 200)
@@ -18,14 +18,14 @@ test_that("token_reduction_basic: Tests basic token reduction on PDF document", 
 })
 
 test_that("token_reduction_light: Tests light token reduction mode preserves most content", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("token_reduction" = list("mode" = "light")))
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 10)
   expect_true(if (is.character(result$content)) nchar(result$content) > 0 else length(result$content) > 0)
 })
 
 test_that("token_reduction_with_chunking: Tests token reduction combined with chunking", {
-  result <- extract_file()
+  result <- extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_chars" = 500, "max_overlap" = 50), "token_reduction" = list("mode" = "moderate")))
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 5)
   expect_true(nchar(result$content) <= 200)

@@ -6,7 +6,7 @@ require 'json'
 
 RSpec.describe 'embeddings' do
   it 'embedding_disabled: Tests chunking without embeddings - chunks should not have embedding vectors' do
-    result = Kreuzberg.extract_file('')
+    result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_chars' => 500, 'max_overlap' => 50 }))
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 10
     expect(result.chunks.length).to be >= 1

@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_parse_json() {
     // Parse JSON document format
-    let path = String::new();
+    let path = r#"json/simple.json"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -20,7 +20,7 @@ async fn test_parse_json() {
 #[tokio::test]
 async fn test_parse_toml() {
     // Parse TOML document format
-    let path = String::new();
+    let path = r#"data_formats/cargo.toml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -34,7 +34,7 @@ async fn test_parse_toml() {
 #[tokio::test]
 async fn test_parse_xml() {
     // Parse XML document format
-    let path = String::new();
+    let path = r#"xml/simple_note.xml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -48,7 +48,7 @@ async fn test_parse_xml() {
 #[tokio::test]
 async fn test_parse_yaml() {
     // Parse YAML document format
-    let path = String::new();
+    let path = r#"test_fixtures/config.yaml"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

@@ -14,7 +14,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: Extraction with cache namespace and TTL configuration */
     public function test_smoke_cache_namespace(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("text/report.txt", ["cache_namespace" => "test_tenant", "cache_ttl_secs" => 3600, "use_cache" => true]);
         $this->assertEquals("text/plain", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: DOCX with formatted text */
     public function test_smoke_docx_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("docx/fake.docx");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
         $found = false;
@@ -36,7 +36,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: HTML table extraction */
     public function test_smoke_html_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("html/simple_table.html");
         $this->assertEquals("text/html", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -50,7 +50,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: JSON file extraction */
     public function test_smoke_json_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("json/simple.json");
         $this->assertEquals("application/json", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
@@ -58,7 +58,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: PDF with simple text extraction */
     public function test_smoke_pdf_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
@@ -70,7 +70,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: Plain text file */
     public function test_smoke_txt_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("text/report.txt");
         $this->assertEquals("text/plain", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
@@ -78,7 +78,7 @@ final class SmokeTest extends TestCase
     /** Smoke test: XLSX with basic spreadsheet data including tables */
     public function test_smoke_xlsx_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("xlsx/stanley_cups.xlsx");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
         $this->assertStringContainsString("Team", $result->content);

@@ -14,7 +14,7 @@ import (
 
 func Test_OfficeBibtexBasic(t *testing.T) {
 	// BibTeX bibliography extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`bibtex/comprehensive.bib`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -35,7 +35,7 @@ func Test_OfficeBibtexBasic(t *testing.T) {
 
 func Test_OfficeCommonmarkBasic(t *testing.T) {
 	// CommonMark (.commonmark) text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`markdown/sample.commonmark`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -59,7 +59,7 @@ func Test_OfficeCommonmarkBasic(t *testing.T) {
 
 func Test_OfficeDjotBasic(t *testing.T) {
 	// Djot markup text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`markdown/tables.djot`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -80,7 +80,7 @@ func Test_OfficeDjotBasic(t *testing.T) {
 
 func Test_OfficeDocbookBasic(t *testing.T) {
 	// DocBook XML document extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docbook/docbook-reader.docbook`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -101,7 +101,7 @@ func Test_OfficeDocbookBasic(t *testing.T) {
 
 func Test_OfficeDocxBasic(t *testing.T) {
 	// DOCX document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/sample_document.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -113,7 +113,7 @@ func Test_OfficeDocxBasic(t *testing.T) {
 
 func Test_OfficeDocxEquations(t *testing.T) {
 	// DOCX file containing equations to validate math extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/equations.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -125,7 +125,7 @@ func Test_OfficeDocxEquations(t *testing.T) {
 
 func Test_OfficeDocxFake(t *testing.T) {
 	// Simple DOCX document to verify baseline extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/fake.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -137,7 +137,7 @@ func Test_OfficeDocxFake(t *testing.T) {
 
 func Test_OfficeDocxFormatting(t *testing.T) {
 	// DOCX document heavy on formatting for style preservation.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/unit_test_formatting.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -149,7 +149,7 @@ func Test_OfficeDocxFormatting(t *testing.T) {
 
 func Test_OfficeDocxHeaders(t *testing.T) {
 	// DOCX document with complex headers.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/unit_test_headers.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -161,7 +161,7 @@ func Test_OfficeDocxHeaders(t *testing.T) {
 
 func Test_OfficeDocxLists(t *testing.T) {
 	// DOCX document emphasizing list formatting.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/unit_test_lists.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -173,7 +173,7 @@ func Test_OfficeDocxLists(t *testing.T) {
 
 func Test_OfficeDocxTables(t *testing.T) {
 	// DOCX document containing tables for table-aware extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`docx/docx_tables.docx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -198,7 +198,7 @@ func Test_OfficeDocxTables(t *testing.T) {
 
 func Test_OfficeEpubBasic(t *testing.T) {
 	// EPUB book extraction with text content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`epub/features.epub`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -210,7 +210,7 @@ func Test_OfficeEpubBasic(t *testing.T) {
 
 func Test_OfficeFb2Basic(t *testing.T) {
 	// FictionBook (FB2) document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`fictionbook/basic.fb2`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -222,7 +222,7 @@ func Test_OfficeFb2Basic(t *testing.T) {
 
 func Test_OfficeFictionbookBasic(t *testing.T) {
 	// FictionBook (.fb2) text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`fictionbook/basic.fb2`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -243,7 +243,7 @@ func Test_OfficeFictionbookBasic(t *testing.T) {
 
 func Test_OfficeJatsBasic(t *testing.T) {
 	// JATS scientific article extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`jats/sample_article.jats`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -264,7 +264,7 @@ func Test_OfficeJatsBasic(t *testing.T) {
 
 func Test_OfficeJupyterBasic(t *testing.T) {
 	// Jupyter notebook extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`jupyter/rank.ipynb`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -276,7 +276,7 @@ func Test_OfficeJupyterBasic(t *testing.T) {
 
 func Test_OfficeKeynoteBasic(t *testing.T) {
 	// Keynote document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`iwork/test.key`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -288,7 +288,7 @@ func Test_OfficeKeynoteBasic(t *testing.T) {
 
 func Test_OfficeLatexBasic(t *testing.T) {
 	// LaTeX document text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`latex/basic_sections.tex`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -309,7 +309,7 @@ func Test_OfficeLatexBasic(t *testing.T) {
 
 func Test_OfficeMarkdownBasic(t *testing.T) {
 	// Markdown document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`markdown/comprehensive.md`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -321,7 +321,7 @@ func Test_OfficeMarkdownBasic(t *testing.T) {
 
 func Test_OfficeNumbersBasic(t *testing.T) {
 	// Numbers document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`iwork/test.numbers`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -333,7 +333,7 @@ func Test_OfficeNumbersBasic(t *testing.T) {
 
 func Test_OfficeOdsBasic(t *testing.T) {
 	// Basic ODS spreadsheet extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`data_formats/test_01.ods`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -345,7 +345,7 @@ func Test_OfficeOdsBasic(t *testing.T) {
 
 func Test_OfficeOdtBold(t *testing.T) {
 	// ODT document with bold formatting.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`odt/bold.odt`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -357,7 +357,7 @@ func Test_OfficeOdtBold(t *testing.T) {
 
 func Test_OfficeOdtList(t *testing.T) {
 	// ODT document containing unordered lists with nesting.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`odt/unorderedList.odt`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -384,7 +384,7 @@ func Test_OfficeOdtList(t *testing.T) {
 
 func Test_OfficeOdtSimple(t *testing.T) {
 	// Basic ODT document with paragraphs and headings.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`odt/simple.odt`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -411,7 +411,7 @@ func Test_OfficeOdtSimple(t *testing.T) {
 
 func Test_OfficeOdtTable(t *testing.T) {
 	// ODT document with a table structure.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`odt/table.odt`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -424,7 +424,7 @@ func Test_OfficeOdtTable(t *testing.T) {
 
 func Test_OfficeOpmlBasic(t *testing.T) {
 	// OPML outline document extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`opml/outline.opml`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -448,7 +448,7 @@ func Test_OfficeOpmlBasic(t *testing.T) {
 
 func Test_OfficeOrgBasic(t *testing.T) {
 	// Org-mode document text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`org/comprehensive.org`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -469,7 +469,7 @@ func Test_OfficeOrgBasic(t *testing.T) {
 
 func Test_OfficePagesBasic(t *testing.T) {
 	// Pages document extraction baseline.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`iwork/test.pages`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -481,7 +481,7 @@ func Test_OfficePagesBasic(t *testing.T) {
 
 func Test_OfficePpsxSlideshow(t *testing.T) {
 	// PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pptx/sample.ppsx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -493,7 +493,7 @@ func Test_OfficePpsxSlideshow(t *testing.T) {
 
 func Test_OfficePptmBasic(t *testing.T) {
 	// PowerPoint macro-enabled presentation (.pptm) extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pptx/powerpoint_with_image.pptm`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -516,7 +516,7 @@ func Test_OfficePptmBasic(t *testing.T) {
 
 func Test_OfficePptxBasic(t *testing.T) {
 	// PPTX deck should extract slides content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pptx/simple.pptx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -528,7 +528,7 @@ func Test_OfficePptxBasic(t *testing.T) {
 
 func Test_OfficePptxImages(t *testing.T) {
 	// PPTX presentation containing images to ensure metadata extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pptx/powerpoint_with_image.pptx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -540,7 +540,7 @@ func Test_OfficePptxImages(t *testing.T) {
 
 func Test_OfficePptxPitchDeck(t *testing.T) {
 	// Pitch deck PPTX used to validate large slide extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pptx/pitch_deck_presentation.pptx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -552,7 +552,7 @@ func Test_OfficePptxPitchDeck(t *testing.T) {
 
 func Test_OfficeRstBasic(t *testing.T) {
 	// reStructuredText document extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`rst/restructured_text.rst`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -573,7 +573,7 @@ func Test_OfficeRstBasic(t *testing.T) {
 
 func Test_OfficeRtfBasic(t *testing.T) {
 	// RTF document text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`rtf/extraction_test.rtf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -594,7 +594,7 @@ func Test_OfficeRtfBasic(t *testing.T) {
 
 func Test_OfficeTypstBasic(t *testing.T) {
 	// Typst document text extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`typst/headings.typ`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -615,7 +615,7 @@ func Test_OfficeTypstBasic(t *testing.T) {
 
 func Test_OfficeXlsLegacy(t *testing.T) {
 	// Legacy XLS spreadsheet to ensure backward compatibility.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xls/test_excel.xls`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -627,7 +627,7 @@ func Test_OfficeXlsLegacy(t *testing.T) {
 
 func Test_OfficeXlsbBasic(t *testing.T) {
 	// Excel binary workbook (.xlsb) extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xlsx/test_xlsb.xlsb`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -650,7 +650,7 @@ func Test_OfficeXlsbBasic(t *testing.T) {
 
 func Test_OfficeXlsmBasic(t *testing.T) {
 	// Excel macro-enabled workbook (.xlsm) extraction.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xlsx/test_01.xlsm`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -673,7 +673,7 @@ func Test_OfficeXlsmBasic(t *testing.T) {
 
 func Test_OfficeXlsxBasic(t *testing.T) {
 	// XLSX spreadsheet should produce metadata and table content.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -701,7 +701,7 @@ func Test_OfficeXlsxBasic(t *testing.T) {
 
 func Test_OfficeXlsxMultiSheet(t *testing.T) {
 	// XLSX workbook with multiple sheets.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xlsx/excel_multi_sheet.xlsx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -716,7 +716,7 @@ func Test_OfficeXlsxMultiSheet(t *testing.T) {
 
 func Test_OfficeXlsxOfficeExample(t *testing.T) {
 	// Simple XLSX spreadsheet shipped alongside office integration tests.
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`xlsx/test_01.xlsx`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

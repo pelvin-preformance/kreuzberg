@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(
@@ -12,8 +12,15 @@ from kreuzberg import extract_file
 @pytest.mark.asyncio
 async def test_embedding_async() -> None:
     """Tests embedding generation via async extraction path."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        chunking={
+            "embedding": {"model": {"name": "balanced", "type": "preset"}, "normalize": True},
+            "max_chars": 500,
+            "max_overlap": 50,
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -27,8 +34,15 @@ async def test_embedding_async() -> None:
 @pytest.mark.asyncio
 async def test_embedding_balanced_preset() -> None:
     """Tests embedding generation with balanced preset model via chunking."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        chunking={
+            "embedding": {"model": {"name": "balanced", "type": "preset"}, "normalize": True},
+            "max_chars": 500,
+            "max_overlap": 50,
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -39,8 +53,9 @@ async def test_embedding_balanced_preset() -> None:
 @pytest.mark.asyncio
 async def test_embedding_disabled() -> None:
     """Tests chunking without embeddings - chunks should not have embedding vectors."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_chars": 500, "max_overlap": 50})
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
@@ -53,8 +68,15 @@ async def test_embedding_disabled() -> None:
 @pytest.mark.asyncio
 async def test_embedding_fast_preset() -> None:
     """Tests embedding generation with fast preset model."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(
+        chunking={
+            "embedding": {"model": {"name": "fast", "type": "preset"}, "normalize": True},
+            "max_chars": 500,
+            "max_overlap": 50,
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1

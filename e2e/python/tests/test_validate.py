@@ -3,65 +3,73 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_validate_chunking_overlap_exceeds() -> None:
     """Reject chunking config where overlap exceeds max_characters."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_characters": 10, "max_overlap": 100})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_chunking_valid() -> None:
     """Accept valid chunking config."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(chunking={"max_characters": 1000, "max_overlap": 200})
+    result = await extract_file(path=path, config=config)
     assert len(result.content) >= 10
 
 
 @pytest.mark.asyncio
 async def test_validate_confidence_over() -> None:
     """Reject confidence threshold over 1.0."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"confidence_threshold": 2.0})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_confidence_valid() -> None:
     """Accept valid confidence threshold."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"confidence_threshold": 0.8})
+    _ = await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_dpi_negative() -> None:
     """Reject negative DPI in OCR config."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"dpi": -1})
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_dpi_valid() -> None:
     """Accept valid DPI in OCR config."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(ocr={"dpi": 300})
+    _ = await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_output_format_invalid() -> None:
     """Reject invalid output format."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="nonexistent_format")
     with pytest.raises(Exception):
-        await extract_file(path=path)
+        await extract_file(path=path, config=config)
 
 
 @pytest.mark.asyncio
 async def test_validate_output_format_valid() -> None:
     """Accept valid output format."""
-    path = ""
-    _ = await extract_file(path=path)
+    path = "pdf/fake_memo.pdf"
+    config = ExtractionConfig(output_format="markdown")
+    _ = await extract_file(path=path, config=config)

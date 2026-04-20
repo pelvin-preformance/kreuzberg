@@ -6,8 +6,8 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_async_extract_bytes() {
     // Async extract_bytes call on PDF document
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"pdf/fake_memo.pdf"#;
+    let mime_type = Some(r#"application/pdf"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
@@ -21,8 +21,8 @@ async fn test_async_extract_bytes() {
 #[tokio::test]
 async fn test_async_extract_file() {
     // Async extract_file call on PDF document
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"pdf/fake_memo.pdf"#;
+    let mime_type = Some(r#"application/pdf"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
@@ -36,8 +36,8 @@ async fn test_async_extract_file() {
 #[tokio::test]
 async fn test_async_extract_file_docx() {
     // Async extract_file call on DOCX document
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"docx/fake.docx"#;
+    let mime_type = Some(r#"application/vnd.openxmlformats-officedocument.wordprocessingml.document"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
@@ -50,8 +50,8 @@ async fn test_async_extract_file_docx() {
 #[tokio::test]
 async fn test_async_extract_file_html() {
     // Async extract_file call on HTML document
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"html/simple_table.html"#;
+    let mime_type = Some(r#"text/html"#);
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
@@ -64,8 +64,8 @@ async fn test_async_extract_file_html() {
 #[tokio::test]
 async fn test_async_extract_file_image() {
     // Async extract_file call on image document
-    let path = String::new();
-    let mime_type = None;
+    let path = r#"images/test_hello_world.png"#;
+    let mime_type = Some(r#"image/png"#);
     let config = None;
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
@@ -73,9 +73,11 @@ async fn test_async_extract_file_image() {
 #[tokio::test]
 async fn test_async_extract_file_with_config() {
     // Async extract_file call with output format and chunking config
-    let path = String::new();
-    let mime_type = None;
-    let config = None;
+    let path = r#"pdf/fake_memo.pdf"#;
+    let mime_type = Some(r#"application/pdf"#);
+    let config_json =
+        serde_json::json!({"chunking": {"max_characters": 500, "max_overlap": 50}, "output_format": "markdown"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
         result.content.len() >= 10,

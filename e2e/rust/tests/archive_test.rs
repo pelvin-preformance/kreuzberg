@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_archive_gz_basic() {
     // Gzip compressed file extraction.
-    let path = String::new();
+    let path = r#"archives/book_war_and_peace_1p.txt.gz"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -24,7 +24,7 @@ async fn test_archive_gz_basic() {
 #[tokio::test]
 async fn test_archive_sevenz_basic() {
     // 7-Zip archive extraction.
-    let path = String::new();
+    let path = r#"archives/documents.7z"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -43,7 +43,7 @@ async fn test_archive_sevenz_basic() {
 #[tokio::test]
 async fn test_archive_tar_basic() {
     // TAR archive extraction.
-    let path = String::new();
+    let path = r#"archives/documents.tar"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -61,7 +61,7 @@ async fn test_archive_tar_basic() {
 #[tokio::test]
 async fn test_archive_zip_basic() {
     // ZIP archive extraction.
-    let path = String::new();
+    let path = r#"archives/documents.zip"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

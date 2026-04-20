@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_doc_metadata_docx() {
     // Extract DOCX metadata
-    let path = String::new();
+    let path = r#"vendored/markitdown/test.docx"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -16,7 +16,7 @@ async fn test_doc_metadata_docx() {
 #[tokio::test]
 async fn test_doc_metadata_pdf() {
     // Extract PDF metadata
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -26,9 +26,10 @@ async fn test_doc_metadata_pdf() {
 #[tokio::test]
 async fn test_doc_structure_docx() {
     // Extract DOCX document structure with include_document_structure config
-    let path = String::new();
+    let path = r#"vendored/markitdown/test.docx"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"include_document_structure": true});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }
@@ -36,9 +37,10 @@ async fn test_doc_structure_docx() {
 #[tokio::test]
 async fn test_doc_structure_html() {
     // Extract HTML document structure with include_document_structure config
-    let path = String::new();
+    let path = r#"html/html.html"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"include_document_structure": true});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }
@@ -46,9 +48,10 @@ async fn test_doc_structure_html() {
 #[tokio::test]
 async fn test_doc_structure_pdf() {
     // Extract PDF document structure with include_document_structure config
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"include_document_structure": true});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(!result.document_structure.is_empty(), "expected non-empty value");
 }

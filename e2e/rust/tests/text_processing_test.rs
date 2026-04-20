@@ -6,7 +6,7 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_text_clean_extracted() {
     // Extract and clean text content from document
-    let path = String::new();
+    let path = r#"json/simple.json"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
@@ -20,7 +20,7 @@ async fn test_text_clean_extracted() {
 #[tokio::test]
 async fn test_text_normalize_whitespace() {
     // Extract text with whitespace normalization (no consecutive spaces)
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");

@@ -3,14 +3,14 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.skip(reason="Requires features: tree-sitter")
 @pytest.mark.asyncio
 async def test_code_javascript_basic() -> None:
     """Smoke test: JavaScript source code file extraction."""
-    path = ""
+    path = "code/app.js"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 10
@@ -26,7 +26,7 @@ async def test_code_javascript_basic() -> None:
 @pytest.mark.asyncio
 async def test_code_python_basic() -> None:
     """Smoke test: Python source code file extraction."""
-    path = ""
+    path = "code/hello.py"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 10
@@ -42,7 +42,7 @@ async def test_code_python_basic() -> None:
 @pytest.mark.asyncio
 async def test_code_rust_basic() -> None:
     """Smoke test: Rust source code file extraction."""
-    path = ""
+    path = "code/main.rs"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 10
@@ -58,7 +58,7 @@ async def test_code_rust_basic() -> None:
 @pytest.mark.asyncio
 async def test_code_shebang_detection() -> None:
     """Test language detection from shebang line via bytes input."""
-    path = ""
+    path = "code/script.sh"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 10
@@ -72,8 +72,13 @@ async def test_code_shebang_detection() -> None:
 @pytest.mark.asyncio
 async def test_code_tree_sitter_config() -> None:
     """Test tree-sitter config with structure, comments, and docstrings enabled."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "code/hello.py"
+    config = ExtractionConfig(
+        tree_sitter={
+            "process": {"comments": True, "docstrings": True, "exports": True, "imports": True, "structure": True}
+        }
+    )
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/x-source-code"
     assert len(result.content) >= 10
     assert result.content is not None

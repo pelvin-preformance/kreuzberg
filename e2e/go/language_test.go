@@ -11,7 +11,7 @@ import (
 
 func Test_LangDetectConfig(t *testing.T) {
 	// Language detection with specific language config
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`semantic/mixed_topics.txt`, htmd.NewExtractionConfig(htmd.WithExtractionConfigLanguageDetection(`{"enabled":true,"languages":["en","de","fr"]}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -19,7 +19,7 @@ func Test_LangDetectConfig(t *testing.T) {
 
 func Test_LangDetectEnglish(t *testing.T) {
 	// Language detection works on English text
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`semantic/mixed_topics.txt`, htmd.NewExtractionConfig(htmd.WithExtractionConfigLanguageDetection(`{"enabled":true}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

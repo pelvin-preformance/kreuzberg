@@ -3,14 +3,15 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import ExtractionConfig, extract_file
 
 
 @pytest.mark.asyncio
 async def test_smoke_cache_namespace() -> None:
     """Smoke test: Extraction with cache namespace and TTL configuration."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "text/report.txt"
+    config = ExtractionConfig(cache_namespace="test_tenant", cache_ttl_secs=3600, use_cache=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "text/plain"
     assert len(result.content) >= 5
 
@@ -18,7 +19,7 @@ async def test_smoke_cache_namespace() -> None:
 @pytest.mark.asyncio
 async def test_smoke_docx_basic() -> None:
     """Smoke test: DOCX with formatted text."""
-    path = ""
+    path = "docx/fake.docx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     assert len(result.content) >= 20
@@ -29,7 +30,7 @@ async def test_smoke_docx_basic() -> None:
 @pytest.mark.asyncio
 async def test_smoke_html_basic() -> None:
     """Smoke test: HTML table extraction."""
-    path = ""
+    path = "html/simple_table.html"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/html"
     assert len(result.content) >= 10
@@ -41,8 +42,9 @@ async def test_smoke_html_basic() -> None:
 @pytest.mark.asyncio
 async def test_smoke_image_png() -> None:
     """Smoke test: PNG image (without OCR, metadata only)."""
-    path = ""
-    result = await extract_file(path=path)
+    path = "images/sample.png"
+    config = ExtractionConfig(disable_ocr=True)
+    result = await extract_file(path=path, config=config)
     assert result.mime_type.strip() == "image/png"
     assert result.metadata.format.strip() == "PNG"
 
@@ -50,7 +52,7 @@ async def test_smoke_image_png() -> None:
 @pytest.mark.asyncio
 async def test_smoke_json_basic() -> None:
     """Smoke test: JSON file extraction."""
-    path = ""
+    path = "json/simple.json"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/json"
     assert len(result.content) >= 5
@@ -59,7 +61,7 @@ async def test_smoke_json_basic() -> None:
 @pytest.mark.asyncio
 async def test_smoke_pdf_basic() -> None:
     """Smoke test: PDF with simple text extraction."""
-    path = ""
+    path = "pdf/fake_memo.pdf"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
@@ -70,7 +72,7 @@ async def test_smoke_pdf_basic() -> None:
 @pytest.mark.asyncio
 async def test_smoke_txt_basic() -> None:
     """Smoke test: Plain text file."""
-    path = ""
+    path = "text/report.txt"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "text/plain"
     assert len(result.content) >= 5
@@ -79,7 +81,7 @@ async def test_smoke_txt_basic() -> None:
 @pytest.mark.asyncio
 async def test_smoke_xlsx_basic() -> None:
     """Smoke test: XLSX with basic spreadsheet data including tables."""
-    path = ""
+    path = "xlsx/stanley_cups.xlsx"
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     assert len(result.content) >= 100

@@ -4,13 +4,13 @@ import { extract_file } from 'kreuzberg';
 
 describe('html', () => {
   it('html_complex_layout: Large Wikipedia HTML page to validate complex conversion.', async () => {
-    const result = await extract_file('');
+    const result = await extract_file("html/taylor_swift.html");
     expect(result.mimeType.trim()).toBe("text/html");
     // TODO: unsupported assertion type: min_length
   });
 
   it('html_simple_table: HTML table converted to markdown should retain structure.', async () => {
-    const result = await extract_file('');
+    const result = await extract_file("html/simple_table.html");
     expect(result.mimeType.trim()).toBe("text/html");
     // TODO: unsupported assertion type: min_length
     expect(result.content).toContain("Product");

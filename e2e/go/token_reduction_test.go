@@ -14,7 +14,7 @@ import (
 
 func Test_TokenReductionAggressive(t *testing.T) {
 	// Tests aggressive token reduction mode significantly reduces content
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigTokenReduction(`{"mode":"aggressive"}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -30,7 +30,7 @@ func Test_TokenReductionAggressive(t *testing.T) {
 
 func Test_TokenReductionBasic(t *testing.T) {
 	// Tests basic token reduction on PDF document
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigTokenReduction(`{"mode":"moderate"}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -46,7 +46,7 @@ func Test_TokenReductionBasic(t *testing.T) {
 
 func Test_TokenReductionLight(t *testing.T) {
 	// Tests light token reduction mode preserves most content
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigTokenReduction(`{"mode":"light"}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -61,7 +61,7 @@ func Test_TokenReductionLight(t *testing.T) {
 
 func Test_TokenReductionWithChunking(t *testing.T) {
 	// Tests token reduction combined with chunking
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_chars":500,"max_overlap":50}`), htmd.WithExtractionConfigTokenReduction(`{"mode":"moderate"}`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

@@ -12,7 +12,7 @@ import (
 
 func Test_RenderCustomDpi(t *testing.T) {
 	// Render PDF page with custom DPI
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/tiny.pdf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -24,7 +24,7 @@ func Test_RenderCustomDpi(t *testing.T) {
 
 func Test_RenderHighDpi(t *testing.T) {
 	// Render PDF page with high DPI setting (300 DPI)
-	_, err := kreuzberg.ExtractFile("")
+	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigDpi(300)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -32,7 +32,7 @@ func Test_RenderHighDpi(t *testing.T) {
 
 func Test_RenderIterator(t *testing.T) {
 	// Iterate all PDF pages as PNG images
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/tiny.pdf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -44,7 +44,7 @@ func Test_RenderIterator(t *testing.T) {
 
 func Test_RenderMultiPage(t *testing.T) {
 	// Render a page from a multi-page PDF document
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/a_brief_introduction_to_neural_networks_neuronalenetze_en_zeta2_2col_dkrieselcom.pdf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -53,7 +53,7 @@ func Test_RenderMultiPage(t *testing.T) {
 
 func Test_RenderOutputDjot(t *testing.T) {
 	// Extract PDF with Djot output format
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`djot`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -65,7 +65,7 @@ func Test_RenderOutputDjot(t *testing.T) {
 
 func Test_RenderOutputHtml(t *testing.T) {
 	// Extract PDF with HTML output format
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`html`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -91,7 +91,7 @@ func Test_RenderOutputHtml(t *testing.T) {
 
 func Test_RenderOutputMarkdown(t *testing.T) {
 	// Extract PDF with Markdown output format
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -117,7 +117,7 @@ func Test_RenderOutputMarkdown(t *testing.T) {
 
 func Test_RenderOutputPlain(t *testing.T) {
 	// Extract PDF with plain text output format
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`plain`)))
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -129,7 +129,7 @@ func Test_RenderOutputPlain(t *testing.T) {
 
 func Test_RenderSinglePage(t *testing.T) {
 	// Render a single PDF page to PNG
-	result, err := kreuzberg.ExtractFile("")
+	result, err := kreuzberg.ExtractFile(`pdf/tiny.pdf`)
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

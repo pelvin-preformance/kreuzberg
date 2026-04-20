@@ -6,9 +6,10 @@ use kreuzberg::extract_file;
 #[tokio::test]
 async fn test_validate_chunking_overlap_exceeds() {
     // Reject chunking config where overlap exceeds max_characters
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"chunking": {"max_characters": 10, "max_overlap": 100}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -16,9 +17,10 @@ async fn test_validate_chunking_overlap_exceeds() {
 #[tokio::test]
 async fn test_validate_chunking_valid() {
     // Accept valid chunking config
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"chunking": {"max_characters": 1000, "max_overlap": 200}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
     assert!(
         result.content.len() >= 10,
@@ -30,9 +32,10 @@ async fn test_validate_chunking_valid() {
 #[tokio::test]
 async fn test_validate_confidence_over() {
     // Reject confidence threshold over 1.0
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"confidence_threshold": 2.0}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -40,18 +43,20 @@ async fn test_validate_confidence_over() {
 #[tokio::test]
 async fn test_validate_confidence_valid() {
     // Accept valid confidence threshold
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"confidence_threshold": 0.8}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
 async fn test_validate_dpi_negative() {
     // Reject negative DPI in OCR config
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"dpi": -1}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -59,18 +64,20 @@ async fn test_validate_dpi_negative() {
 #[tokio::test]
 async fn test_validate_dpi_valid() {
     // Accept valid DPI in OCR config
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"ocr": {"dpi": 300}});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
 async fn test_validate_output_format_invalid() {
     // Reject invalid output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "nonexistent_format"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let result = extract_file(&path, &mime_type, config).await;
     assert!(result.is_err(), "expected call to fail");
 }
@@ -78,8 +85,9 @@ async fn test_validate_output_format_invalid() {
 #[tokio::test]
 async fn test_validate_output_format_valid() {
     // Accept valid output format
-    let path = String::new();
+    let path = r#"pdf/fake_memo.pdf"#;
     let mime_type = None;
-    let config = None;
+    let config_json = serde_json::json!({"output_format": "markdown"});
+    let config = Some(serde_json::from_value(config_json).unwrap());
     let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }

@@ -5,7 +5,7 @@ defmodule E2e.XmlTest do
 
   describe "xml_plant_catalog" do
     test "XML plant catalog to validate streaming XML extraction." do
-      {:ok, result} = Kreuzberg.extract_file_async("")
+      {:ok, result} = Kreuzberg.extract_file_async("xml/plant_catalog.xml")
       assert String.trim(result.mime_type) == "application/xml"
       assert String.length(result.content) >= 100
     end
