@@ -11,11 +11,11 @@ async def test_embed_async() -> None:
     """Standalone embedding via async API path with balanced preset."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: count_equals
+    assert len(result.embeddings) == 1
     assert result.embedding_dimensions == 768
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.embeddings_valid is True
+    assert result.embeddings_finite is True
+    assert result.embeddings_non_zero is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows MSVC")
 @pytest.mark.asyncio
@@ -23,12 +23,12 @@ async def test_embed_batch_texts() -> None:
     """Standalone embedding of a batch of 3 texts with fast preset."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: count_equals
+    assert len(result.embeddings) == 3
     assert result.embedding_dimensions == 384
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.embeddings_valid is True
+    assert result.embeddings_finite is True
+    assert result.embeddings_non_zero is True
+    assert result.embeddings_normalized is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc")
 @pytest.mark.asyncio
@@ -36,9 +36,9 @@ async def test_embed_empty_input() -> None:
     """Standalone embedding with empty text list returns empty result without error."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: count_equals
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert len(result.embeddings) == 0
+    assert result.embeddings_valid is True
+    assert result.embeddings_finite is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows MSVC")
 @pytest.mark.asyncio
@@ -46,11 +46,11 @@ async def test_embed_multilingual() -> None:
     """Standalone embedding with multilingual preset for non-English text."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: count_equals
+    assert len(result.embeddings) == 3
     assert result.embedding_dimensions == 768
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.embeddings_valid is True
+    assert result.embeddings_finite is True
+    assert result.embeddings_non_zero is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows MSVC")
 @pytest.mark.asyncio
@@ -58,10 +58,10 @@ async def test_embed_single_text() -> None:
     """Standalone embedding of a single text with balanced preset."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: count_equals
+    assert len(result.embeddings) == 1
     assert result.embedding_dimensions == 768
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.embeddings_valid is True
+    assert result.embeddings_finite is True
+    assert result.embeddings_non_zero is True
+    assert result.embeddings_normalized is True
 

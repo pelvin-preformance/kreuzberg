@@ -6,5 +6,5 @@ test_that("embedding_disabled: Tests chunking without embeddings - chunks should
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 10)
   expect_true(length(result$chunks) >= 1)
-  # TODO: unsupported assertion type: is_true
+  expect_true(result$chunks_have_content)
 })

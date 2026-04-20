@@ -33,6 +33,6 @@ describe('token_reduction', () => {
     // TODO: unsupported assertion type: max_length
     expect(result.content.length).toBeGreaterThan(0);
     expect(result.chunks.length).toBeGreaterThanOrEqual(1);
-    // TODO: unsupported assertion type: is_true
+    expect(result.chunksHaveContent).toBe(true);
   });
 });

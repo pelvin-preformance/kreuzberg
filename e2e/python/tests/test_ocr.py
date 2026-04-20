@@ -43,8 +43,8 @@ async def test_ocr_paddle_element_hierarchy() -> None:
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.ocr_elements_have_geometry is True
+    assert result.ocr_elements_have_confidence is True
 
 @pytest.mark.skip(reason="Requires features: paddle-ocr; Requires PaddleOCR with ONNX Runtime")
 @pytest.mark.asyncio
@@ -56,7 +56,7 @@ async def test_ocr_paddle_element_levels() -> None:
     assert len(result.content) >= 5
     assert result.ocr_elements
     assert len(result.ocr_elements) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.ocr_elements_have_geometry is True
 
 @pytest.mark.skip(reason="Requires features: paddle-ocr; Requires PaddleOCR with Chinese models")
 @pytest.mark.asyncio
@@ -109,8 +109,8 @@ async def test_ocr_paddle_structured() -> None:
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.ocr_elements_have_geometry is True
+    assert result.ocr_elements_have_confidence is True
 
 @pytest.mark.skip(reason="Requires features: paddle-ocr; Skip on platforms: aarch64-unknown-linux-gnu; Tests table detection capability with PaddleOCR. ONNX Runtime model loading unstable on ARM Linux.")
 @pytest.mark.asyncio
@@ -162,8 +162,8 @@ async def test_ocr_tesseract_elements() -> None:
     assert result.mime_type.strip() == "image/png"
     assert len(result.content) >= 5
     assert result.ocr_elements
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.ocr_elements_have_geometry is True
+    assert result.ocr_elements_have_confidence is True
 
 @pytest.mark.skip(reason="Requires features: tesseract; Requires Tesseract OCR backend")
 @pytest.mark.asyncio

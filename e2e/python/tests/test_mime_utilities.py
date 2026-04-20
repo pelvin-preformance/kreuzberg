@@ -13,6 +13,13 @@ async def test_mime_detect_bytes() -> None:
     assert "pdf" in result.result
 
 @pytest.mark.asyncio
+async def test_mime_detect_image() -> None:
+    """Detect MIME type from PNG image bytes."""
+    path = ""
+    result = await extract_file(path=path)
+    assert "png" in result.result
+
+@pytest.mark.asyncio
 async def test_mime_detect_path() -> None:
     """Detect MIME type from file path."""
     path = ""
@@ -25,4 +32,10 @@ async def test_mime_get_extensions() -> None:
     path = ""
     result = await extract_file(path=path)
     assert "pdf" in result.result
+
+@pytest.mark.asyncio
+async def test_mime_list_supported() -> None:
+    """List all supported MIME types and file extensions."""
+    path = ""
+    _ = await extract_file(path=path)
 

@@ -10,6 +10,13 @@ defmodule E2e.MimeUtilitiesTest do
     end
   end
 
+  describe "mime_detect_image" do
+    test "Detect MIME type from PNG image bytes" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.contains?(to_string(result.result), "png")
+    end
+  end
+
   describe "mime_detect_path" do
     test "Detect MIME type from file path" do
       {:ok, result} = Kreuzberg.extract_file_async("")
@@ -21,6 +28,12 @@ defmodule E2e.MimeUtilitiesTest do
     test "Get file extensions for a MIME type" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.contains?(to_string(result.result), "pdf")
+    end
+  end
+
+  describe "mime_list_supported" do
+    test "List all supported MIME types and file extensions" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 end

@@ -14,7 +14,7 @@ final class PdfTest extends TestCase
     /** Assembly language technical manual with large body of text. */
     public function test_pdf_assembly_technical(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5000, strlen($result->content));
         $found = false;
@@ -28,7 +28,7 @@ final class PdfTest extends TestCase
     /** Bayesian data analysis textbook PDF with large content volume. */
     public function test_pdf_bayesian_data_analysis(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10000, strlen($result->content));
         $found = false;
@@ -42,7 +42,7 @@ final class PdfTest extends TestCase
     /** PDF containing code snippets and formulas should retain substantial content. */
     public function test_pdf_code_and_formula(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
     }
@@ -50,7 +50,7 @@ final class PdfTest extends TestCase
     /** Deep learning textbook PDF to ensure long-form extraction quality. */
     public function test_pdf_deep_learning(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(1000, strlen($result->content));
         $found = false;
@@ -64,7 +64,7 @@ final class PdfTest extends TestCase
     /** PDF with embedded images should extract text and tables when present. */
     public function test_pdf_embedded_images(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $this->assertGreaterThanOrEqual(0, count($result->tables));
@@ -73,7 +73,7 @@ final class PdfTest extends TestCase
     /** Google Docs exported PDF to verify conversion fidelity. */
     public function test_pdf_google_doc(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $this->assertEquals("pdf", $result->metadata->format_type);
@@ -82,7 +82,7 @@ final class PdfTest extends TestCase
     /** Large machine learning textbook PDF to stress extraction length. */
     public function test_pdf_large_ciml(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10000, strlen($result->content));
         $found = false;
@@ -96,7 +96,7 @@ final class PdfTest extends TestCase
     /** German technical PDF to ensure non-ASCII content extraction. */
     public function test_pdf_non_english_german(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
         $found = false;
@@ -109,7 +109,7 @@ final class PdfTest extends TestCase
     /** Right-to-left language PDF to verify RTL extraction. */
     public function test_pdf_right_to_left(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $this->assertEquals("pdf", $result->metadata->format_type);
@@ -118,7 +118,7 @@ final class PdfTest extends TestCase
     /** Simple text-heavy PDF should extract content without OCR or tables. */
     public function test_pdf_simple_text(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
@@ -131,7 +131,7 @@ final class PdfTest extends TestCase
     /** Large PDF with extensive tables to stress table extraction. */
     public function test_pdf_tables_large(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(500, strlen($result->content));
     }
@@ -139,7 +139,7 @@ final class PdfTest extends TestCase
     /** Medium-sized PDF with multiple tables. */
     public function test_pdf_tables_medium(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
     }
@@ -147,7 +147,7 @@ final class PdfTest extends TestCase
     /** Technical statistical learning PDF requiring substantial extraction. */
     public function test_pdf_technical_stat_learning(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10000, strlen($result->content));
         $found = false;

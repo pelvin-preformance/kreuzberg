@@ -15,13 +15,13 @@ final class PostProcessorManagementTest extends TestCase
     public function test_post_processors_clear(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 
     /** List all registered post-processors */
     public function test_post_processors_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 }

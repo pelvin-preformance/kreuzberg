@@ -311,7 +311,7 @@ func Test_ConfigChunking(t *testing.T) {
 	}
 	// TODO: unsupported assertion type: min_length
 	assert.GreaterOrEqual(t, len(result.Chunks), 1, "expected at least 1 elements")
-	// TODO: unsupported assertion type: is_true
+	assert.True(t, result.ChunksHaveContent, "expected true")
 }
 
 func Test_ConfigChunkingText(t *testing.T) {
@@ -325,7 +325,7 @@ func Test_ConfigChunkingText(t *testing.T) {
 	}
 	// TODO: unsupported assertion type: min_length
 	assert.GreaterOrEqual(t, len(result.Chunks), 1, "expected at least 1 elements")
-	// TODO: unsupported assertion type: is_true
+	assert.True(t, result.ChunksHaveContent, "expected true")
 }
 
 func Test_ConfigDisableOcr(t *testing.T) {

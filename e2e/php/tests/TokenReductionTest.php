@@ -14,7 +14,7 @@ final class TokenReductionTest extends TestCase
     /** Tests aggressive token reduction mode significantly reduces content */
     public function test_token_reduction_aggressive(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(150, strlen($result->content));
@@ -24,7 +24,7 @@ final class TokenReductionTest extends TestCase
     /** Tests basic token reduction on PDF document */
     public function test_token_reduction_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(200, strlen($result->content));
@@ -34,7 +34,7 @@ final class TokenReductionTest extends TestCase
     /** Tests light token reduction mode preserves most content */
     public function test_token_reduction_light(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertNotEmpty($result->content);
@@ -43,12 +43,12 @@ final class TokenReductionTest extends TestCase
     /** Tests token reduction combined with chunking */
     public function test_token_reduction_with_chunking(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
         $this->assertLessThanOrEqual(200, strlen($result->content));
         $this->assertNotEmpty($result->content);
         $this->assertGreaterThanOrEqual(1, count($result->chunks));
-        // TODO: unsupported assertion type: is_true
+        $this->assertTrue($result->chunks_have_content);
     }
 }

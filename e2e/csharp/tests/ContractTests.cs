@@ -159,7 +159,7 @@ public class ContractTests
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        // TODO: unsupported assertion type: is_true
+        Assert.True(result.ChunksHaveContent);
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public class ContractTests
         Assert.Equal("application/pdf", result.MimeType.Trim());
         Assert.True(result.Content.Length >= 10, "expected length >= 10");
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        // TODO: unsupported assertion type: is_true
+        Assert.True(result.ChunksHaveContent);
     }
 
     [Fact]

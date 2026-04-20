@@ -40,7 +40,7 @@ defmodule E2e.TokenReductionTest do
       assert String.length(result.content) <= 200
       assert result.content != ""
       assert length(result.chunks) >= 1
-      # TODO: unsupported assertion type: is_true
+      assert result.chunks_have_content == true
     end
   end
 end

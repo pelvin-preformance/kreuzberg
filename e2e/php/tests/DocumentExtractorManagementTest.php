@@ -14,7 +14,7 @@ final class DocumentExtractorManagementTest extends TestCase
     /** Clear all document extractors and verify list is empty */
     public function test_extractors_clear(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEmpty($result->result);
     }
 
@@ -22,13 +22,13 @@ final class DocumentExtractorManagementTest extends TestCase
     public function test_extractors_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 
     /** Unregister nonexistent document extractor gracefully */
     public function test_extractors_unregister(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 }

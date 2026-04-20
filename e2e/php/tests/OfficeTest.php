@@ -14,7 +14,7 @@ final class OfficeTest extends TestCase
     /** BibTeX bibliography extraction. */
     public function test_office_bibtex_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-bibtex")) { $found = true; }
         if (str_contains($result->mime_type, "text/x-bibtex")) { $found = true; }
@@ -25,7 +25,7 @@ final class OfficeTest extends TestCase
     /** CommonMark (.commonmark) text extraction. */
     public function test_office_commonmark_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "text/markdown")) { $found = true; }
         if (str_contains($result->mime_type, "text/plain")) { $found = true; }
@@ -37,7 +37,7 @@ final class OfficeTest extends TestCase
     /** Djot markup text extraction. */
     public function test_office_djot_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "text/x-djot")) { $found = true; }
         if (str_contains($result->mime_type, "text/djot")) { $found = true; }
@@ -48,7 +48,7 @@ final class OfficeTest extends TestCase
     /** DocBook XML document extraction. */
     public function test_office_docbook_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/docbook+xml")) { $found = true; }
         if (str_contains($result->mime_type, "text/docbook")) { $found = true; }
@@ -59,7 +59,7 @@ final class OfficeTest extends TestCase
     /** DOCX document extraction baseline. */
     public function test_office_docx_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -67,7 +67,7 @@ final class OfficeTest extends TestCase
     /** DOCX file containing equations to validate math extraction. */
     public function test_office_docx_equations(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -75,7 +75,7 @@ final class OfficeTest extends TestCase
     /** Simple DOCX document to verify baseline extraction. */
     public function test_office_docx_fake(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -83,7 +83,7 @@ final class OfficeTest extends TestCase
     /** DOCX document heavy on formatting for style preservation. */
     public function test_office_docx_formatting(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -91,7 +91,7 @@ final class OfficeTest extends TestCase
     /** DOCX document with complex headers. */
     public function test_office_docx_headers(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -99,7 +99,7 @@ final class OfficeTest extends TestCase
     /** DOCX document emphasizing list formatting. */
     public function test_office_docx_lists(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
     }
@@ -107,7 +107,7 @@ final class OfficeTest extends TestCase
     /** DOCX document containing tables for table-aware extraction. */
     public function test_office_docx_tables(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $this->assertStringContainsString("Simple uniform table", $result->content);
@@ -120,7 +120,7 @@ final class OfficeTest extends TestCase
     /** EPUB book extraction with text content. */
     public function test_office_epub_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/epub+zip", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
@@ -128,7 +128,7 @@ final class OfficeTest extends TestCase
     /** FictionBook (FB2) document extraction baseline. */
     public function test_office_fb2_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/x-fictionbook+xml", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -136,7 +136,7 @@ final class OfficeTest extends TestCase
     /** FictionBook (.fb2) text extraction. */
     public function test_office_fictionbook_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-fictionbook+xml")) { $found = true; }
         if (str_contains($result->mime_type, "application/x-fictionbook")) { $found = true; }
@@ -147,7 +147,7 @@ final class OfficeTest extends TestCase
     /** JATS scientific article extraction. */
     public function test_office_jats_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-jats+xml")) { $found = true; }
         if (str_contains($result->mime_type, "text/jats")) { $found = true; }
@@ -158,7 +158,7 @@ final class OfficeTest extends TestCase
     /** Jupyter notebook extraction. */
     public function test_office_jupyter_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/x-ipynb+json", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -166,7 +166,7 @@ final class OfficeTest extends TestCase
     /** Keynote document extraction baseline. */
     public function test_office_keynote_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/x-iwork-keynote-sffkey", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
@@ -174,7 +174,7 @@ final class OfficeTest extends TestCase
     /** LaTeX document text extraction. */
     public function test_office_latex_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-latex")) { $found = true; }
         if (str_contains($result->mime_type, "text/x-latex")) { $found = true; }
@@ -185,7 +185,7 @@ final class OfficeTest extends TestCase
     /** Markdown document extraction baseline. */
     public function test_office_markdown_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("text/markdown", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -193,7 +193,7 @@ final class OfficeTest extends TestCase
     /** Numbers document extraction baseline. */
     public function test_office_numbers_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/x-iwork-numbers-sffnumbers", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -201,7 +201,7 @@ final class OfficeTest extends TestCase
     /** Basic ODS spreadsheet extraction. */
     public function test_office_ods_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.oasis.opendocument.spreadsheet", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -209,7 +209,7 @@ final class OfficeTest extends TestCase
     /** ODT document with bold formatting. */
     public function test_office_odt_bold(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.oasis.opendocument.text", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -217,7 +217,7 @@ final class OfficeTest extends TestCase
     /** ODT document containing unordered lists with nesting. */
     public function test_office_odt_list(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.oasis.opendocument.text", $result->mime_type);
         $this->assertGreaterThanOrEqual(30, strlen($result->content));
         $found = false;
@@ -230,7 +230,7 @@ final class OfficeTest extends TestCase
     /** Basic ODT document with paragraphs and headings. */
     public function test_office_odt_simple(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.oasis.opendocument.text", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
         $found = false;
@@ -243,7 +243,7 @@ final class OfficeTest extends TestCase
     /** ODT document with a table structure. */
     public function test_office_odt_table(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.oasis.opendocument.text", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertGreaterThanOrEqual(1, count($result->tables));
@@ -252,7 +252,7 @@ final class OfficeTest extends TestCase
     /** OPML outline document extraction. */
     public function test_office_opml_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/xml+opml")) { $found = true; }
         if (str_contains($result->mime_type, "text/x-opml")) { $found = true; }
@@ -264,7 +264,7 @@ final class OfficeTest extends TestCase
     /** Org-mode document text extraction. */
     public function test_office_org_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "text/x-org")) { $found = true; }
         if (str_contains($result->mime_type, "text/org")) { $found = true; }
@@ -275,7 +275,7 @@ final class OfficeTest extends TestCase
     /** Pages document extraction baseline. */
     public function test_office_pages_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/x-iwork-pages-sffpages", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
@@ -283,7 +283,7 @@ final class OfficeTest extends TestCase
     /** PPSX (PowerPoint Show) files should extract slides content identical to PPTX. GitHub Issue #321 Bug 2. */
     public function test_office_ppsx_slideshow(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.presentationml.slideshow", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -291,7 +291,7 @@ final class OfficeTest extends TestCase
     /** PowerPoint macro-enabled presentation (.pptm) extraction. */
     public function test_office_pptm_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/vnd.ms-powerpoint.presentation.macroEnabled.12")) { $found = true; }
         if (str_contains($result->mime_type, "application/vnd.openxmlformats-officedocument.presentationml.presentation")) { $found = true; }
@@ -302,7 +302,7 @@ final class OfficeTest extends TestCase
     /** PPTX deck should extract slides content. */
     public function test_office_pptx_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", $result->mime_type);
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
@@ -310,7 +310,7 @@ final class OfficeTest extends TestCase
     /** PPTX presentation containing images to ensure metadata extraction. */
     public function test_office_pptx_images(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", $result->mime_type);
         $this->assertGreaterThanOrEqual(15, strlen($result->content));
     }
@@ -318,7 +318,7 @@ final class OfficeTest extends TestCase
     /** Pitch deck PPTX used to validate large slide extraction. */
     public function test_office_pptx_pitch_deck(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.presentationml.presentation", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
     }
@@ -326,7 +326,7 @@ final class OfficeTest extends TestCase
     /** reStructuredText document extraction. */
     public function test_office_rst_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "text/x-rst")) { $found = true; }
         if (str_contains($result->mime_type, "text/prs.fallenstein.rst")) { $found = true; }
@@ -337,7 +337,7 @@ final class OfficeTest extends TestCase
     /** RTF document text extraction. */
     public function test_office_rtf_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/rtf")) { $found = true; }
         if (str_contains($result->mime_type, "text/rtf")) { $found = true; }
@@ -348,7 +348,7 @@ final class OfficeTest extends TestCase
     /** Typst document text extraction. */
     public function test_office_typst_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/x-typst")) { $found = true; }
         if (str_contains($result->mime_type, "text/x-typst")) { $found = true; }
@@ -359,7 +359,7 @@ final class OfficeTest extends TestCase
     /** Legacy XLS spreadsheet to ensure backward compatibility. */
     public function test_office_xls_legacy(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.ms-excel", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
@@ -367,7 +367,7 @@ final class OfficeTest extends TestCase
     /** Excel binary workbook (.xlsb) extraction. */
     public function test_office_xlsb_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/vnd.ms-excel.sheet.binary.macroEnabled.12")) { $found = true; }
         if (str_contains($result->mime_type, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { $found = true; }
@@ -378,7 +378,7 @@ final class OfficeTest extends TestCase
     /** Excel macro-enabled workbook (.xlsm) extraction. */
     public function test_office_xlsm_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $found = false;
         if (str_contains($result->mime_type, "application/vnd.ms-excel.sheet.macroEnabled.12")) { $found = true; }
         if (str_contains($result->mime_type, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { $found = true; }
@@ -389,7 +389,7 @@ final class OfficeTest extends TestCase
     /** XLSX spreadsheet should produce metadata and table content. */
     public function test_office_xlsx_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $result->mime_type);
         $this->assertGreaterThanOrEqual(100, strlen($result->content));
         $this->assertStringContainsString("Team", $result->content);
@@ -403,7 +403,7 @@ final class OfficeTest extends TestCase
     /** XLSX workbook with multiple sheets. */
     public function test_office_xlsx_multi_sheet(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $result->mime_type);
         $this->assertGreaterThanOrEqual(20, strlen($result->content));
         $this->assertGreaterThanOrEqual(2, $result->metadata->sheet_count);
@@ -412,7 +412,7 @@ final class OfficeTest extends TestCase
     /** Simple XLSX spreadsheet shipped alongside office integration tests. */
     public function test_office_xlsx_office_example(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }

@@ -103,7 +103,7 @@ test_that("config_chunking: Tests chunking configuration with chunk assertions",
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 10)
   expect_true(length(result$chunks) >= 1)
-  # TODO: unsupported assertion type: is_true
+  expect_true(result$chunks_have_content)
 })
 
 test_that("config_chunking_text: Tests text chunker type (generic whitespace/punctuation splitter)", {
@@ -111,7 +111,7 @@ test_that("config_chunking_text: Tests text chunker type (generic whitespace/pun
   expect_equal(trimws(result$mime_type), "application/pdf")
   expect_true(nchar(result$content) >= 10)
   expect_true(length(result$chunks) >= 1)
-  # TODO: unsupported assertion type: is_true
+  expect_true(result$chunks_have_content)
 })
 
 test_that("config_disable_ocr: Tests disable_ocr configuration option - OCR is skipped for images", {

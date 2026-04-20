@@ -14,8 +14,8 @@ async def test_embedding_async() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_embeddings is True
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows")
 @pytest.mark.asyncio
@@ -26,8 +26,8 @@ async def test_embedding_balanced_preset() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_embeddings is True
+    assert result.chunks_have_content is True
 
 @pytest.mark.asyncio
 async def test_embedding_disabled() -> None:
@@ -37,7 +37,7 @@ async def test_embedding_disabled() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows")
 @pytest.mark.asyncio
@@ -48,6 +48,6 @@ async def test_embedding_fast_preset() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_embeddings is True
+    assert result.chunks_have_content is True
 

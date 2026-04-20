@@ -44,5 +44,5 @@ async def test_token_reduction_with_chunking() -> None:
     assert len(result.content) <= 200
     assert result.content
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 

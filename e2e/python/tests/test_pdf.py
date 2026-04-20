@@ -46,7 +46,7 @@ async def test_pdf_bounding_boxes() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 50
     assert len(result.tables) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.tables_have_bounding_boxes is True
 
 @pytest.mark.asyncio
 async def test_pdf_code_and_formula() -> None:

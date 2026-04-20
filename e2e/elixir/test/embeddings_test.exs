@@ -9,7 +9,7 @@ defmodule E2e.EmbeddingsTest do
       assert String.trim(result.mime_type) == "application/pdf"
       assert String.length(result.content) >= 10
       assert length(result.chunks) >= 1
-      # TODO: unsupported assertion type: is_true
+      assert result.chunks_have_content == true
     end
   end
 end

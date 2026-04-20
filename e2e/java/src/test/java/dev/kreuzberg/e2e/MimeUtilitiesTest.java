@@ -15,6 +15,13 @@ class MimeUtilitiesTest {
     }
 
     @Test
+    void testMimeDetectImage() throws Exception {
+        // Detect MIME type from PNG image bytes
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.result().contains("png"), "expected to contain: " + "png");
+    }
+
+    @Test
     void testMimeDetectPath() throws Exception {
         // Detect MIME type from file path
         var result = Kreuzberg.extractFile("");
@@ -26,6 +33,12 @@ class MimeUtilitiesTest {
         // Get file extensions for a MIME type
         var result = Kreuzberg.extractFile("");
         assertTrue(result.result().contains("pdf"), "expected to contain: " + "pdf");
+    }
+
+    @Test
+    void testMimeListSupported() throws Exception {
+        // List all supported MIME types and file extensions
+        var result = Kreuzberg.extractFile("");
     }
 
 }

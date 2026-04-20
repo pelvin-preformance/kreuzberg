@@ -18,6 +18,20 @@ async fn test_mime_detect_bytes() {
 }
 
 #[tokio::test]
+async fn test_mime_detect_image() {
+    // Detect MIME type from PNG image bytes
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    assert!(
+        format!("{:?}", result.result).contains(r#"png"#),
+        "expected to contain: {}",
+        r#"png"#
+    );
+}
+
+#[tokio::test]
 async fn test_mime_detect_path() {
     // Detect MIME type from file path
     let path = String::new();
@@ -43,4 +57,13 @@ async fn test_mime_get_extensions() {
         "expected to contain: {}",
         r#"pdf"#
     );
+}
+
+#[tokio::test]
+async fn test_mime_list_supported() {
+    // List all supported MIME types and file extensions
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }

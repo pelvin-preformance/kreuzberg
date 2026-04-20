@@ -31,5 +31,5 @@ test_that("token_reduction_with_chunking: Tests token reduction combined with ch
   expect_true(nchar(result$content) <= 200)
   expect_true(if (is.character(result$content)) nchar(result$content) > 0 else length(result$content) > 0)
   expect_true(length(result$chunks) >= 1)
-  # TODO: unsupported assertion type: is_true
+  expect_true(result$chunks_have_content)
 })

@@ -14,7 +14,7 @@ final class OcrBackendManagementTest extends TestCase
     /** Clear all OCR backends and verify list is empty */
     public function test_ocr_backends_clear(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEmpty($result->result);
     }
 
@@ -22,13 +22,13 @@ final class OcrBackendManagementTest extends TestCase
     public function test_ocr_backends_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 
     /** Unregister nonexistent OCR backend gracefully */
     public function test_ocr_backends_unregister(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 }

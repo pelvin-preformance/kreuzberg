@@ -10,6 +10,6 @@ RSpec.describe 'embeddings' do
     expect(result.mime_type).to eq('application/pdf')
     expect(result.content.length).to be >= 10
     expect(result.chunks.length).to be >= 1
-    # TODO: unsupported assertion type: is_true
+    expect(result.chunks_have_content).to be true
   end
 end

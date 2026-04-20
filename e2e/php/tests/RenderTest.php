@@ -14,24 +14,78 @@ final class RenderTest extends TestCase
     /** Render PDF page with custom DPI */
     public function test_render_custom_dpi(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
-        // TODO: unsupported assertion type: is_true
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertTrue($result->is_png);
         $this->assertGreaterThanOrEqual(50, $result->byte_length);
+    }
+
+    /** Render PDF page with high DPI setting (300 DPI) */
+    public function test_render_high_dpi(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 
     /** Iterate all PDF pages as PNG images */
     public function test_render_iterator(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
-        // TODO: unsupported assertion type: is_true
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertTrue($result->is_png);
         $this->assertGreaterThanOrEqual(1, $result->page_count);
+    }
+
+    /** Render a page from a multi-page PDF document */
+    public function test_render_multi_page(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertGreaterThanOrEqual(1000, strlen($result->result));
+    }
+
+    /** Extract PDF with Djot output format */
+    public function test_render_output_djot(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertEquals("djot", $result->output_format);
+        $this->assertGreaterThanOrEqual(10, strlen($result->content));
+    }
+
+    /** Extract PDF with HTML output format */
+    public function test_render_output_html(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertEquals("html", $result->output_format);
+        $found = false;
+        if (str_contains($result->content, "<")) { $found = true; }
+        if (str_contains($result->content, ">")) { $found = true; }
+        if (str_contains($result->content, "</")) { $found = true; }
+        $this->assertTrue($found, 'expected to contain at least one of the specified values');
+    }
+
+    /** Extract PDF with Markdown output format */
+    public function test_render_output_markdown(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertEquals("markdown", $result->output_format);
+        $found = false;
+        if (str_contains($result->content, "#")) { $found = true; }
+        if (str_contains($result->content, "**")) { $found = true; }
+        if (str_contains($result->content, "*")) { $found = true; }
+        $this->assertTrue($found, 'expected to contain at least one of the specified values');
+    }
+
+    /** Extract PDF with plain text output format */
+    public function test_render_output_plain(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertEquals("plain", $result->output_format);
+        $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
 
     /** Render a single PDF page to PNG */
     public function test_render_single_page(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
-        // TODO: unsupported assertion type: is_true
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertTrue($result->is_png);
         $this->assertGreaterThanOrEqual(100, $result->byte_length);
     }
 }

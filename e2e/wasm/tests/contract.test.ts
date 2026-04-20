@@ -105,7 +105,7 @@ describe('contract', () => {
     expect(result.mimeType.trim()).toBe("application/pdf");
     // TODO: unsupported assertion type: min_length
     expect(result.chunks.length).toBeGreaterThanOrEqual(1);
-    // TODO: unsupported assertion type: is_true
+    expect(result.chunksHaveContent).toBe(true);
   });
 
   it('config_chunking_text: Tests text chunker type (generic whitespace/punctuation splitter)', async () => {
@@ -113,7 +113,7 @@ describe('contract', () => {
     expect(result.mimeType.trim()).toBe("application/pdf");
     // TODO: unsupported assertion type: min_length
     expect(result.chunks.length).toBeGreaterThanOrEqual(1);
-    // TODO: unsupported assertion type: is_true
+    expect(result.chunksHaveContent).toBe(true);
   });
 
   it('config_disable_ocr: Tests disable_ocr configuration option - OCR is skipped for images', async () => {

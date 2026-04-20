@@ -54,6 +54,6 @@ public class TokenReductionTests
         Assert.True(result.Content.Length <= 200, "expected length <= 200");
         Assert.False(string.IsNullOrEmpty(result.Content?.ToString()));
         Assert.True(result.Chunks.Count >= 1, "expected at least 1 elements");
-        // TODO: unsupported assertion type: is_true
+        Assert.True(result.ChunksHaveContent);
     }
 }

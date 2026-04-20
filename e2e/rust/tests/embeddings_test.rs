@@ -17,5 +17,5 @@ async fn test_embedding_disabled() {
         result.content.len()
     );
     assert!(!result.chunks.is_empty(), "expected >= 1");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.chunks_have_content, "expected true");
 }

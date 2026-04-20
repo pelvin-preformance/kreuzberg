@@ -45,7 +45,7 @@ class TokenReductionTest {
         assertTrue(result.content().orElse("").length() <= 200, "expected length <= 200");
         assertFalse(result.content().orElse("").isEmpty(), "expected non-empty value");
         assertTrue(result.chunks().size() >= 1, "expected at least 1 elements");
-        // TODO: unsupported assertion type: is_true
+        assertTrue(result.chunksHaveContent(), "expected true");
     }
 
 }

@@ -10,8 +10,17 @@ async fn test_render_custom_dpi() {
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.is_png, "expected true");
     assert!(result.byte_length >= 50, "expected >= 50");
+}
+
+#[tokio::test]
+async fn test_render_high_dpi() {
+    // Render PDF page with high DPI setting (300 DPI)
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let _ = extract_file(&path, &mime_type, config).await.expect("should succeed");
 }
 
 #[tokio::test]
@@ -21,8 +30,82 @@ async fn test_render_iterator() {
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.is_png, "expected true");
     assert!(!result.page_count.is_empty(), "expected >= 1");
+}
+
+#[tokio::test]
+async fn test_render_multi_page() {
+    // Render a page from a multi-page PDF document
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    assert!(
+        result.result.len() >= 1000,
+        "expected length >= 1000, got {}",
+        result.result.len()
+    );
+}
+
+#[tokio::test]
+async fn test_render_output_djot() {
+    // Extract PDF with Djot output format
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    assert_eq!(result.output_format.trim(), r#"djot"#, "equals assertion failed");
+    assert!(
+        result.content.len() >= 10,
+        "expected length >= 10, got {}",
+        result.content.len()
+    );
+}
+
+#[tokio::test]
+async fn test_render_output_html() {
+    // Extract PDF with HTML output format
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let content = result.content.as_deref().unwrap_or("");
+    assert_eq!(result.output_format.trim(), r#"html"#, "equals assertion failed");
+    assert!(
+        content.contains(r#"<"#) || content.contains(r#">"#) || content.contains(r#"</"#),
+        "expected to contain at least one of the specified values"
+    );
+}
+
+#[tokio::test]
+async fn test_render_output_markdown() {
+    // Extract PDF with Markdown output format
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    let content = result.content.as_deref().unwrap_or("");
+    assert_eq!(result.output_format.trim(), r#"markdown"#, "equals assertion failed");
+    assert!(
+        content.contains(r#"#"#) || content.contains(r#"**"#) || content.contains(r#"*"#),
+        "expected to contain at least one of the specified values"
+    );
+}
+
+#[tokio::test]
+async fn test_render_output_plain() {
+    // Extract PDF with plain text output format
+    let path = String::new();
+    let mime_type = None;
+    let config = None;
+    let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
+    assert_eq!(result.output_format.trim(), r#"plain"#, "equals assertion failed");
+    assert!(
+        result.content.len() >= 50,
+        "expected length >= 50, got {}",
+        result.content.len()
+    );
 }
 
 #[tokio::test]
@@ -32,6 +115,6 @@ async fn test_render_single_page() {
     let mime_type = None;
     let config = None;
     let result = extract_file(&path, &mime_type, config).await.expect("should succeed");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.is_png, "expected true");
     assert!(result.byte_length >= 100, "expected >= 100");
 }

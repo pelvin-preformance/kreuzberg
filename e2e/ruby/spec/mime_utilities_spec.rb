@@ -10,6 +10,11 @@ RSpec.describe 'mime_utilities' do
     expect(result.result.to_s).to include('pdf')
   end
 
+  it 'mime_detect_image: Detect MIME type from PNG image bytes' do
+    result = Kreuzberg.extract_file('')
+    expect(result.result.to_s).to include('png')
+  end
+
   it 'mime_detect_path: Detect MIME type from file path' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('text')
@@ -18,5 +23,10 @@ RSpec.describe 'mime_utilities' do
   it 'mime_get_extensions: Get file extensions for a MIME type' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('pdf')
+  end
+
+  it 'mime_list_supported: List all supported MIME types and file extensions' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 end

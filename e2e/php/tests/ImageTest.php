@@ -14,7 +14,7 @@ final class ImageTest extends TestCase
     /** JPEG image to validate metadata extraction without OCR. */
     public function test_image_metadata_only(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("image/jpeg", $result->mime_type);
         $this->assertLessThanOrEqual(200, strlen($result->content));
     }
@@ -22,7 +22,7 @@ final class ImageTest extends TestCase
     /** SVG image extraction. */
     public function test_image_svg_basic(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEquals("image/svg+xml", $result->mime_type);
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }

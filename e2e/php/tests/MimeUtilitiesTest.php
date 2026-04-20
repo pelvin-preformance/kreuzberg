@@ -14,21 +14,35 @@ final class MimeUtilitiesTest extends TestCase
     /** Detect MIME type from file bytes */
     public function test_mime_detect_bytes(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertStringContainsString("pdf", $result->result);
+    }
+
+    /** Detect MIME type from PNG image bytes */
+    public function test_mime_detect_image(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertStringContainsString("png", $result->result);
     }
 
     /** Detect MIME type from file path */
     public function test_mime_detect_path(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertStringContainsString("text", $result->result);
     }
 
     /** Get file extensions for a MIME type */
     public function test_mime_get_extensions(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertStringContainsString("pdf", $result->result);
+    }
+
+    /** List all supported MIME types and file extensions */
+    public function test_mime_list_supported(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 }

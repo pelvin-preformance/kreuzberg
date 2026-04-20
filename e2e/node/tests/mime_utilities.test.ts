@@ -8,6 +8,11 @@ describe('mime_utilities', () => {
     expect(result.result).toContain("pdf");
   });
 
+  it('mime_detect_image: Detect MIME type from PNG image bytes', async () => {
+    const result = await extractFile("");
+    expect(result.result).toContain("png");
+  });
+
   it('mime_detect_path: Detect MIME type from file path', async () => {
     const result = await extractFile("");
     expect(result.result).toContain("text");
@@ -16,5 +21,9 @@ describe('mime_utilities', () => {
   it('mime_get_extensions: Get file extensions for a MIME type', async () => {
     const result = await extractFile("");
     expect(result.result).toContain("pdf");
+  });
+
+  it('mime_list_supported: List all supported MIME types and file extensions', async () => {
+    await extractFile("");
   });
 });

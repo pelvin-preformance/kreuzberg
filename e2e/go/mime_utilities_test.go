@@ -21,6 +21,17 @@ func Test_MimeDetectBytes(t *testing.T) {
 	}
 }
 
+func Test_MimeDetectImage(t *testing.T) {
+	// Detect MIME type from PNG image bytes
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	if !strings.Contains(string(result.Result), `png`) {
+		t.Errorf("expected to contain %s, got %v", `png`, result.Result)
+	}
+}
+
 func Test_MimeDetectPath(t *testing.T) {
 	// Detect MIME type from file path
 	result, err := kreuzberg.ExtractFile("")
@@ -40,5 +51,13 @@ func Test_MimeGetExtensions(t *testing.T) {
 	}
 	if !strings.Contains(string(result.Result), `pdf`) {
 		t.Errorf("expected to contain %s, got %v", `pdf`, result.Result)
+	}
+}
+
+func Test_MimeListSupported(t *testing.T) {
+	// List all supported MIME types and file extensions
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
 	}
 }

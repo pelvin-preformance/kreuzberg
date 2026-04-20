@@ -21,6 +21,14 @@ public class MimeUtilitiesTests
     }
 
     [Fact]
+    public async Task Test_MimeDetectImage()
+    {
+        // Detect MIME type from PNG image bytes
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.Contains("png", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
     public async Task Test_MimeDetectPath()
     {
         // Detect MIME type from file path
@@ -34,5 +42,12 @@ public class MimeUtilitiesTests
         // Get file extensions for a MIME type
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Contains("pdf", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
+    public async Task Test_MimeListSupported()
+    {
+        // List all supported MIME types and file extensions
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

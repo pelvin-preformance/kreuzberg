@@ -14,7 +14,7 @@ class EmbeddingsTest {
         assertEquals("application/pdf", result.mimeType().trim());
         assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
         assertTrue(result.chunks().size() >= 1, "expected at least 1 elements");
-        // TODO: unsupported assertion type: is_true
+        assertTrue(result.chunksHaveContent(), "expected true");
     }
 
 }

@@ -8,6 +8,6 @@ describe('embeddings', () => {
     expect(result.mimeType.trim()).toBe("application/pdf");
     // TODO: unsupported assertion type: min_length
     expect(result.chunks.length).toBeGreaterThanOrEqual(1);
-    // TODO: unsupported assertion type: is_true
+    expect(result.chunksHaveContent).toBe(true);
   });
 });

@@ -81,5 +81,5 @@ async fn test_token_reduction_with_chunking() {
     );
     assert!(result.content.is_some(), "expected content to be present");
     assert!(!result.chunks.is_empty(), "expected >= 1");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.chunks_have_content, "expected true");
 }

@@ -14,7 +14,7 @@ final class ValidatorManagementTest extends TestCase
     /** Clear all validators and verify list is empty */
     public function test_validators_clear(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
         $this->assertEmpty($result->result);
     }
 
@@ -22,6 +22,6 @@ final class ValidatorManagementTest extends TestCase
     public function test_validators_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile("");
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
     }
 }

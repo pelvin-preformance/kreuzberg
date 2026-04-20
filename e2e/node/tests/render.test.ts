@@ -5,19 +5,52 @@ import { extractFile } from 'kreuzberg';
 describe('render', () => {
   it('render_custom_dpi: Render PDF page with custom DPI', async () => {
     const result = await extractFile("");
-    // TODO: unsupported assertion type: is_true
+    expect(result.isPng).toBe(true);
     expect(result.byteLength).toBeGreaterThanOrEqual(50);
+  });
+
+  it('render_high_dpi: Render PDF page with high DPI setting (300 DPI)', async () => {
+    await extractFile("");
   });
 
   it('render_iterator: Iterate all PDF pages as PNG images', async () => {
     const result = await extractFile("");
-    // TODO: unsupported assertion type: is_true
+    expect(result.isPng).toBe(true);
     expect(result.pageCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it('render_multi_page: Render a page from a multi-page PDF document', async () => {
+    const result = await extractFile("");
+    // TODO: unsupported assertion type: min_length
+  });
+
+  it('render_output_djot: Extract PDF with Djot output format', async () => {
+    const result = await extractFile("");
+    expect(result.outputFormat.trim()).toBe("djot");
+    // TODO: unsupported assertion type: min_length
+  });
+
+  it('render_output_html: Extract PDF with HTML output format', async () => {
+    const result = await extractFile("");
+    expect(result.outputFormat.trim()).toBe("html");
+    expect(["<", ">", "</"].some((v) => result.content.includes(v))).toBe(true);
+  });
+
+  it('render_output_markdown: Extract PDF with Markdown output format', async () => {
+    const result = await extractFile("");
+    expect(result.outputFormat.trim()).toBe("markdown");
+    expect(["#", "**", "*"].some((v) => result.content.includes(v))).toBe(true);
+  });
+
+  it('render_output_plain: Extract PDF with plain text output format', async () => {
+    const result = await extractFile("");
+    expect(result.outputFormat.trim()).toBe("plain");
+    // TODO: unsupported assertion type: min_length
   });
 
   it('render_single_page: Render a single PDF page to PNG', async () => {
     const result = await extractFile("");
-    // TODO: unsupported assertion type: is_true
+    expect(result.isPng).toBe(true);
     expect(result.byteLength).toBeGreaterThanOrEqual(100);
   });
 });

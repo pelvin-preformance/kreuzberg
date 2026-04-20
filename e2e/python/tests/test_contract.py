@@ -147,7 +147,7 @@ async def test_config_chunking() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: chunking")
 @pytest.mark.asyncio
@@ -157,8 +157,8 @@ async def test_config_chunking_heading_context() -> None:
     result = await extract_file(path=path)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
+    assert result.chunks_have_heading_context is True
 
 @pytest.mark.skip(reason="Requires features: chunking")
 @pytest.mark.asyncio
@@ -169,7 +169,7 @@ async def test_config_chunking_markdown() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: chunking")
 @pytest.mark.asyncio
@@ -179,7 +179,7 @@ async def test_config_chunking_no_headings() -> None:
     result = await extract_file(path=path)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: chunking")
 @pytest.mark.asyncio
@@ -189,9 +189,9 @@ async def test_config_chunking_prepend_heading_context() -> None:
     result = await extract_file(path=path)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
+    assert result.chunks_have_heading_context is True
+    assert result.first_chunk_starts_with_heading is True
 
 @pytest.mark.skip(reason="Requires chunking feature")
 @pytest.mark.asyncio
@@ -229,7 +229,7 @@ async def test_config_chunking_small() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.asyncio
 async def test_config_chunking_text() -> None:
@@ -239,7 +239,7 @@ async def test_config_chunking_text() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: chunking-tokenizers; Requires network access for HuggingFace Hub tokenizer download")
 @pytest.mark.asyncio
@@ -249,7 +249,7 @@ async def test_config_chunking_tokenizer() -> None:
     result = await extract_file(path=path)
     assert len(result.content) >= 10
     assert len(result.chunks) >= 2
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_content is True
 
 @pytest.mark.asyncio
 async def test_config_disable_ocr() -> None:
@@ -294,7 +294,7 @@ async def test_config_document_structure_groups() -> None:
     result = await extract_file(path=path)
     assert any(v in result.mime_type for v in ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"])
     assert result.document_structure
-    # TODO: unsupported assertion type: is_true
+    assert result.document_structure_has_groups is True
 
 @pytest.mark.skip(reason="Requires features: office")
 @pytest.mark.asyncio
@@ -474,8 +474,8 @@ async def test_config_llm_embeddings() -> None:
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert len(result.chunks) >= 1
-    # TODO: unsupported assertion type: is_true
-    # TODO: unsupported assertion type: is_true
+    assert result.chunks_have_embeddings is True
+    assert result.chunks_have_content is True
 
 @pytest.mark.skip(reason="Requires features: liter-llm; Requires liter-llm feature and KREUZBERG_LLM_API_KEY env var")
 @pytest.mark.asyncio
@@ -527,7 +527,7 @@ async def test_config_pages_exact_count() -> None:
     result = await extract_file(path=path)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
-    # TODO: unsupported assertion type: count_equals
+    assert len(result.pages) == 5
 
 @pytest.mark.skip(reason="Requires features: pdf")
 @pytest.mark.asyncio

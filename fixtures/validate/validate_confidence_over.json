@@ -1,0 +1,19 @@
+{
+	"id": "validate_confidence_over",
+	"description": "Reject confidence threshold over 1.0",
+	"tags": ["validation", "ocr", "confidence"],
+	"call": "extract_file_sync",
+	"input": {
+		"path": "pdf/fake_memo.pdf",
+		"config": {
+			"ocr": {
+				"confidence_threshold": 2.0
+			}
+		}
+	},
+	"assertions": [
+		{
+			"type": "error"
+		}
+	]
+}

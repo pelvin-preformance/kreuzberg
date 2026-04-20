@@ -35,6 +35,6 @@ RSpec.describe 'token_reduction' do
     expect(result.content.length).to be <= 200
     expect(result.content).not_to be_empty
     expect(result.chunks.length).to be >= 1
-    # TODO: unsupported assertion type: is_true
+    expect(result.chunks_have_content).to be true
   end
 end

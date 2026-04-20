@@ -10,22 +10,69 @@ async def test_render_custom_dpi() -> None:
     """Render PDF page with custom DPI."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: is_true
+    assert result.is_png is True
     assert result.byte_length >= 50
+
+@pytest.mark.asyncio
+async def test_render_high_dpi() -> None:
+    """Render PDF page with high DPI setting (300 DPI)."""
+    path = ""
+    _ = await extract_file(path=path)
 
 @pytest.mark.asyncio
 async def test_render_iterator() -> None:
     """Iterate all PDF pages as PNG images."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: is_true
+    assert result.is_png is True
     assert result.page_count >= 1
+
+@pytest.mark.asyncio
+async def test_render_multi_page() -> None:
+    """Render a page from a multi-page PDF document."""
+    path = ""
+    result = await extract_file(path=path)
+    assert len(result.result) >= 1000
+
+@pytest.mark.asyncio
+async def test_render_output_djot() -> None:
+    """Extract PDF with Djot output format."""
+    path = ""
+    result = await extract_file(path=path)
+    assert result.output_format.strip() == "djot"
+    assert len(result.content) >= 10
+
+@pytest.mark.asyncio
+async def test_render_output_html() -> None:
+    """Extract PDF with HTML output format."""
+    path = ""
+    result = await extract_file(path=path)
+    assert result.output_format.strip() == "html"
+    assert result.content is not None
+    assert any(v in result.content for v in ["<", ">", "</"])
+
+@pytest.mark.asyncio
+async def test_render_output_markdown() -> None:
+    """Extract PDF with Markdown output format."""
+    path = ""
+    result = await extract_file(path=path)
+    assert result.output_format.strip() == "markdown"
+    assert result.content is not None
+    assert any(v in result.content for v in ["#", "**", "*"])
+
+@pytest.mark.asyncio
+async def test_render_output_plain() -> None:
+    """Extract PDF with plain text output format."""
+    path = ""
+    result = await extract_file(path=path)
+    assert result.output_format.strip() == "plain"
+    assert len(result.content) >= 50
 
 @pytest.mark.asyncio
 async def test_render_single_page() -> None:
     """Render a single PDF page to PNG."""
     path = ""
     result = await extract_file(path=path)
-    # TODO: unsupported assertion type: is_true
+    assert result.is_png is True
     assert result.byte_length >= 100
 

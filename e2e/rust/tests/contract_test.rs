@@ -240,7 +240,7 @@ async fn test_config_chunking() {
         result.content.len()
     );
     assert!(!result.chunks.is_empty(), "expected >= 1");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.chunks_have_content, "expected true");
 }
 
 #[tokio::test]
@@ -257,7 +257,7 @@ async fn test_config_chunking_text() {
         result.content.len()
     );
     assert!(!result.chunks.is_empty(), "expected >= 1");
-    // TODO: unsupported assertion type: is_true
+    assert!(result.chunks_have_content, "expected true");
 }
 
 #[tokio::test]
