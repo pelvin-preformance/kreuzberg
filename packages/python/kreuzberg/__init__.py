@@ -4,6 +4,8 @@
 Version: 4.9.2
 """
 
+from ._kreuzberg import register_ocr_backend  # Bridge-generated function
+
 from .api import (
     acquire_string_buffer,
     apply_heuristics,
@@ -427,7 +429,6 @@ from .options import (
     TextDirection,
     TextMetadata,
     TokenReductionConfig,
-    TracingLayer,
     TreeSitterConfig,
     TreeSitterProcessConfig,
     WarmRequest,
@@ -522,7 +523,6 @@ __all__ = [
     "TextDirection",
     "TextMetadata",
     "TokenReductionConfig",
-    "TracingLayer",
     "TreeSitterConfig",
     "TreeSitterProcessConfig",
     "UnsupportedFormatError",
@@ -830,6 +830,7 @@ __all__ = [
     "transform_extraction_result_to_elements",
     "transform_to_document_structure",
     "underline",
+    "register_ocr_backend",
     "unregister_extractor",
     "unregister_ocr_backend",
     "unregister_renderer",

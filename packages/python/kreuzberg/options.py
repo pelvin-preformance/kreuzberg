@@ -98,44 +98,44 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class PageStructure:
-    """Placeholder for PageStructure type."""
-
-
-class ErrorMetadata:
-    """Placeholder for ErrorMetadata type."""
-
-
-class YearRange:
-    """Placeholder for YearRange type."""
-
-
-class ImagePreprocessingMetadata:
-    """Placeholder for ImagePreprocessingMetadata type."""
-
-
-class OcrPipelineConfig:
-    """Placeholder for OcrPipelineConfig type."""
-
-
-class DjotContent:
-    """Placeholder for DjotContent type."""
-
-
-class OcrRotation:
-    """Placeholder for OcrRotation type."""
-
-
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
-
-
 class TokenReductionOptions:
     """Placeholder for TokenReductionOptions type."""
 
 
 class StructuredExtractionConfig:
     """Placeholder for StructuredExtractionConfig type."""
+
+
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
+
+
+class YearRange:
+    """Placeholder for YearRange type."""
+
+
+class ErrorMetadata:
+    """Placeholder for ErrorMetadata type."""
+
+
+class DjotContent:
+    """Placeholder for DjotContent type."""
+
+
+class PageStructure:
+    """Placeholder for PageStructure type."""
+
+
+class OcrPipelineConfig:
+    """Placeholder for OcrPipelineConfig type."""
+
+
+class ImagePreprocessingMetadata:
+    """Placeholder for ImagePreprocessingMetadata type."""
+
+
+class OcrRotation:
+    """Placeholder for OcrRotation type."""
 
 
 @dataclass
@@ -535,11 +535,7 @@ class PageConfig:
     insert_page_markers: bool = False
     """Insert page markers in main content string"""
 
-    marker_format: str = "
-
-<!-- PAGE {page_num} -->
-
-"
+    marker_format: str = "\n\n<!-- PAGE {page_num} -->\n\n"
     """Page marker format (use {page_num} placeholder)"""
 
 
@@ -1537,7 +1533,7 @@ class OcrElementConfig:
 class LayoutRegion:
     """A detected layout region on a page."""
 
-    class: str = ""
+    class_: str = ""
     """Layout class name (e.g. "picture", "table", "text", "section_header")."""
 
     confidence: float = 0.0

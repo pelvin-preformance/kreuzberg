@@ -73,7 +73,8 @@ def test_process_easyocr_result_two_item() -> None:
     result = [("Hello", 0.95), ("World", 0.90), ("", 0.85)]
     content, conf, n = EasyOCRBackend._process_easyocr_result(result)
     assert content == "Hello\nWorld"
-    assert conf == pytest.approx((0.95 + 0.90) / 3)
+    # Confidence is averaged over all items (including empty text)
+    assert conf == pytest.approx((0.95 + 0.90 + 0.85) / 3)
     assert n == 3
 
 

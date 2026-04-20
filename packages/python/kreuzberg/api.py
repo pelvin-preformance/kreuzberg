@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import CharData, DetectionResult, DjotContent, EmailExtractionResult, ExcelWorkbook, FontSizeCluster, FormattedBlock, HeadingContext, InlineElement, LanguageDetectionConfig, LayoutDetection, PageBoundary, RecognizedTable
-    from .options import AccelerationConfig, ChunkerType, ChunkingConfig, ContentFilterConfig, DocumentStructure, ElementType, EmailConfig, EmbeddingConfig, EmbeddingModelType, ExtractionConfig, ExtractionResult, HierarchyConfig, HtmlOutputConfig, ImageExtractionConfig, ImagePreprocessingConfig, KeywordConfig, LayoutDetectionConfig, LlmConfig, Metadata, OcrConfidence, OcrConfig, OcrElement, OcrElementConfig, OcrQualityThresholds, PageConfig, PdfConfig, PostProcessorConfig, RakeParams, ServerConfig, TesseractConfig, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, YakeParams
+    from ._kreuzberg import ArchiveMetadata, ByteBufferPool, CharData, ChunkingResult, CommonPdfMetadata, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailExtractionResult, EmbeddedFile, ExcelWorkbook, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, InlineElement, Keyword, LanguageDetectionConfig, LayoutDetection, MergedChunk, Metadata, OcrElement, PageBoundary, PdfAnnotation, PdfImage, PooledString, PptxExtractionResult, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TextAnnotation, TextExtractionResult, Uri, XmlExtractionResult
+    from .options import AccelerationConfig, ChunkType, ChunkerType, ChunkingConfig, ContentFilterConfig, ElementType, EmailConfig, EmbeddingConfig, EmbeddingModelType, HierarchyConfig, HtmlOutputConfig, ImageExtractionConfig, ImagePreprocessingConfig, KeywordConfig, LayoutDetectionConfig, LlmConfig, OcrConfidence, OcrConfig, OcrElementConfig, OcrQualityThresholds, PageConfig, PdfConfig, PostProcessorConfig, RakeParams, TesseractConfig, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, UriKind, YakeParams
 
 
 _TO_RUST_CHUNKERTYPE_MAP = {
@@ -695,13 +695,13 @@ def init_thread_pools(budget: int) -> None:
     return _rust.init_thread_pools(budget)
 
 
-def merge_config_json(base: ExtractionConfig, override_json: str) -> _rust.ExtractionConfig:
+def merge_config_json(base: ExtractionConfig, override_json: str) -> ExtractionConfig:
     """Merge extraction configuration using JSON-level field override."""
     _rust_base = _to_rust_extraction_config(base)
     return _rust.merge_config_json(_rust_base, override_json)
 
 
-def build_config_from_json(base: ExtractionConfig, override_json: str | None = None) -> _rust.ExtractionConfig:
+def build_config_from_json(base: ExtractionConfig, override_json: str | None = None) -> ExtractionConfig:
     """Build extraction config by optionally merging JSON overrides into a base config."""
     _rust_base = _to_rust_extraction_config(base)
     return _rust.build_config_from_json(_rust_base, override_json)
@@ -793,13 +793,13 @@ def validate_structured_extraction_schema(schema: dict[str, Any], llm_model: str
     return _rust.validate_structured_extraction_schema(schema, llm_model)
 
 
-def extract_bytes(content: bytes, mime_type: str, config: ExtractionConfig) -> _rust.ExtractionResult:
+def extract_bytes(content: bytes, mime_type: str, config: ExtractionConfig) -> ExtractionResult:
     """Extract content from a byte array."""
     _rust_config = _to_rust_extraction_config(config)
     return _rust.extract_bytes(content, mime_type, _rust_config)
 
 
-def extract_file(path: str, mime_type: str | None = None, config: ExtractionConfig) -> _rust.ExtractionResult:
+def extract_file(path: str, config: ExtractionConfig, mime_type: str | None = None) -> ExtractionResult:
     """Extract content from a file."""
     _rust_config = _to_rust_extraction_config(config)
     return _rust.extract_file(path, mime_type, _rust_config)
@@ -865,7 +865,7 @@ def get_extensions_for_mime(mime_type: str) -> list[str]:
     return _rust.get_extensions_for_mime(mime_type)
 
 
-def list_supported_formats() -> list[_rust.SupportedFormat]:
+def list_supported_formats() -> list[SupportedFormat]:
     """List all supported document formats."""
     return _rust.list_supported_formats()
 
@@ -875,7 +875,7 @@ def clear_processor_cache() -> None:
     return _rust.clear_processor_cache()
 
 
-def apply_output_format(result: ExtractionResult, output_format: str) -> _rust.ExtractionResult:
+def apply_output_format(result: ExtractionResult, output_format: str) -> ExtractionResult:
     """Apply output format conversion to the extraction result."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.apply_output_format(_rust_result, output_format)
@@ -891,32 +891,32 @@ def resolve_relationships(doc: str) -> None:
     return _rust.resolve_relationships(doc)
 
 
-def parse_json(data: bytes, config: str | None = None) -> _rust.StructuredDataResult:
+def parse_json(data: bytes, config: str | None = None) -> StructuredDataResult:
     """Parse json."""
     return _rust.parse_json(data, config)
 
 
-def parse_jsonl(data: bytes, config: str | None = None) -> _rust.StructuredDataResult:
+def parse_jsonl(data: bytes, config: str | None = None) -> StructuredDataResult:
     """Parse JSONL (newline-delimited JSON) into a structured data result."""
     return _rust.parse_jsonl(data, config)
 
 
-def parse_yaml(data: bytes) -> _rust.StructuredDataResult:
+def parse_yaml(data: bytes) -> StructuredDataResult:
     """Parse yaml."""
     return _rust.parse_yaml(data)
 
 
-def parse_toml(data: bytes) -> _rust.StructuredDataResult:
+def parse_toml(data: bytes) -> StructuredDataResult:
     """Parse toml."""
     return _rust.parse_toml(data)
 
 
-def parse_text(text_bytes: bytes, is_markdown: bool) -> _rust.TextExtractionResult:
+def parse_text(text_bytes: bytes, is_markdown: bool) -> TextExtractionResult:
     """Parse text."""
     return _rust.parse_text(text_bytes, is_markdown)
 
 
-def transform_to_document_structure(result: ExtractionResult) -> _rust.DocumentStructure:
+def transform_to_document_structure(result: ExtractionResult) -> DocumentStructure:
     """Transform an `ExtractionResult` into a `DocumentStructure`."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.transform_to_document_structure(_rust_result)
@@ -932,7 +932,7 @@ def generate_element_id(text: str, element_type: ElementType, page_number: int |
     return _rust.generate_element_id(text, element_type, page_number)
 
 
-def transform_extraction_result_to_elements(result: ExtractionResult) -> list[_rust.Element]:
+def transform_extraction_result_to_elements(result: ExtractionResult) -> list[Element]:
     """Transform an extraction result into semantic elements."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.transform_extraction_result_to_elements(_rust_result)
@@ -993,7 +993,7 @@ def extract_gzip(bytes: bytes, limits: str) -> str:
     return _rust.extract_gzip(bytes, limits)
 
 
-def extract_gzip_metadata(bytes: bytes, limits: str) -> _rust.ArchiveMetadata:
+def extract_gzip_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     """Extract metadata from a gzip-compressed file."""
     return _rust.extract_gzip_metadata(bytes, limits)
 
@@ -1008,7 +1008,7 @@ def extract_gzip_with_bytes(bytes: bytes, limits: str) -> str:
     return _rust.extract_gzip_with_bytes(bytes, limits)
 
 
-def extract_7z_metadata(bytes: bytes, limits: str) -> _rust.ArchiveMetadata:
+def extract_7z_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     """Extract metadata from a 7z archive."""
     return _rust.extract_7z_metadata(bytes, limits)
 
@@ -1023,7 +1023,7 @@ def extract_7z_file_bytes(bytes: bytes, limits: str) -> str:
     return _rust.extract_7z_file_bytes(bytes, limits)
 
 
-def extract_tar_metadata(bytes: bytes, limits: str) -> _rust.ArchiveMetadata:
+def extract_tar_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     """Extract metadata from a TAR archive."""
     return _rust.extract_tar_metadata(bytes, limits)
 
@@ -1038,7 +1038,7 @@ def extract_tar_file_bytes(bytes: bytes, limits: str) -> str:
     return _rust.extract_tar_file_bytes(bytes, limits)
 
 
-def extract_zip_metadata(bytes: bytes, limits: str) -> _rust.ArchiveMetadata:
+def extract_zip_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     """Extract metadata from a ZIP archive."""
     return _rust.extract_zip_metadata(bytes, limits)
 
@@ -1053,17 +1053,17 @@ def extract_zip_file_bytes(bytes: bytes, limits: str) -> str:
     return _rust.extract_zip_file_bytes(bytes, limits)
 
 
-def parse_eml_content(data: bytes) -> _rust.EmailExtractionResult:
+def parse_eml_content(data: bytes) -> EmailExtractionResult:
     """Parse .eml file content (RFC822 format)."""
     return _rust.parse_eml_content(data)
 
 
-def parse_msg_content(data: bytes, fallback_codepage: int | None = None) -> _rust.EmailExtractionResult:
+def parse_msg_content(data: bytes, fallback_codepage: int | None = None) -> EmailExtractionResult:
     """Parse .msg file content (Outlook format)."""
     return _rust.parse_msg_content(data, fallback_codepage)
 
 
-def extract_email_content(data: bytes, mime_type: str, fallback_codepage: int | None = None) -> _rust.EmailExtractionResult:
+def extract_email_content(data: bytes, mime_type: str, fallback_codepage: int | None = None) -> EmailExtractionResult:
     """Extract email content from either .eml or .msg format."""
     return _rust.extract_email_content(data, mime_type, fallback_codepage)
 
@@ -1073,12 +1073,12 @@ def build_email_text_output(result: EmailExtractionResult) -> str:
     return _rust.build_email_text_output(result)
 
 
-def read_excel_file(file_path: str) -> _rust.ExcelWorkbook:
+def read_excel_file(file_path: str) -> ExcelWorkbook:
     """Read excel file."""
     return _rust.read_excel_file(file_path)
 
 
-def read_excel_bytes(data: bytes, file_extension: str) -> _rust.ExcelWorkbook:
+def read_excel_bytes(data: bytes, file_extension: str) -> ExcelWorkbook:
     """Read excel bytes."""
     return _rust.read_excel_bytes(data, file_extension)
 
@@ -1178,7 +1178,7 @@ def extract_text_with_page_breaks(bytes: bytes) -> str:
     return _rust.extract_text_with_page_breaks(bytes)
 
 
-def detect_page_breaks_from_docx(bytes: bytes) -> list[_rust.PageBoundary] | None:
+def detect_page_breaks_from_docx(bytes: bytes) -> list[PageBoundary] | None:
     """Detect explicit page break positions in document.xml and extract full text with page boun."""
     return _rust.detect_page_breaks_from_docx(bytes)
 
@@ -1209,22 +1209,22 @@ def extract_ppt_text_with_options(content: bytes, include_master_slides: bool) -
     return _rust.extract_ppt_text_with_options(content, include_master_slides)
 
 
-def extract_pptx_from_path(path: str, options: str) -> _rust.PptxExtractionResult:
+def extract_pptx_from_path(path: str, options: str) -> PptxExtractionResult:
     """Extract PPTX content from a file path."""
     return _rust.extract_pptx_from_path(path, options)
 
 
-def extract_pptx_from_bytes(data: bytes, options: str) -> _rust.PptxExtractionResult:
+def extract_pptx_from_bytes(data: bytes, options: str) -> PptxExtractionResult:
     """Extract PPTX content from a byte buffer."""
     return _rust.extract_pptx_from_bytes(data, options)
 
 
-def parse_xml_svg(xml_bytes: bytes, preserve_whitespace: bool) -> _rust.XmlExtractionResult:
+def parse_xml_svg(xml_bytes: bytes, preserve_whitespace: bool) -> XmlExtractionResult:
     """Parse XML with optional SVG mode."""
     return _rust.parse_xml_svg(xml_bytes, preserve_whitespace)
 
 
-def parse_xml(xml_bytes: bytes, preserve_whitespace: bool) -> _rust.XmlExtractionResult:
+def parse_xml(xml_bytes: bytes, preserve_whitespace: bool) -> XmlExtractionResult:
     """Parse xml."""
     return _rust.parse_xml(xml_bytes, preserve_whitespace)
 
@@ -1325,7 +1325,7 @@ def extract_text_from_iwa_files(content: bytes, iwa_paths: list[str]) -> str:
     return _rust.extract_text_from_iwa_files(content, iwa_paths)
 
 
-def extract_metadata_from_zip(content: bytes) -> _rust.Metadata:
+def extract_metadata_from_zip(content: bytes) -> Metadata:
     """Extract metadata from an iWork ZIP archive."""
     return _rust.extract_metadata_from_zip(content)
 
@@ -1375,7 +1375,7 @@ def extract_rtf_formatting(content: str) -> str:
     return _rust.extract_rtf_formatting(content)
 
 
-def spans_to_annotations(para_start: int, para_end: int, formatting: str) -> list[_rust.TextAnnotation]:
+def spans_to_annotations(para_start: int, para_end: int, formatting: str) -> list[TextAnnotation]:
     """Convert RTF formatting spans into `TextAnnotation` vectors for a paragraph."""
     return _rust.spans_to_annotations(para_start, para_end, formatting)
 
@@ -1622,62 +1622,62 @@ def get_reduction_statistics(original: str, reduced: str) -> str:
     return _rust.get_reduction_statistics(original, reduced)
 
 
-def bold(start: int, end: int) -> _rust.TextAnnotation:
+def bold(start: int, end: int) -> TextAnnotation:
     """Create a bold annotation for the given byte range."""
     return _rust.bold(start, end)
 
 
-def italic(start: int, end: int) -> _rust.TextAnnotation:
+def italic(start: int, end: int) -> TextAnnotation:
     """Create an italic annotation for the given byte range."""
     return _rust.italic(start, end)
 
 
-def underline(start: int, end: int) -> _rust.TextAnnotation:
+def underline(start: int, end: int) -> TextAnnotation:
     """Create an underline annotation for the given byte range."""
     return _rust.underline(start, end)
 
 
-def link(start: int, end: int, url: str, title: str | None = None) -> _rust.TextAnnotation:
+def link(start: int, end: int, url: str, title: str | None = None) -> TextAnnotation:
     """Create a link annotation for the given byte range."""
     return _rust.link(start, end, url, title)
 
 
-def code(start: int, end: int) -> _rust.TextAnnotation:
+def code(start: int, end: int) -> TextAnnotation:
     """Create a code (inline) annotation for the given byte range."""
     return _rust.code(start, end)
 
 
-def strikethrough(start: int, end: int) -> _rust.TextAnnotation:
+def strikethrough(start: int, end: int) -> TextAnnotation:
     """Create a strikethrough annotation for the given byte range."""
     return _rust.strikethrough(start, end)
 
 
-def subscript(start: int, end: int) -> _rust.TextAnnotation:
+def subscript(start: int, end: int) -> TextAnnotation:
     """Create a subscript annotation for the given byte range."""
     return _rust.subscript(start, end)
 
 
-def superscript(start: int, end: int) -> _rust.TextAnnotation:
+def superscript(start: int, end: int) -> TextAnnotation:
     """Create a superscript annotation for the given byte range."""
     return _rust.superscript(start, end)
 
 
-def font_size(start: int, end: int, value: str) -> _rust.TextAnnotation:
+def font_size(start: int, end: int, value: str) -> TextAnnotation:
     """Create a font size annotation for the given byte range."""
     return _rust.font_size(start, end, value)
 
 
-def color(start: int, end: int, value: str) -> _rust.TextAnnotation:
+def color(start: int, end: int, value: str) -> TextAnnotation:
     """Create a color annotation for the given byte range."""
     return _rust.color(start, end, value)
 
 
-def highlight(start: int, end: int) -> _rust.TextAnnotation:
+def highlight(start: int, end: int) -> TextAnnotation:
     """Create a highlight annotation for the given byte range."""
     return _rust.highlight(start, end)
 
 
-def classify_uri(url: str) -> _rust.UriKind:
+def classify_uri(url: str) -> UriKind:
     """Classify a URL string into the appropriate `UriKind`."""
     return _rust.classify_uri(url)
 
@@ -1712,12 +1712,12 @@ def is_markdown_header(line: str) -> bool:
     return _rust.is_markdown_header(line)
 
 
-def create_string_buffer_pool(pool_size: int, buffer_capacity: int) -> _rust.StringBufferPool:
+def create_string_buffer_pool(pool_size: int, buffer_capacity: int) -> StringBufferPool:
     """Create a pre-configured string buffer pool for batch processing."""
     return _rust.create_string_buffer_pool(pool_size, buffer_capacity)
 
 
-def create_byte_buffer_pool(pool_size: int, buffer_capacity: int) -> _rust.ByteBufferPool:
+def create_byte_buffer_pool(pool_size: int, buffer_capacity: int) -> ByteBufferPool:
     """Create a pre-configured byte buffer pool for batch processing."""
     return _rust.create_byte_buffer_pool(pool_size, buffer_capacity)
 
@@ -1727,7 +1727,7 @@ def estimate_pool_size(file_size: int, mime_type: str) -> str:
     return _rust.estimate_pool_size(file_size, mime_type)
 
 
-def acquire_string_buffer() -> _rust.PooledString:
+def acquire_string_buffer() -> PooledString:
     """Acquire a string buffer from the global pool."""
     return _rust.acquire_string_buffer()
 
@@ -1772,7 +1772,7 @@ def table_to_markdown(table: list[list[str]]) -> str:
     return _rust.table_to_markdown(table)
 
 
-def load_server_config(config_path: str | None = None) -> _rust.ServerConfig:
+def load_server_config(config_path: str | None = None) -> ServerConfig:
     """Load ServerConfig with proper precedence order."""
     return _rust.load_server_config(config_path)
 
@@ -1840,45 +1840,45 @@ def validate_page_boundaries(boundaries: list[PageBoundary]) -> None:
     return _rust.validate_page_boundaries(boundaries)
 
 
-def detect_plain_text_boundaries(text: str) -> list[_rust.DetectedBoundary]:
+def detect_plain_text_boundaries(text: str) -> list[DetectedBoundary]:
     """Detect structural boundaries in plain text."""
     return _rust.detect_plain_text_boundaries(text)
 
 
-def classify_chunk(content: str, heading_context: HeadingContext | None = None) -> _rust.ChunkType:
+def classify_chunk(content: str, heading_context: HeadingContext | None = None) -> ChunkType:
     """Classify a single chunk based on its content and optional heading context."""
     return _rust.classify_chunk(content, heading_context)
 
 
-def chunk_text(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> _rust.ChunkingResult:
+def chunk_text(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> ChunkingResult:
     """Split text into chunks with optional page boundary tracking."""
     _rust_config = _to_rust_chunking_config(config)
     return _rust.chunk_text(text, _rust_config, page_boundaries)
 
 
-def chunk_text_with_heading_source(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None, heading_source: str | None = None) -> _rust.ChunkingResult:
+def chunk_text_with_heading_source(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None, heading_source: str | None = None) -> ChunkingResult:
     """Chunk text with an optional separate markdown source for heading context resolution."""
     _rust_config = _to_rust_chunking_config(config)
     return _rust.chunk_text_with_heading_source(text, _rust_config, page_boundaries, heading_source)
 
 
-def chunk_text_with_type(text: str, max_characters: int, overlap: int, trim: bool, chunker_type: ChunkerType) -> _rust.ChunkingResult:
+def chunk_text_with_type(text: str, max_characters: int, overlap: int, trim: bool, chunker_type: ChunkerType) -> ChunkingResult:
     """Chunk text with explicit type specification."""
     return _rust.chunk_text_with_type(text, max_characters, overlap, trim, chunker_type)
 
 
-def chunk_texts_batch(texts: list[str], config: ChunkingConfig) -> list[_rust.ChunkingResult]:
+def chunk_texts_batch(texts: list[str], config: ChunkingConfig) -> list[ChunkingResult]:
     """Batch process multiple texts with the same configuration."""
     _rust_config = _to_rust_chunking_config(config)
     return _rust.chunk_texts_batch(texts, _rust_config)
 
 
-def merge_segments(source_text: str, segments: list[str], boundaries: list[bool], max_characters: int, overlap: int) -> list[_rust.MergedChunk]:
+def merge_segments(source_text: str, segments: list[str], boundaries: list[bool], max_characters: int, overlap: int) -> list[MergedChunk]:
     """Merge segments into chunks guided by topic boundaries."""
     return _rust.merge_segments(source_text, segments, boundaries, max_characters, overlap)
 
 
-def chunk_semantic(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> _rust.ChunkingResult:
+def chunk_semantic(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> ChunkingResult:
     """Split text into semantically coherent chunks."""
     _rust_config = _to_rust_chunking_config(config)
     return _rust.chunk_semantic(text, _rust_config, page_boundaries)
@@ -1959,7 +1959,7 @@ def get_stopwords_with_fallback(language: str, fallback: str) -> str | None:
     return _rust.get_stopwords_with_fallback(language, fallback)
 
 
-def extract_keywords(text: str, config: KeywordConfig) -> list[_rust.Keyword]:
+def extract_keywords(text: str, config: KeywordConfig) -> list[Keyword]:
     """Extract keywords from text using the specified algorithm."""
     _rust_config = _to_rust_keyword_config(config)
     return _rust.extract_keywords(text, _rust_config)
@@ -1981,12 +1981,12 @@ def parse_hocr_to_internal_document(hocr_html: str) -> str:
     return _rust.parse_hocr_to_internal_document(hocr_html)
 
 
-def assemble_ocr_markdown(elements: list[OcrElement], detection: DetectionResult | None = None, img_width: int, img_height: int, recognized_tables: list[RecognizedTable]) -> str:
+def assemble_ocr_markdown(elements: list[OcrElement], img_width: int, img_height: int, recognized_tables: list[RecognizedTable], detection: DetectionResult | None = None) -> str:
     """Assemble structured markdown from OCR elements using layout detection results."""
     return _rust.assemble_ocr_markdown(elements, detection, img_width, img_height, recognized_tables)
 
 
-def recognize_page_tables(page_image: str, detection: DetectionResult, elements: list[OcrElement], tatr_model: str) -> list[_rust.RecognizedTable]:
+def recognize_page_tables(page_image: str, detection: DetectionResult, elements: list[OcrElement], tatr_model: str) -> list[RecognizedTable]:
     """Run TATR table recognition for all Table regions in a page."""
     return _rust.recognize_page_tables(page_image, detection, elements, tatr_model)
 
@@ -2031,12 +2031,12 @@ def build_cell_grid(result: str, table_bbox: str | None = None) -> list[list[str
     return _rust.build_cell_grid(result, table_bbox)
 
 
-def apply_heuristics(detections: list[LayoutDetection], page_width: float, page_height: float) -> list[_rust.LayoutDetection]:
+def apply_heuristics(detections: list[LayoutDetection], page_width: float, page_height: float) -> list[LayoutDetection]:
     """Apply Docling-style postprocessing heuristics to raw detections."""
     return _rust.apply_heuristics(detections, page_width, page_height)
 
 
-def greedy_nms(detections: list[LayoutDetection], iou_threshold: float) -> list[_rust.LayoutDetection]:
+def greedy_nms(detections: list[LayoutDetection], iou_threshold: float) -> list[LayoutDetection]:
     """Standard greedy Non-Maximum Suppression."""
     return _rust.greedy_nms(detections, iou_threshold)
 
@@ -2100,17 +2100,17 @@ def return_table_classifier(model: str) -> None:
     return _rust.return_table_classifier(model)
 
 
-def extract_annotations_from_document(document: str) -> list[_rust.PdfAnnotation]:
+def extract_annotations_from_document(document: str) -> list[PdfAnnotation]:
     """Extract annotations from all pages of a PDF document."""
     return _rust.extract_annotations_from_document(document)
 
 
-def extract_bookmarks(document: str) -> list[_rust.Uri]:
+def extract_bookmarks(document: str) -> list[Uri]:
     """Extract bookmarks (outlines) from a PDF document loaded via lopdf."""
     return _rust.extract_bookmarks(document)
 
 
-def extract_embedded_files(document: str) -> list[_rust.EmbeddedFile]:
+def extract_embedded_files(document: str) -> list[EmbeddedFile]:
     """Extract embedded file descriptors from a PDF document loaded via lopdf."""
     return _rust.extract_embedded_files(document)
 
@@ -2136,7 +2136,7 @@ def cached_font_count() -> int:
     return _rust.cached_font_count()
 
 
-def cluster_font_sizes(blocks: list[str], k: int) -> list[_rust.FontSizeCluster]:
+def cluster_font_sizes(blocks: list[str], k: int) -> list[FontSizeCluster]:
     """Cluster text blocks by font size using k-means algorithm."""
     return _rust.cluster_font_sizes(blocks, k)
 
@@ -2146,7 +2146,7 @@ def assign_heading_levels_smart(clusters: list[FontSizeCluster], min_heading_rat
     return _rust.assign_heading_levels_smart(clusters, min_heading_ratio, min_heading_gap)
 
 
-def assign_hierarchy_levels(blocks: list[str], kmeans_result: str) -> list[_rust.HierarchyBlock]:
+def assign_hierarchy_levels(blocks: list[str], kmeans_result: str) -> list[HierarchyBlock]:
     """Assign hierarchy levels to text blocks based on KMeans clustering results."""
     return _rust.assign_hierarchy_levels(blocks, kmeans_result)
 
@@ -2156,7 +2156,7 @@ def assign_hierarchy_levels_from_clusters(blocks: list[str], clusters: list[Font
     return _rust.assign_hierarchy_levels_from_clusters(blocks, clusters)
 
 
-def extract_chars_with_fonts(page: str) -> list[_rust.CharData]:
+def extract_chars_with_fonts(page: str) -> list[CharData]:
     """Extract characters with fonts from a PDF page."""
     return _rust.extract_chars_with_fonts(page)
 
@@ -2177,12 +2177,12 @@ def should_trigger_ocr(page: str, blocks: list[str], config: ExtractionConfig) -
     return _rust.should_trigger_ocr(page, blocks, _rust_config)
 
 
-def extract_images_from_pdf(pdf_bytes: bytes) -> list[_rust.PdfImage]:
+def extract_images_from_pdf(pdf_bytes: bytes) -> list[PdfImage]:
     """Extract images from pdf."""
     return _rust.extract_images_from_pdf(pdf_bytes)
 
 
-def extract_images_from_pdf_with_password(pdf_bytes: bytes, password: str) -> list[_rust.PdfImage]:
+def extract_images_from_pdf_with_password(pdf_bytes: bytes, password: str) -> list[PdfImage]:
     """Extract images from pdf with password."""
     return _rust.extract_images_from_pdf_with_password(pdf_bytes, password)
 
@@ -2192,7 +2192,7 @@ def detect_layout_for_document(pdf_bytes: bytes, engine: str) -> str:
     return _rust.detect_layout_for_document(pdf_bytes, engine)
 
 
-def detect_layout_for_images(images: list[str], engine: str) -> list[_rust.DetectionResult]:
+def detect_layout_for_images(images: list[str], engine: str) -> list[DetectionResult]:
     """Run layout detection on pre-rendered images."""
     return _rust.detect_layout_for_images(images, engine)
 
@@ -2212,7 +2212,7 @@ def extract_metadata_with_passwords(pdf_bytes: bytes, passwords: list[str]) -> s
     return _rust.extract_metadata_with_passwords(pdf_bytes, passwords)
 
 
-def extract_common_metadata_from_document(document: str) -> _rust.CommonPdfMetadata:
+def extract_common_metadata_from_document(document: str) -> CommonPdfMetadata:
     """Extract common metadata from a PDF document."""
     return _rust.extract_common_metadata_from_document(document)
 
