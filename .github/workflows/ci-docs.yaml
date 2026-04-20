@@ -1,9 +1,9 @@
-name: Documentation
+name: CI Docs
 
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'docs/**'
       - 'pyproject.toml'
@@ -11,11 +11,10 @@ on:
       - '.typos.toml'
       - '.lychee.toml'
       - '.textlintrc.json'
-      - '.github/workflows/docs.yaml'
+      - '.github/workflows/ci-docs.yaml'
       - 'scripts/ci/docs/**'
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'docs/**'
       - 'pyproject.toml'
@@ -23,27 +22,26 @@ on:
       - '.typos.toml'
       - '.lychee.toml'
       - '.textlintrc.json'
-      - '.github/workflows/docs.yaml'
+      - '.github/workflows/ci-docs.yaml'
       - 'scripts/ci/docs/**'
-  workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
+concurrency:
+  group: ci-docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
-concurrency:
-  group: docs-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  validate:
-    name: "Validate: Build (strict)"
+  build:
+    name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -60,35 +58,44 @@ jobs:
       - name: Build docs (strict)
         run: scripts/ci/docs/build.sh --strict
 
-  validate-snippets:
-    name: "Validate: Documentation Snippets"
-    if: github.repository == 'kreuzberg-dev/kreuzberg' && github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-24.04-arm
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: site/
+          retention-days: 1
+
+  lint-links:
+    name: Lint Links
+    needs: [build]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
-      - name: Setup Rust
-        uses: kreuzberg-dev/actions/setup-rust@v1
+      - name: Download site artifact
+        uses: actions/download-artifact@v7
         with:
-          cache-key-prefix: validate-snippets
-          use-sccache: "true"
+          name: docs-site
+          path: site/
 
-      - name: Build and run snippet validation
-        run: cargo run --release -p snippet-runner -- validate --snippets docs/snippets --reference docs/reference --level syntax --timeout 120
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: "--config .lychee.toml site/"
+          fail: true
 
   lint-prose:
-    name: "Validate: Prose (textlint)"
+    name: Lint Prose
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install textlint and rules
         run: |
@@ -112,41 +119,27 @@ jobs:
 
       - name: Run textlint
         run: scripts/ci/docs/textlint.sh
-        continue-on-error: true
 
-  lint-links:
-    name: "Validate: Links (lychee)"
-    needs: [validate]
-    runs-on: ubuntu-latest
+  validate-snippets:
+    name: Validate Snippets
+    if: github.repository == 'kreuzberg-dev/kreuzberg' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v6
 
-      - name: Setup Python
-        uses: actions/setup-python@v6
+      - name: Setup Rust
+        uses: kreuzberg-dev/actions/setup-rust@v1
         with:
-          python-version: '3.13'
+          cache-key-prefix: validate-snippets
+          use-sccache: "true"
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-
-      - name: Build docs
-        run: scripts/ci/docs/build.sh
-
-      - name: Install lychee
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: "--config .lychee.toml site/"
-          fail: true
+      - name: Build and run snippet validation
+        run: cargo run --release -p snippet-runner -- validate --snippets docs/snippets --reference docs/reference --level syntax --timeout 120
 
   deploy:
-    name: "Deploy to GitHub Pages"
-    needs: [validate, validate-snippets, lint-prose, lint-links]
+    name: Deploy
+    needs: [build, lint-links, lint-prose, validate-snippets]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     permissions:
       contents: read
@@ -157,23 +150,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+      - name: Download site artifact
+        uses: actions/download-artifact@v7
         with:
-          fetch-depth: 0
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-
-      - name: Build docs
-        run: scripts/ci/docs/build.sh
+          name: docs-site
+          path: site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
