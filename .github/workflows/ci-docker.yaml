@@ -8,6 +8,11 @@ on:
       - 'docker/**'
       - 'Dockerfile*'
       - 'charts/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docker/**'
+      - 'Dockerfile*'
 
 concurrency:
   group: ci-docker-${{ github.ref }}
@@ -75,6 +80,20 @@ jobs:
       - name: Run configuration tests
         if: matrix.variant != 'cli'
         run: scripts/ci/docker/run-config-tests.sh "${{ matrix.variant }}"
+
+      - name: Run API contract tests with schemathesis
+        if: matrix.variant != 'cli'
+        run: |
+          pip3 install schemathesis
+          container_id=$(docker run -d -p 8000:8000 kreuzberg:${{ matrix.variant }})
+          sleep 5
+          FAILED=0
+          schemathesis run http://localhost:8000/openapi.json \
+            --max-examples=10 \
+            --request-timeout=30000 \
+            --checks not_a_server_error,status_code_conformance,content_type_conformance,response_schema_conformance,negative_data_rejection || FAILED=1
+          docker stop "$container_id"
+          exit "$FAILED"
 
       - name: Run CLI tests
         if: matrix.variant == 'cli'
