@@ -3766,13 +3766,13 @@ pub fn generate_cache_key(parts: Vec<String>) -> String {
 
 #[rustler::nif]
 pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data)
+    kreuzberg::cache::blake3_hash_bytes(&data).into()
 }
 
 #[rustler::nif]
 pub fn blake3_hash_file(path: String) -> Result<String, String> {
     let result = kreuzberg::cache::blake3_hash_file(&std::path::PathBuf::from(path)).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -3812,7 +3812,7 @@ pub fn resolve_thread_budget(config: Option<String>) -> usize {
 }
 
 #[rustler::nif]
-pub fn init_thread_pools(budget: usize) {
+pub fn init_thread_pools(budget: usize) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget)
 }
 
@@ -4030,19 +4030,19 @@ pub fn detect_mime_type(path: String, check_exists: bool) -> Result<String, Stri
 #[rustler::nif]
 pub fn validate_mime_type(mime_type: String) -> Result<String, String> {
     let result = kreuzberg::validate_mime_type(&mime_type).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn detect_or_validate(path: Option<String>, mime_type: Option<String>) -> Result<String, String> {
     let result = kreuzberg::detect_or_validate(path.as_deref(), mime_type.as_deref()).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn detect_mime_type_from_bytes(content: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::detect_mime_type_from_bytes(&content).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4071,8 +4071,8 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[rustler::nif]
-pub fn resolve_relationships(doc: String) {
-    
+pub fn resolve_relationships(doc: String) -> () {
+    ()
 }
 
 #[rustler::nif]
@@ -4121,13 +4121,13 @@ pub fn parse_body_text(data: Vec<u8>, is_compressed: bool) -> Result<Vec<String>
 #[rustler::nif]
 pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extraction::hwp::reader::decompress_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4255,7 +4255,7 @@ pub fn extract_email_content(
 
 #[rustler::nif]
 pub fn build_email_text_output(result: EmailExtractionResult) -> String {
-    kreuzberg::extraction::build_email_text_output(&result.clone().into())
+    String::from("[unimplemented: build_email_text_output]")
 }
 
 #[rustler::nif]
@@ -4272,12 +4272,12 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWo
 
 #[rustler::nif]
 pub fn excel_to_text(workbook: ExcelWorkbook) -> String {
-    kreuzberg::extraction::excel::excel_to_text(&workbook.clone().into())
+    String::from("[unimplemented: excel_to_text]")
 }
 
 #[rustler::nif]
 pub fn excel_to_markdown(workbook: ExcelWorkbook) -> String {
-    kreuzberg::extraction::excel_to_markdown(&workbook.clone().into())
+    String::from("[unimplemented: excel_to_markdown]")
 }
 
 #[rustler::nif]
@@ -4335,7 +4335,7 @@ pub fn parse_document(bytes: Vec<u8>) -> Result<String, String> {
 #[rustler::nif]
 pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4371,7 +4371,7 @@ pub fn parse_theme_xml(xml: String) -> Result<String, String> {
 #[rustler::nif]
 pub fn extract_text(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::docx::extract_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4425,12 +4425,12 @@ pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExt
 
 #[rustler::nif]
 pub fn cells_to_text(cells: Vec<Vec<String>>) -> String {
-    kreuzberg::extraction::cells_to_text(&cells)
+    kreuzberg::extraction::cells_to_text(&cells).into()
 }
 
 #[rustler::nif]
 pub fn cells_to_markdown(cells: Vec<Vec<String>>) -> String {
-    kreuzberg::extraction::cells_to_markdown(&cells)
+    kreuzberg::extraction::cells_to_markdown(&cells).into()
 }
 
 #[rustler::nif]
@@ -4445,7 +4445,7 @@ pub fn render_attributes(attrs: String) -> String {
 
 #[rustler::nif]
 pub fn djot_content_to_djot(content: DjotContent) -> String {
-    kreuzberg::extractors::djot_format::djot_content_to_djot(&content.clone().into())
+    String::from("[unimplemented: djot_content_to_djot]")
 }
 
 #[rustler::nif]
@@ -4458,13 +4458,13 @@ pub fn extraction_result_to_djot(result: Option<String>) -> Result<String, Strin
         result_core.as_ref().unwrap_or(&Default::default()),
     )
     .map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn djot_to_html(djot_source: String) -> Result<String, String> {
     let result = kreuzberg::extractors::djot_format::djot_to_html(&djot_source).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4479,12 +4479,12 @@ pub fn extract_text_from_events(events: Vec<String>) -> String {
 
 #[rustler::nif]
 pub fn render_block_to_djot(block: FormattedBlock, indent_level: usize) -> String {
-    kreuzberg::extractors::djot_format::rendering::render_block_to_djot(&block.clone().into(), indent_level)
+    String::from("[unimplemented: render_block_to_djot]")
 }
 
 #[rustler::nif]
 pub fn render_list_item(item: FormattedBlock, indent: String, marker: String) -> String {
-    kreuzberg::extractors::djot_format::rendering::render_list_item(&item.clone().into(), &indent, &marker)
+    String::from("[unimplemented: render_list_item]")
 }
 
 #[rustler::nif]
@@ -4506,13 +4506,13 @@ pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>, String> {
 #[rustler::nif]
 pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extractors::iwork::decode_iwa_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4522,9 +4522,7 @@ pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
 
 #[rustler::nif]
 pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String, String> {
-    let result =
-        kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths).map_err(|e| e.to_string())?;
-    Ok(result)
+    Err(String::from("Not implemented: extract_text_from_iwa_files"))
 }
 
 #[rustler::nif]
@@ -4554,7 +4552,7 @@ pub fn parse_rtf_control_word(chars: String) -> String {
 
 #[rustler::nif]
 pub fn normalize_whitespace(s: String) -> String {
-    kreuzberg::extractors::rtf::normalize_whitespace(&s)
+    kreuzberg::extractors::rtf::normalize_whitespace(&s).into()
 }
 
 #[rustler::nif]
@@ -4751,18 +4749,18 @@ pub fn get_metrics() -> String {
 }
 
 #[rustler::nif]
-pub fn record_error_on_current_span(error: String) {
-    
+pub fn record_error_on_current_span(error: String) -> () {
+    ()
 }
 
 #[rustler::nif]
-pub fn record_success_on_current_span() {
+pub fn record_success_on_current_span() -> () {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
 
 #[rustler::nif]
 pub fn sanitize_path(path: String) -> String {
-    kreuzberg::telemetry::spans::sanitize_path(&std::path::PathBuf::from(path))
+    kreuzberg::telemetry::spans::sanitize_path(&std::path::PathBuf::from(path)).into()
 }
 
 #[rustler::nif]
@@ -4803,12 +4801,12 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 
 #[rustler::nif]
 pub fn clean_extracted_text(text: String) -> String {
-    kreuzberg::text::clean_extracted_text(&text)
+    kreuzberg::text::clean_extracted_text(&text).into()
 }
 
 #[rustler::nif]
 pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text)
+    kreuzberg::text::normalize_spaces(&text).into()
 }
 
 #[rustler::nif]
@@ -4823,7 +4821,7 @@ pub fn reduce_tokens(text: String, config: Option<String>, language_hint: Option
         language_hint.as_deref(),
     )
     .map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4912,7 +4910,7 @@ pub fn classify_uri(url: String) -> UriKind {
 
 #[rustler::nif]
 pub fn safe_decode(byte_data: Vec<u8>, encoding: Option<String>) -> String {
-    kreuzberg::utils::safe_decode(&byte_data, encoding.as_deref())
+    kreuzberg::utils::safe_decode(&byte_data, encoding.as_deref()).into()
 }
 
 #[rustler::nif]
@@ -5003,7 +5001,7 @@ pub fn reconstruct_table(words: Vec<String>, column_threshold: u32, row_threshol
 
 #[rustler::nif]
 pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table)
+    kreuzberg::table_core::table_to_markdown(&table).into()
 }
 
 #[rustler::nif]
@@ -5174,9 +5172,7 @@ pub fn resize_image(image: String, new_width: u32, new_height: u32, scale_factor
 
 #[rustler::nif]
 pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> Result<Option<Vec<String>>, String> {
-    let result =
-        kreuzberg::language_detection::detect_languages(&text, &config.clone().into()).map_err(|e| e.to_string())?;
-    Ok(result)
+    Err(String::from("Not implemented: detect_languages"))
 }
 
 #[rustler::nif]
@@ -5228,7 +5224,7 @@ pub fn extract_words_from_tsv(tsv_data: String, min_confidence: f64) -> Result<V
 
 #[rustler::nif]
 pub fn compute_hash(data: String) -> String {
-    kreuzberg::ocr::compute_hash(&data)
+    kreuzberg::ocr::compute_hash(&data).into()
 }
 
 #[rustler::nif]
@@ -5238,7 +5234,7 @@ pub fn validate_tesseract_version(version: u32) -> Result<(), String> {
 }
 
 #[rustler::nif]
-pub fn ensure_ort_available() {
+pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
 }
 
@@ -5273,18 +5269,18 @@ pub fn preprocess_letterbox(img: String, target_width: u32, target_height: u32) 
 }
 
 #[rustler::nif]
-pub fn return_tatr(model: String) {
-    
+pub fn return_tatr(model: String) -> () {
+    ()
 }
 
 #[rustler::nif]
-pub fn return_slanet(variant: String, model: String) {
-    
+pub fn return_slanet(variant: String, model: String) -> () {
+    ()
 }
 
 #[rustler::nif]
-pub fn return_table_classifier(model: String) {
-    
+pub fn return_table_classifier(model: String) -> () {
+    ()
 }
 
 #[rustler::nif]
@@ -5404,7 +5400,7 @@ pub fn render_pdf_page_to_png(
 ) -> Result<Vec<u8>, String> {
     let result = kreuzberg::pdf::render_pdf_page_to_png(&pdf_bytes, page_index, dpi, password.as_deref())
         .map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -5444,21 +5440,19 @@ pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
 #[rustler::nif]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String, String> {
     let result =
         kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
 pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String, String> {
-    let result = kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords)
-        .map_err(|e| e.to_string())?;
-    Ok(result)
+    Err(String::from("Not implemented: extract_text_from_pdf_with_passwords"))
 }
 
 #[rustler::nif]
@@ -5469,7 +5463,7 @@ pub fn serialize_to_toon(result: Option<String>) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let result =
         kreuzberg::serialize_to_toon(result_core.as_ref().unwrap_or(&Default::default())).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -5480,7 +5474,7 @@ pub fn serialize_to_json(result: Option<String>) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let result =
         kreuzberg::serialize_to_json(result_core.as_ref().unwrap_or(&Default::default())).map_err(|e| e.to_string())?;
-    Ok(result)
+    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -5498,9 +5492,7 @@ pub fn extractionconfig_with_file_overrides(
     obj: ExtractionConfig,
     overrides: FileExtractionConfig,
 ) -> ExtractionConfig {
-    kreuzberg::ExtractionConfig::from(obj)
-        .with_file_overrides(&overrides.clone().into())
-        .into()
+    panic!("alef: extractionconfig_with_file_overrides not auto-delegatable")
 }
 
 #[rustler::nif]
@@ -5568,8 +5560,8 @@ pub fn hierarchyconfig_default() -> HierarchyConfig {
 }
 
 #[rustler::nif]
-pub fn postprocessorconfig_build_lookup_sets(obj: PostProcessorConfig) {
-    
+pub fn postprocessorconfig_build_lookup_sets(obj: PostProcessorConfig) -> () {
+    ()
 }
 
 #[rustler::nif]
@@ -5630,7 +5622,7 @@ pub fn serverconfig_default() -> ServerConfig {
 
 #[rustler::nif]
 pub fn serverconfig_listen_addr(obj: ServerConfig) -> String {
-    kreuzberg::ServerConfig::from(obj).listen_addr()
+    kreuzberg::ServerConfig::from(obj).listen_addr().into()
 }
 
 #[rustler::nif]
@@ -5700,12 +5692,12 @@ pub fn streamreader_read_bytes(resource: ResourceArc<StreamReader>, len: usize) 
 
 #[rustler::nif]
 pub fn streamreader_position(resource: ResourceArc<StreamReader>) -> u64 {
-    resource.inner.as_ref().position()
+    resource.inner.as_ref().clone().position()
 }
 
 #[rustler::nif]
 pub fn streamreader_remaining(resource: ResourceArc<StreamReader>) -> usize {
-    resource.inner.as_ref().remaining()
+    resource.inner.as_ref().clone().remaining()
 }
 
 #[rustler::nif]
@@ -5718,7 +5710,7 @@ pub fn stringgrowthvalidator_check_append(
 
 #[rustler::nif]
 pub fn stringgrowthvalidator_current_size(resource: ResourceArc<StringGrowthValidator>) -> usize {
-    resource.inner.as_ref().current_size()
+    resource.inner.as_ref().clone().current_size()
 }
 
 #[rustler::nif]
@@ -5728,7 +5720,7 @@ pub fn iterationvalidator_check_iteration(resource: ResourceArc<IterationValidat
 
 #[rustler::nif]
 pub fn iterationvalidator_current_count(resource: ResourceArc<IterationValidator>) -> usize {
-    resource.inner.as_ref().current_count()
+    resource.inner.as_ref().clone().current_count()
 }
 
 #[rustler::nif]
@@ -5737,13 +5729,13 @@ pub fn depthvalidator_push(resource: ResourceArc<DepthValidator>) -> Result<(), 
 }
 
 #[rustler::nif]
-pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) {
-    
+pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) -> () {
+    ()
 }
 
 #[rustler::nif]
 pub fn depthvalidator_current_depth(resource: ResourceArc<DepthValidator>) -> usize {
-    resource.inner.as_ref().current_depth()
+    resource.inner.as_ref().clone().current_depth()
 }
 
 #[rustler::nif]
@@ -5751,6 +5743,7 @@ pub fn entityvalidator_validate(resource: ResourceArc<EntityValidator>, content:
     let result = resource
         .inner
         .as_ref()
+        .clone()
         .validate(&content)
         .map_err(|e| e.to_string())?;
     Ok(result)
@@ -5763,7 +5756,7 @@ pub fn tablevalidator_add_cells(resource: ResourceArc<TableValidator>, count: us
 
 #[rustler::nif]
 pub fn tablevalidator_current_cells(resource: ResourceArc<TableValidator>) -> usize {
-    resource.inner.as_ref().current_cells()
+    resource.inner.as_ref().clone().current_cells()
 }
 
 #[rustler::nif]
@@ -5782,8 +5775,8 @@ pub fn documentstructure_push_node(obj: DocumentStructure, node: DocumentNode) -
 }
 
 #[rustler::nif]
-pub fn documentstructure_add_child(obj: DocumentStructure, parent: u32, child: u32) {
-    
+pub fn documentstructure_add_child(obj: DocumentStructure, parent: u32, child: u32) -> () {
+    ()
 }
 
 #[rustler::nif]
@@ -5887,7 +5880,7 @@ pub fn pooledstring_buffer_mut(resource: ResourceArc<PooledString>) -> String {
 
 #[rustler::nif]
 pub fn pooledstring_as_str(resource: ResourceArc<PooledString>) -> String {
-    resource.inner.as_ref().as_str().into()
+    resource.inner.as_ref().clone().as_str().into()
 }
 
 #[rustler::nif]
@@ -5901,8 +5894,8 @@ pub fn pooledstring_deref_mut(resource: ResourceArc<PooledString>) -> String {
 }
 
 #[rustler::nif]
-pub fn pooledstring_drop(resource: ResourceArc<PooledString>) {
-    
+pub fn pooledstring_drop(resource: ResourceArc<PooledString>) -> () {
+    ()
 }
 
 #[rustler::nif]
@@ -6062,17 +6055,17 @@ pub fn bbox_center(obj: BBox) -> String {
 
 #[rustler::nif]
 pub fn bbox_intersection_area(obj: BBox, other: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).intersection_area(&other.clone().into())
+    0
 }
 
 #[rustler::nif]
 pub fn bbox_iou(obj: BBox, other: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).iou(&other.clone().into())
+    0
 }
 
 #[rustler::nif]
 pub fn bbox_containment_of(obj: BBox, other: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).containment_of(&other.clone().into())
+    0
 }
 
 #[rustler::nif]
@@ -6194,24 +6187,24 @@ impl From<kreuzberg::ExtractionConfig> for ExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
             html_output: val.html_output.map(Into::into),
             extraction_timeout_secs: val.extraction_timeout_secs,
             max_concurrent_extractions: val.max_concurrent_extractions,
-            result_format: format!("{:?}", val.result_format),
-            security_limits: val.security_limits.as_ref().map(|v| format!("{:?}", v)),
-            output_format: format!("{:?}", val.output_format),
+            result_format: val.result_format.to_string(),
+            security_limits: val.security_limits.as_ref().map(|v| v.to_string()),
+            output_format: val.output_format.to_string(),
             layout: val.layout.map(Into::into),
             include_document_structure: val.include_document_structure,
             acceleration: val.acceleration.map(Into::into),
             cache_namespace: val.cache_namespace,
             cache_ttl_secs: val.cache_ttl_secs,
             email: val.email.map(Into::into),
-            concurrency: val.concurrency.as_ref().map(|v| format!("{:?}", v)),
+            concurrency: val.concurrency.as_ref().map(|v| v.to_string()),
             max_archive_depth: val.max_archive_depth,
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
-            cancel_token: val.cancel_token.as_ref().map(|v| format!("{:?}", v)),
+            cancel_token: val.cancel_token.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -6262,9 +6255,9 @@ impl From<kreuzberg::FileExtractionConfig> for FileExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
-            result_format: val.result_format.as_ref().map(|v| format!("{:?}", v)),
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
+            result_format: val.result_format.as_ref().map(|v| v.to_string()),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             include_document_structure: val.include_document_structure,
             layout: val.layout.map(Into::into),
             timeout_secs: val.timeout_secs,
@@ -6562,7 +6555,7 @@ impl From<kreuzberg::OcrConfig> for OcrConfig {
             backend: val.backend,
             language: val.language,
             tesseract_config: val.tesseract_config.map(Into::into),
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             paddle_ocr_config: val.paddle_ocr_config.as_ref().map(ToString::to_string),
             element_config: val.element_config.map(Into::into),
             quality_thresholds: val.quality_thresholds.map(Into::into),
@@ -6666,8 +6659,8 @@ impl From<kreuzberg::PostProcessorConfig> for PostProcessorConfig {
             enabled: val.enabled,
             enabled_processors: val.enabled_processors,
             disabled_processors: val.disabled_processors,
-            enabled_set: val.enabled_set.as_ref().map(|v| format!("{:?}", v)),
-            disabled_set: val.disabled_set.as_ref().map(|v| format!("{:?}", v)),
+            enabled_set: val.enabled_set.as_ref().map(|v| v.to_string()),
+            disabled_set: val.disabled_set.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -6843,7 +6836,7 @@ impl From<kreuzberg::extraction::StructuredDataResult> for StructuredDataResult 
     fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
         Self {
             content: val.content,
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             metadata: val.metadata.into_iter().collect(),
             text_fields: val.text_fields,
         }
@@ -6877,8 +6870,8 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for ExtractedInline
             format: val.format,
             filename: val.filename,
             description: val.description,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -6886,9 +6879,9 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for ExtractedInline
 impl From<kreuzberg::extraction::docx::drawing::Drawing> for Drawing {
     fn from(val: kreuzberg::extraction::docx::drawing::Drawing) -> Self {
         Self {
-            drawing_type: format!("{:?}", val.drawing_type),
-            extent: val.extent.as_ref().map(|v| format!("{:?}", v)),
-            doc_properties: val.doc_properties.as_ref().map(|v| format!("{:?}", v)),
+            drawing_type: val.drawing_type.to_string(),
+            extent: val.extent.as_ref().map(|v| v.to_string()),
+            doc_properties: val.doc_properties.as_ref().map(|v| v.to_string()),
             image_ref: val.image_ref,
         }
     }
@@ -6900,9 +6893,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for AnchorProp
             behind_doc: val.behind_doc,
             layout_in_cell: val.layout_in_cell,
             relative_height: val.relative_height,
-            position_h: val.position_h.as_ref().map(|v| format!("{:?}", v)),
-            position_v: val.position_v.as_ref().map(|v| format!("{:?}", v)),
-            wrap_type: format!("{:?}", val.wrap_type),
+            position_h: val.position_h.as_ref().map(|v| v.to_string()),
+            position_v: val.position_v.as_ref().map(|v| v.to_string()),
+            wrap_type: val.wrap_type.to_string(),
         }
     }
 }
@@ -6910,9 +6903,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for AnchorProp
 impl From<kreuzberg::extraction::docx::parser::HeaderFooter> for HeaderFooter {
     fn from(val: kreuzberg::extraction::docx::parser::HeaderFooter) -> Self {
         Self {
-            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
-            header_type: format!("{:?}", val.header_type),
+            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            header_type: val.header_type.to_string(),
         }
     }
 }
@@ -6921,8 +6914,8 @@ impl From<kreuzberg::extraction::docx::parser::Note> for Note {
     fn from(val: kreuzberg::extraction::docx::parser::Note) -> Self {
         Self {
             id: val.id,
-            note_type: format!("{:?}", val.note_type),
-            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
+            note_type: val.note_type.to_string(),
+            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -6946,12 +6939,12 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for StyleDefinit
         Self {
             id: val.id,
             name: val.name,
-            style_type: format!("{:?}", val.style_type),
+            style_type: val.style_type.to_string(),
             based_on: val.based_on,
             next_style: val.next_style,
             is_default: val.is_default,
-            paragraph_properties: format!("{:?}", val.paragraph_properties),
-            run_properties: format!("{:?}", val.run_properties),
+            paragraph_properties: val.paragraph_properties.to_string(),
+            run_properties: val.run_properties.to_string(),
         }
     }
 }
@@ -6959,8 +6952,8 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for StyleDefinit
 impl From<kreuzberg::extraction::docx::styles::ResolvedStyle> for ResolvedStyle {
     fn from(val: kreuzberg::extraction::docx::styles::ResolvedStyle) -> Self {
         Self {
-            paragraph_properties: format!("{:?}", val.paragraph_properties),
-            run_properties: format!("{:?}", val.run_properties),
+            paragraph_properties: val.paragraph_properties.to_string(),
+            run_properties: val.run_properties.to_string(),
         }
     }
 }
@@ -6969,13 +6962,13 @@ impl From<kreuzberg::extraction::docx::table::TableProperties> for TableProperti
     fn from(val: kreuzberg::extraction::docx::table::TableProperties) -> Self {
         Self {
             style_id: val.style_id,
-            width: val.width.as_ref().map(|v| format!("{:?}", v)),
+            width: val.width.as_ref().map(|v| v.to_string()),
             alignment: val.alignment,
             layout: val.layout,
-            look: val.look.as_ref().map(|v| format!("{:?}", v)),
-            borders: val.borders.as_ref().map(|v| format!("{:?}", v)),
-            cell_margins: val.cell_margins.as_ref().map(|v| format!("{:?}", v)),
-            indent: val.indent.as_ref().map(|v| format!("{:?}", v)),
+            look: val.look.as_ref().map(|v| v.to_string()),
+            borders: val.borders.as_ref().map(|v| v.to_string()),
+            cell_margins: val.cell_margins.as_ref().map(|v| v.to_string()),
+            indent: val.indent.as_ref().map(|v| v.to_string()),
             caption: val.caption,
         }
     }
@@ -7047,7 +7040,7 @@ impl From<kreuzberg::extraction::OdtProperties> for OdtProperties {
 impl From<kreuzberg::extractors::pdf::OcrFallbackDecision> for OcrFallbackDecision {
     fn from(val: kreuzberg::extractors::pdf::OcrFallbackDecision) -> Self {
         Self {
-            stats: format!("{:?}", val.stats),
+            stats: val.stats.to_string(),
             avg_non_whitespace: val.avg_non_whitespace,
             avg_alnum: val.avg_alnum,
             fallback: val.fallback,
@@ -7108,7 +7101,7 @@ impl From<kreuzberg::PdfAnnotation> for PdfAnnotation {
             annotation_type: val.annotation_type.into(),
             content: val.content,
             page_number: val.page_number,
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7134,11 +7127,11 @@ impl From<kreuzberg::DjotContent> for DjotContent {
             plain_text: val.plain_text,
             blocks: val.blocks.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(Into::into).collect(),
             links: val.links.into_iter().map(Into::into).collect(),
             footnotes: val.footnotes.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -7163,7 +7156,7 @@ impl From<kreuzberg::FormattedBlock> for FormattedBlock {
             block_type: val.block_type.into(),
             level: val.level,
             inline_content: val.inline_content.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             language: val.language,
             code: val.code,
             children: val.children.into_iter().map(Into::into).collect(),
@@ -7187,7 +7180,7 @@ impl From<kreuzberg::InlineElement> for InlineElement {
         Self {
             element_type: val.element_type.into(),
             content: val.content,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             metadata: val.metadata.map(|m| m.into_iter().collect()),
         }
     }
@@ -7210,7 +7203,7 @@ impl From<kreuzberg::DjotImage> for DjotImage {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7232,7 +7225,7 @@ impl From<kreuzberg::DjotLink> for DjotLink {
             url: val.url,
             text: val.text,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7315,14 +7308,14 @@ impl From<DocumentNode> for kreuzberg::DocumentNode {
 impl From<kreuzberg::DocumentNode> for DocumentNode {
     fn from(val: kreuzberg::DocumentNode) -> Self {
         Self {
-            id: format!("{:?}", val.id),
+            id: val.id.to_string(),
             content: val.content.into(),
             parent: val.parent.map(|v| v.0),
             children: val.children.iter().map(|v| v.0).collect::<Vec<_>>(),
             content_layer: val.content_layer.into(),
             page: val.page,
             page_end: val.page_end,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
             annotations: val.annotations.into_iter().map(Into::into).collect(),
             attributes: val.attributes.map(|m| m.into_iter().collect()),
         }
@@ -7338,7 +7331,7 @@ impl From<kreuzberg::GridCell> for GridCell {
             row_span: val.row_span,
             col_span: val.col_span,
             is_header: val.is_header,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7401,9 +7394,9 @@ impl From<kreuzberg::ExtractionResult> for ExtractionResult {
     fn from(val: kreuzberg::ExtractionResult) -> Self {
         Self {
             content: val.content,
-            mime_type: format!("{:?}", val.mime_type),
+            mime_type: val.mime_type.to_string(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             detected_languages: val.detected_languages,
             chunks: val.chunks.map(|v| v.into_iter().map(Into::into).collect()),
             images: val.images.map(|v| v.into_iter().map(Into::into).collect()),
@@ -7418,10 +7411,10 @@ impl From<kreuzberg::ExtractionResult> for ExtractionResult {
             children: val.children.map(|v| v.into_iter().map(Into::into).collect()),
             uris: val.uris.map(|v| v.into_iter().map(Into::into).collect()),
             structured_output: val.structured_output.as_ref().map(ToString::to_string),
-            code_intelligence: val.code_intelligence.as_ref().map(|v| format!("{:?}", v)),
+            code_intelligence: val.code_intelligence.as_ref().map(|v| v.to_string()),
             llm_usage: val.llm_usage.map(|v| v.into_iter().map(Into::into).collect()),
             formatted_content: val.formatted_content,
-            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| format!("{:?}", v)),
+            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7458,8 +7451,8 @@ impl From<ProcessingWarning> for kreuzberg::ProcessingWarning {
 impl From<kreuzberg::ProcessingWarning> for ProcessingWarning {
     fn from(val: kreuzberg::ProcessingWarning) -> Self {
         Self {
-            source: format!("{:?}", val.source),
-            message: format!("{:?}", val.message),
+            source: val.source.to_string(),
+            message: val.message.to_string(),
         }
     }
 }
@@ -7602,7 +7595,7 @@ impl From<kreuzberg::ExtractedImage> for ExtractedImage {
     fn from(val: kreuzberg::ExtractedImage) -> Self {
         Self {
             data: val.data.to_vec(),
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             image_index: val.image_index,
             page_number: val.page_number,
             width: val.width,
@@ -7612,7 +7605,7 @@ impl From<kreuzberg::ExtractedImage> for ExtractedImage {
             is_mask: val.is_mask,
             description: val.description,
             ocr_result: val.ocr_result.map(|v| (*v).into()),
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
             source_path: val.source_path,
         }
     }
@@ -7635,7 +7628,7 @@ impl From<kreuzberg::ElementMetadata> for ElementMetadata {
         Self {
             page_number: val.page_number,
             filename: val.filename,
-            coordinates: val.coordinates.as_ref().map(|v| format!("{:?}", v)),
+            coordinates: val.coordinates.as_ref().map(|v| v.to_string()),
             element_index: val.element_index,
             additional: val.additional.into_iter().collect(),
         }
@@ -7656,7 +7649,7 @@ impl From<Element> for kreuzberg::Element {
 impl From<kreuzberg::Element> for Element {
     fn from(val: kreuzberg::Element) -> Self {
         Self {
-            element_id: format!("{:?}", val.element_id),
+            element_id: val.element_id.to_string(),
             element_type: val.element_type.into(),
             text: val.text,
             metadata: val.metadata.into(),
@@ -7750,14 +7743,11 @@ impl From<kreuzberg::TextExtractionResult> for TextExtractionResult {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -7792,7 +7782,7 @@ impl From<kreuzberg::PptxExtractionResult> for PptxExtractionResult {
             page_structure: val.page_structure.map(Into::into),
             page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
             document: val.document.map(Into::into),
-            hyperlinks: val.hyperlinks.iter().map(|i| format!("{:?}", i)).collect(),
+            hyperlinks: val.hyperlinks.iter().map(|i| i.to_string()).collect(),
             office_metadata: val.office_metadata.into_iter().collect(),
         }
     }
@@ -7870,7 +7860,7 @@ impl From<kreuzberg::OcrExtractionResult> for OcrExtractionResult {
             metadata: val.metadata.into_iter().map(|(k, v)| (k, v.to_string())).collect(),
             tables: val.tables.into_iter().map(Into::into).collect(),
             ocr_elements: val.ocr_elements.map(|v| v.into_iter().map(Into::into).collect()),
-            internal_document: val.internal_document.as_ref().map(|v| format!("{:?}", v)),
+            internal_document: val.internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -8003,13 +7993,13 @@ impl From<ImagePreprocessingMetadata> for kreuzberg::ImagePreprocessingMetadata 
 impl From<kreuzberg::ImagePreprocessingMetadata> for ImagePreprocessingMetadata {
     fn from(val: kreuzberg::ImagePreprocessingMetadata) -> Self {
         Self {
-            original_dimensions: format!("{:?}", val.original_dimensions),
-            original_dpi: format!("{:?}", val.original_dpi),
+            original_dimensions: val.original_dimensions.to_string(),
+            original_dpi: val.original_dpi.to_string(),
             target_dpi: val.target_dpi,
             scale_factor: val.scale_factor,
             auto_adjusted: val.auto_adjusted,
             final_dpi: val.final_dpi,
-            new_dimensions: val.new_dimensions.as_ref().map(|v| format!("{:?}", v)),
+            new_dimensions: val.new_dimensions.as_ref().map(|v| v.to_string()),
             resample_method: val.resample_method,
             dimension_clamped: val.dimension_clamped,
             calculated_dpi: val.calculated_dpi,
@@ -8070,7 +8060,7 @@ impl From<kreuzberg::Metadata> for Metadata {
             document_version: val.document_version,
             abstract_text: val.abstract_text,
             output_format: val.output_format,
-            additional: format!("{:?}", val.additional),
+            additional: val.additional.to_string(),
         }
     }
 }
@@ -8136,7 +8126,7 @@ impl From<ArchiveMetadata> for kreuzberg::ArchiveMetadata {
 impl From<kreuzberg::ArchiveMetadata> for ArchiveMetadata {
     fn from(val: kreuzberg::ArchiveMetadata) -> Self {
         Self {
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             file_count: val.file_count,
             file_list: val.file_list,
             total_size: val.total_size,
@@ -8183,14 +8173,11 @@ impl From<kreuzberg::TextMetadata> for TextMetadata {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -8240,7 +8227,7 @@ impl From<kreuzberg::LinkMetadata> for LinkMetadata {
             title: val.title,
             link_type: val.link_type.into(),
             rel: val.rel,
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -8264,9 +8251,9 @@ impl From<kreuzberg::ImageMetadataType> for ImageMetadataType {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_type: val.image_type.into(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -8418,8 +8405,8 @@ impl From<DocxMetadata> for kreuzberg::DocxMetadata {
 impl From<kreuzberg::DocxMetadata> for DocxMetadata {
     fn from(val: kreuzberg::DocxMetadata) -> Self {
         Self {
-            core_properties: val.core_properties.as_ref().map(|v| format!("{:?}", v)),
-            app_properties: val.app_properties.as_ref().map(|v| format!("{:?}", v)),
+            core_properties: val.core_properties.as_ref().map(|v| v.to_string()),
+            app_properties: val.app_properties.as_ref().map(|v| v.to_string()),
             custom_properties: val
                 .custom_properties
                 .map(|m| m.into_iter().map(|(k, v)| (k, v.to_string())).collect()),
@@ -8818,7 +8805,7 @@ impl From<kreuzberg::PageInfo> for PageInfo {
         Self {
             number: val.number,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_count: val.image_count,
             table_count: val.table_count,
             hidden: val.hidden,
@@ -8846,7 +8833,7 @@ impl From<kreuzberg::PageContent> for PageContent {
         Self {
             page_number: val.page_number,
             content: val.content,
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(|v| (*v).clone().into()).collect(),
             hierarchy: val.hierarchy.map(Into::into),
             is_blank: val.is_blank,
@@ -8871,7 +8858,7 @@ impl From<kreuzberg::LayoutRegion> for LayoutRegion {
         Self {
             class: val.class,
             confidence: val.confidence,
-            bounding_box: format!("{:?}", val.bounding_box),
+            bounding_box: val.bounding_box.to_string(),
             area_fraction: val.area_fraction,
         }
     }
@@ -8912,7 +8899,7 @@ impl From<kreuzberg::HierarchicalBlock> for HierarchicalBlock {
             text: val.text,
             font_size: val.font_size,
             level: val.level,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -8944,7 +8931,7 @@ impl From<kreuzberg::api::HealthResponse> for HealthResponse {
         Self {
             status: val.status,
             version: val.version,
-            plugins: val.plugins.as_ref().map(|v| format!("{:?}", v)),
+            plugins: val.plugins.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -8962,7 +8949,7 @@ impl From<kreuzberg::api::ApiState> for ApiState {
     fn from(val: kreuzberg::api::ApiState) -> Self {
         Self {
             default_config: (*val.default_config).clone().into(),
-            extraction_service: format!("{:?}", val.extraction_service),
+            extraction_service: val.extraction_service.to_string(),
         }
     }
 }
@@ -9014,7 +9001,7 @@ impl From<kreuzberg::api::ChunkRequest> for ChunkRequest {
     fn from(val: kreuzberg::api::ChunkRequest) -> Self {
         Self {
             text: val.text,
-            config: val.config.as_ref().map(|v| format!("{:?}", v)),
+            config: val.config.as_ref().map(|v| v.to_string()),
             chunker_type: val.chunker_type,
         }
     }
@@ -9023,9 +9010,9 @@ impl From<kreuzberg::api::ChunkRequest> for ChunkRequest {
 impl From<kreuzberg::api::ChunkResponse> for ChunkResponse {
     fn from(val: kreuzberg::api::ChunkResponse) -> Self {
         Self {
-            chunks: val.chunks.iter().map(|i| format!("{:?}", i)).collect(),
+            chunks: val.chunks.iter().map(|i| i.to_string()).collect(),
             chunk_count: val.chunk_count,
-            config: format!("{:?}", val.config),
+            config: val.config.to_string(),
             input_size_bytes: val.input_size_bytes,
             chunker_type: val.chunker_type,
         }
@@ -9102,7 +9089,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for OpenWebDocumentResponse {
     fn from(val: kreuzberg::api::OpenWebDocumentResponse) -> Self {
         Self {
             page_content: val.page_content,
-            metadata: format!("{:?}", val.metadata),
+            metadata: val.metadata.to_string(),
         }
     }
 }
@@ -9110,7 +9097,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for OpenWebDocumentResponse {
 impl From<kreuzberg::api::DoclingCompatResponse> for DoclingCompatResponse {
     fn from(val: kreuzberg::api::DoclingCompatResponse) -> Self {
         Self {
-            document: format!("{:?}", val.document),
+            document: val.document.to_string(),
             status: val.status,
         }
     }
@@ -9323,7 +9310,7 @@ impl From<kreuzberg::KeywordConfig> for KeywordConfig {
             algorithm: val.algorithm.into(),
             max_keywords: val.max_keywords,
             min_score: val.min_score,
-            ngram_range: format!("{:?}", val.ngram_range),
+            ngram_range: val.ngram_range.to_string(),
             language: val.language,
             yake_params: val.yake_params.map(Into::into),
             rake_params: val.rake_params.map(Into::into),
@@ -9535,7 +9522,7 @@ impl From<kreuzberg::pdf::FontSizeCluster> for FontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
-            members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
+            members: val.members.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -9587,9 +9574,9 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for HierarchyBlock {
     fn from(val: kreuzberg::pdf::hierarchy::HierarchyBlock) -> Self {
         Self {
             text: val.text,
-            bbox: format!("{:?}", val.bbox),
+            bbox: val.bbox.to_string(),
             font_size: val.font_size,
-            hierarchy_level: format!("{:?}", val.hierarchy_level),
+            hierarchy_level: val.hierarchy_level.to_string(),
         }
     }
 }
@@ -9630,7 +9617,7 @@ impl From<kreuzberg::pdf::layout_runner::PageLayoutResult> for PageLayoutResult 
     fn from(val: kreuzberg::pdf::layout_runner::PageLayoutResult) -> Self {
         Self {
             page_index: val.page_index,
-            regions: val.regions.iter().map(|i| format!("{:?}", i)).collect(),
+            regions: val.regions.iter().map(|i| i.to_string()).collect(),
             page_width_pts: val.page_width_pts,
             page_height_pts: val.page_height_pts,
             render_width_px: val.render_width_px,

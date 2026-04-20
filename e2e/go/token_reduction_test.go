@@ -59,6 +59,26 @@ func Test_TokenReductionLight(t *testing.T) {
 	}
 }
 
+func Test_TokenReductionReduceAggressive(t *testing.T) {
+	// Reduce tokens with aggressive compression level
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	// TODO: unsupported assertion type: min_length
+}
+
+func Test_TokenReductionReduceBasic(t *testing.T) {
+	// Reduce tokens with light compression level
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	if !strings.Contains(string(result.Result), `quick`) {
+		t.Errorf("expected to contain %s, got %v", `quick`, result.Result)
+	}
+}
+
 func Test_TokenReductionWithChunking(t *testing.T) {
 	// Tests token reduction combined with chunking
 	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_chars":500,"max_overlap":50}`), htmd.WithExtractionConfigTokenReduction(`{"mode":"moderate"}`)))

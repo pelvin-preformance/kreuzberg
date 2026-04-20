@@ -1,0 +1,15 @@
+{
+	"id": "validate_host_empty",
+	"category": "validation",
+	"description": "Reject empty host",
+	"tags": ["validation", "host", "error"],
+	"call": "validate_host",
+	"input": {
+		"host": ""
+	},
+	"assertions": [
+		{
+			"type": "error"
+		}
+	]
+}

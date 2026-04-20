@@ -32,6 +32,16 @@ describe('token_reduction', () => {
     expect(result.content.length).toBeGreaterThan(0);
   });
 
+  it('token_reduction_reduce_aggressive: Reduce tokens with aggressive compression level', async () => {
+    const result = await extract_file('');
+    // TODO: unsupported assertion type: min_length
+  });
+
+  it('token_reduction_reduce_basic: Reduce tokens with light compression level', async () => {
+    const result = await extract_file('');
+    expect(result.result).toContain("quick");
+  });
+
   it('token_reduction_with_chunking: Tests token reduction combined with chunking', async () => {
     const options = new JsExtractionConfig();
     options.chunking = { max_chars: 500, max_overlap: 50 };

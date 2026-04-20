@@ -123,6 +123,7 @@ lint.per-file-ignores."**/tests/**/*.*" = [
   "SLF001",
 ]
 lint.per-file-ignores."e2e/python/**/*.py" = [
+  "A001",
   "B017",
   "PT011",
 ]

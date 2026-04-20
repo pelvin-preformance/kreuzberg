@@ -45,6 +45,22 @@ public class TokenReductionTests
     }
 
     [Fact]
+    public async Task Test_TokenReductionReduceAggressive()
+    {
+        // Reduce tokens with aggressive compression level
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.True(result.Result.Length >= 1, "expected length >= 1");
+    }
+
+    [Fact]
+    public async Task Test_TokenReductionReduceBasic()
+    {
+        // Reduce tokens with light compression level
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.Contains("quick", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
     public async Task Test_TokenReductionWithChunking()
     {
         // Tests token reduction combined with chunking

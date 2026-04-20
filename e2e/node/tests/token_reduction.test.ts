@@ -26,6 +26,16 @@ describe('token_reduction', () => {
     expect((result.content ?? "").length).toBeGreaterThan(0);
   });
 
+  it('token_reduction_reduce_aggressive: Reduce tokens with aggressive compression level', async () => {
+    const result = await extractFile("");
+    // TODO: unsupported assertion type: min_length
+  });
+
+  it('token_reduction_reduce_basic: Reduce tokens with light compression level', async () => {
+    const result = await extractFile("");
+    expect(result.result).toContain("quick");
+  });
+
   it('token_reduction_with_chunking: Tests token reduction combined with chunking', async () => {
     const result = await extractFile("pdf/fake_memo.pdf", { chunking: { max_chars: 500, max_overlap: 50 }, token_reduction: { mode: "moderate" } } as ExtractionConfig);
     expect(result.mimeType.trim()).toBe("application/pdf");

@@ -1777,7 +1777,7 @@ public static class KreuzbergLib
         var result = NativeMethods.GenerateElementId(
             text,
             elementTypeHandle,
-            pageNumber!
+            pageNumber.Value
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
@@ -2539,7 +2539,7 @@ public static class KreuzbergLib
         ArgumentNullException.ThrowIfNull(data);
         var result = NativeMethods.ParseMsgContent(
             data,
-            fallbackCodepage!
+            fallbackCodepage.Value
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var jsonPtr = NativeMethods.EmailExtractionResultToJson(result);
@@ -2563,7 +2563,7 @@ public static class KreuzbergLib
         var result = NativeMethods.ExtractEmailContent(
             data,
             mimeType,
-            fallbackCodepage!
+            fallbackCodepage.Value
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var jsonPtr = NativeMethods.EmailExtractionResultToJson(result);
@@ -8763,7 +8763,7 @@ public static class KreuzbergLib
         var result = NativeMethods.RenderPdfPageToPng(
             pdfBytes,
             pageIndex,
-            dpi!,
+            dpi.Value,
             password!
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }

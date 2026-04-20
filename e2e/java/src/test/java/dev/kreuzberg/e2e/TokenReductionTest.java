@@ -42,6 +42,20 @@ class TokenReductionTest {
     }
 
     @Test
+    void testTokenReductionReduceAggressive() throws Exception {
+        // Reduce tokens with aggressive compression level
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.result().length() >= 1, "expected length >= 1");
+    }
+
+    @Test
+    void testTokenReductionReduceBasic() throws Exception {
+        // Reduce tokens with light compression level
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.result().contains("quick"), "expected to contain: " + "quick");
+    }
+
+    @Test
     void testTokenReductionWithChunking() throws Exception {
         // Tests token reduction combined with chunking
         var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", config);

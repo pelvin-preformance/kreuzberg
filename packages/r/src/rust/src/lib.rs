@@ -1672,12 +1672,14 @@ impl ChunkingConfig {
     }
 
     pub fn with_chunker_type(&self, chunker_type: ChunkerType) -> ChunkingConfig {
-        let _ = chunker_type;
+        let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
+    let _ = chunker_type;
         Default::default()
     }
 
     pub fn with_sizing(&self, sizing: ChunkSizing) -> ChunkingConfig {
-        let _ = sizing;
+        let sizing_core: kreuzberg::ChunkSizing = sizing.into();
+    let _ = sizing;
         Default::default()
     }
 
@@ -3199,12 +3201,13 @@ impl DocumentStructure {
     }
 
     pub fn push_node(&self, node: DocumentNode) -> Self {
-        let mut core_self = kreuzberg::DocumentStructure {
+        let node_core: kreuzberg::DocumentNode = node.into();
+    let mut core_self = kreuzberg::DocumentStructure {
             nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
             source_format: self.source_format.clone(),
             relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
         };
-        core_self.push_node(node.into());
+        core_self.push_node(node_core);
         core_self.into()
     }
 
@@ -5674,12 +5677,14 @@ impl OcrElement {
     }
 
     pub fn with_level(&self, level: OcrElementLevel) -> OcrElement {
-        let _ = level;
+        let level_core: kreuzberg::OcrElementLevel = level.into();
+    let _ = level;
         Default::default()
     }
 
     pub fn with_rotation(&self, rotation: OcrRotation) -> OcrElement {
-        let _ = rotation;
+        let rotation_core: kreuzberg::OcrRotation = rotation.into();
+    let _ = rotation;
         Default::default()
     }
 
@@ -8183,12 +8188,13 @@ pub fn clear_cache_directory(cache_dir: String) -> Result<String> {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn batch_cleanup_caches(cache_dirs: Vec<String>, max_age_days: f64, max_size_mb: f64, min_free_space_mb: f64) -> Result<Vec<String>> {
-    let _ = (cache_dirs, max_age_days, max_size_mb, min_free_space_mb);
-        Err("Not implemented: batch_cleanup_caches".to_string())
+    let cache_dirs_refs: Vec<&str> = cache_dirs.iter().map(|s| s.as_str()).collect();
+    kreuzberg::cache::batch_cleanup_caches(&cache_dirs_refs, max_age_days, max_size_mb, min_free_space_mb).map_err(|e| e.to_string())
 }
 
 #[extendr]
 pub fn generate_cache_key(parts: Vec<String>) -> String {
+    let parts_refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
     let _ = parts;
         String::from("[unimplemented: generate_cache_key]")
 }
@@ -8255,15 +8261,17 @@ pub fn init_thread_pools(budget: f64) -> () {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn merge_config_json(base: ExtractionConfig, override_json: String) -> Result<ExtractionConfig> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
-    kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json).map(|val| val.into()).map_err(|e| e.to_string())
+    let base_json = serde_json::to_string(&base).map_err(|e| e.to_string())?;
+    let base_core: kreuzberg::ExtractionConfig = serde_json::from_str(&base_json).map_err(|e| e.to_string())?;
+    kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json).map(|val| ExtractionConfig::from(val)).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn build_config_from_json(base: ExtractionConfig, override_json: Option<String>) -> Result<ExtractionConfig> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
-    kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
+    let base_json = serde_json::to_string(&base).map_err(|e| e.to_string())?;
+    let base_core: kreuzberg::ExtractionConfig = serde_json::from_str(&base_json).map_err(|e| e.to_string())?;
+    kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref()).map(|val| ExtractionConfig::from(val)).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8359,9 +8367,12 @@ pub fn validate_llm_config_model(model: String) -> Result<()> {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn validate_vlm_backend_config(backend: String, vlm_config: Option<LlmConfig>) -> Result<()> {
-    let vlm_config_owned: Option<kreuzberg::LlmConfig> = vlm_config.map(Into::into);
-    let vlm_config_core = vlm_config_owned.as_ref();
-    kreuzberg::core::config_validation::validate_vlm_backend_config(&backend, vlm_config_core).map_err(|e| e.to_string())
+    let vlm_config_core: Option<kreuzberg::LlmConfig> = vlm_config.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
+    kreuzberg::core::config_validation::validate_vlm_backend_config(&backend, vlm_config_core).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8374,7 +8385,8 @@ pub fn validate_structured_extraction_schema(schema: String, llm_model: String) 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub async fn extract_bytes(content: Vec<u8>, mime_type: String, config: ExtractionConfig) -> Result<ExtractionResult> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
 }
 
@@ -8524,8 +8536,8 @@ pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<TextExtracti
 
 #[extendr]
 pub fn transform_to_document_structure(result: ExtractionResult) -> DocumentStructure {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_to_document_structure(&result_core).into()
+    let _ = result;
+        Default::default()
 }
 
 #[extendr]
@@ -8542,8 +8554,8 @@ pub fn generate_element_id(text: String, element_type: ElementType, page_number:
 
 #[extendr]
 pub fn transform_extraction_result_to_elements(result: ExtractionResult) -> Vec<Element> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_extraction_result_to_elements(&result_core).into_iter().map(Into::into).collect()
+    let _ = result;
+        Vec::new()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8715,8 +8727,8 @@ pub fn extract_email_content(data: Vec<u8>, mime_type: String, fallback_codepage
 
 #[extendr]
 pub fn build_email_text_output(result: EmailExtractionResult) -> String {
-    let result_core: kreuzberg::EmailExtractionResult = result.into();
-    kreuzberg::extraction::build_email_text_output(&result_core).into()
+    let _ = result;
+        String::from("[unimplemented: build_email_text_output]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8733,14 +8745,14 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWo
 
 #[extendr]
 pub fn excel_to_text(workbook: ExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel::excel_to_text(&workbook_core).into()
+    let _ = workbook;
+        String::from("[unimplemented: excel_to_text]")
 }
 
 #[extendr]
 pub fn excel_to_markdown(workbook: ExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel_to_markdown(&workbook_core).into()
+    let _ = workbook;
+        String::from("[unimplemented: excel_to_markdown]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8942,14 +8954,15 @@ pub fn render_attributes(attrs: String) -> String {
 
 #[extendr]
 pub fn djot_content_to_djot(content: DjotContent) -> String {
-    let content_core: kreuzberg::DjotContent = content.into();
-    kreuzberg::extractors::djot_format::djot_content_to_djot(&content_core).into()
+    let _ = content;
+        String::from("[unimplemented: djot_content_to_djot]")
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extraction_result_to_djot(result: ExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json = serde_json::to_string(&result).map_err(|e| e.to_string())?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json).map_err(|e| e.to_string())?;
     kreuzberg::extractors::djot_format::extraction_result_to_djot(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
@@ -8961,26 +8974,28 @@ pub fn djot_to_html(djot_source: String) -> Result<String> {
 
 #[extendr]
 pub fn extract_tables_from_events(events: Vec<String>) -> Vec<String> {
+    let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
     let _ = events;
         Vec::new()
 }
 
 #[extendr]
 pub fn extract_text_from_events(events: Vec<String>) -> String {
+    let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
     let _ = events;
         String::from("[unimplemented: extract_text_from_events]")
 }
 
 #[extendr]
 pub fn render_block_to_djot(block: FormattedBlock, indent_level: f64) -> String {
-    let block_core: kreuzberg::FormattedBlock = block.into();
-    kreuzberg::extractors::djot_format::rendering::render_block_to_djot(&block_core, indent_level).into()
+    let _ = (block, indent_level);
+        String::from("[unimplemented: render_block_to_djot]")
 }
 
 #[extendr]
 pub fn render_list_item(item: FormattedBlock, indent: String, marker: String) -> String {
-    let item_core: kreuzberg::FormattedBlock = item.into();
-    kreuzberg::extractors::djot_format::rendering::render_list_item(&item_core, &indent, &marker).into()
+    let _ = (item, indent, marker);
+        String::from("[unimplemented: render_list_item]")
 }
 
 #[extendr]
@@ -9026,7 +9041,8 @@ pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String> {
-    kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths).map(|val| val.into()).map_err(|e| e.to_string())
+    let iwa_paths_refs: Vec<&str> = iwa_paths.iter().map(|s| s.as_str()).collect();
+    kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9351,15 +9367,18 @@ pub fn normalize_spaces(text: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn reduce_tokens(text: String, config: TokenReductionConfig, language_hint: Option<String>) -> Result<String> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::TokenReductionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::text::reduce_tokens(&text, &config_core, language_hint.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn batch_reduce_tokens(texts: Vec<String>, config: TokenReductionConfig, language_hint: Option<String>) -> Result<Vec<String>> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
-    kreuzberg::text::batch_reduce_tokens(&texts, &config_core, language_hint.as_deref()).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::TokenReductionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::text::batch_reduce_tokens(&texts_refs, &config_core, language_hint.as_deref()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9508,18 +9527,21 @@ pub fn escape_html_entities(text: String) -> String {
 
 #[extendr]
 pub fn detect_columns(words: Vec<String>, column_threshold: i32) -> Vec<i32> {
+    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
     let _ = (words, column_threshold);
         Vec::new()
 }
 
 #[extendr]
 pub fn detect_rows(words: Vec<String>, row_threshold_ratio: f64) -> Vec<i32> {
+    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
     let _ = (words, row_threshold_ratio);
         Vec::new()
 }
 
 #[extendr]
 pub fn reconstruct_table(words: Vec<String>, column_threshold: i32, row_threshold_ratio: f64) -> Vec<Vec<String>> {
+    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
     let _ = (words, column_threshold, row_threshold_ratio);
         Vec::new()
 }
@@ -9615,17 +9637,16 @@ pub fn detect_plain_text_boundaries(text: String) -> Vec<DetectedBoundary> {
 
 #[extendr]
 pub fn classify_chunk(content: String, heading_context: Option<HeadingContext>) -> ChunkType {
-    let heading_context_owned: Option<kreuzberg::HeadingContext> = heading_context.map(Into::into);
-    let heading_context_core = heading_context_owned.as_ref();
-    kreuzberg::chunking::classify_chunk(&content, heading_context_core).into()
+    let _ = (content, heading_context);
+        Default::default()
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn chunk_text(text: String, config: ChunkingConfig, page_boundaries: Option<Vec<PageBoundary>>) -> Result<ChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries.as_ref().map(|v| v.iter().map(|x| x.clone().into()).collect());
-    kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9636,9 +9657,9 @@ pub fn chunk_text_with_heading_source(
     page_boundaries: Option<Vec<PageBoundary>>,
     heading_source: Option<String>
 ) -> Result<ChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries.as_ref().map(|v| v.iter().map(|x| x.clone().into()).collect());
-    kreuzberg::chunking::chunk_text_with_heading_source(&text, &config_core, page_boundaries_core.as_deref(), heading_source.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::chunking::chunk_text_with_heading_source(&text, &config_core, page_boundaries_core.as_deref(), heading_source.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9651,12 +9672,15 @@ pub fn chunk_text_with_type(text: String, max_characters: f64, overlap: f64, tri
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn chunk_texts_batch(texts: Vec<String>, config: ChunkingConfig) -> Result<Vec<ChunkingResult>> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    kreuzberg::chunking::chunk_texts_batch(&texts, &config_core).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::chunking::chunk_texts_batch(&texts_refs, &config_core).map_err(|e| e.to_string())
 }
 
 #[extendr]
 pub fn merge_segments(source_text: String, segments: Vec<String>, boundaries: Vec<bool>, max_characters: f64, overlap: f64) -> Vec<MergedChunk> {
+    let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
     let _ = (source_text, segments, boundaries, max_characters, overlap);
         Vec::new()
 }
@@ -9664,9 +9688,9 @@ pub fn merge_segments(source_text: String, segments: Vec<String>, boundaries: Ve
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn chunk_semantic(text: String, config: ChunkingConfig, page_boundaries: Option<Vec<PageBoundary>>) -> Result<ChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries.as_ref().map(|v| v.iter().map(|x| x.clone().into()).collect());
-    kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9708,15 +9732,19 @@ pub fn list_presets() -> Vec<String> {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn warm_model(model_type: EmbeddingModelType, cache_dir: Option<String>) -> Result<()> {
-    let model_type_core: kreuzberg::EmbeddingModelType = model_type.into();
-    kreuzberg::warm_model(&model_type_core, cache_dir.map(std::path::PathBuf::from)).map_err(|e| e.to_string())
+    let model_type_json = serde_json::to_string(&model_type).map_err(|e| e.to_string())?;
+    let model_type_core: kreuzberg::EmbeddingModelType = serde_json::from_str(&model_type_json).map_err(|e| e.to_string())?;
+    kreuzberg::warm_model(&model_type_core, cache_dir.map(std::path::PathBuf::from)).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn download_model(model_type: EmbeddingModelType, cache_dir: Option<String>) -> Result<()> {
-    let model_type_core: kreuzberg::EmbeddingModelType = model_type.into();
-    kreuzberg::download_model(&model_type_core, cache_dir.map(std::path::PathBuf::from)).map_err(|e| e.to_string())
+    let model_type_json = serde_json::to_string(&model_type).map_err(|e| e.to_string())?;
+    let model_type_core: kreuzberg::EmbeddingModelType = serde_json::from_str(&model_type_json).map_err(|e| e.to_string())?;
+    kreuzberg::download_model(&model_type_core, cache_dir.map(std::path::PathBuf::from)).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[extendr]
@@ -9739,7 +9767,8 @@ pub fn resize_image(image: String, new_width: i32, new_height: i32, scale_factor
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> Result<Option<Vec<String>>> {
-    let config_core: kreuzberg::LanguageDetectionConfig = config.into();
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::LanguageDetectionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::language_detection::detect_languages(&text, &config_core).map_err(|e| e.to_string())
 }
 
@@ -9764,8 +9793,9 @@ pub fn get_stopwords_with_fallback(language: String, fallback: String) -> Option
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_keywords(text: String, config: KeywordConfig) -> Result<Vec<Keyword>> {
-    let config_core: kreuzberg::KeywordConfig = config.into();
-    kreuzberg::extract_keywords(&text, &config_core).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
+    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
+    let config_core: kreuzberg::KeywordConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    kreuzberg::extract_keywords(&text, &config_core).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9794,11 +9824,8 @@ pub fn assemble_ocr_markdown(
     img_height: Option<i32>,
     recognized_tables: Option<Vec<RecognizedTable>>
 ) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    let detection_owned: Option<kreuzberg::DetectionResult> = detection.map(Into::into);
-    let detection_core = detection_owned.as_ref();
-    let recognized_tables_core: Vec<_> = recognized_tables.expect("'recognized_tables' is required").into_iter().map(Into::into).collect();
-    kreuzberg::ocr::layout_assembly::assemble_ocr_markdown(&elements_core, detection_core, img_width.expect("'img_width' is required"), img_height.expect("'img_height' is required"), &recognized_tables_core).into()
+    let _ = (elements, detection, img_width, img_height, recognized_tables);
+        String::from("[unimplemented: assemble_ocr_markdown]")
 }
 
 #[extendr]
@@ -9973,8 +10000,8 @@ pub fn cached_font_count() -> f64 {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn cluster_font_sizes(blocks: Vec<String>, k: f64) -> Result<Vec<FontSizeCluster>> {
-    let _ = (blocks, k);
-        Err("Not implemented: cluster_font_sizes".to_string())
+    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::cluster_font_sizes(&blocks_refs, k).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9985,12 +10012,14 @@ pub fn assign_heading_levels_smart(clusters: Vec<FontSizeCluster>, min_heading_r
 
 #[extendr]
 pub fn assign_hierarchy_levels(blocks: Vec<String>, kmeans_result: String) -> Vec<HierarchyBlock> {
+    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
     let _ = (blocks, kmeans_result);
         Vec::new()
 }
 
 #[extendr]
 pub fn assign_hierarchy_levels_from_clusters(blocks: Vec<String>, clusters: Vec<FontSizeCluster>) -> Vec<String> {
+    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
     let _ = (blocks, clusters);
         Vec::new()
 }
@@ -10017,6 +10046,7 @@ pub fn merge_chars_into_blocks(chars: Vec<CharData>) -> Vec<String> {
 
 #[extendr]
 pub fn should_trigger_ocr(page: String, blocks: Vec<String>, config: ExtractionConfig) -> bool {
+    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
     let _ = (page, blocks, config);
         false
 }
@@ -10043,8 +10073,8 @@ pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> Result<
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn detect_layout_for_images(images: Vec<String>, engine: String) -> Result<Vec<DetectionResult>> {
-    let _ = (images, engine);
-        Err("Not implemented: detect_layout_for_images".to_string())
+    let images_refs: Vec<&str> = images.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::layout_runner::detect_layout_for_images(&images_refs, &engine).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10064,8 +10094,8 @@ pub fn extract_metadata_with_password(pdf_bytes: Vec<u8>, password: Option<Strin
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    let _ = (pdf_bytes, passwords);
-        Err("Not implemented: extract_metadata_with_passwords".to_string())
+    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::metadata::extract_metadata_with_passwords(&pdf_bytes, &passwords_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10109,6 +10139,7 @@ pub fn split_segment_to_words(seg: String, page_height: f64) -> Vec<String> {
 
 #[extendr]
 pub fn segments_to_words(segments: Vec<String>, page_height: f64) -> Vec<String> {
+    let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
     let _ = (segments, page_height);
         Vec::new()
 }
@@ -10138,20 +10169,23 @@ pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String)
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords).map(|val| val.into()).map_err(|e| e.to_string())
+    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn serialize_to_toon(result: ExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json = serde_json::to_string(&result).map_err(|e| e.to_string())?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json).map_err(|e| e.to_string())?;
     kreuzberg::serialize_to_toon(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn serialize_to_json(result: ExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json = serde_json::to_string(&result).map_err(|e| e.to_string())?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json).map_err(|e| e.to_string())?;
     kreuzberg::serialize_to_json(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 

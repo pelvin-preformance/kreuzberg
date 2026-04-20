@@ -40,6 +40,20 @@ final class TokenReductionTest extends TestCase
         $this->assertNotEmpty($result->content);
     }
 
+    /** Reduce tokens with aggressive compression level */
+    public function test_token_reduction_reduce_aggressive(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertGreaterThanOrEqual(1, strlen($result->result));
+    }
+
+    /** Reduce tokens with light compression level */
+    public function test_token_reduction_reduce_basic(): void
+    {
+        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $this->assertStringContainsString("quick", $result->result);
+    }
+
     /** Tests token reduction combined with chunking */
     public function test_token_reduction_with_chunking(): void
     {

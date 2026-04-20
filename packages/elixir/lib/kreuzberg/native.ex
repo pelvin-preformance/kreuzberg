@@ -4,7 +4,7 @@ defmodule Kreuzberg.Native do
 
   use RustlerPrecompiled,
     otp_app: :kreuzberg,
-    crate: "kreuzberg_rustler",
+    crate: "kreuzberg_nif",
     base_url:
       "https://github.com/kreuzberg-dev/kreuzberg/releases/download/v#{Mix.Project.config()[:version]}",
     version: Mix.Project.config()[:version],

@@ -141,11 +141,13 @@ const (
 // * `Text` - Generic text splitter, splits on whitespace and punctuation
 // * `Markdown` - Markdown-aware splitter, preserves formatting and structure
 // * `Yaml` - YAML-aware splitter, creates one chunk per top-level key
-// * `Semantic` - Topic-aware chunker that splits at natural document boundaries
-// (headers, paragraph breaks, topic shifts). Works out of the box with no extra
-// configuration. Optionally add an `EmbeddingConfig` for embedding-based topic
-// detection; `topic_threshold` (default 0.75) and `max_characters` (default 1000)
-// are automatically applied when not specified.
+// * `Semantic` - Topic-aware chunker. With an `EmbeddingConfig`, splits at
+// embedding-based topic shifts tuned by `topic_threshold` (default 0.75,
+// lower = more splits). Without an embedding, falls back to a
+// structural-boundary heuristic (ALL-CAPS headers, numbered sections,
+// blank-line paragraphs) and merges groups into chunks capped at
+// `max_characters` (default 1000). `topic_threshold` has no effect in the
+// fallback path. For best results, pair with an embedding model.
 type ChunkerType string
 
 const (
@@ -475,9 +477,9 @@ type TextDirection string
 
 const (
     // Left-to-right text direction
-    TextDirectionLeftToRight TextDirection = "left_to_right"
+    TextDirectionLeftToRight TextDirection = "ltr"
     // Right-to-left text direction
-    TextDirectionRightToLeft TextDirection = "right_to_left"
+    TextDirectionRightToLeft TextDirection = "rtl"
     // Automatic text direction detection
     TextDirectionAuto TextDirection = "auto"
 )
@@ -507,9 +509,9 @@ type ImageType string
 
 const (
     // Data URI image
-    ImageTypeDataUri ImageType = "data_uri"
+    ImageTypeDataUri ImageType = "data-uri"
     // Inline SVG
-    ImageTypeInlineSvg ImageType = "inline_svg"
+    ImageTypeInlineSvg ImageType = "inline-svg"
     // External image URL
     ImageTypeExternal ImageType = "external"
     // Relative path image
@@ -522,11 +524,11 @@ type StructuredDataType string
 
 const (
     // JSON-LD structured data
-    StructuredDataTypeJsonLd StructuredDataType = "json_ld"
+    StructuredDataTypeJsonLd StructuredDataType = "json-ld"
     // Microdata
     StructuredDataTypeMicrodata StructuredDataType = "microdata"
     // RDFa
-    StructuredDataTypeRdFa StructuredDataType = "rd_fa"
+    StructuredDataTypeRdFa StructuredDataType = "rdfa"
 )
 
 
@@ -8098,17 +8100,17 @@ func BatchCleanupCaches(cache_dirs []string, max_age_days float64, max_size_mb f
 // let key = generate_cache_key(&parts);
 // assert_eq!(key.len(), 32);
 // ```
-func GenerateCacheKey(parts []string) *string {
+func GenerateCacheKey(parts []string) (*string, error) {
     jsonBytescParts, err := json.Marshal(parts)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cParts := C.CString(string(jsonBytescParts))
     defer C.free(unsafe.Pointer(cParts))
 
     ptr := C.kreuzberg_generate_cache_key(cParts)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -8174,10 +8176,10 @@ func ValidateCacheKey(key string) *bool {
 
 
 // FilterOldCacheEntries calls the FFI function.
-func FilterOldCacheEntries(cache_times []float64, current_time float64, max_age_seconds float64) *[]uint {
+func FilterOldCacheEntries(cache_times []float64, current_time float64, max_age_seconds float64) (*[]uint, error) {
     jsonBytescCacheTimes, err := json.Marshal(cache_times)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cCacheTimes := C.CString(string(jsonBytescCacheTimes))
     defer C.free(unsafe.Pointer(cCacheTimes))
@@ -8189,15 +8191,15 @@ func FilterOldCacheEntries(cache_times []float64, current_time float64, max_age_
 	var result []uint
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // SortCacheByAccessTime calls the FFI function.
-func SortCacheByAccessTime(entries []string) *[]string {
+func SortCacheByAccessTime(entries []string) (*[]string, error) {
     jsonBytescEntries, err := json.Marshal(entries)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cEntries := C.CString(string(jsonBytescEntries))
     defer C.free(unsafe.Pointer(cEntries))
@@ -8209,7 +8211,7 @@ func SortCacheByAccessTime(entries []string) *[]string {
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -9456,10 +9458,10 @@ func ClearProcessorCache() error {
 //
 // * `result` - The extraction result to modify
 // * `output_format` - The desired output format
-func ApplyOutputFormat(result ExtractionResult, output_format string) *ExtractionResult {
+func ApplyOutputFormat(result ExtractionResult, output_format string) (*ExtractionResult, error) {
     jsonBytescResult, err := json.Marshal(result)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcResult := C.CString(string(jsonBytescResult))
     cResult := C.kreuzberg_extraction_result_from_json(tmpStrcResult)
@@ -9478,7 +9480,7 @@ func ApplyOutputFormat(result ExtractionResult, output_format string) *Extractio
 	var result ExtractionResult
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -9676,10 +9678,10 @@ func ParseText(text_bytes []byte, is_markdown bool) (*TextExtractionResult, erro
 // - Body/furniture content layer classification
 //
 // The resulting structure is validated before returning.
-func TransformToDocumentStructure(result ExtractionResult) *DocumentStructure {
+func TransformToDocumentStructure(result ExtractionResult) (*DocumentStructure, error) {
     jsonBytescResult, err := json.Marshal(result)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcResult := C.CString(string(jsonBytescResult))
     cResult := C.kreuzberg_extraction_result_from_json(tmpStrcResult)
@@ -9695,7 +9697,7 @@ func TransformToDocumentStructure(result ExtractionResult) *DocumentStructure {
 	var result DocumentStructure
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -9747,13 +9749,13 @@ func DetectListItems(text string) *[]string {
 // # Returns
 //
 // An ElementId suitable for referencing this semantic element
-func GenerateElementId(text string, element_type ElementType, page_number *uint) *string {
+func GenerateElementId(text string, element_type ElementType, page_number *uint) (*string, error) {
     cText := C.CString(text)
     defer C.free(unsafe.Pointer(cText))
 
     jsonBytescElementType, err := json.Marshal(element_type)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcElementType := C.CString(string(jsonBytescElementType))
     cElementType := C.kreuzberg_element_type_from_json(tmpStrcElementType)
@@ -9767,7 +9769,7 @@ func GenerateElementId(text string, element_type ElementType, page_number *uint)
 
     ptr := C.kreuzberg_generate_element_id(cText, cElementType, cPageNumber)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -9793,10 +9795,10 @@ func GenerateElementId(text string, element_type ElementType, page_number *uint)
 // # Returns
 //
 // A vector of Elements with proper semantic types and metadata.
-func TransformExtractionResultToElements(result ExtractionResult) *[]Element {
+func TransformExtractionResultToElements(result ExtractionResult) (*[]Element, error) {
     jsonBytescResult, err := json.Marshal(result)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcResult := C.CString(string(jsonBytescResult))
     cResult := C.kreuzberg_extraction_result_from_json(tmpStrcResult)
@@ -9810,7 +9812,7 @@ func TransformExtractionResultToElements(result ExtractionResult) *[]Element {
 	var result []Element
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -10556,10 +10558,10 @@ func ExtractEmailContent(data []byte, mime_type string, fallback_codepage *uint3
 
 
 // Build text output from email extraction result
-func BuildEmailTextOutput(result EmailExtractionResult) *string {
+func BuildEmailTextOutput(result EmailExtractionResult) (*string, error) {
     jsonBytescResult, err := json.Marshal(result)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcResult := C.CString(string(jsonBytescResult))
     cResult := C.kreuzberg_email_extraction_result_from_json(tmpStrcResult)
@@ -10568,7 +10570,7 @@ func BuildEmailTextOutput(result EmailExtractionResult) *string {
 
     ptr := C.kreuzberg_build_email_text_output(cResult)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -10626,10 +10628,10 @@ func ReadExcelBytes(data []byte, file_extension string) (*ExcelWorkbook, error) 
 //
 // Each sheet is separated by a blank line. Sheet names are included as headers.
 // This produces text suitable for quality scoring against ground truth.
-func ExcelToText(workbook ExcelWorkbook) *string {
+func ExcelToText(workbook ExcelWorkbook) (*string, error) {
     jsonBytescWorkbook, err := json.Marshal(workbook)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcWorkbook := C.CString(string(jsonBytescWorkbook))
     cWorkbook := C.kreuzberg_excel_workbook_from_json(tmpStrcWorkbook)
@@ -10638,15 +10640,15 @@ func ExcelToText(workbook ExcelWorkbook) *string {
 
     ptr := C.kreuzberg_excel_to_text(cWorkbook)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // ExcelToMarkdown calls the FFI function.
-func ExcelToMarkdown(workbook ExcelWorkbook) *string {
+func ExcelToMarkdown(workbook ExcelWorkbook) (*string, error) {
     jsonBytescWorkbook, err := json.Marshal(workbook)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcWorkbook := C.CString(string(jsonBytescWorkbook))
     cWorkbook := C.kreuzberg_excel_workbook_from_json(tmpStrcWorkbook)
@@ -10655,7 +10657,7 @@ func ExcelToMarkdown(workbook ExcelWorkbook) *string {
 
     ptr := C.kreuzberg_excel_to_markdown(cWorkbook)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -11124,7 +11126,7 @@ func DetectTablePageNumbers(bytes []byte) (*[]uint, error) {
 // identified.
 //
 // Returns `(children, warnings)` suitable for attaching to `InternalDocument`.
-func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, source_label string, config ExtractionConfig) *string {
+func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, source_label string, config ExtractionConfig) (*string, error) {
     cZipBytes := (*C.uchar)(unsafe.Pointer(&zip_bytes[0]))
 
     cEmbeddingsPrefix := C.CString(embeddings_prefix)
@@ -11135,7 +11137,7 @@ func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, sou
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -11144,7 +11146,7 @@ func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, sou
 
     ptr := C.kreuzberg_extract_ooxml_embedded_objects(cZipBytes, cEmbeddingsPrefix, cSourceLabel, cConfig)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -11371,32 +11373,32 @@ func ParseXml(xml_bytes []byte, preserve_whitespace bool) (*XmlExtractionResult,
 // # Returns
 //
 // A `String` containing the plain text table representation
-func CellsToText(cells [][]string) *string {
+func CellsToText(cells [][]string) (*string, error) {
     jsonBytescCells, err := json.Marshal(cells)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cCells := C.CString(string(jsonBytescCells))
     defer C.free(unsafe.Pointer(cCells))
 
     ptr := C.kreuzberg_cells_to_text(cCells)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // CellsToMarkdown calls the FFI function.
-func CellsToMarkdown(cells [][]string) *string {
+func CellsToMarkdown(cells [][]string) (*string, error) {
     jsonBytescCells, err := json.Marshal(cells)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cCells := C.CString(string(jsonBytescCells))
     defer C.free(unsafe.Pointer(cCells))
 
     ptr := C.kreuzberg_cells_to_markdown(cCells)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -11451,10 +11453,10 @@ func RenderAttributes(attrs string) *string {
 // let markup = djot_content_to_djot(&djot_content);
 // println!("{}", markup);
 // ```
-func DjotContentToDjot(content DjotContent) *string {
+func DjotContentToDjot(content DjotContent) (*string, error) {
     jsonBytescContent, err := json.Marshal(content)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcContent := C.CString(string(jsonBytescContent))
     cContent := C.kreuzberg_djot_content_from_json(tmpStrcContent)
@@ -11463,7 +11465,7 @@ func DjotContentToDjot(content DjotContent) *string {
 
     ptr := C.kreuzberg_djot_content_to_djot(cContent)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -11551,10 +11553,10 @@ func DjotToHtml(djot_source string) (*string, error) {
 //
 // Parses table events and extracts table data as a Vec<Vec<String>>,
 // converting each table to markdown representation for storage.
-func ExtractTablesFromEvents(events []string) *[]string {
+func ExtractTablesFromEvents(events []string) (*[]string, error) {
     jsonBytescEvents, err := json.Marshal(events)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cEvents := C.CString(string(jsonBytescEvents))
     defer C.free(unsafe.Pointer(cEvents))
@@ -11566,7 +11568,7 @@ func ExtractTablesFromEvents(events []string) *[]string {
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -11577,25 +11579,25 @@ func ExtractTablesFromEvents(events []string) *[]string {
 // - Line breaks (soft, hard, blank)
 // - Smart punctuation (quotes, dashes, ellipsis)
 // - Special symbols and footnote references
-func ExtractTextFromEvents(events []string) *string {
+func ExtractTextFromEvents(events []string) (*string, error) {
     jsonBytescEvents, err := json.Marshal(events)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cEvents := C.CString(string(jsonBytescEvents))
     defer C.free(unsafe.Pointer(cEvents))
 
     ptr := C.kreuzberg_extract_text_from_events(cEvents)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Render a single block to djot markup.
-func RenderBlockToDjot(block FormattedBlock, indent_level uint) *string {
+func RenderBlockToDjot(block FormattedBlock, indent_level uint) (*string, error) {
     jsonBytescBlock, err := json.Marshal(block)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcBlock := C.CString(string(jsonBytescBlock))
     cBlock := C.kreuzberg_formatted_block_from_json(tmpStrcBlock)
@@ -11604,15 +11606,15 @@ func RenderBlockToDjot(block FormattedBlock, indent_level uint) *string {
 
     ptr := C.kreuzberg_render_block_to_djot(cBlock, cIndentLevel)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Render a list item with the given marker.
-func RenderListItem(item FormattedBlock, indent string, marker string) *string {
+func RenderListItem(item FormattedBlock, indent string, marker string) (*string, error) {
     jsonBytescItem, err := json.Marshal(item)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcItem := C.CString(string(jsonBytescItem))
     cItem := C.kreuzberg_formatted_block_from_json(tmpStrcItem)
@@ -11627,22 +11629,22 @@ func RenderListItem(item FormattedBlock, indent string, marker string) *string {
 
     ptr := C.kreuzberg_render_list_item(cItem, cIndent, cMarker)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Render inline content to djot markup.
-func RenderInlineContent(elements []InlineElement) *string {
+func RenderInlineContent(elements []InlineElement) (*string, error) {
     jsonBytescElements, err := json.Marshal(elements)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cElements := C.CString(string(jsonBytescElements))
     defer C.free(unsafe.Pointer(cElements))
 
     ptr := C.kreuzberg_render_inline_content(cElements)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -11843,10 +11845,10 @@ func ExtractMetadataFromZip(content []byte) *Metadata {
 
 // Deduplicate a list of text strings while preserving order.
 // Adjacent duplicates and near-duplicates are removed.
-func DedupText(texts []string) *[]string {
+func DedupText(texts []string) (*[]string, error) {
     jsonBytescTexts, err := json.Marshal(texts)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cTexts := C.CString(string(jsonBytescTexts))
     defer C.free(unsafe.Pointer(cTexts))
@@ -11858,7 +11860,7 @@ func DedupText(texts []string) *[]string {
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -13619,10 +13621,10 @@ func EscapeHtmlEntities(text string) *string {
 //
 // Groups words by approximate x-position (within `column_threshold` pixels)
 // and returns the median x-position for each detected column, sorted left to right.
-func DetectColumns(words []string, column_threshold uint32) *[]uint32 {
+func DetectColumns(words []string, column_threshold uint32) (*[]uint32, error) {
     jsonBytescWords, err := json.Marshal(words)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
@@ -13634,7 +13636,7 @@ func DetectColumns(words []string, column_threshold uint32) *[]uint32 {
 	var result []uint32
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -13643,10 +13645,10 @@ func DetectColumns(words []string, column_threshold uint32) *[]uint32 {
 // Groups words by their vertical center position and returns the median
 // y-position for each detected row. The `row_threshold_ratio` is multiplied
 // by the median word height to determine the grouping threshold.
-func DetectRows(words []string, row_threshold_ratio float64) *[]uint32 {
+func DetectRows(words []string, row_threshold_ratio float64) (*[]uint32, error) {
     jsonBytescWords, err := json.Marshal(words)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
@@ -13658,7 +13660,7 @@ func DetectRows(words []string, row_threshold_ratio float64) *[]uint32 {
 	var result []uint32
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -13671,10 +13673,10 @@ func DetectRows(words []string, row_threshold_ratio float64) *[]uint32 {
 // 4. Combining words within the same cell
 //
 // Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
-func ReconstructTable(words []string, column_threshold uint32, row_threshold_ratio float64) *[][]string {
+func ReconstructTable(words []string, column_threshold uint32, row_threshold_ratio float64) (*[][]string, error) {
     jsonBytescWords, err := json.Marshal(words)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
@@ -13686,7 +13688,7 @@ func ReconstructTable(words []string, column_threshold uint32, row_threshold_rat
 	var result [][]string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -13694,17 +13696,17 @@ func ReconstructTable(words []string, column_threshold uint32, row_threshold_rat
 //
 // The first row is treated as the header row, with a separator line added after it.
 // Pipe characters in cell content are escaped.
-func TableToMarkdown(table [][]string) *string {
+func TableToMarkdown(table [][]string) (*string, error) {
     jsonBytescTable, err := json.Marshal(table)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cTable := C.CString(string(jsonBytescTable))
     defer C.free(unsafe.Pointer(cTable))
 
     ptr := C.kreuzberg_table_to_markdown(cTable)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -13793,10 +13795,10 @@ func LoadServerConfig(config_path *string) (*ServerConfig, error) {
 // let router = create_router(config);
 // # }
 // ```
-func CreateRouter(config ExtractionConfig) *string {
+func CreateRouter(config ExtractionConfig) (*string, error) {
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -13805,7 +13807,7 @@ func CreateRouter(config ExtractionConfig) *string {
 
     ptr := C.kreuzberg_create_router(cConfig)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -13844,10 +13846,10 @@ func CreateRouter(config ExtractionConfig) *string {
 // let router = create_router_with_limits(config, limits);
 // # }
 // ```
-func CreateRouterWithLimits(config ExtractionConfig, limits string) *string {
+func CreateRouterWithLimits(config ExtractionConfig, limits string) (*string, error) {
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -13859,7 +13861,7 @@ func CreateRouterWithLimits(config ExtractionConfig, limits string) *string {
 
     ptr := C.kreuzberg_create_router_with_limits(cConfig, cLimits)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -13891,10 +13893,10 @@ func CreateRouterWithLimits(config ExtractionConfig, limits string) *string {
 // # Ok(())
 // # }
 // ```
-func CreateRouterWithLimitsAndServerConfig(config ExtractionConfig, limits string, server_config ServerConfig) *string {
+func CreateRouterWithLimitsAndServerConfig(config ExtractionConfig, limits string, server_config ServerConfig) (*string, error) {
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -13906,7 +13908,7 @@ func CreateRouterWithLimitsAndServerConfig(config ExtractionConfig, limits strin
 
     jsonBytescServerConfig, err := json.Marshal(server_config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcServerConfig := C.CString(string(jsonBytescServerConfig))
     cServerConfig := C.kreuzberg_server_config_from_json(tmpStrcServerConfig)
@@ -13915,7 +13917,7 @@ func CreateRouterWithLimitsAndServerConfig(config ExtractionConfig, limits strin
 
     ptr := C.kreuzberg_create_router_with_limits_and_server_config(cConfig, cLimits, cServerConfig)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -14225,13 +14227,13 @@ func DetectPlainTextBoundaries(text string) *[]DetectedBoundary {
 // );
 // assert_eq!(classify_chunk("Some unrecognized text.", None), ChunkType::Unknown);
 // ```
-func ClassifyChunk(content string, heading_context *HeadingContext) *ChunkType {
+func ClassifyChunk(content string, heading_context *HeadingContext) (*ChunkType, error) {
     cContent := C.CString(content)
     defer C.free(unsafe.Pointer(cContent))
 
     jsonBytescHeadingContext, err := json.Marshal(heading_context)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcHeadingContext := C.CString(string(jsonBytescHeadingContext))
     cHeadingContext := C.kreuzberg_heading_context_from_json(tmpStrcHeadingContext)
@@ -14247,7 +14249,7 @@ func ClassifyChunk(content string, heading_context *HeadingContext) *ChunkType {
 	var result ChunkType
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -14510,20 +14512,20 @@ func ChunkTextsBatch(texts []string, config ChunkingConfig) (*[]ChunkingResult, 
 // # Panics (debug)
 //
 // Debug-asserts that `segments.len() == boundaries.len()`.
-func MergeSegments(source_text string, segments []string, boundaries []bool, max_characters uint, overlap uint) *[]MergedChunk {
+func MergeSegments(source_text string, segments []string, boundaries []bool, max_characters uint, overlap uint) (*[]MergedChunk, error) {
     cSourceText := C.CString(source_text)
     defer C.free(unsafe.Pointer(cSourceText))
 
     jsonBytescSegments, err := json.Marshal(segments)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cSegments := C.CString(string(jsonBytescSegments))
     defer C.free(unsafe.Pointer(cSegments))
 
     jsonBytescBoundaries, err := json.Marshal(boundaries)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cBoundaries := C.CString(string(jsonBytescBoundaries))
     defer C.free(unsafe.Pointer(cBoundaries))
@@ -14535,7 +14537,7 @@ func MergeSegments(source_text string, segments []string, boundaries []bool, max
 	var result []MergedChunk
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -14689,10 +14691,10 @@ func RenderTemplate(template string, context string) (*string, error) {
 
 
 // L2-normalize a vector.
-func Normalize(v []float32) *[]float32 {
+func Normalize(v []float32) (*[]float32, error) {
     jsonBytescV, err := json.Marshal(v)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cV := C.CString(string(jsonBytescV))
     defer C.free(unsafe.Pointer(cV))
@@ -14704,7 +14706,7 @@ func Normalize(v []float32) *[]float32 {
 	var result []float32
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15119,10 +15121,10 @@ func ExtractKeywords(text string, config KeywordConfig) (*[]Keyword, error) {
 // # Returns
 //
 // An `HocrWord` suitable for table reconstruction algorithms.
-func ElementToHocrWord(element OcrElement) *string {
+func ElementToHocrWord(element OcrElement) (*string, error) {
     jsonBytescElement, err := json.Marshal(element)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcElement := C.CString(string(jsonBytescElement))
     cElement := C.kreuzberg_ocr_element_from_json(tmpStrcElement)
@@ -15131,7 +15133,7 @@ func ElementToHocrWord(element OcrElement) *string {
 
     ptr := C.kreuzberg_element_to_hocr_word(cElement)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15148,10 +15150,10 @@ func ElementToHocrWord(element OcrElement) *string {
 // # Returns
 //
 // A vector of HocrWords filtered by confidence and element level.
-func ElementsToHocrWords(elements []OcrElement, min_confidence float64) *[]string {
+func ElementsToHocrWords(elements []OcrElement, min_confidence float64) (*[]string, error) {
     jsonBytescElements, err := json.Marshal(elements)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cElements := C.CString(string(jsonBytescElements))
     defer C.free(unsafe.Pointer(cElements))
@@ -15163,7 +15165,7 @@ func ElementsToHocrWords(elements []OcrElement, min_confidence float64) *[]strin
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15205,17 +15207,17 @@ func ParseHocrToInternalDocument(hocr_html string) *string {
 // `recognized_tables` provides pre-computed markdown for Table regions
 // (from TATR or other table structure recognizer). When empty, Table
 // regions fall back to heuristic grid reconstruction from OCR elements.
-func AssembleOcrMarkdown(elements []OcrElement, detection *DetectionResult, img_width uint32, img_height uint32, recognized_tables []RecognizedTable) *string {
+func AssembleOcrMarkdown(elements []OcrElement, detection *DetectionResult, img_width uint32, img_height uint32, recognized_tables []RecognizedTable) (*string, error) {
     jsonBytescElements, err := json.Marshal(elements)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cElements := C.CString(string(jsonBytescElements))
     defer C.free(unsafe.Pointer(cElements))
 
     jsonBytescDetection, err := json.Marshal(detection)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcDetection := C.CString(string(jsonBytescDetection))
     cDetection := C.kreuzberg_detection_result_from_json(tmpStrcDetection)
@@ -15224,14 +15226,14 @@ func AssembleOcrMarkdown(elements []OcrElement, detection *DetectionResult, img_
 
     jsonBytescRecognizedTables, err := json.Marshal(recognized_tables)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cRecognizedTables := C.CString(string(jsonBytescRecognizedTables))
     defer C.free(unsafe.Pointer(cRecognizedTables))
 
     ptr := C.kreuzberg_assemble_ocr_markdown(cElements, cDetection, cImgWidth, cImgHeight, cRecognizedTables)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15239,13 +15241,13 @@ func AssembleOcrMarkdown(elements []OcrElement, detection *DetectionResult, img_
 //
 // For each Table detection, crops the page image, runs TATR inference,
 // matches OCR elements to cells, and produces markdown tables.
-func RecognizePageTables(page_image string, detection DetectionResult, elements []OcrElement, tatr_model string) *[]RecognizedTable {
+func RecognizePageTables(page_image string, detection DetectionResult, elements []OcrElement, tatr_model string) (*[]RecognizedTable, error) {
     cPageImage := C.CString(page_image)
     defer C.free(unsafe.Pointer(cPageImage))
 
     jsonBytescDetection, err := json.Marshal(detection)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcDetection := C.CString(string(jsonBytescDetection))
     cDetection := C.kreuzberg_detection_result_from_json(tmpStrcDetection)
@@ -15254,7 +15256,7 @@ func RecognizePageTables(page_image string, detection DetectionResult, elements 
 
     jsonBytescElements, err := json.Marshal(elements)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cElements := C.CString(string(jsonBytescElements))
     defer C.free(unsafe.Pointer(cElements))
@@ -15269,7 +15271,7 @@ func RecognizePageTables(page_image string, detection DetectionResult, elements 
 	var result []RecognizedTable
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15415,10 +15417,10 @@ func BuildCellGrid(result string, table_bbox *string) *[][]string {
 // 2. Full-page picture removal (>90% page area)
 // 3. Overlap resolution (IoU > 0.8 or containment > 0.8)
 // 4. Cross-type overlap handling (KVR vs Table)
-func ApplyHeuristics(detections []LayoutDetection, page_width float32, page_height float32) *[]LayoutDetection {
+func ApplyHeuristics(detections []LayoutDetection, page_width float32, page_height float32) (*[]LayoutDetection, error) {
     jsonBytescDetections, err := json.Marshal(detections)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cDetections := C.CString(string(jsonBytescDetections))
     defer C.free(unsafe.Pointer(cDetections))
@@ -15430,7 +15432,7 @@ func ApplyHeuristics(detections []LayoutDetection, page_width float32, page_heig
 	var result []LayoutDetection
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15440,10 +15442,10 @@ func ApplyHeuristics(detections []LayoutDetection, page_width float32, page_heig
 // detections that have IoU > `iou_threshold` with any higher-confidence detection.
 //
 // This is required for YOLO models. RT-DETR is NMS-free.
-func GreedyNms(detections []LayoutDetection, iou_threshold float32) *[]LayoutDetection {
+func GreedyNms(detections []LayoutDetection, iou_threshold float32) (*[]LayoutDetection, error) {
     jsonBytescDetections, err := json.Marshal(detections)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cDetections := C.CString(string(jsonBytescDetections))
     defer C.free(unsafe.Pointer(cDetections))
@@ -15455,7 +15457,7 @@ func GreedyNms(detections []LayoutDetection, iou_threshold float32) *[]LayoutDet
 	var result []LayoutDetection
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15528,10 +15530,10 @@ func PreprocessLetterbox(img string, target_width uint32, target_height uint32) 
 
 
 // Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
-func ConfigFromExtraction(layout_config LayoutDetectionConfig) *string {
+func ConfigFromExtraction(layout_config LayoutDetectionConfig) (*string, error) {
     jsonBytescLayoutConfig, err := json.Marshal(layout_config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcLayoutConfig := C.CString(string(jsonBytescLayoutConfig))
     cLayoutConfig := C.kreuzberg_layout_detection_config_from_json(tmpStrcLayoutConfig)
@@ -15540,7 +15542,7 @@ func ConfigFromExtraction(layout_config LayoutDetectionConfig) *string {
 
     ptr := C.kreuzberg_config_from_extraction(cLayoutConfig)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15549,10 +15551,10 @@ func ConfigFromExtraction(layout_config LayoutDetectionConfig) *string {
 // Returns `None` if the model cannot be loaded. Once a load attempt fails,
 // subsequent calls return `None` immediately without retrying, avoiding
 // repeated download attempts and redundant warning logs.
-func TakeOrCreateTatr(accel *AccelerationConfig) **string {
+func TakeOrCreateTatr(accel *AccelerationConfig) (**string, error) {
     jsonBytescAccel, err := json.Marshal(accel)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcAccel := C.CString(string(jsonBytescAccel))
     cAccel := C.kreuzberg_acceleration_config_from_json(tmpStrcAccel)
@@ -15560,7 +15562,7 @@ func TakeOrCreateTatr(accel *AccelerationConfig) **string {
     defer C.kreuzberg_acceleration_config_free(cAccel)
 
     ptr := C.kreuzberg_take_or_create_tatr(cAccel)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15574,13 +15576,13 @@ func ReturnTatr(model string) {
 
 
 // Take a cached SLANeXT model for the given variant, or create a new one.
-func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) **string {
+func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) (**string, error) {
     cVariant := C.CString(variant)
     defer C.free(unsafe.Pointer(cVariant))
 
     jsonBytescAccel, err := json.Marshal(accel)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcAccel := C.CString(string(jsonBytescAccel))
     cAccel := C.kreuzberg_acceleration_config_from_json(tmpStrcAccel)
@@ -15588,7 +15590,7 @@ func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) **string {
     defer C.kreuzberg_acceleration_config_free(cAccel)
 
     ptr := C.kreuzberg_take_or_create_slanet(cVariant, cAccel)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15605,10 +15607,10 @@ func ReturnSlanet(variant string, model string) {
 
 
 // Take a cached table classifier, or create a new one.
-func TakeOrCreateTableClassifier(accel *AccelerationConfig) **string {
+func TakeOrCreateTableClassifier(accel *AccelerationConfig) (**string, error) {
     jsonBytescAccel, err := json.Marshal(accel)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcAccel := C.CString(string(jsonBytescAccel))
     cAccel := C.kreuzberg_acceleration_config_from_json(tmpStrcAccel)
@@ -15616,7 +15618,7 @@ func TakeOrCreateTableClassifier(accel *AccelerationConfig) **string {
     defer C.kreuzberg_acceleration_config_free(cAccel)
 
     ptr := C.kreuzberg_take_or_create_table_classifier(cAccel)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15701,12 +15703,12 @@ func ExtractEmbeddedFiles(document string) *[]EmbeddedFile {
 //
 // Returns `(children, warnings)`. The children are `ArchiveEntry` values
 // suitable for attaching to `InternalDocument.children`.
-func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) *string {
+func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) (*string, error) {
     cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -15715,7 +15717,7 @@ func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) *
 
     ptr := C.kreuzberg_extract_and_process_embedded_files(cPdfBytes, cConfig)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15861,10 +15863,10 @@ func ClusterFontSizes(blocks []string, k uint) (*[]FontSizeCluster, error) {
 //
 // Vector of tuples `(centroid, heading_level)` where `None` means body text
 // and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
-func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio float32, min_heading_gap float32) *[]string {
+func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio float32, min_heading_gap float32) (*[]string, error) {
     jsonBytescClusters, err := json.Marshal(clusters)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cClusters := C.CString(string(jsonBytescClusters))
     defer C.free(unsafe.Pointer(cClusters))
@@ -15876,7 +15878,7 @@ func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio floa
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15929,10 +15931,10 @@ func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio floa
 // assert_eq!(results[1].hierarchy_level, HierarchyLevel::Body);
 // # }
 // ```
-func AssignHierarchyLevels(blocks []string, kmeans_result string) *[]HierarchyBlock {
+func AssignHierarchyLevels(blocks []string, kmeans_result string) (*[]HierarchyBlock, error) {
     jsonBytescBlocks, err := json.Marshal(blocks)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cBlocks := C.CString(string(jsonBytescBlocks))
     defer C.free(unsafe.Pointer(cBlocks))
@@ -15947,7 +15949,7 @@ func AssignHierarchyLevels(blocks []string, kmeans_result string) *[]HierarchyBl
 	var result []HierarchyBlock
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -15966,17 +15968,17 @@ func AssignHierarchyLevels(blocks []string, kmeans_result string) *[]HierarchyBl
 // Vector of tuples containing (TextBlock, HierarchyLevel).
 // If blocks is empty or clusters is empty, returns empty vector.
 // All blocks get Body level if only one cluster exists.
-func AssignHierarchyLevelsFromClusters(blocks []string, clusters []FontSizeCluster) *[]string {
+func AssignHierarchyLevelsFromClusters(blocks []string, clusters []FontSizeCluster) (*[]string, error) {
     jsonBytescBlocks, err := json.Marshal(blocks)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cBlocks := C.CString(string(jsonBytescBlocks))
     defer C.free(unsafe.Pointer(cBlocks))
 
     jsonBytescClusters, err := json.Marshal(clusters)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cClusters := C.CString(string(jsonBytescClusters))
     defer C.free(unsafe.Pointer(cClusters))
@@ -15988,7 +15990,7 @@ func AssignHierarchyLevelsFromClusters(blocks []string, clusters []FontSizeClust
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16092,10 +16094,10 @@ func ExtractSegmentsFromPage(page string) (*[]string, error) {
 // 3. Use intersection_ratio to detect overlapping or very close characters
 // 4. Merge characters into blocks based on proximity thresholds
 // 5. Return sorted blocks by position (top to bottom, left to right)
-func MergeCharsIntoBlocks(chars []CharData) *[]string {
+func MergeCharsIntoBlocks(chars []CharData) (*[]string, error) {
     jsonBytescChars, err := json.Marshal(chars)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cChars := C.CString(string(jsonBytescChars))
     defer C.free(unsafe.Pointer(cChars))
@@ -16107,7 +16109,7 @@ func MergeCharsIntoBlocks(chars []CharData) *[]string {
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16126,20 +16128,20 @@ func MergeCharsIntoBlocks(chars []CharData) *[]string {
 // # Returns
 //
 // `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
-func ShouldTriggerOcr(page string, blocks []string, config ExtractionConfig) *bool {
+func ShouldTriggerOcr(page string, blocks []string, config ExtractionConfig) (*bool, error) {
     cPage := C.CString(page)
     defer C.free(unsafe.Pointer(cPage))
 
     jsonBytescBlocks, err := json.Marshal(blocks)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cBlocks := C.CString(string(jsonBytescBlocks))
     defer C.free(unsafe.Pointer(cBlocks))
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcConfig := C.CString(string(jsonBytescConfig))
     cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
@@ -16147,7 +16149,7 @@ func ShouldTriggerOcr(page string, blocks []string, config ExtractionConfig) *bo
     defer C.kreuzberg_extraction_config_free(cConfig)
 
     ptr := C.kreuzberg_should_trigger_ocr(cPage, cBlocks, cConfig)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -16496,10 +16498,10 @@ func SplitSegmentToWords(seg string, page_height float32) *[]string {
 //
 // Splits multi-word segments into individual words with proportional bounding
 // boxes, ensuring each word can be independently matched to table cells.
-func SegmentsToWords(segments []string, page_height float32) *[]string {
+func SegmentsToWords(segments []string, page_height float32) (*[]string, error) {
     jsonBytescSegments, err := json.Marshal(segments)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cSegments := C.CString(string(jsonBytescSegments))
     defer C.free(unsafe.Pointer(cSegments))
@@ -16511,7 +16513,7 @@ func SegmentsToWords(segments []string, page_height float32) *[]string {
 	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16529,10 +16531,10 @@ func SegmentsToWords(segments []string, page_height float32) *[]string {
 // - Single-word cell: reject if >85% single-word (vs >70%)
 // - Content asymmetry: reject if one col >92% of text (vs >85%)
 // - Column-text-flow: applied equally (reject if >60% rows flow through)
-func PostProcessTable(table [][]string, layout_guided bool, allow_single_column bool) **[][]string {
+func PostProcessTable(table [][]string, layout_guided bool, allow_single_column bool) (**[][]string, error) {
     jsonBytescTable, err := json.Marshal(table)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cTable := C.CString(string(jsonBytescTable))
     defer C.free(unsafe.Pointer(cTable))
@@ -16544,7 +16546,7 @@ func PostProcessTable(table [][]string, layout_guided bool, allow_single_column 
 	var result [][]string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16558,16 +16560,16 @@ func PostProcessTable(table [][]string, layout_guided bool, allow_single_column 
 // - Multi-column prose split into a grid (detected via row coherence and column uniformity)
 // - Repeated page elements (headers/footers detected as tables on every page)
 // - Low-vocabulary repetitive content (same few words in every row)
-func IsWellFormedTable(grid [][]string) *bool {
+func IsWellFormedTable(grid [][]string) (*bool, error) {
     jsonBytescGrid, err := json.Marshal(grid)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cGrid := C.CString(string(jsonBytescGrid))
     defer C.free(unsafe.Pointer(cGrid))
 
     ptr := C.kreuzberg_is_well_formed_table(cGrid)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -16698,10 +16700,10 @@ func SerializeToJson(result ExtractionResult) (*string, error) {
 // let resolved = base.with_file_overrides(&override_config);
 // assert!(resolved.force_ocr);
 // ```
-func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *ExtractionConfig {
+func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) (*ExtractionConfig, error) {
     jsonBytescOverrides, err := json.Marshal(overrides)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcOverrides := C.CString(string(jsonBytescOverrides))
     cOverrides := C.kreuzberg_file_extraction_config_from_json(tmpStrcOverrides)
@@ -16710,7 +16712,7 @@ func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *Ex
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
@@ -16725,7 +16727,7 @@ func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *Ex
 	var result ExtractionConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16737,10 +16739,10 @@ func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *Ex
 // Without this, all elements would incorrectly get `page_number=1`.
 // - Auto-enabling `extract_pages` when chunking is configured, because the chunker
 // needs page boundaries to assign correct page numbers to chunks.
-func (r *ExtractionConfig) Normalized() *ExtractionConfig {
+func (r *ExtractionConfig) Normalized() (*ExtractionConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
@@ -16755,7 +16757,7 @@ func (r *ExtractionConfig) Normalized() *ExtractionConfig {
 	var result ExtractionConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16786,17 +16788,17 @@ func (r *ExtractionConfig) Validate() error {
 // Setting `ocr.enabled = false` in configuration is treated as equivalent to
 // `disable_ocr = true`. This method is the single source of truth for whether
 // OCR should be skipped.
-func (r *ExtractionConfig) EffectiveDisableOcr() *bool {
+func (r *ExtractionConfig) EffectiveDisableOcr() (*bool, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_extraction_config_free(cRecv)
     ptr := C.kreuzberg_extraction_config_effective_disable_ocr (cRecv)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -16811,17 +16813,17 @@ func (r *ExtractionConfig) EffectiveDisableOcr() *bool {
 // For text-only extractions (no OCR, no image extraction), skipping image
 // decompression can improve CPU utilization by 5-10% by avoiding wasteful
 // image I/O and processing when results won't be used.
-func (r *ExtractionConfig) NeedsImageProcessing() *bool {
+func (r *ExtractionConfig) NeedsImageProcessing() (*bool, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_extraction_config_free(cRecv)
     ptr := C.kreuzberg_extraction_config_needs_image_processing (cRecv)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -16849,10 +16851,10 @@ func (r *OcrConfig) Validate() error {
 
 
 // Returns the effective quality thresholds, using configured values or defaults.
-func (r *OcrConfig) EffectiveThresholds() *OcrQualityThresholds {
+func (r *OcrConfig) EffectiveThresholds() (*OcrQualityThresholds, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_config_from_json(tmpStrRecv)
@@ -16867,7 +16869,7 @@ func (r *OcrConfig) EffectiveThresholds() *OcrQualityThresholds {
 	var result OcrQualityThresholds
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16880,10 +16882,10 @@ func (r *OcrConfig) EffectiveThresholds() *OcrQualityThresholds {
 //
 // Explicit non-default backend selections are honored as-is — a silent
 // paddleocr fallback would mask errors from the chosen backend.
-func (r *OcrConfig) EffectivePipeline() **OcrPipelineConfig {
+func (r *OcrConfig) EffectivePipeline() (**OcrPipelineConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_config_from_json(tmpStrRecv)
@@ -16897,7 +16899,7 @@ func (r *OcrConfig) EffectivePipeline() **OcrPipelineConfig {
 	var result OcrPipelineConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -16905,24 +16907,25 @@ func (r *OcrConfig) EffectivePipeline() **OcrPipelineConfig {
 //
 // This method converts the enabled/disabled processor Vec to HashSet
 // for constant-time lookups in the pipeline.
-func (r *PostProcessorConfig) BuildLookupSets() {
+func (r *PostProcessorConfig) BuildLookupSets() error {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_post_processor_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_post_processor_config_free(cRecv)
     C.kreuzberg_post_processor_config_build_lookup_sets (cRecv)
+    return nil
 }
 
 
 // Set the chunker type.
-func (r *ChunkingConfig) WithChunkerType(chunker_type ChunkerType) *ChunkingConfig {
+func (r *ChunkingConfig) WithChunkerType(chunker_type ChunkerType) (*ChunkingConfig, error) {
     jsonBytescChunkerType, err := json.Marshal(chunker_type)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcChunkerType := C.CString(string(jsonBytescChunkerType))
     cChunkerType := C.kreuzberg_chunker_type_from_json(tmpStrcChunkerType)
@@ -16931,7 +16934,7 @@ func (r *ChunkingConfig) WithChunkerType(chunker_type ChunkerType) *ChunkingConf
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
@@ -16946,15 +16949,15 @@ func (r *ChunkingConfig) WithChunkerType(chunker_type ChunkerType) *ChunkingConf
 	var result ChunkingConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set the sizing strategy.
-func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) *ChunkingConfig {
+func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) (*ChunkingConfig, error) {
     jsonBytescSizing, err := json.Marshal(sizing)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcSizing := C.CString(string(jsonBytescSizing))
     cSizing := C.kreuzberg_chunk_sizing_from_json(tmpStrcSizing)
@@ -16963,7 +16966,7 @@ func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) *ChunkingConfig {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
@@ -16978,15 +16981,15 @@ func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) *ChunkingConfig {
 	var result ChunkingConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Enable or disable prepending heading context to chunk content.
-func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) *ChunkingConfig {
+func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) (*ChunkingConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
@@ -17001,7 +17004,7 @@ func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) *ChunkingConfig
 	var result ChunkingConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17010,10 +17013,10 @@ func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) *ChunkingConfig
 // # Panics
 //
 // Panics if `threshold` is outside `[0.0, 1.0]`.
-func (r *ChunkingConfig) WithTopicThreshold(threshold float32) *ChunkingConfig {
+func (r *ChunkingConfig) WithTopicThreshold(threshold float32) (*ChunkingConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
@@ -17028,7 +17031,7 @@ func (r *ChunkingConfig) WithTopicThreshold(threshold float32) *ChunkingConfig {
 	var result ChunkingConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17042,10 +17045,10 @@ func (r *ChunkingConfig) WithTopicThreshold(threshold float32) *ChunkingConfig {
 // let config = ServerConfig::default();
 // assert_eq!(config.listen_addr(), "127.0.0.1:8000");
 // ```
-func (r *ServerConfig) ListenAddr() *string {
+func (r *ServerConfig) ListenAddr() (*string, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
@@ -17053,7 +17056,7 @@ func (r *ServerConfig) ListenAddr() *string {
     defer C.kreuzberg_server_config_free(cRecv)
     ptr := C.kreuzberg_server_config_listen_addr (cRecv)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -17073,17 +17076,17 @@ func (r *ServerConfig) ListenAddr() *string {
 // config.cors_origins.push("https://example.com".to_string());
 // assert!(!config.cors_allows_all());
 // ```
-func (r *ServerConfig) CorsAllowsAll() *bool {
+func (r *ServerConfig) CorsAllowsAll() (*bool, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_server_config_free(cRecv)
     ptr := C.kreuzberg_server_config_cors_allows_all (cRecv)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -17109,20 +17112,20 @@ func (r *ServerConfig) CorsAllowsAll() *bool {
 // assert!(config.is_origin_allowed("https://allowed.com"));
 // assert!(!config.is_origin_allowed("https://denied.com"));
 // ```
-func (r *ServerConfig) IsOriginAllowed(origin string) *bool {
+func (r *ServerConfig) IsOriginAllowed(origin string) (*bool, error) {
     cOrigin := C.CString(origin)
     defer C.free(unsafe.Pointer(cOrigin))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_server_config_free(cRecv)
     ptr := C.kreuzberg_server_config_is_origin_allowed (cRecv, cOrigin)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
@@ -17136,17 +17139,17 @@ func (r *ServerConfig) IsOriginAllowed(origin string) *bool {
 // let mut config = ServerConfig::default();
 // assert_eq!(config.max_request_body_mb(), 100);
 // ```
-func (r *ServerConfig) MaxRequestBodyMb() *uint {
+func (r *ServerConfig) MaxRequestBodyMb() (*uint, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_server_config_free(cRecv)
     ptr := C.kreuzberg_server_config_max_request_body_mb (cRecv)
-    return func() *uint { v := uint(ptr); return &v }()
+    return func() *uint { v := uint(ptr); return &v }(), nil
 }
 
 
@@ -17160,17 +17163,17 @@ func (r *ServerConfig) MaxRequestBodyMb() *uint {
 // let mut config = ServerConfig::default();
 // assert_eq!(config.max_multipart_field_mb(), 100);
 // ```
-func (r *ServerConfig) MaxMultipartFieldMb() *uint {
+func (r *ServerConfig) MaxMultipartFieldMb() (*uint, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_server_config_free(cRecv)
     ptr := C.kreuzberg_server_config_max_multipart_field_mb (cRecv)
-    return func() *uint { v := uint(ptr); return &v }()
+    return func() *uint { v := uint(ptr); return &v }(), nil
 }
 
 
@@ -17375,10 +17378,10 @@ func (r *TableValidator) CurrentCells() *uint {
 
 
 // Push a node and return its `NodeIndex`.
-func (r *DocumentStructure) PushNode(node DocumentNode) *uint32 {
+func (r *DocumentStructure) PushNode(node DocumentNode) (*uint32, error) {
     jsonBytescNode, err := json.Marshal(node)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcNode := C.CString(string(jsonBytescNode))
     cNode := C.kreuzberg_document_node_from_json(tmpStrcNode)
@@ -17387,14 +17390,14 @@ func (r *DocumentStructure) PushNode(node DocumentNode) *uint32 {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_document_structure_free(cRecv)
     ptr := C.kreuzberg_document_structure_push_node (cRecv, cNode)
-    return func() *uint32 { v := uint32(ptr); return &v }()
+    return func() *uint32 { v := uint32(ptr); return &v }(), nil
 }
 
 
@@ -17405,16 +17408,17 @@ func (r *DocumentStructure) PushNode(node DocumentNode) *uint32 {
 // # Panics
 //
 // Panics if either index is out of bounds.
-func (r *DocumentStructure) AddChild(parent uint32, child uint32) {
+func (r *DocumentStructure) AddChild(parent uint32, child uint32) error {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_document_structure_free(cRecv)
     C.kreuzberg_document_structure_add_child (cRecv, cParent, cChild)
+    return nil
 }
 
 
@@ -17439,10 +17443,10 @@ func (r *DocumentStructure) Validate() error {
 
 
 // Iterate over root-level body nodes (content_layer == Body, parent == None).
-func (r *DocumentStructure) BodyRoots() *string {
+func (r *DocumentStructure) BodyRoots() (*string, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
@@ -17450,15 +17454,15 @@ func (r *DocumentStructure) BodyRoots() *string {
     defer C.kreuzberg_document_structure_free(cRecv)
     ptr := C.kreuzberg_document_structure_body_roots (cRecv)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Iterate over root-level furniture nodes (non-Body content_layer, parent == None).
-func (r *DocumentStructure) FurnitureRoots() *string {
+func (r *DocumentStructure) FurnitureRoots() (*string, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
@@ -17466,15 +17470,15 @@ func (r *DocumentStructure) FurnitureRoots() *string {
     defer C.kreuzberg_document_structure_free(cRecv)
     ptr := C.kreuzberg_document_structure_furniture_roots (cRecv)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Get a node by index.
-func (r *DocumentStructure) Get(index uint32) **DocumentNode {
+func (r *DocumentStructure) Get(index uint32) (**DocumentNode, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
@@ -17488,60 +17492,60 @@ func (r *DocumentStructure) Get(index uint32) **DocumentNode {
 	var result DocumentNode
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Get the total number of nodes.
-func (r *DocumentStructure) Len() *uint {
+func (r *DocumentStructure) Len() (*uint, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_document_structure_free(cRecv)
     ptr := C.kreuzberg_document_structure_len (cRecv)
-    return func() *uint { v := uint(ptr); return &v }()
+    return func() *uint { v := uint(ptr); return &v }(), nil
 }
 
 
 // Check if the document structure is empty.
-func (r *DocumentStructure) IsEmpty() *bool {
+func (r *DocumentStructure) IsEmpty() (*bool, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_document_structure_free(cRecv)
     ptr := C.kreuzberg_document_structure_is_empty (cRecv)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
 // Check if metadata is empty (no meaningful content extracted).
-func (r *HtmlMetadata) IsEmpty() *bool {
+func (r *HtmlMetadata) IsEmpty() (*bool, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_html_metadata_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_html_metadata_free(cRecv)
     ptr := C.kreuzberg_html_metadata_is_empty (cRecv)
-    return func() *bool { v := ptr != 0; return &v }()
+    return func() *bool { v := ptr != 0; return &v }(), nil
 }
 
 
 // Set the hierarchical level.
-func (r *OcrElement) WithLevel(level OcrElementLevel) *OcrElement {
+func (r *OcrElement) WithLevel(level OcrElementLevel) (*OcrElement, error) {
     jsonBytescLevel, err := json.Marshal(level)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcLevel := C.CString(string(jsonBytescLevel))
     cLevel := C.kreuzberg_ocr_element_level_from_json(tmpStrcLevel)
@@ -17550,7 +17554,7 @@ func (r *OcrElement) WithLevel(level OcrElementLevel) *OcrElement {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
@@ -17565,15 +17569,15 @@ func (r *OcrElement) WithLevel(level OcrElementLevel) *OcrElement {
 	var result OcrElement
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set rotation information.
-func (r *OcrElement) WithRotation(rotation OcrRotation) *OcrElement {
+func (r *OcrElement) WithRotation(rotation OcrRotation) (*OcrElement, error) {
     jsonBytescRotation, err := json.Marshal(rotation)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcRotation := C.CString(string(jsonBytescRotation))
     cRotation := C.kreuzberg_ocr_rotation_from_json(tmpStrcRotation)
@@ -17582,7 +17586,7 @@ func (r *OcrElement) WithRotation(rotation OcrRotation) *OcrElement {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
@@ -17597,15 +17601,15 @@ func (r *OcrElement) WithRotation(rotation OcrRotation) *OcrElement {
 	var result OcrElement
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set page number.
-func (r *OcrElement) WithPageNumber(page_number uint) *OcrElement {
+func (r *OcrElement) WithPageNumber(page_number uint) (*OcrElement, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
@@ -17620,18 +17624,18 @@ func (r *OcrElement) WithPageNumber(page_number uint) *OcrElement {
 	var result OcrElement
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set parent element ID.
-func (r *OcrElement) WithParentId(parent_id string) *OcrElement {
+func (r *OcrElement) WithParentId(parent_id string) (*OcrElement, error) {
     cParentId := C.CString(parent_id)
     defer C.free(unsafe.Pointer(cParentId))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
@@ -17646,18 +17650,18 @@ func (r *OcrElement) WithParentId(parent_id string) *OcrElement {
 	var result OcrElement
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Add backend-specific metadata.
-func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) *OcrElement {
+func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) (*OcrElement, error) {
     cKey := C.CString(key)
     defer C.free(unsafe.Pointer(cKey))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
@@ -17672,15 +17676,15 @@ func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) *Ocr
 	var result OcrElement
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set the page number.
-func (r *Uri) WithPage(page uint32) *Uri {
+func (r *Uri) WithPage(page uint32) (*Uri, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_uri_from_json(tmpStrRecv)
@@ -17695,7 +17699,7 @@ func (r *Uri) WithPage(page uint32) *Uri {
 	var result Uri
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17760,10 +17764,10 @@ func (r *TracingLayer) Layer(inner string) *string {
 
 
 // Set maximum number of keywords to extract.
-func (r *KeywordConfig) WithMaxKeywords(max uint) *KeywordConfig {
+func (r *KeywordConfig) WithMaxKeywords(max uint) (*KeywordConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
@@ -17778,15 +17782,15 @@ func (r *KeywordConfig) WithMaxKeywords(max uint) *KeywordConfig {
 	var result KeywordConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set minimum score threshold.
-func (r *KeywordConfig) WithMinScore(score float32) *KeywordConfig {
+func (r *KeywordConfig) WithMinScore(score float32) (*KeywordConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
@@ -17801,15 +17805,15 @@ func (r *KeywordConfig) WithMinScore(score float32) *KeywordConfig {
 	var result KeywordConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set n-gram range.
-func (r *KeywordConfig) WithNgramRange(min uint, max uint) *KeywordConfig {
+func (r *KeywordConfig) WithNgramRange(min uint, max uint) (*KeywordConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
@@ -17824,18 +17828,18 @@ func (r *KeywordConfig) WithNgramRange(min uint, max uint) *KeywordConfig {
 	var result KeywordConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Set language for stopword filtering.
-func (r *KeywordConfig) WithLanguage(lang string) *KeywordConfig {
+func (r *KeywordConfig) WithLanguage(lang string) (*KeywordConfig, error) {
     cLang := C.CString(lang)
     defer C.free(unsafe.Pointer(cLang))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
@@ -17850,7 +17854,7 @@ func (r *KeywordConfig) WithLanguage(lang string) *KeywordConfig {
 	var result KeywordConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17887,13 +17891,13 @@ func (r *TessdataManager) IsLanguageCached(lang string) *bool {
 // let config = PaddleOcrConfig::new("en")
 // .with_cache_dir(PathBuf::from("/tmp/paddle-cache"));
 // ```
-func (r *PaddleOcrConfig) WithCacheDir(path string) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithCacheDir(path string) (*PaddleOcrConfig, error) {
     cPath := C.CString(path)
     defer C.free(unsafe.Pointer(cPath))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -17908,7 +17912,7 @@ func (r *PaddleOcrConfig) WithCacheDir(path string) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17926,10 +17930,10 @@ func (r *PaddleOcrConfig) WithCacheDir(path string) *PaddleOcrConfig {
 // let config = PaddleOcrConfig::new("en")
 // .with_table_detection(true);
 // ```
-func (r *PaddleOcrConfig) WithTableDetection(enable bool) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithTableDetection(enable bool) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -17944,7 +17948,7 @@ func (r *PaddleOcrConfig) WithTableDetection(enable bool) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17953,10 +17957,10 @@ func (r *PaddleOcrConfig) WithTableDetection(enable bool) *PaddleOcrConfig {
 // # Arguments
 //
 // * `enable` - Whether to enable angle classification
-func (r *PaddleOcrConfig) WithAngleCls(enable bool) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithAngleCls(enable bool) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -17971,7 +17975,7 @@ func (r *PaddleOcrConfig) WithAngleCls(enable bool) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -17980,10 +17984,10 @@ func (r *PaddleOcrConfig) WithAngleCls(enable bool) *PaddleOcrConfig {
 // # Arguments
 //
 // * `threshold` - Detection threshold (0.0-1.0)
-func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -17998,7 +18002,7 @@ func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18007,10 +18011,10 @@ func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `threshold` - Box threshold (0.0-1.0)
-func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18025,7 +18029,7 @@ func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) *PaddleOcrConfig
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18034,10 +18038,10 @@ func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) *PaddleOcrConfig
 // # Arguments
 //
 // * `ratio` - Unclip ratio (typically 1.5-2.0)
-func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18052,7 +18056,7 @@ func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18061,10 +18065,10 @@ func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `length` - Maximum side length in pixels
-func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18079,7 +18083,7 @@ func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18088,10 +18092,10 @@ func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `batch_size` - Number of text regions to process simultaneously
-func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18106,7 +18110,7 @@ func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18115,10 +18119,10 @@ func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `score` - Minimum confidence (0.0-1.0), text below this is dropped
-func (r *PaddleOcrConfig) WithDropScore(score float32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithDropScore(score float32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18133,7 +18137,7 @@ func (r *PaddleOcrConfig) WithDropScore(score float32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18142,10 +18146,10 @@ func (r *PaddleOcrConfig) WithDropScore(score float32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `padding` - Padding in pixels (0-100)
-func (r *PaddleOcrConfig) WithPadding(padding uint32) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithPadding(padding uint32) (*PaddleOcrConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18160,7 +18164,7 @@ func (r *PaddleOcrConfig) WithPadding(padding uint32) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
@@ -18169,13 +18173,13 @@ func (r *PaddleOcrConfig) WithPadding(padding uint32) *PaddleOcrConfig {
 // # Arguments
 //
 // * `tier` - `"mobile"` (default, lightweight, faster) or `"server"` (high accuracy, GPU/complex documents)
-func (r *PaddleOcrConfig) WithModelTier(tier string) *PaddleOcrConfig {
+func (r *PaddleOcrConfig) WithModelTier(tier string) (*PaddleOcrConfig, error) {
     cTier := C.CString(tier)
     defer C.free(unsafe.Pointer(cTier))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
@@ -18190,60 +18194,60 @@ func (r *PaddleOcrConfig) WithModelTier(tier string) *PaddleOcrConfig {
 	var result PaddleOcrConfig
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Width is a method.
-func (r *BBox) Width() *float32 {
+func (r *BBox) Width() (*float32, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_width (cRecv)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Height is a method.
-func (r *BBox) Height() *float32 {
+func (r *BBox) Height() (*float32, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_height (cRecv)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Area is a method.
-func (r *BBox) Area() *float32 {
+func (r *BBox) Area() (*float32, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_area (cRecv)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Center is a method.
-func (r *BBox) Center() *string {
+func (r *BBox) Center() (*string, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
@@ -18251,15 +18255,15 @@ func (r *BBox) Center() *string {
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_center (cRecv)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Area of intersection with another bounding box.
-func (r *BBox) IntersectionArea(other BBox) *float32 {
+func (r *BBox) IntersectionArea(other BBox) (*float32, error) {
     jsonBytescOther, err := json.Marshal(other)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcOther := C.CString(string(jsonBytescOther))
     cOther := C.kreuzberg_b_box_from_json(tmpStrcOther)
@@ -18268,22 +18272,22 @@ func (r *BBox) IntersectionArea(other BBox) *float32 {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_intersection_area (cRecv, cOther)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Intersection over Union with another bounding box.
-func (r *BBox) Iou(other BBox) *float32 {
+func (r *BBox) Iou(other BBox) (*float32, error) {
     jsonBytescOther, err := json.Marshal(other)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcOther := C.CString(string(jsonBytescOther))
     cOther := C.kreuzberg_b_box_from_json(tmpStrcOther)
@@ -18292,23 +18296,23 @@ func (r *BBox) Iou(other BBox) *float32 {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_iou (cRecv, cOther)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Fraction of `other` that is contained within `self`.
 // Returns 0.0..=1.0 where 1.0 means `other` is fully inside `self`.
-func (r *BBox) ContainmentOf(other BBox) *float32 {
+func (r *BBox) ContainmentOf(other BBox) (*float32, error) {
     jsonBytescOther, err := json.Marshal(other)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     tmpStrcOther := C.CString(string(jsonBytescOther))
     cOther := C.kreuzberg_b_box_from_json(tmpStrcOther)
@@ -18317,40 +18321,40 @@ func (r *BBox) ContainmentOf(other BBox) *float32 {
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_containment_of (cRecv, cOther)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Fraction of page area this bbox covers.
-func (r *BBox) PageCoverage(page_width float32, page_height float32) *float32 {
+func (r *BBox) PageCoverage(page_width float32, page_height float32) (*float32, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
     C.free(unsafe.Pointer(tmpStrRecv))
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_page_coverage (cRecv, cPageWidth, cPageHeight)
-    return func() *float32 { v := float32(ptr); return &v }()
+    return func() *float32 { v := float32(ptr); return &v }(), nil
 }
 
 
 // Fmt is a method.
-func (r *BBox) Fmt(f string) *string {
+func (r *BBox) Fmt(f string) (*string, error) {
     cF := C.CString(f)
     defer C.free(unsafe.Pointer(cF))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
@@ -18358,15 +18362,15 @@ func (r *BBox) Fmt(f string) *string {
     defer C.kreuzberg_b_box_free(cRecv)
     ptr := C.kreuzberg_b_box_fmt (cRecv, cF)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
 // Sort detections by confidence in descending order.
-func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) *[]LayoutDetection {
+func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) (*[]LayoutDetection, error) {
     jsonBytescDetections, err := json.Marshal(detections)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal: %v", err))
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
     cDetections := C.CString(string(jsonBytescDetections))
     defer C.free(unsafe.Pointer(cDetections))
@@ -18378,18 +18382,18 @@ func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) *[]Layout
 	var result []LayoutDetection
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
-}()
+}(), nil
 }
 
 
 // Fmt is a method.
-func (r *LayoutDetection) Fmt(f string) *string {
+func (r *LayoutDetection) Fmt(f string) (*string, error) {
     cF := C.CString(f)
     defer C.free(unsafe.Pointer(cF))
 
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
-        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
     }
     tmpStrRecv := C.CString(string(jsonBytesRecv))
     cRecv := C.kreuzberg_layout_detection_from_json(tmpStrRecv)
@@ -18397,5 +18401,5 @@ func (r *LayoutDetection) Fmt(f string) *string {
     defer C.kreuzberg_layout_detection_free(cRecv)
     ptr := C.kreuzberg_layout_detection_fmt (cRecv, cF)
     defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }

@@ -574,11 +574,8 @@ impl WasmExtractionConfig {
     }
 
     #[wasm_bindgen(js_name = "withFileOverrides")]
-    pub fn with_file_overrides(&self, overrides: WasmFileExtractionConfig) -> WasmExtractionConfig {
-        let overrides_core: kreuzberg::FileExtractionConfig = overrides.into();
-        kreuzberg::ExtractionConfig::from(self.clone())
-            .with_file_overrides(&overrides_core)
-            .into()
+    pub fn with_file_overrides(&self, _overrides: WasmFileExtractionConfig) -> WasmExtractionConfig {
+        panic!("alef: with_file_overrides not auto-delegatable")
     }
 
     #[wasm_bindgen]
@@ -2253,8 +2250,8 @@ impl WasmPostProcessorConfig {
     }
 
     #[wasm_bindgen(js_name = "buildLookupSets")]
-    pub fn build_lookup_sets(&self) {
-        
+    pub fn build_lookup_sets(&self) -> () {
+        ()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -4438,8 +4435,8 @@ impl WasmDepthValidator {
     }
 
     #[wasm_bindgen]
-    pub fn pop(&self) {
-        
+    pub fn pop(&self) -> () {
+        ()
     }
 
     #[wasm_bindgen(js_name = "currentDepth")]
@@ -5234,8 +5231,8 @@ impl WasmDocumentStructure {
     }
 
     #[wasm_bindgen(js_name = "addChild")]
-    pub fn add_child(&self, _parent: u32, _child: u32) {
-        
+    pub fn add_child(&self, _parent: u32, _child: u32) -> () {
+        ()
     }
 
     #[allow(clippy::missing_errors_doc)]
@@ -9035,7 +9032,7 @@ impl WasmHtmlMetadata {
     #[wasm_bindgen]
     pub fn from(metadata: WasmHtmlMetadata) -> WasmHtmlMetadata {
         let metadata_core: kreuzberg::HtmlMetadata = metadata.into();
-        metadata_core.into()
+        kreuzberg::HtmlMetadata::from(metadata_core).into()
     }
 }
 
@@ -10898,8 +10895,8 @@ impl WasmPooledString {
     }
 
     #[wasm_bindgen]
-    pub fn drop(&self) {
-        
+    pub fn drop(&self) -> () {
+        ()
     }
 
     #[wasm_bindgen]
@@ -13914,29 +13911,23 @@ pub fn resolve_thread_budget(_config: Option<String>) -> usize {
 }
 
 #[wasm_bindgen(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: usize) {
+pub fn init_thread_pools(budget: usize) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget)
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "mergeConfigJson")]
-pub fn merge_config_json(base: WasmExtractionConfig, override_json: String) -> Result<WasmExtractionConfig, JsValue> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
-    let result = kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
+pub fn merge_config_json(_base: WasmExtractionConfig, _override_json: String) -> Result<WasmExtractionConfig, JsValue> {
+    Err(JsValue::from_str("Not implemented: merge_config_json"))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "buildConfigFromJson")]
 pub fn build_config_from_json(
-    base: WasmExtractionConfig,
-    override_json: Option<String>,
+    _base: WasmExtractionConfig,
+    _override_json: Option<String>,
 ) -> Result<WasmExtractionConfig, JsValue> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
-    let result = kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref())
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
+    Err(JsValue::from_str("Not implemented: build_config_from_json"))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14054,12 +14045,8 @@ pub fn validate_llm_config_model(model: String) -> Result<(), JsValue> {
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "validateVlmBackendConfig")]
-pub fn validate_vlm_backend_config(backend: String, vlm_config: Option<WasmLlmConfig>) -> Result<(), JsValue> {
-    let vlm_config_owned: Option<kreuzberg::LlmConfig> = vlm_config.map(Into::into);
-    let vlm_config_core = vlm_config_owned.as_ref();
-    let result = kreuzberg::core::config_validation::validate_vlm_backend_config(&backend, vlm_config_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn validate_vlm_backend_config(_backend: String, _vlm_config: Option<WasmLlmConfig>) -> Result<(), JsValue> {
+    Err(JsValue::from_str("Not implemented: validate_vlm_backend_config"))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14198,8 +14185,8 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[wasm_bindgen(js_name = "resolveRelationships")]
-pub fn resolve_relationships(_doc: String) {
-    
+pub fn resolve_relationships(_doc: String) -> () {
+    ()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14237,9 +14224,8 @@ pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<WasmTextExtr
 }
 
 #[wasm_bindgen(js_name = "transformToDocumentStructure")]
-pub fn transform_to_document_structure(result: WasmExtractionResult) -> WasmDocumentStructure {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_to_document_structure(&result_core).into()
+pub fn transform_to_document_structure(_result: WasmExtractionResult) -> WasmDocumentStructure {
+    panic!("alef: transform_to_document_structure not auto-delegatable")
 }
 
 #[wasm_bindgen(js_name = "detectListItems")]
@@ -14253,12 +14239,8 @@ pub fn generate_element_id(_text: String, _element_type: WasmElementType, _page_
 }
 
 #[wasm_bindgen(js_name = "transformExtractionResultToElements")]
-pub fn transform_extraction_result_to_elements(result: WasmExtractionResult) -> Vec<WasmElement> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_extraction_result_to_elements(&result_core)
-        .into_iter()
-        .map(Into::into)
-        .collect()
+pub fn transform_extraction_result_to_elements(_result: WasmExtractionResult) -> Vec<WasmElement> {
+    Vec::new()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14425,9 +14407,8 @@ pub fn extract_email_content(
 }
 
 #[wasm_bindgen(js_name = "buildEmailTextOutput")]
-pub fn build_email_text_output(result: WasmEmailExtractionResult) -> String {
-    let result_core: kreuzberg::EmailExtractionResult = result.into();
-    kreuzberg::extraction::build_email_text_output(&result_core)
+pub fn build_email_text_output(_result: WasmEmailExtractionResult) -> String {
+    String::from("[unimplemented: build_email_text_output]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14446,15 +14427,13 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<WasmExc
 }
 
 #[wasm_bindgen(js_name = "excelToText")]
-pub fn excel_to_text(workbook: WasmExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel::excel_to_text(&workbook_core)
+pub fn excel_to_text(_workbook: WasmExcelWorkbook) -> String {
+    String::from("[unimplemented: excel_to_text]")
 }
 
 #[wasm_bindgen(js_name = "excelToMarkdown")]
-pub fn excel_to_markdown(workbook: WasmExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel_to_markdown(&workbook_core)
+pub fn excel_to_markdown(_workbook: WasmExcelWorkbook) -> String {
+    String::from("[unimplemented: excel_to_markdown]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14623,18 +14602,14 @@ pub fn render_attributes(_attrs: String) -> String {
 }
 
 #[wasm_bindgen(js_name = "djotContentToDjot")]
-pub fn djot_content_to_djot(content: WasmDjotContent) -> String {
-    let content_core: kreuzberg::DjotContent = content.into();
-    kreuzberg::extractors::djot_format::djot_content_to_djot(&content_core)
+pub fn djot_content_to_djot(_content: WasmDjotContent) -> String {
+    String::from("[unimplemented: djot_content_to_djot]")
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractionResultToDjot")]
-pub fn extraction_result_to_djot(result: WasmExtractionResult) -> Result<String, JsValue> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    let result = kreuzberg::extractors::djot_format::extraction_result_to_djot(&result_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn extraction_result_to_djot(_result: WasmExtractionResult) -> Result<String, JsValue> {
+    Err(JsValue::from_str("Not implemented: extraction_result_to_djot"))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -14656,15 +14631,13 @@ pub fn extract_text_from_events(_events: Vec<String>) -> String {
 }
 
 #[wasm_bindgen(js_name = "renderBlockToDjot")]
-pub fn render_block_to_djot(block: WasmFormattedBlock, indent_level: usize) -> String {
-    let block_core: kreuzberg::FormattedBlock = block.into();
-    kreuzberg::extractors::djot_format::rendering::render_block_to_djot(&block_core, indent_level)
+pub fn render_block_to_djot(_block: WasmFormattedBlock, _indent_level: usize) -> String {
+    String::from("[unimplemented: render_block_to_djot]")
 }
 
 #[wasm_bindgen(js_name = "renderListItem")]
-pub fn render_list_item(item: WasmFormattedBlock, indent: String, marker: String) -> String {
-    let item_core: kreuzberg::FormattedBlock = item.into();
-    kreuzberg::extractors::djot_format::rendering::render_list_item(&item_core, &indent, &marker)
+pub fn render_list_item(_item: WasmFormattedBlock, _indent: String, _marker: String) -> String {
+    String::from("[unimplemented: render_list_item]")
 }
 
 #[wasm_bindgen(js_name = "renderInlineContent")]
@@ -14714,10 +14687,8 @@ pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractTextFromIwaFiles")]
-pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String, JsValue> {
-    let result = kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn extract_text_from_iwa_files(_content: Vec<u8>, _iwa_paths: Vec<String>) -> Result<String, JsValue> {
+    Err(JsValue::from_str("Not implemented: extract_text_from_iwa_files"))
 }
 
 #[wasm_bindgen(js_name = "extractMetadataFromZip")]
@@ -15017,27 +14988,21 @@ pub fn normalize_spaces(text: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "reduceTokens")]
 pub fn reduce_tokens(
-    text: String,
-    config: WasmTokenReductionConfig,
-    language_hint: Option<String>,
+    _text: String,
+    _config: WasmTokenReductionConfig,
+    _language_hint: Option<String>,
 ) -> Result<String, JsValue> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
-    let result = kreuzberg::text::reduce_tokens(&text, &config_core, language_hint.as_deref())
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+    Err(JsValue::from_str("Not implemented: reduce_tokens"))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "batchReduceTokens")]
 pub fn batch_reduce_tokens(
-    texts: Vec<String>,
-    config: WasmTokenReductionConfig,
-    language_hint: Option<String>,
+    _texts: Vec<String>,
+    _config: WasmTokenReductionConfig,
+    _language_hint: Option<String>,
 ) -> Result<Vec<String>, JsValue> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
-    let result = kreuzberg::text::batch_reduce_tokens(&texts, &config_core, language_hint.as_deref())
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+    Err(JsValue::from_str("Not implemented: batch_reduce_tokens"))
 }
 
 #[wasm_bindgen(js_name = "getReductionStatistics")]
@@ -15302,48 +15267,29 @@ pub fn detect_plain_text_boundaries(text: String) -> Vec<WasmDetectedBoundary> {
 }
 
 #[wasm_bindgen(js_name = "classifyChunk")]
-pub fn classify_chunk(content: String, heading_context: Option<WasmHeadingContext>) -> WasmChunkType {
-    let heading_context_owned: Option<kreuzberg::HeadingContext> = heading_context.map(Into::into);
-    let heading_context_core = heading_context_owned.as_ref();
-    kreuzberg::chunking::classify_chunk(&content, heading_context_core).into()
+pub fn classify_chunk(_content: String, _heading_context: Option<WasmHeadingContext>) -> WasmChunkType {
+    panic!("alef: classify_chunk not auto-delegatable")
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "chunkText")]
 pub fn chunk_text(
-    text: String,
-    config: WasmChunkingConfig,
-    page_boundaries: Option<Vec<WasmPageBoundary>>,
+    _text: String,
+    _config: WasmChunkingConfig,
+    _page_boundaries: Option<Vec<WasmPageBoundary>>,
 ) -> Result<WasmChunkingResult, JsValue> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
-    let result = kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref())
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
+    Err(JsValue::from_str("Not implemented: chunk_text"))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "chunkTextWithHeadingSource")]
 pub fn chunk_text_with_heading_source(
-    text: String,
-    config: WasmChunkingConfig,
-    page_boundaries: Option<Vec<WasmPageBoundary>>,
-    heading_source: Option<String>,
+    _text: String,
+    _config: WasmChunkingConfig,
+    _page_boundaries: Option<Vec<WasmPageBoundary>>,
+    _heading_source: Option<String>,
 ) -> Result<WasmChunkingResult, JsValue> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
-    let result = kreuzberg::chunking::chunk_text_with_heading_source(
-        &text,
-        &config_core,
-        page_boundaries_core.as_deref(),
-        heading_source.as_deref(),
-    )
-    .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
+    Err(JsValue::from_str("Not implemented: chunk_text_with_heading_source"))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -15363,27 +15309,18 @@ pub fn chunk_text_with_type(
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "chunkTextsBatch")]
-pub fn chunk_texts_batch(texts: Vec<String>, config: WasmChunkingConfig) -> Result<Vec<WasmChunkingResult>, JsValue> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let result =
-        kreuzberg::chunking::chunk_texts_batch(&texts, &config_core).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(Into::into).collect())
+pub fn chunk_texts_batch(_texts: Vec<String>, _config: WasmChunkingConfig) -> Result<Vec<WasmChunkingResult>, JsValue> {
+    Err(JsValue::from_str("Not implemented: chunk_texts_batch"))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "chunkSemantic")]
 pub fn chunk_semantic(
-    text: String,
-    config: WasmChunkingConfig,
-    page_boundaries: Option<Vec<WasmPageBoundary>>,
+    _text: String,
+    _config: WasmChunkingConfig,
+    _page_boundaries: Option<Vec<WasmPageBoundary>>,
 ) -> Result<WasmChunkingResult, JsValue> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
-    let result = kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref())
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
+    Err(JsValue::from_str("Not implemented: chunk_semantic"))
 }
 
 #[wasm_bindgen(js_name = "precomputeUtf8Boundaries")]
@@ -15419,11 +15356,8 @@ pub fn resize_image(_image: String, _new_width: u32, _new_height: u32, _scale_fa
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "detectLanguages")]
-pub fn detect_languages(text: String, config: WasmLanguageDetectionConfig) -> Result<Option<Vec<String>>, JsValue> {
-    let config_core: kreuzberg::LanguageDetectionConfig = config.into();
-    let result = kreuzberg::language_detection::detect_languages(&text, &config_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn detect_languages(_text: String, _config: WasmLanguageDetectionConfig) -> Result<Option<Vec<String>>, JsValue> {
+    Err(JsValue::from_str("Not implemented: detect_languages"))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -15446,10 +15380,8 @@ pub fn get_stopwords_with_fallback(_language: String, _fallback: String) -> Opti
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractKeywords")]
-pub fn extract_keywords(text: String, config: WasmKeywordConfig) -> Result<Vec<WasmKeyword>, JsValue> {
-    let config_core: kreuzberg::KeywordConfig = config.into();
-    let result = kreuzberg::extract_keywords(&text, &config_core).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(Into::into).collect())
+pub fn extract_keywords(_text: String, _config: WasmKeywordConfig) -> Result<Vec<WasmKeyword>, JsValue> {
+    Err(JsValue::from_str("Not implemented: extract_keywords"))
 }
 
 #[wasm_bindgen(js_name = "elementToHocrWord")]
@@ -15499,8 +15431,8 @@ pub fn take_or_create_tatr(_accel: Option<WasmAccelerationConfig>) -> Option<Str
 }
 
 #[wasm_bindgen(js_name = "returnTatr")]
-pub fn return_tatr(_model: String) {
-    
+pub fn return_tatr(_model: String) -> () {
+    ()
 }
 
 #[wasm_bindgen(js_name = "takeOrCreateSlanet")]
@@ -15509,8 +15441,8 @@ pub fn take_or_create_slanet(_variant: String, _accel: Option<WasmAccelerationCo
 }
 
 #[wasm_bindgen(js_name = "returnSlanet")]
-pub fn return_slanet(_variant: String, _model: String) {
-    
+pub fn return_slanet(_variant: String, _model: String) -> () {
+    ()
 }
 
 #[wasm_bindgen(js_name = "takeOrCreateTableClassifier")]
@@ -15519,8 +15451,8 @@ pub fn take_or_create_table_classifier(_accel: Option<WasmAccelerationConfig>) -
 }
 
 #[wasm_bindgen(js_name = "returnTableClassifier")]
-pub fn return_table_classifier(_model: String) {
-    
+pub fn return_table_classifier(_model: String) -> () {
+    ()
 }
 
 #[wasm_bindgen(js_name = "extractAnnotationsFromDocument")]
@@ -15710,26 +15642,22 @@ pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String)
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractTextFromPdfWithPasswords")]
-pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String, JsValue> {
-    let result = kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn extract_text_from_pdf_with_passwords(_pdf_bytes: Vec<u8>, _passwords: Vec<String>) -> Result<String, JsValue> {
+    Err(JsValue::from_str(
+        "Not implemented: extract_text_from_pdf_with_passwords",
+    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "serializeToToon")]
-pub fn serialize_to_toon(result: WasmExtractionResult) -> Result<String, JsValue> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    let result = kreuzberg::serialize_to_toon(&result_core).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn serialize_to_toon(_result: WasmExtractionResult) -> Result<String, JsValue> {
+    Err(JsValue::from_str("Not implemented: serialize_to_toon"))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "serializeToJson")]
-pub fn serialize_to_json(result: WasmExtractionResult) -> Result<String, JsValue> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    let result = kreuzberg::serialize_to_json(&result_core).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
+pub fn serialize_to_json(_result: WasmExtractionResult) -> Result<String, JsValue> {
+    Err(JsValue::from_str("Not implemented: serialize_to_json"))
 }
 
 impl From<WasmAccelerationConfig> for kreuzberg::AccelerationConfig {
@@ -15845,23 +15773,23 @@ impl From<kreuzberg::ExtractionConfig> for WasmExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
             html_output: val.html_output.map(Into::into),
             extraction_timeout_secs: val.extraction_timeout_secs,
             max_concurrent_extractions: val.max_concurrent_extractions,
-            result_format: format!("{:?}", val.result_format),
-            security_limits: val.security_limits.as_ref().map(|v| format!("{:?}", v)),
-            output_format: format!("{:?}", val.output_format),
+            result_format: val.result_format.to_string(),
+            security_limits: val.security_limits.as_ref().map(|v| v.to_string()),
+            output_format: val.output_format.to_string(),
             include_document_structure: val.include_document_structure,
             acceleration: val.acceleration.map(Into::into),
             cache_namespace: val.cache_namespace,
             cache_ttl_secs: val.cache_ttl_secs,
             email: val.email.map(Into::into),
-            concurrency: val.concurrency.as_ref().map(|v| format!("{:?}", v)),
+            concurrency: val.concurrency.as_ref().map(|v| v.to_string()),
             max_archive_depth: val.max_archive_depth,
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
-            cancel_token: val.cancel_token.as_ref().map(|v| format!("{:?}", v)),
+            cancel_token: val.cancel_token.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -15911,9 +15839,9 @@ impl From<kreuzberg::FileExtractionConfig> for WasmFileExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
-            result_format: val.result_format.as_ref().map(|v| format!("{:?}", v)),
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
+            result_format: val.result_format.as_ref().map(|v| v.to_string()),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             include_document_structure: val.include_document_structure,
             timeout_secs: val.timeout_secs,
             tree_sitter: val.tree_sitter.map(Into::into),
@@ -16189,7 +16117,7 @@ impl From<kreuzberg::OcrConfig> for WasmOcrConfig {
             enabled: val.enabled,
             backend: val.backend,
             language: val.language,
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             paddle_ocr_config: val
                 .paddle_ocr_config
                 .as_ref()
@@ -16296,8 +16224,8 @@ impl From<kreuzberg::PostProcessorConfig> for WasmPostProcessorConfig {
             enabled: val.enabled,
             enabled_processors: val.enabled_processors,
             disabled_processors: val.disabled_processors,
-            enabled_set: val.enabled_set.as_ref().map(|v| format!("{:?}", v)),
-            disabled_set: val.disabled_set.as_ref().map(|v| format!("{:?}", v)),
+            enabled_set: val.enabled_set.as_ref().map(|v| v.to_string()),
+            disabled_set: val.disabled_set.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -16445,7 +16373,7 @@ impl From<kreuzberg::extraction::StructuredDataResult> for WasmStructuredDataRes
     fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
         Self {
             content: val.content,
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             metadata: serde_wasm_bindgen::to_value(&val.metadata).unwrap_or(JsValue::NULL),
             text_fields: val.text_fields,
         }
@@ -16479,8 +16407,8 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for WasmExtractedIn
             format: val.format,
             filename: val.filename,
             description: val.description,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -16488,9 +16416,9 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for WasmExtractedIn
 impl From<kreuzberg::extraction::docx::drawing::Drawing> for WasmDrawing {
     fn from(val: kreuzberg::extraction::docx::drawing::Drawing) -> Self {
         Self {
-            drawing_type: format!("{:?}", val.drawing_type),
-            extent: val.extent.as_ref().map(|v| format!("{:?}", v)),
-            doc_properties: val.doc_properties.as_ref().map(|v| format!("{:?}", v)),
+            drawing_type: val.drawing_type.to_string(),
+            extent: val.extent.as_ref().map(|v| v.to_string()),
+            doc_properties: val.doc_properties.as_ref().map(|v| v.to_string()),
             image_ref: val.image_ref,
         }
     }
@@ -16502,9 +16430,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for WasmAnchor
             behind_doc: val.behind_doc,
             layout_in_cell: val.layout_in_cell,
             relative_height: val.relative_height,
-            position_h: val.position_h.as_ref().map(|v| format!("{:?}", v)),
-            position_v: val.position_v.as_ref().map(|v| format!("{:?}", v)),
-            wrap_type: format!("{:?}", val.wrap_type),
+            position_h: val.position_h.as_ref().map(|v| v.to_string()),
+            position_v: val.position_v.as_ref().map(|v| v.to_string()),
+            wrap_type: val.wrap_type.to_string(),
         }
     }
 }
@@ -16512,9 +16440,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for WasmAnchor
 impl From<kreuzberg::extraction::docx::parser::HeaderFooter> for WasmHeaderFooter {
     fn from(val: kreuzberg::extraction::docx::parser::HeaderFooter) -> Self {
         Self {
-            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
-            header_type: format!("{:?}", val.header_type),
+            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            header_type: val.header_type.to_string(),
         }
     }
 }
@@ -16523,8 +16451,8 @@ impl From<kreuzberg::extraction::docx::parser::Note> for WasmNote {
     fn from(val: kreuzberg::extraction::docx::parser::Note) -> Self {
         Self {
             id: val.id,
-            note_type: format!("{:?}", val.note_type),
-            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
+            note_type: val.note_type.to_string(),
+            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -16548,12 +16476,12 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for WasmStyleDef
         Self {
             id: val.id,
             name: val.name,
-            style_type: format!("{:?}", val.style_type),
+            style_type: val.style_type.to_string(),
             based_on: val.based_on,
             next_style: val.next_style,
             is_default: val.is_default,
-            paragraph_properties: format!("{:?}", val.paragraph_properties),
-            run_properties: format!("{:?}", val.run_properties),
+            paragraph_properties: val.paragraph_properties.to_string(),
+            run_properties: val.run_properties.to_string(),
         }
     }
 }
@@ -16561,8 +16489,8 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for WasmStyleDef
 impl From<kreuzberg::extraction::docx::styles::ResolvedStyle> for WasmResolvedStyle {
     fn from(val: kreuzberg::extraction::docx::styles::ResolvedStyle) -> Self {
         Self {
-            paragraph_properties: format!("{:?}", val.paragraph_properties),
-            run_properties: format!("{:?}", val.run_properties),
+            paragraph_properties: val.paragraph_properties.to_string(),
+            run_properties: val.run_properties.to_string(),
         }
     }
 }
@@ -16571,13 +16499,13 @@ impl From<kreuzberg::extraction::docx::table::TableProperties> for WasmTableProp
     fn from(val: kreuzberg::extraction::docx::table::TableProperties) -> Self {
         Self {
             style_id: val.style_id,
-            width: val.width.as_ref().map(|v| format!("{:?}", v)),
+            width: val.width.as_ref().map(|v| v.to_string()),
             alignment: val.alignment,
             layout: val.layout,
-            look: val.look.as_ref().map(|v| format!("{:?}", v)),
-            borders: val.borders.as_ref().map(|v| format!("{:?}", v)),
-            cell_margins: val.cell_margins.as_ref().map(|v| format!("{:?}", v)),
-            indent: val.indent.as_ref().map(|v| format!("{:?}", v)),
+            look: val.look.as_ref().map(|v| v.to_string()),
+            borders: val.borders.as_ref().map(|v| v.to_string()),
+            cell_margins: val.cell_margins.as_ref().map(|v| v.to_string()),
+            indent: val.indent.as_ref().map(|v| v.to_string()),
             caption: val.caption,
         }
     }
@@ -16705,7 +16633,7 @@ impl From<kreuzberg::PdfAnnotation> for WasmPdfAnnotation {
             annotation_type: val.annotation_type.into(),
             content: val.content,
             page_number: val.page_number,
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -16731,11 +16659,11 @@ impl From<kreuzberg::DjotContent> for WasmDjotContent {
             plain_text: val.plain_text,
             blocks: val.blocks.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(Into::into).collect(),
             links: val.links.into_iter().map(Into::into).collect(),
             footnotes: val.footnotes.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -16760,7 +16688,7 @@ impl From<kreuzberg::FormattedBlock> for WasmFormattedBlock {
             block_type: val.block_type.into(),
             level: val.level,
             inline_content: val.inline_content.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             language: val.language,
             code: val.code,
             children: val.children.into_iter().map(Into::into).collect(),
@@ -16787,7 +16715,7 @@ impl From<kreuzberg::InlineElement> for WasmInlineElement {
         Self {
             element_type: val.element_type.into(),
             content: val.content,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             metadata: val.metadata.as_ref().and_then(|v| serde_wasm_bindgen::to_value(v).ok()),
         }
     }
@@ -16810,7 +16738,7 @@ impl From<kreuzberg::DjotImage> for WasmDjotImage {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -16832,7 +16760,7 @@ impl From<kreuzberg::DjotLink> for WasmDjotLink {
             url: val.url,
             text: val.text,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -16918,14 +16846,14 @@ impl From<WasmDocumentNode> for kreuzberg::DocumentNode {
 impl From<kreuzberg::DocumentNode> for WasmDocumentNode {
     fn from(val: kreuzberg::DocumentNode) -> Self {
         Self {
-            id: format!("{:?}", val.id),
+            id: val.id.to_string(),
             content: val.content.into(),
             parent: val.parent.map(|v| v.0),
             children: val.children.iter().map(|v| v.0).collect::<Vec<_>>(),
             content_layer: val.content_layer.into(),
             page: val.page,
             page_end: val.page_end,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
             annotations: val.annotations.into_iter().map(Into::into).collect(),
             attributes: val
                 .attributes
@@ -16944,7 +16872,7 @@ impl From<kreuzberg::GridCell> for WasmGridCell {
             row_span: val.row_span,
             col_span: val.col_span,
             is_header: val.is_header,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -17006,9 +16934,9 @@ impl From<kreuzberg::ExtractionResult> for WasmExtractionResult {
     fn from(val: kreuzberg::ExtractionResult) -> Self {
         Self {
             content: val.content,
-            mime_type: format!("{:?}", val.mime_type),
+            mime_type: val.mime_type.to_string(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             detected_languages: val.detected_languages,
             chunks: val.chunks.map(|v| v.into_iter().map(Into::into).collect()),
             images: val.images.map(|v| v.into_iter().map(Into::into).collect()),
@@ -17025,10 +16953,10 @@ impl From<kreuzberg::ExtractionResult> for WasmExtractionResult {
                 .structured_output
                 .as_ref()
                 .and_then(|v| serde_wasm_bindgen::to_value(v).ok()),
-            code_intelligence: val.code_intelligence.as_ref().map(|v| format!("{:?}", v)),
+            code_intelligence: val.code_intelligence.as_ref().map(|v| v.to_string()),
             llm_usage: val.llm_usage.map(|v| v.into_iter().map(Into::into).collect()),
             formatted_content: val.formatted_content,
-            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| format!("{:?}", v)),
+            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -17191,7 +17119,7 @@ impl From<kreuzberg::ExtractedImage> for WasmExtractedImage {
     fn from(val: kreuzberg::ExtractedImage) -> Self {
         Self {
             data: val.data.to_vec(),
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             image_index: val.image_index,
             page_number: val.page_number,
             width: val.width,
@@ -17201,7 +17129,7 @@ impl From<kreuzberg::ExtractedImage> for WasmExtractedImage {
             is_mask: val.is_mask,
             description: val.description,
             ocr_result: val.ocr_result.map(|v| (*v).into()),
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
             source_path: val.source_path,
         }
     }
@@ -17224,7 +17152,7 @@ impl From<kreuzberg::ElementMetadata> for WasmElementMetadata {
         Self {
             page_number: val.page_number,
             filename: val.filename,
-            coordinates: val.coordinates.as_ref().map(|v| format!("{:?}", v)),
+            coordinates: val.coordinates.as_ref().map(|v| v.to_string()),
             element_index: val.element_index,
             additional: serde_wasm_bindgen::to_value(&val.additional).unwrap_or(JsValue::NULL),
         }
@@ -17245,7 +17173,7 @@ impl From<WasmElement> for kreuzberg::Element {
 impl From<kreuzberg::Element> for WasmElement {
     fn from(val: kreuzberg::Element) -> Self {
         Self {
-            element_id: format!("{:?}", val.element_id),
+            element_id: val.element_id.to_string(),
             element_type: val.element_type.into(),
             text: val.text,
             metadata: val.metadata.into(),
@@ -17345,14 +17273,11 @@ impl From<kreuzberg::TextExtractionResult> for WasmTextExtractionResult {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -17387,7 +17312,7 @@ impl From<kreuzberg::PptxExtractionResult> for WasmPptxExtractionResult {
             page_structure: val.page_structure.map(Into::into),
             page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
             document: val.document.map(Into::into),
-            hyperlinks: val.hyperlinks.iter().map(|i| format!("{:?}", i)).collect(),
+            hyperlinks: val.hyperlinks.iter().map(|i| i.to_string()).collect(),
             office_metadata: serde_wasm_bindgen::to_value(&val.office_metadata).unwrap_or(JsValue::NULL),
         }
     }
@@ -17465,7 +17390,7 @@ impl From<kreuzberg::OcrExtractionResult> for WasmOcrExtractionResult {
             metadata: serde_wasm_bindgen::to_value(&val.metadata).unwrap_or(JsValue::NULL),
             tables: val.tables.into_iter().map(Into::into).collect(),
             ocr_elements: val.ocr_elements.map(|v| v.into_iter().map(Into::into).collect()),
-            internal_document: val.internal_document.as_ref().map(|v| format!("{:?}", v)),
+            internal_document: val.internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -17542,13 +17467,13 @@ impl From<WasmImagePreprocessingMetadata> for kreuzberg::ImagePreprocessingMetad
 impl From<kreuzberg::ImagePreprocessingMetadata> for WasmImagePreprocessingMetadata {
     fn from(val: kreuzberg::ImagePreprocessingMetadata) -> Self {
         Self {
-            original_dimensions: format!("{:?}", val.original_dimensions),
-            original_dpi: format!("{:?}", val.original_dpi),
+            original_dimensions: val.original_dimensions.to_string(),
+            original_dpi: val.original_dpi.to_string(),
             target_dpi: val.target_dpi,
             scale_factor: val.scale_factor,
             auto_adjusted: val.auto_adjusted,
             final_dpi: val.final_dpi,
-            new_dimensions: val.new_dimensions.as_ref().map(|v| format!("{:?}", v)),
+            new_dimensions: val.new_dimensions.as_ref().map(|v| v.to_string()),
             resample_method: val.resample_method,
             dimension_clamped: val.dimension_clamped,
             calculated_dpi: val.calculated_dpi,
@@ -17615,7 +17540,7 @@ impl From<kreuzberg::Metadata> for WasmMetadata {
             document_version: val.document_version,
             abstract_text: val.abstract_text,
             output_format: val.output_format,
-            additional: format!("{:?}", val.additional),
+            additional: val.additional.to_string(),
         }
     }
 }
@@ -17681,7 +17606,7 @@ impl From<WasmArchiveMetadata> for kreuzberg::ArchiveMetadata {
 impl From<kreuzberg::ArchiveMetadata> for WasmArchiveMetadata {
     fn from(val: kreuzberg::ArchiveMetadata) -> Self {
         Self {
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             file_count: val.file_count,
             file_list: val.file_list,
             total_size: val.total_size,
@@ -17728,14 +17653,11 @@ impl From<kreuzberg::TextMetadata> for WasmTextMetadata {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -17785,7 +17707,7 @@ impl From<kreuzberg::LinkMetadata> for WasmLinkMetadata {
             title: val.title,
             link_type: val.link_type.into(),
             rel: val.rel,
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -17809,9 +17731,9 @@ impl From<kreuzberg::ImageMetadataType> for WasmImageMetadataType {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_type: val.image_type.into(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -17962,8 +17884,8 @@ impl From<WasmDocxMetadata> for kreuzberg::DocxMetadata {
 impl From<kreuzberg::DocxMetadata> for WasmDocxMetadata {
     fn from(val: kreuzberg::DocxMetadata) -> Self {
         Self {
-            core_properties: val.core_properties.as_ref().map(|v| format!("{:?}", v)),
-            app_properties: val.app_properties.as_ref().map(|v| format!("{:?}", v)),
+            core_properties: val.core_properties.as_ref().map(|v| v.to_string()),
+            app_properties: val.app_properties.as_ref().map(|v| v.to_string()),
             custom_properties: val
                 .custom_properties
                 .as_ref()
@@ -18361,7 +18283,7 @@ impl From<kreuzberg::PageInfo> for WasmPageInfo {
         Self {
             number: val.number,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_count: val.image_count,
             table_count: val.table_count,
             hidden: val.hidden,
@@ -18389,7 +18311,7 @@ impl From<kreuzberg::PageContent> for WasmPageContent {
         Self {
             page_number: val.page_number,
             content: val.content,
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(|v| (*v).clone().into()).collect(),
             hierarchy: val.hierarchy.map(Into::into),
             is_blank: val.is_blank,
@@ -18414,7 +18336,7 @@ impl From<kreuzberg::LayoutRegion> for WasmLayoutRegion {
         Self {
             class: val.class,
             confidence: val.confidence,
-            bounding_box: format!("{:?}", val.bounding_box),
+            bounding_box: val.bounding_box.to_string(),
             area_fraction: val.area_fraction,
         }
     }
@@ -18455,7 +18377,7 @@ impl From<kreuzberg::HierarchicalBlock> for WasmHierarchicalBlock {
             text: val.text,
             font_size: val.font_size,
             level: val.level,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -18487,7 +18409,7 @@ impl From<kreuzberg::api::HealthResponse> for WasmHealthResponse {
         Self {
             status: val.status,
             version: val.version,
-            plugins: val.plugins.as_ref().map(|v| format!("{:?}", v)),
+            plugins: val.plugins.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -18505,7 +18427,7 @@ impl From<kreuzberg::api::ApiState> for WasmApiState {
     fn from(val: kreuzberg::api::ApiState) -> Self {
         Self {
             default_config: (*val.default_config).clone().into(),
-            extraction_service: format!("{:?}", val.extraction_service),
+            extraction_service: val.extraction_service.to_string(),
         }
     }
 }
@@ -18554,7 +18476,7 @@ impl From<kreuzberg::api::ChunkRequest> for WasmChunkRequest {
     fn from(val: kreuzberg::api::ChunkRequest) -> Self {
         Self {
             text: val.text,
-            config: val.config.as_ref().map(|v| format!("{:?}", v)),
+            config: val.config.as_ref().map(|v| v.to_string()),
             chunker_type: val.chunker_type,
         }
     }
@@ -18563,9 +18485,9 @@ impl From<kreuzberg::api::ChunkRequest> for WasmChunkRequest {
 impl From<kreuzberg::api::ChunkResponse> for WasmChunkResponse {
     fn from(val: kreuzberg::api::ChunkResponse) -> Self {
         Self {
-            chunks: val.chunks.iter().map(|i| format!("{:?}", i)).collect(),
+            chunks: val.chunks.iter().map(|i| i.to_string()).collect(),
             chunk_count: val.chunk_count,
-            config: format!("{:?}", val.config),
+            config: val.config.to_string(),
             input_size_bytes: val.input_size_bytes,
             chunker_type: val.chunker_type,
         }
@@ -18642,7 +18564,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for WasmOpenWebDocumentRespon
     fn from(val: kreuzberg::api::OpenWebDocumentResponse) -> Self {
         Self {
             page_content: val.page_content,
-            metadata: format!("{:?}", val.metadata),
+            metadata: val.metadata.to_string(),
         }
     }
 }
@@ -18650,7 +18572,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for WasmOpenWebDocumentRespon
 impl From<kreuzberg::api::DoclingCompatResponse> for WasmDoclingCompatResponse {
     fn from(val: kreuzberg::api::DoclingCompatResponse) -> Self {
         Self {
-            document: format!("{:?}", val.document),
+            document: val.document.to_string(),
             status: val.status,
         }
     }
@@ -18848,7 +18770,7 @@ impl From<kreuzberg::KeywordConfig> for WasmKeywordConfig {
             algorithm: val.algorithm.into(),
             max_keywords: val.max_keywords,
             min_score: val.min_score,
-            ngram_range: format!("{:?}", val.ngram_range),
+            ngram_range: val.ngram_range.to_string(),
             language: val.language,
             yake_params: val.yake_params.map(Into::into),
             rake_params: val.rake_params.map(Into::into),
@@ -18911,7 +18833,7 @@ impl From<kreuzberg::pdf::FontSizeCluster> for WasmFontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
-            members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
+            members: val.members.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -18963,9 +18885,9 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for WasmHierarchyBlock {
     fn from(val: kreuzberg::pdf::hierarchy::HierarchyBlock) -> Self {
         Self {
             text: val.text,
-            bbox: format!("{:?}", val.bbox),
+            bbox: val.bbox.to_string(),
             font_size: val.font_size,
-            hierarchy_level: format!("{:?}", val.hierarchy_level),
+            hierarchy_level: val.hierarchy_level.to_string(),
         }
     }
 }

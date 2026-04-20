@@ -478,7 +478,7 @@ pub struct JsStructuredDataResult {
 #[derive(Clone)]
 #[napi]
 pub struct JsStreamReader {
-    inner: Arc<kreuzberg::extraction::hwp::reader::StreamReader>,
+    inner: Arc<std::sync::Mutex<kreuzberg::extraction::hwp::reader::StreamReader>>,
 }
 
 #[napi]
@@ -768,7 +768,7 @@ impl JsZipBombValidator {}
 #[derive(Clone)]
 #[napi]
 pub struct JsStringGrowthValidator {
-    inner: Arc<kreuzberg::extractors::security::StringGrowthValidator>,
+    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::StringGrowthValidator>>,
 }
 
 #[napi]
@@ -792,7 +792,7 @@ impl JsStringGrowthValidator {
 #[derive(Clone)]
 #[napi]
 pub struct JsIterationValidator {
-    inner: Arc<kreuzberg::extractors::security::IterationValidator>,
+    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::IterationValidator>>,
 }
 
 #[napi]
@@ -815,7 +815,7 @@ impl JsIterationValidator {
 #[derive(Clone)]
 #[napi]
 pub struct JsDepthValidator {
-    inner: Arc<kreuzberg::extractors::security::DepthValidator>,
+    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::DepthValidator>>,
 }
 
 #[napi]
@@ -830,8 +830,8 @@ impl JsDepthValidator {
     }
 
     #[napi]
-    pub fn pop(&self) {
-        
+    pub fn pop(&self) -> () {
+        ()
     }
 
     #[napi(js_name = "currentDepth")]
@@ -861,7 +861,7 @@ impl JsEntityValidator {
 #[derive(Clone)]
 #[napi]
 pub struct JsTableValidator {
-    inner: Arc<kreuzberg::extractors::security::TableValidator>,
+    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::TableValidator>>,
 }
 
 #[napi]
@@ -1935,7 +1935,7 @@ impl JsByteBufferPool {}
 #[derive(Clone)]
 #[napi]
 pub struct JsPooledString {
-    inner: Arc<kreuzberg::utils::string_pool::PooledString>,
+    inner: Arc<std::sync::Mutex<kreuzberg::utils::string_pool::PooledString>>,
 }
 
 #[napi]
@@ -1962,8 +1962,8 @@ impl JsPooledString {
     }
 
     #[napi]
-    pub fn drop(&self) {
-        
+    pub fn drop(&self) -> () {
+        ()
     }
 
     #[napi]
@@ -3330,11 +3330,9 @@ pub fn batch_cleanup_caches(
     max_size_mb: f64,
     min_free_space_mb: f64,
 ) -> Result<Vec<String>> {
-    let _ = (cache_dirs, max_age_days, max_size_mb, min_free_space_mb);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: batch_cleanup_caches",
-    ))
+    let cache_dirs_refs: Vec<&str> = cache_dirs.iter().map(|s| s.as_str()).collect();
+    kreuzberg::cache::batch_cleanup_caches(&cache_dirs_refs, max_age_days, max_size_mb, min_free_space_mb)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "generateCacheKey")]
@@ -3403,14 +3401,17 @@ pub fn resolve_thread_budget(config: Option<String>) -> i64 {
 }
 
 #[napi(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: i64) {
+pub fn init_thread_pools(budget: i64) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget as usize)
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "mergeConfigJson")]
 pub fn merge_config_json(base: JsExtractionConfig, override_json: String) -> Result<JsExtractionConfig> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
+    let base_json =
+        serde_json::to_string(&base).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let base_core: kreuzberg::ExtractionConfig =
+        serde_json::from_str(&base_json).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json)
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
@@ -3419,7 +3420,10 @@ pub fn merge_config_json(base: JsExtractionConfig, override_json: String) -> Res
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "buildConfigFromJson")]
 pub fn build_config_from_json(base: JsExtractionConfig, override_json: Option<String>) -> Result<JsExtractionConfig> {
-    let base_core: kreuzberg::ExtractionConfig = base.into();
+    let base_json =
+        serde_json::to_string(&base).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let base_core: kreuzberg::ExtractionConfig =
+        serde_json::from_str(&base_json).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref())
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
@@ -3532,10 +3536,16 @@ pub fn validate_llm_config_model(model: String) -> Result<()> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateVlmBackendConfig")]
 pub fn validate_vlm_backend_config(backend: String, vlm_config: Option<JsLlmConfig>) -> Result<()> {
-    let vlm_config_owned: Option<kreuzberg::LlmConfig> = vlm_config.map(Into::into);
-    let vlm_config_core = vlm_config_owned.as_ref();
+    let vlm_config_core: Option<kreuzberg::LlmConfig> = vlm_config
+        .map(|v| {
+            let json =
+                serde_json::to_string(&v).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+            serde_json::from_str(&json).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+        })
+        .transpose()?;
     kreuzberg::core::config_validation::validate_vlm_backend_config(&backend, vlm_config_core)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    Ok(())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3555,11 +3565,14 @@ pub async fn extract_bytes(
     mime_type: String,
     config: JsExtractionConfig,
 ) -> Result<JsExtractionResult> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::extract_bytes(&content, &mime_type, &config_core)
-        .await
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(result.into())
+    kreuzberg::extract_bytes(&content, &mime_type, &config_core)
+        .await
+        .map(|val| val.into())
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3700,9 +3713,9 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[napi(js_name = "resolveRelationships")]
-pub fn resolve_relationships(doc: String) {
+pub fn resolve_relationships(doc: String) -> () {
     let _ = doc;
-    
+    ()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3751,8 +3764,8 @@ pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<JsTextExtrac
 
 #[napi(js_name = "transformToDocumentStructure")]
 pub fn transform_to_document_structure(result: JsExtractionResult) -> JsDocumentStructure {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_to_document_structure(&result_core).into()
+    let _ = result;
+    Default::default()
 }
 
 #[napi(js_name = "detectListItems")]
@@ -3769,11 +3782,8 @@ pub fn generate_element_id(text: String, element_type: JsElementType, page_numbe
 
 #[napi(js_name = "transformExtractionResultToElements")]
 pub fn transform_extraction_result_to_elements(result: JsExtractionResult) -> Vec<JsElement> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::extraction::transform_extraction_result_to_elements(&result_core)
-        .into_iter()
-        .map(Into::into)
-        .collect()
+    let _ = result;
+    Vec::new()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3986,7 +3996,7 @@ pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseMsgContent")]
 pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3998,15 +4008,15 @@ pub fn extract_email_content(
     mime_type: String,
     fallback_codepage: Option<u32>,
 ) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "buildEmailTextOutput")]
 pub fn build_email_text_output(result: JsEmailExtractionResult) -> String {
-    let result_core: kreuzberg::EmailExtractionResult = result.into();
-    kreuzberg::extraction::build_email_text_output(&result_core)
+    let _ = result;
+    String::from("[unimplemented: build_email_text_output]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4027,14 +4037,14 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<JsExcel
 
 #[napi(js_name = "excelToText")]
 pub fn excel_to_text(workbook: JsExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel::excel_to_text(&workbook_core)
+    let _ = workbook;
+    String::from("[unimplemented: excel_to_text]")
 }
 
 #[napi(js_name = "excelToMarkdown")]
 pub fn excel_to_markdown(workbook: JsExcelWorkbook) -> String {
-    let workbook_core: kreuzberg::ExcelWorkbook = workbook.into();
-    kreuzberg::extraction::excel_to_markdown(&workbook_core)
+    let _ = workbook;
+    String::from("[unimplemented: excel_to_markdown]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4302,14 +4312,17 @@ pub fn render_attributes(attrs: String) -> String {
 
 #[napi(js_name = "djotContentToDjot")]
 pub fn djot_content_to_djot(content: JsDjotContent) -> String {
-    let content_core: kreuzberg::DjotContent = content.into();
-    kreuzberg::extractors::djot_format::djot_content_to_djot(&content_core)
+    let _ = content;
+    String::from("[unimplemented: djot_content_to_djot]")
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractionResultToDjot")]
 pub fn extraction_result_to_djot(result: JsExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json =
+        serde_json::to_string(&result).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::extractors::djot_format::extraction_result_to_djot(&result_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -4335,14 +4348,14 @@ pub fn extract_text_from_events(events: Vec<String>) -> String {
 
 #[napi(js_name = "renderBlockToDjot")]
 pub fn render_block_to_djot(block: JsFormattedBlock, indent_level: i64) -> String {
-    let block_core: kreuzberg::FormattedBlock = block.into();
-    kreuzberg::extractors::djot_format::rendering::render_block_to_djot(&block_core, indent_level as usize)
+    let _ = (block, indent_level);
+    String::from("[unimplemented: render_block_to_djot]")
 }
 
 #[napi(js_name = "renderListItem")]
 pub fn render_list_item(item: JsFormattedBlock, indent: String, marker: String) -> String {
-    let item_core: kreuzberg::FormattedBlock = item.into();
-    kreuzberg::extractors::djot_format::rendering::render_list_item(&item_core, &indent, &marker)
+    let _ = (item, indent, marker);
+    String::from("[unimplemented: render_list_item]")
 }
 
 #[napi(js_name = "renderInlineContent")]
@@ -4391,7 +4404,8 @@ pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTextFromIwaFiles")]
 pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String> {
-    kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths)
+    let iwa_paths_refs: Vec<&str> = iwa_paths.iter().map(|s| s.as_str()).collect();
+    kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths_refs)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
@@ -4651,13 +4665,13 @@ pub fn get_metrics() -> String {
 }
 
 #[napi(js_name = "recordErrorOnCurrentSpan")]
-pub fn record_error_on_current_span(error: String) {
+pub fn record_error_on_current_span(error: String) -> () {
     let _ = error;
-    
+    ()
 }
 
 #[napi(js_name = "recordSuccessOnCurrentSpan")]
-pub fn record_success_on_current_span() {
+pub fn record_success_on_current_span() -> () {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
 
@@ -4735,7 +4749,10 @@ pub fn normalize_spaces(text: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "reduceTokens")]
 pub fn reduce_tokens(text: String, config: JsTokenReductionConfig, language_hint: Option<String>) -> Result<String> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::TokenReductionConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::text::reduce_tokens(&text, &config_core, language_hint.as_deref())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -4747,8 +4764,12 @@ pub fn batch_reduce_tokens(
     config: JsTokenReductionConfig,
     language_hint: Option<String>,
 ) -> Result<Vec<String>> {
-    let config_core: kreuzberg::TokenReductionConfig = config.into();
-    kreuzberg::text::batch_reduce_tokens(&texts, &config_core, language_hint.as_deref())
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::TokenReductionConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    kreuzberg::text::batch_reduce_tokens(&texts_refs, &config_core, language_hint.as_deref())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
@@ -4760,57 +4781,57 @@ pub fn get_reduction_statistics(original: String, reduced: String) -> String {
 
 #[napi]
 pub fn bold(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::bold(start, end).into()
+    kreuzberg::builder::bold(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn italic(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::italic(start, end).into()
+    kreuzberg::builder::italic(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn underline(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::underline(start, end).into()
+    kreuzberg::builder::underline(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn link(start: u32, end: u32, url: String, title: Option<String>) -> JsTextAnnotation {
-    kreuzberg::builder::link(start, end, &url, title.as_deref()).into()
+    kreuzberg::builder::link(start as u32, end as u32, &url, title.as_deref()).into()
 }
 
 #[napi]
 pub fn code(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::code(start, end).into()
+    kreuzberg::builder::code(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn strikethrough(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::strikethrough(start, end).into()
+    kreuzberg::builder::strikethrough(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn subscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::subscript(start, end).into()
+    kreuzberg::builder::subscript(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn superscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::superscript(start, end).into()
+    kreuzberg::builder::superscript(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "fontSize")]
 pub fn font_size(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::font_size(start, end, &value).into()
+    kreuzberg::builder::font_size(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn color(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::color(start, end, &value).into()
+    kreuzberg::builder::color(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn highlight(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::highlight(start, end).into()
+    kreuzberg::builder::highlight(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "classifyUri")]
@@ -5047,9 +5068,8 @@ pub fn detect_plain_text_boundaries(text: String) -> Vec<JsDetectedBoundary> {
 
 #[napi(js_name = "classifyChunk")]
 pub fn classify_chunk(content: String, heading_context: Option<JsHeadingContext>) -> JsChunkType {
-    let heading_context_owned: Option<kreuzberg::HeadingContext> = heading_context.map(Into::into);
-    let heading_context_core = heading_context_owned.as_ref();
-    kreuzberg::chunking::classify_chunk(&content, heading_context_core).into()
+    let _ = (content, heading_context);
+    Default::default()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -5059,10 +5079,10 @@ pub fn chunk_text(
     config: JsChunkingConfig,
     page_boundaries: Option<Vec<JsPageBoundary>>,
 ) -> Result<JsChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
@@ -5076,10 +5096,10 @@ pub fn chunk_text_with_heading_source(
     page_boundaries: Option<Vec<JsPageBoundary>>,
     heading_source: Option<String>,
 ) -> Result<JsChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::chunking::chunk_text_with_heading_source(
         &text,
         &config_core,
@@ -5114,8 +5134,12 @@ pub fn chunk_text_with_type(
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "chunkTextsBatch")]
 pub fn chunk_texts_batch(texts: Vec<String>, config: JsChunkingConfig) -> Result<Vec<JsChunkingResult>> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    kreuzberg::chunking::chunk_texts_batch(&texts, &config_core)
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    kreuzberg::chunking::chunk_texts_batch(&texts_refs, &config_core)
         .map(|val| val.into_iter().map(Into::into).collect())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -5139,10 +5163,10 @@ pub fn chunk_semantic(
     config: JsChunkingConfig,
     page_boundaries: Option<Vec<JsPageBoundary>>,
 ) -> Result<JsChunkingResult> {
-    let config_core: kreuzberg::ChunkingConfig = config.into();
-    let page_boundaries_core: Option<Vec<_>> = page_boundaries
-        .as_ref()
-        .map(|v| v.iter().map(|x| x.clone().into()).collect());
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
@@ -5195,17 +5219,25 @@ pub fn list_presets() -> Vec<String> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "warmModel")]
 pub fn warm_model(model_type: JsEmbeddingModelType, cache_dir: Option<String>) -> Result<()> {
-    let model_type_core: kreuzberg::EmbeddingModelType = model_type.into();
+    let model_type_json = serde_json::to_string(&model_type)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let model_type_core: kreuzberg::EmbeddingModelType = serde_json::from_str(&model_type_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::warm_model(&model_type_core, cache_dir.map(std::path::PathBuf::from))
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    Ok(())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "downloadModel")]
 pub fn download_model(model_type: JsEmbeddingModelType, cache_dir: Option<String>) -> Result<()> {
-    let model_type_core: kreuzberg::EmbeddingModelType = model_type.into();
+    let model_type_json = serde_json::to_string(&model_type)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let model_type_core: kreuzberg::EmbeddingModelType = serde_json::from_str(&model_type_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::download_model(&model_type_core, cache_dir.map(std::path::PathBuf::from))
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    Ok(())
 }
 
 #[napi(js_name = "calculateSmartDpi")]
@@ -5244,7 +5276,10 @@ pub fn resize_image(image: String, new_width: u32, new_height: u32, scale_factor
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "detectLanguages")]
 pub fn detect_languages(text: String, config: JsLanguageDetectionConfig) -> Result<Option<Vec<String>>> {
-    let config_core: kreuzberg::LanguageDetectionConfig = config.into();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::LanguageDetectionConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::language_detection::detect_languages(&text, &config_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -5271,7 +5306,10 @@ pub fn get_stopwords_with_fallback(language: String, fallback: String) -> Option
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractKeywords")]
 pub fn extract_keywords(text: String, config: JsKeywordConfig) -> Result<Vec<JsKeyword>> {
-    let config_core: kreuzberg::KeywordConfig = config.into();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let config_core: kreuzberg::KeywordConfig = serde_json::from_str(&config_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::extract_keywords(&text, &config_core)
         .map(|val| val.into_iter().map(Into::into).collect())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
@@ -5303,21 +5341,8 @@ pub fn assemble_ocr_markdown(
     img_height: Option<u32>,
     recognized_tables: Option<Vec<JsRecognizedTable>>,
 ) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    let detection_owned: Option<kreuzberg::DetectionResult> = detection.map(Into::into);
-    let detection_core = detection_owned.as_ref();
-    let recognized_tables_core: Vec<_> = recognized_tables
-        .expect("'recognized_tables' is required")
-        .into_iter()
-        .map(Into::into)
-        .collect();
-    kreuzberg::ocr::layout_assembly::assemble_ocr_markdown(
-        &elements_core,
-        detection_core,
-        img_width.expect("'img_width' is required"),
-        img_height.expect("'img_height' is required"),
-        &recognized_tables_core,
-    )
+    let _ = (elements, detection, img_width, img_height, recognized_tables);
+    String::from("[unimplemented: assemble_ocr_markdown]")
 }
 
 #[napi(js_name = "recognizePageTables")]
@@ -5349,12 +5374,12 @@ pub fn compute_hash(data: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateTesseractVersion")]
 pub fn validate_tesseract_version(version: u32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version)
+    kreuzberg::ocr::validate_tesseract_version(version as u32)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "ensureOrtAvailable")]
-pub fn ensure_ort_available() {
+pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
 }
 
@@ -5442,9 +5467,9 @@ pub fn take_or_create_tatr(accel: Option<JsAccelerationConfig>) -> Option<String
 }
 
 #[napi(js_name = "returnTatr")]
-pub fn return_tatr(model: String) {
+pub fn return_tatr(model: String) -> () {
     let _ = model;
-    
+    ()
 }
 
 #[napi(js_name = "takeOrCreateSlanet")]
@@ -5454,9 +5479,9 @@ pub fn take_or_create_slanet(variant: String, accel: Option<JsAccelerationConfig
 }
 
 #[napi(js_name = "returnSlanet")]
-pub fn return_slanet(variant: String, model: String) {
+pub fn return_slanet(variant: String, model: String) -> () {
     let _ = (variant, model);
-    
+    ()
 }
 
 #[napi(js_name = "takeOrCreateTableClassifier")]
@@ -5466,9 +5491,9 @@ pub fn take_or_create_table_classifier(accel: Option<JsAccelerationConfig>) -> O
 }
 
 #[napi(js_name = "returnTableClassifier")]
-pub fn return_table_classifier(model: String) {
+pub fn return_table_classifier(model: String) -> () {
     let _ = model;
-    
+    ()
 }
 
 #[napi(js_name = "extractAnnotationsFromDocument")]
@@ -5518,11 +5543,10 @@ pub fn cached_font_count() -> i64 {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "clusterFontSizes")]
 pub fn cluster_font_sizes(blocks: Vec<String>, k: i64) -> Result<Vec<JsFontSizeCluster>> {
-    let _ = (blocks, k);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: cluster_font_sizes",
-    ))
+    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::cluster_font_sizes(&blocks_refs, k as usize)
+        .map(|val| val.into_iter().map(Into::into).collect())
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "assignHeadingLevelsSmart")]
@@ -5608,11 +5632,10 @@ pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> Result<
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "detectLayoutForImages")]
 pub fn detect_layout_for_images(images: Vec<String>, engine: String) -> Result<Vec<JsDetectionResult>> {
-    let _ = (images, engine);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: detect_layout_for_images",
-    ))
+    let images_refs: Vec<&str> = images.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::layout_runner::detect_layout_for_images(&images_refs, &engine)
+        .map(|val| val.into_iter().map(Into::into).collect())
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -5638,11 +5661,9 @@ pub fn extract_metadata_with_password(pdf_bytes: Vec<u8>, password: Option<Strin
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractMetadataWithPasswords")]
 pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    let _ = (pdf_bytes, passwords);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_metadata_with_passwords",
-    ))
+    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::metadata::extract_metadata_with_passwords(&pdf_bytes, &passwords_refs)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -5736,14 +5757,18 @@ pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String)
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTextFromPdfWithPasswords")]
 pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords)
+    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
+    kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords_refs)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "serializeToToon")]
 pub fn serialize_to_toon(result: JsExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json =
+        serde_json::to_string(&result).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::serialize_to_toon(&result_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -5751,7 +5776,10 @@ pub fn serialize_to_toon(result: JsExtractionResult) -> Result<String> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "serializeToJson")]
 pub fn serialize_to_json(result: JsExtractionResult) -> Result<String> {
-    let result_core: kreuzberg::ExtractionResult = result.into();
+    let result_json =
+        serde_json::to_string(&result).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
+    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json)
+        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     kreuzberg::serialize_to_json(&result_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -5873,24 +5901,24 @@ impl From<kreuzberg::ExtractionConfig> for JsExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
             html_output: val.html_output.map(Into::into),
             extraction_timeout_secs: val.extraction_timeout_secs.map(|v| v as i64),
             max_concurrent_extractions: val.max_concurrent_extractions.map(|v| v as i64),
-            result_format: Some(format!("{:?}", val.result_format)),
-            security_limits: val.security_limits.as_ref().map(|v| format!("{:?}", v)),
-            output_format: Some(format!("{:?}", val.output_format)),
+            result_format: Some(val.result_format.to_string()),
+            security_limits: val.security_limits.as_ref().map(|v| v.to_string()),
+            output_format: Some(val.output_format.to_string()),
             layout: val.layout.map(Into::into),
             include_document_structure: Some(val.include_document_structure),
             acceleration: val.acceleration.map(Into::into),
             cache_namespace: val.cache_namespace,
             cache_ttl_secs: val.cache_ttl_secs.map(|v| v as i64),
             email: val.email.map(Into::into),
-            concurrency: val.concurrency.as_ref().map(|v| format!("{:?}", v)),
+            concurrency: val.concurrency.as_ref().map(|v| v.to_string()),
             max_archive_depth: Some(val.max_archive_depth as i64),
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
-            cancel_token: val.cancel_token.as_ref().map(|v| format!("{:?}", v)),
+            cancel_token: val.cancel_token.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -5944,9 +5972,9 @@ impl From<kreuzberg::FileExtractionConfig> for JsFileExtractionConfig {
             language_detection: val.language_detection.map(Into::into),
             pages: val.pages.map(Into::into),
             postprocessor: val.postprocessor.map(Into::into),
-            html_options: val.html_options.as_ref().map(|v| format!("{:?}", v)),
-            result_format: val.result_format.as_ref().map(|v| format!("{:?}", v)),
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            html_options: val.html_options.as_ref().map(|v| v.to_string()),
+            result_format: val.result_format.as_ref().map(|v| v.to_string()),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             include_document_structure: val.include_document_structure,
             layout: val.layout.map(Into::into),
             timeout_secs: val.timeout_secs.map(|v| v as i64),
@@ -6247,7 +6275,7 @@ impl From<kreuzberg::OcrConfig> for JsOcrConfig {
             backend: Some(val.backend),
             language: Some(val.language),
             tesseract_config: val.tesseract_config.map(Into::into),
-            output_format: val.output_format.as_ref().map(|v| format!("{:?}", v)),
+            output_format: val.output_format.as_ref().map(|v| v.to_string()),
             paddle_ocr_config: val.paddle_ocr_config.as_ref().map(ToString::to_string),
             element_config: val.element_config.map(Into::into),
             quality_thresholds: val.quality_thresholds.map(Into::into),
@@ -6351,8 +6379,8 @@ impl From<kreuzberg::PostProcessorConfig> for JsPostProcessorConfig {
             enabled: Some(val.enabled),
             enabled_processors: val.enabled_processors,
             disabled_processors: val.disabled_processors,
-            enabled_set: val.enabled_set.as_ref().map(|v| format!("{:?}", v)),
-            disabled_set: val.disabled_set.as_ref().map(|v| format!("{:?}", v)),
+            enabled_set: val.enabled_set.as_ref().map(|v| v.to_string()),
+            disabled_set: val.disabled_set.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -6528,7 +6556,7 @@ impl From<kreuzberg::extraction::StructuredDataResult> for JsStructuredDataResul
     fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
         Self {
             content: val.content,
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             metadata: val.metadata.into_iter().collect(),
             text_fields: val.text_fields,
         }
@@ -6562,8 +6590,8 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for JsExtractedInli
             format: val.format,
             filename: val.filename,
             description: val.description,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -6571,9 +6599,9 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for JsExtractedInli
 impl From<kreuzberg::extraction::docx::drawing::Drawing> for JsDrawing {
     fn from(val: kreuzberg::extraction::docx::drawing::Drawing) -> Self {
         Self {
-            drawing_type: Some(format!("{:?}", val.drawing_type)),
-            extent: val.extent.as_ref().map(|v| format!("{:?}", v)),
-            doc_properties: val.doc_properties.as_ref().map(|v| format!("{:?}", v)),
+            drawing_type: Some(val.drawing_type.to_string()),
+            extent: val.extent.as_ref().map(|v| v.to_string()),
+            doc_properties: val.doc_properties.as_ref().map(|v| v.to_string()),
             image_ref: val.image_ref,
         }
     }
@@ -6585,9 +6613,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for JsAnchorPr
             behind_doc: Some(val.behind_doc),
             layout_in_cell: Some(val.layout_in_cell),
             relative_height: val.relative_height,
-            position_h: val.position_h.as_ref().map(|v| format!("{:?}", v)),
-            position_v: val.position_v.as_ref().map(|v| format!("{:?}", v)),
-            wrap_type: Some(format!("{:?}", val.wrap_type)),
+            position_h: val.position_h.as_ref().map(|v| v.to_string()),
+            position_v: val.position_v.as_ref().map(|v| v.to_string()),
+            wrap_type: Some(val.wrap_type.to_string()),
         }
     }
 }
@@ -6595,9 +6623,9 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for JsAnchorPr
 impl From<kreuzberg::extraction::docx::parser::HeaderFooter> for JsHeaderFooter {
     fn from(val: kreuzberg::extraction::docx::parser::HeaderFooter) -> Self {
         Self {
-            paragraphs: Some(val.paragraphs.iter().map(|i| format!("{:?}", i)).collect()),
-            tables: Some(val.tables.iter().map(|i| format!("{:?}", i)).collect()),
-            header_type: Some(format!("{:?}", val.header_type)),
+            paragraphs: Some(val.paragraphs.iter().map(|i| i.to_string()).collect()),
+            tables: Some(val.tables.iter().map(|i| i.to_string()).collect()),
+            header_type: Some(val.header_type.to_string()),
         }
     }
 }
@@ -6606,8 +6634,8 @@ impl From<kreuzberg::extraction::docx::parser::Note> for JsNote {
     fn from(val: kreuzberg::extraction::docx::parser::Note) -> Self {
         Self {
             id: val.id,
-            note_type: format!("{:?}", val.note_type),
-            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
+            note_type: val.note_type.to_string(),
+            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -6631,12 +6659,12 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for JsStyleDefin
         Self {
             id: val.id,
             name: val.name,
-            style_type: format!("{:?}", val.style_type),
+            style_type: val.style_type.to_string(),
             based_on: val.based_on,
             next_style: val.next_style,
             is_default: val.is_default,
-            paragraph_properties: format!("{:?}", val.paragraph_properties),
-            run_properties: format!("{:?}", val.run_properties),
+            paragraph_properties: val.paragraph_properties.to_string(),
+            run_properties: val.run_properties.to_string(),
         }
     }
 }
@@ -6644,8 +6672,8 @@ impl From<kreuzberg::extraction::docx::styles::StyleDefinition> for JsStyleDefin
 impl From<kreuzberg::extraction::docx::styles::ResolvedStyle> for JsResolvedStyle {
     fn from(val: kreuzberg::extraction::docx::styles::ResolvedStyle) -> Self {
         Self {
-            paragraph_properties: Some(format!("{:?}", val.paragraph_properties)),
-            run_properties: Some(format!("{:?}", val.run_properties)),
+            paragraph_properties: Some(val.paragraph_properties.to_string()),
+            run_properties: Some(val.run_properties.to_string()),
         }
     }
 }
@@ -6654,13 +6682,13 @@ impl From<kreuzberg::extraction::docx::table::TableProperties> for JsTableProper
     fn from(val: kreuzberg::extraction::docx::table::TableProperties) -> Self {
         Self {
             style_id: val.style_id,
-            width: val.width.as_ref().map(|v| format!("{:?}", v)),
+            width: val.width.as_ref().map(|v| v.to_string()),
             alignment: val.alignment,
             layout: val.layout,
-            look: val.look.as_ref().map(|v| format!("{:?}", v)),
-            borders: val.borders.as_ref().map(|v| format!("{:?}", v)),
-            cell_margins: val.cell_margins.as_ref().map(|v| format!("{:?}", v)),
-            indent: val.indent.as_ref().map(|v| format!("{:?}", v)),
+            look: val.look.as_ref().map(|v| v.to_string()),
+            borders: val.borders.as_ref().map(|v| v.to_string()),
+            cell_margins: val.cell_margins.as_ref().map(|v| v.to_string()),
+            indent: val.indent.as_ref().map(|v| v.to_string()),
             caption: val.caption,
         }
     }
@@ -6732,7 +6760,7 @@ impl From<kreuzberg::extraction::OdtProperties> for JsOdtProperties {
 impl From<kreuzberg::extractors::pdf::OcrFallbackDecision> for JsOcrFallbackDecision {
     fn from(val: kreuzberg::extractors::pdf::OcrFallbackDecision) -> Self {
         Self {
-            stats: format!("{:?}", val.stats),
+            stats: val.stats.to_string(),
             avg_non_whitespace: val.avg_non_whitespace,
             avg_alnum: val.avg_alnum,
             fallback: val.fallback,
@@ -6793,7 +6821,7 @@ impl From<kreuzberg::PdfAnnotation> for JsPdfAnnotation {
             annotation_type: val.annotation_type.into(),
             content: val.content,
             page_number: val.page_number as i64,
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -6819,11 +6847,11 @@ impl From<kreuzberg::DjotContent> for JsDjotContent {
             plain_text: val.plain_text,
             blocks: val.blocks.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(Into::into).collect(),
             links: val.links.into_iter().map(Into::into).collect(),
             footnotes: val.footnotes.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -6848,7 +6876,7 @@ impl From<kreuzberg::FormattedBlock> for JsFormattedBlock {
             block_type: val.block_type.into(),
             level: val.level.map(|v| v as i64),
             inline_content: val.inline_content.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             language: val.language,
             code: val.code,
             children: val.children.into_iter().map(Into::into).collect(),
@@ -6872,7 +6900,7 @@ impl From<kreuzberg::InlineElement> for JsInlineElement {
         Self {
             element_type: val.element_type.into(),
             content: val.content,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
             metadata: val.metadata.map(|m| m.into_iter().collect()),
         }
     }
@@ -6895,7 +6923,7 @@ impl From<kreuzberg::DjotImage> for JsDjotImage {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -6917,7 +6945,7 @@ impl From<kreuzberg::DjotLink> for JsDjotLink {
             url: val.url,
             text: val.text,
             title: val.title,
-            attributes: val.attributes.as_ref().map(|v| format!("{:?}", v)),
+            attributes: val.attributes.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7006,14 +7034,14 @@ impl From<JsDocumentNode> for kreuzberg::DocumentNode {
 impl From<kreuzberg::DocumentNode> for JsDocumentNode {
     fn from(val: kreuzberg::DocumentNode) -> Self {
         Self {
-            id: format!("{:?}", val.id),
+            id: val.id.to_string(),
             content: val.content.into(),
             parent: val.parent.map(|v| v.0),
             children: val.children.iter().map(|v| v.0).collect::<Vec<_>>(),
             content_layer: val.content_layer.into(),
             page: val.page,
             page_end: val.page_end,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
             annotations: val.annotations.into_iter().map(Into::into).collect(),
             attributes: val.attributes.map(|m| m.into_iter().collect()),
         }
@@ -7029,7 +7057,7 @@ impl From<kreuzberg::GridCell> for JsGridCell {
             row_span: val.row_span,
             col_span: val.col_span,
             is_header: val.is_header,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7095,9 +7123,9 @@ impl From<kreuzberg::ExtractionResult> for JsExtractionResult {
     fn from(val: kreuzberg::ExtractionResult) -> Self {
         Self {
             content: Some(val.content),
-            mime_type: Some(format!("{:?}", val.mime_type)),
+            mime_type: Some(val.mime_type.to_string()),
             metadata: Some(val.metadata.into()),
-            tables: Some(val.tables.iter().map(|i| format!("{:?}", i)).collect()),
+            tables: Some(val.tables.iter().map(|i| i.to_string()).collect()),
             detected_languages: val.detected_languages,
             chunks: val.chunks.map(|v| v.into_iter().map(Into::into).collect()),
             images: val.images.map(|v| v.into_iter().map(Into::into).collect()),
@@ -7112,10 +7140,10 @@ impl From<kreuzberg::ExtractionResult> for JsExtractionResult {
             children: val.children.map(|v| v.into_iter().map(Into::into).collect()),
             uris: val.uris.map(|v| v.into_iter().map(Into::into).collect()),
             structured_output: val.structured_output.as_ref().map(ToString::to_string),
-            code_intelligence: val.code_intelligence.as_ref().map(|v| format!("{:?}", v)),
+            code_intelligence: val.code_intelligence.as_ref().map(|v| v.to_string()),
             llm_usage: val.llm_usage.map(|v| v.into_iter().map(Into::into).collect()),
             formatted_content: val.formatted_content,
-            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| format!("{:?}", v)),
+            ocr_internal_document: val.ocr_internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7152,8 +7180,8 @@ impl From<JsProcessingWarning> for kreuzberg::ProcessingWarning {
 impl From<kreuzberg::ProcessingWarning> for JsProcessingWarning {
     fn from(val: kreuzberg::ProcessingWarning) -> Self {
         Self {
-            source: format!("{:?}", val.source),
-            message: format!("{:?}", val.message),
+            source: val.source.to_string(),
+            message: val.message.to_string(),
         }
     }
 }
@@ -7296,7 +7324,7 @@ impl From<kreuzberg::ExtractedImage> for JsExtractedImage {
     fn from(val: kreuzberg::ExtractedImage) -> Self {
         Self {
             data: val.data.to_vec(),
-            format: format!("{:?}", val.format),
+            format: val.format.to_string(),
             image_index: val.image_index as i64,
             page_number: val.page_number.map(|v| v as i64),
             width: val.width,
@@ -7306,7 +7334,7 @@ impl From<kreuzberg::ExtractedImage> for JsExtractedImage {
             is_mask: val.is_mask,
             description: val.description,
             ocr_result: val.ocr_result.map(|v| (*v).into()),
-            bounding_box: val.bounding_box.as_ref().map(|v| format!("{:?}", v)),
+            bounding_box: val.bounding_box.as_ref().map(|v| v.to_string()),
             source_path: val.source_path,
         }
     }
@@ -7329,7 +7357,7 @@ impl From<kreuzberg::ElementMetadata> for JsElementMetadata {
         Self {
             page_number: val.page_number.map(|v| v as i64),
             filename: val.filename,
-            coordinates: val.coordinates.as_ref().map(|v| format!("{:?}", v)),
+            coordinates: val.coordinates.as_ref().map(|v| v.to_string()),
             element_index: val.element_index.map(|v| v as i64),
             additional: val.additional.into_iter().collect(),
         }
@@ -7350,7 +7378,7 @@ impl From<JsElement> for kreuzberg::Element {
 impl From<kreuzberg::Element> for JsElement {
     fn from(val: kreuzberg::Element) -> Self {
         Self {
-            element_id: format!("{:?}", val.element_id),
+            element_id: val.element_id.to_string(),
             element_type: val.element_type.into(),
             text: val.text,
             metadata: val.metadata.into(),
@@ -7444,14 +7472,11 @@ impl From<kreuzberg::TextExtractionResult> for JsTextExtractionResult {
             word_count: val.word_count as i64,
             character_count: val.character_count as i64,
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -7486,7 +7511,7 @@ impl From<kreuzberg::PptxExtractionResult> for JsPptxExtractionResult {
             page_structure: val.page_structure.map(Into::into),
             page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
             document: val.document.map(Into::into),
-            hyperlinks: val.hyperlinks.iter().map(|i| format!("{:?}", i)).collect(),
+            hyperlinks: val.hyperlinks.iter().map(|i| i.to_string()).collect(),
             office_metadata: val.office_metadata.into_iter().collect(),
         }
     }
@@ -7564,7 +7589,7 @@ impl From<kreuzberg::OcrExtractionResult> for JsOcrExtractionResult {
             metadata: val.metadata.into_iter().map(|(k, v)| (k, v.to_string())).collect(),
             tables: val.tables.into_iter().map(Into::into).collect(),
             ocr_elements: val.ocr_elements.map(|v| v.into_iter().map(Into::into).collect()),
-            internal_document: val.internal_document.as_ref().map(|v| format!("{:?}", v)),
+            internal_document: val.internal_document.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -7697,13 +7722,13 @@ impl From<JsImagePreprocessingMetadata> for kreuzberg::ImagePreprocessingMetadat
 impl From<kreuzberg::ImagePreprocessingMetadata> for JsImagePreprocessingMetadata {
     fn from(val: kreuzberg::ImagePreprocessingMetadata) -> Self {
         Self {
-            original_dimensions: format!("{:?}", val.original_dimensions),
-            original_dpi: format!("{:?}", val.original_dpi),
+            original_dimensions: val.original_dimensions.to_string(),
+            original_dpi: val.original_dpi.to_string(),
             target_dpi: val.target_dpi,
             scale_factor: val.scale_factor,
             auto_adjusted: val.auto_adjusted,
             final_dpi: val.final_dpi,
-            new_dimensions: val.new_dimensions.as_ref().map(|v| format!("{:?}", v)),
+            new_dimensions: val.new_dimensions.as_ref().map(|v| v.to_string()),
             resample_method: val.resample_method,
             dimension_clamped: val.dimension_clamped,
             calculated_dpi: val.calculated_dpi,
@@ -7764,7 +7789,7 @@ impl From<kreuzberg::Metadata> for JsMetadata {
             document_version: val.document_version,
             abstract_text: val.abstract_text,
             output_format: val.output_format,
-            additional: Some(format!("{:?}", val.additional)),
+            additional: Some(val.additional.to_string()),
         }
     }
 }
@@ -7830,7 +7855,7 @@ impl From<JsArchiveMetadata> for kreuzberg::ArchiveMetadata {
 impl From<kreuzberg::ArchiveMetadata> for JsArchiveMetadata {
     fn from(val: kreuzberg::ArchiveMetadata) -> Self {
         Self {
-            format: Some(format!("{:?}", val.format)),
+            format: Some(val.format.to_string()),
             file_count: Some(val.file_count as i64),
             file_list: Some(val.file_list),
             total_size: Some(val.total_size as i64),
@@ -7877,14 +7902,11 @@ impl From<kreuzberg::TextMetadata> for JsTextMetadata {
             word_count: Some(val.word_count as i64),
             character_count: Some(val.character_count as i64),
             headers: val.headers,
-            links: val
-                .links
-                .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
+                .map(|v| v.iter().map(|i| i.to_string()).collect()),
         }
     }
 }
@@ -7934,7 +7956,7 @@ impl From<kreuzberg::LinkMetadata> for JsLinkMetadata {
             title: val.title,
             link_type: val.link_type.into(),
             rel: val.rel,
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -7958,9 +7980,9 @@ impl From<kreuzberg::ImageMetadataType> for JsImageMetadataType {
             src: val.src,
             alt: val.alt,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_type: val.image_type.into(),
-            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
+            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -8124,8 +8146,8 @@ impl From<JsDocxMetadata> for kreuzberg::DocxMetadata {
 impl From<kreuzberg::DocxMetadata> for JsDocxMetadata {
     fn from(val: kreuzberg::DocxMetadata) -> Self {
         Self {
-            core_properties: val.core_properties.as_ref().map(|v| format!("{:?}", v)),
-            app_properties: val.app_properties.as_ref().map(|v| format!("{:?}", v)),
+            core_properties: val.core_properties.as_ref().map(|v| v.to_string()),
+            app_properties: val.app_properties.as_ref().map(|v| v.to_string()),
             custom_properties: val
                 .custom_properties
                 .map(|m| m.into_iter().map(|(k, v)| (k, v.to_string())).collect()),
@@ -8537,7 +8559,7 @@ impl From<kreuzberg::PageInfo> for JsPageInfo {
         Self {
             number: val.number as i64,
             title: val.title,
-            dimensions: val.dimensions.as_ref().map(|v| format!("{:?}", v)),
+            dimensions: val.dimensions.as_ref().map(|v| v.to_string()),
             image_count: val.image_count.map(|v| v as i64),
             table_count: val.table_count.map(|v| v as i64),
             hidden: val.hidden,
@@ -8565,7 +8587,7 @@ impl From<kreuzberg::PageContent> for JsPageContent {
         Self {
             page_number: val.page_number as i64,
             content: val.content,
-            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| i.to_string()).collect(),
             images: val.images.into_iter().map(|v| (*v).clone().into()).collect(),
             hierarchy: val.hierarchy.map(Into::into),
             is_blank: val.is_blank,
@@ -8590,7 +8612,7 @@ impl From<kreuzberg::LayoutRegion> for JsLayoutRegion {
         Self {
             class: Some(val.class),
             confidence: Some(val.confidence),
-            bounding_box: Some(format!("{:?}", val.bounding_box)),
+            bounding_box: Some(val.bounding_box.to_string()),
             area_fraction: Some(val.area_fraction),
         }
     }
@@ -8631,7 +8653,7 @@ impl From<kreuzberg::HierarchicalBlock> for JsHierarchicalBlock {
             text: val.text,
             font_size: val.font_size as f64,
             level: val.level,
-            bbox: val.bbox.as_ref().map(|v| format!("{:?}", v)),
+            bbox: val.bbox.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -8663,7 +8685,7 @@ impl From<kreuzberg::api::HealthResponse> for JsHealthResponse {
         Self {
             status: val.status,
             version: val.version,
-            plugins: val.plugins.as_ref().map(|v| format!("{:?}", v)),
+            plugins: val.plugins.as_ref().map(|v| v.to_string()),
         }
     }
 }
@@ -8681,7 +8703,7 @@ impl From<kreuzberg::api::ApiState> for JsApiState {
     fn from(val: kreuzberg::api::ApiState) -> Self {
         Self {
             default_config: (*val.default_config).clone().into(),
-            extraction_service: format!("{:?}", val.extraction_service),
+            extraction_service: val.extraction_service.to_string(),
         }
     }
 }
@@ -8737,7 +8759,7 @@ impl From<kreuzberg::api::ChunkRequest> for JsChunkRequest {
     fn from(val: kreuzberg::api::ChunkRequest) -> Self {
         Self {
             text: val.text,
-            config: val.config.as_ref().map(|v| format!("{:?}", v)),
+            config: val.config.as_ref().map(|v| v.to_string()),
             chunker_type: val.chunker_type,
         }
     }
@@ -8746,9 +8768,9 @@ impl From<kreuzberg::api::ChunkRequest> for JsChunkRequest {
 impl From<kreuzberg::api::ChunkResponse> for JsChunkResponse {
     fn from(val: kreuzberg::api::ChunkResponse) -> Self {
         Self {
-            chunks: val.chunks.iter().map(|i| format!("{:?}", i)).collect(),
+            chunks: val.chunks.iter().map(|i| i.to_string()).collect(),
             chunk_count: val.chunk_count as i64,
-            config: format!("{:?}", val.config),
+            config: val.config.to_string(),
             input_size_bytes: val.input_size_bytes as i64,
             chunker_type: val.chunker_type,
         }
@@ -8825,7 +8847,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for JsOpenWebDocumentResponse
     fn from(val: kreuzberg::api::OpenWebDocumentResponse) -> Self {
         Self {
             page_content: val.page_content,
-            metadata: format!("{:?}", val.metadata),
+            metadata: val.metadata.to_string(),
         }
     }
 }
@@ -8833,7 +8855,7 @@ impl From<kreuzberg::api::OpenWebDocumentResponse> for JsOpenWebDocumentResponse
 impl From<kreuzberg::api::DoclingCompatResponse> for JsDoclingCompatResponse {
     fn from(val: kreuzberg::api::DoclingCompatResponse) -> Self {
         Self {
-            document: format!("{:?}", val.document),
+            document: val.document.to_string(),
             status: val.status,
         }
     }
@@ -9046,7 +9068,7 @@ impl From<kreuzberg::KeywordConfig> for JsKeywordConfig {
             algorithm: Some(val.algorithm.into()),
             max_keywords: Some(val.max_keywords as i64),
             min_score: Some(val.min_score as f64),
-            ngram_range: Some(format!("{:?}", val.ngram_range)),
+            ngram_range: Some(val.ngram_range.to_string()),
             language: val.language,
             yake_params: val.yake_params.map(Into::into),
             rake_params: val.rake_params.map(Into::into),
@@ -9258,7 +9280,7 @@ impl From<kreuzberg::pdf::FontSizeCluster> for JsFontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid as f64,
-            members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
+            members: val.members.iter().map(|i| i.to_string()).collect(),
         }
     }
 }
@@ -9310,9 +9332,9 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for JsHierarchyBlock {
     fn from(val: kreuzberg::pdf::hierarchy::HierarchyBlock) -> Self {
         Self {
             text: val.text,
-            bbox: format!("{:?}", val.bbox),
+            bbox: val.bbox.to_string(),
             font_size: val.font_size as f64,
-            hierarchy_level: format!("{:?}", val.hierarchy_level),
+            hierarchy_level: val.hierarchy_level.to_string(),
         }
     }
 }
@@ -9353,7 +9375,7 @@ impl From<kreuzberg::pdf::layout_runner::PageLayoutResult> for JsPageLayoutResul
     fn from(val: kreuzberg::pdf::layout_runner::PageLayoutResult) -> Self {
         Self {
             page_index: val.page_index as i64,
-            regions: val.regions.iter().map(|i| format!("{:?}", i)).collect(),
+            regions: val.regions.iter().map(|i| i.to_string()).collect(),
             page_width_pts: val.page_width_pts as f64,
             page_height_pts: val.page_height_pts as f64,
             render_width_px: val.render_width_px,
@@ -9857,7 +9879,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "image" => Self::Image {
                 description: val.description,
-                image_index: val.image_index.map(|v| v),
+                image_index: val.image_index.map(|v| v as u32),
                 src: val.src,
             },
             "code" => Self::Code {
@@ -9878,7 +9900,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "pagebreak" => Self::PageBreak,
             "slide" => Self::Slide {
-                number: val.number.map(|v| v).unwrap_or_default(),
+                number: val.number.map(|v| v as u32).unwrap_or_default(),
                 title: val.title,
             },
             "definitionlist" => Self::DefinitionList,
@@ -10855,10 +10877,10 @@ impl From<JsOcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
     fn from(val: JsOcrBoundingGeometry) -> Self {
         match val.type_tag.as_str() {
             "rectangle" => Self::Rectangle {
-                left: val.left.map(|v| v).unwrap_or_default(),
-                top: val.top.map(|v| v).unwrap_or_default(),
-                width: val.width.map(|v| v).unwrap_or_default(),
-                height: val.height.map(|v| v).unwrap_or_default(),
+                left: val.left.map(|v| v as u32).unwrap_or_default(),
+                top: val.top.map(|v| v as u32).unwrap_or_default(),
+                width: val.width.map(|v| v as u32).unwrap_or_default(),
+                height: val.height.map(|v| v as u32).unwrap_or_default(),
             },
             "quadrilateral" => Self::Quadrilateral {
                 points: Default::default(),

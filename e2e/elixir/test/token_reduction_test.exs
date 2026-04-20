@@ -32,6 +32,20 @@ defmodule E2e.TokenReductionTest do
     end
   end
 
+  describe "token_reduction_reduce_aggressive" do
+    test "Reduce tokens with aggressive compression level" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.length(result.result) >= 1
+    end
+  end
+
+  describe "token_reduction_reduce_basic" do
+    test "Reduce tokens with light compression level" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.contains?(to_string(result.result), "quick")
+    end
+  end
+
   describe "token_reduction_with_chunking" do
     test "Tests token reduction combined with chunking" do
       {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_chars" => 500, "max_overlap" => 50}, "token_reduction" => %{"mode" => "moderate"}})

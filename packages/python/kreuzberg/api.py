@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import ArchiveMetadata, ByteBufferPool, CharData, ChunkingResult, CommonPdfMetadata, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailExtractionResult, EmbeddedFile, ExcelWorkbook, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, InlineElement, Keyword, LanguageDetectionConfig, LayoutDetection, MergedChunk, Metadata, OcrElement, PageBoundary, PdfAnnotation, PdfImage, PooledString, PptxExtractionResult, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TextAnnotation, TextExtractionResult, Uri, XmlExtractionResult
-    from .options import AccelerationConfig, ChunkType, ChunkerType, ChunkingConfig, ContentFilterConfig, ElementType, EmailConfig, EmbeddingConfig, EmbeddingModelType, HierarchyConfig, HtmlOutputConfig, ImageExtractionConfig, ImagePreprocessingConfig, KeywordConfig, LayoutDetectionConfig, LlmConfig, OcrConfidence, OcrConfig, OcrElementConfig, OcrQualityThresholds, PageConfig, PdfConfig, PostProcessorConfig, RakeParams, TesseractConfig, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, UriKind, YakeParams
+    from ._kreuzberg import ArchiveMetadata, ByteBufferPool, CharData, ChunkingConfig, ChunkingResult, CommonPdfMetadata, ContentFilterConfig, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailExtractionResult, EmbeddedFile, EmbeddingConfig, ExcelWorkbook, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, HierarchyConfig, HtmlOutputConfig, ImagePreprocessingConfig, InlineElement, Keyword, KeywordConfig, LanguageDetectionConfig, LayoutDetection, LayoutDetectionConfig, MergedChunk, Metadata, OcrConfidence, OcrConfig, OcrElement, OcrQualityThresholds, PageBoundary, PageConfig, PdfAnnotation, PdfConfig, PdfImage, PooledString, PostProcessorConfig, PptxExtractionResult, RakeParams, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TesseractConfig, TextAnnotation, TextExtractionResult, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, Uri, XmlExtractionResult, YakeParams
+    from .options import AccelerationConfig, ChunkType, ChunkerType, ElementType, EmailConfig, EmbeddingModelType, ImageExtractionConfig, LlmConfig, OcrElementConfig, UriKind
 
 
 _TO_RUST_CHUNKERTYPE_MAP = {
@@ -137,7 +137,7 @@ def _to_rust_ocr_element_config(value: OcrElementConfig | None) -> _rust.OcrElem
         return None
     return _rust.OcrElementConfig(
         include_elements=value.include_elements,
-        min_level=_TO_RUST_OCRELEMENTLEVEL_MAP[value.min_level],
+        min_level=_TO_RUST_OCRELEMENTLEVEL_MAP[str(value.min_level)],
         min_confidence=value.min_confidence,
         build_hierarchy=value.build_hierarchy,
     )
@@ -211,7 +211,7 @@ def _to_rust_acceleration_config(
     if value is None:
         return None
     return _rust.AccelerationConfig(
-        provider=_TO_RUST_EXECUTIONPROVIDERTYPE_MAP[value.provider],
+        provider=_TO_RUST_EXECUTIONPROVIDERTYPE_MAP[str(value.provider)],
         device_id=value.device_id,
     )
 
@@ -221,7 +221,7 @@ def _to_rust_embedding_config(value: EmbeddingConfig | None) -> _rust.EmbeddingC
     if value is None:
         return None
     return _rust.EmbeddingConfig(
-        model=_rust.EmbeddingModelType(value.model),
+        model=value.model if isinstance(value.model, _rust.EmbeddingModelType) else _rust.EmbeddingModelType(value.model),
         normalize=value.normalize,
         batch_size=value.batch_size,
         show_download_progress=value.show_download_progress,
@@ -238,10 +238,10 @@ def _to_rust_chunking_config(value: ChunkingConfig | None) -> _rust.ChunkingConf
         max_characters=value.max_characters,
         overlap=value.overlap,
         trim=value.trim,
-        chunker_type=_TO_RUST_CHUNKERTYPE_MAP[value.chunker_type],
+        chunker_type=_TO_RUST_CHUNKERTYPE_MAP[str(value.chunker_type)],
         embedding=_to_rust_embedding_config(value.embedding),
         preset=value.preset,
-        sizing=_rust.ChunkSizing(value.sizing),
+        sizing=value.sizing if isinstance(value.sizing, _rust.ChunkSizing) else _rust.ChunkSizing(value.sizing),
         prepend_heading_context=value.prepend_heading_context,
         topic_threshold=value.topic_threshold,
     )
@@ -295,7 +295,7 @@ def _to_rust_pdf_config(value: PdfConfig | None) -> _rust.PdfConfig | None:
     if value is None:
         return None
     return _rust.PdfConfig(
-        backend=_TO_RUST_PDFBACKEND_MAP[value.backend],
+        backend=_TO_RUST_PDFBACKEND_MAP[str(value.backend)],
         extract_images=value.extract_images,
         passwords=value.passwords,
         extract_metadata=value.extract_metadata,
@@ -340,7 +340,7 @@ def _to_rust_html_output_config(value: HtmlOutputConfig | None) -> _rust.HtmlOut
     return _rust.HtmlOutputConfig(
         css=value.css,
         css_file=value.css_file,
-        theme=_TO_RUST_HTMLTHEME_MAP[value.theme],
+        theme=_TO_RUST_HTMLTHEME_MAP[str(value.theme)],
         class_prefix=value.class_prefix,
         embed_css=value.embed_css,
     )
@@ -355,7 +355,7 @@ def _to_rust_layout_detection_config(
     return _rust.LayoutDetectionConfig(
         confidence_threshold=value.confidence_threshold,
         apply_heuristics=value.apply_heuristics,
-        table_model=_TO_RUST_TABLEMODEL_MAP[value.table_model],
+        table_model=_TO_RUST_TABLEMODEL_MAP[str(value.table_model)],
         acceleration=_to_rust_acceleration_config(value.acceleration),
     )
 
@@ -384,7 +384,7 @@ def _to_rust_tree_sitter_process_config(
         symbols=value.symbols,
         diagnostics=value.diagnostics,
         chunk_max_size=value.chunk_max_size,
-        content_mode=_TO_RUST_CODECONTENTMODE_MAP[value.content_mode],
+        content_mode=_TO_RUST_CODECONTENTMODE_MAP[str(value.content_mode)],
     )
 
 
@@ -456,7 +456,7 @@ def _to_rust_metadata(value: Metadata | None) -> _rust.Metadata | None:
         created_by=value.created_by,
         modified_by=value.modified_by,
         pages=value.pages,
-        format=_rust.FormatMetadata(value.format) if value.format is not None else None,
+        format=(value.format if isinstance(value.format, _rust.FormatMetadata) else _rust.FormatMetadata(value.format)) if value.format is not None else None,
         image_preprocessing=value.image_preprocessing,
         json_schema=value.json_schema,
         error=value.error,
@@ -518,7 +518,7 @@ def _to_rust_token_reduction_config(
     if value is None:
         return None
     return _rust.TokenReductionConfig(
-        level=_TO_RUST_REDUCTIONLEVEL_MAP[value.level],
+        level=_TO_RUST_REDUCTIONLEVEL_MAP[str(value.level)],
         language_hint=value.language_hint,
         preserve_markdown=value.preserve_markdown,
         preserve_code=value.preserve_code,
@@ -569,7 +569,7 @@ def _to_rust_keyword_config(value: KeywordConfig | None) -> _rust.KeywordConfig 
     if value is None:
         return None
     return _rust.KeywordConfig(
-        algorithm=_TO_RUST_KEYWORDALGORITHM_MAP[value.algorithm],
+        algorithm=_TO_RUST_KEYWORDALGORITHM_MAP[str(value.algorithm)],
         max_keywords=value.max_keywords,
         min_score=value.min_score,
         ngram_range=value.ngram_range,
@@ -595,9 +595,9 @@ def _to_rust_ocr_element(value: OcrElement | None) -> _rust.OcrElement | None:
         return None
     return _rust.OcrElement(
         text=value.text,
-        geometry=_rust.OcrBoundingGeometry(value.geometry),
+        geometry=value.geometry if isinstance(value.geometry, _rust.OcrBoundingGeometry) else _rust.OcrBoundingGeometry(value.geometry),
         confidence=_to_rust_ocr_confidence(value.confidence),  # type: ignore[arg-type]
-        level=_TO_RUST_OCRELEMENTLEVEL_MAP[value.level],
+        level=_TO_RUST_OCRELEMENTLEVEL_MAP[str(value.level)],
         rotation=value.rotation,
         page_number=value.page_number,
         parent_id=value.parent_id,

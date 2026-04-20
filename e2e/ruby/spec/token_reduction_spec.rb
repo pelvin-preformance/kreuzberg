@@ -28,6 +28,16 @@ RSpec.describe 'token_reduction' do
     expect(result.content).not_to be_empty
   end
 
+  it 'token_reduction_reduce_aggressive: Reduce tokens with aggressive compression level' do
+    result = Kreuzberg.extract_file('')
+    expect(result.result.length).to be >= 1
+  end
+
+  it 'token_reduction_reduce_basic: Reduce tokens with light compression level' do
+    result = Kreuzberg.extract_file('')
+    expect(result.result.to_s).to include('quick')
+  end
+
   it 'token_reduction_with_chunking: Tests token reduction combined with chunking' do
     result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_chars' => 500, 'max_overlap' => 50 }, token_reduction: { 'mode' => 'moderate' }))
     expect(result.mime_type).to eq('application/pdf')

@@ -24,6 +24,16 @@ test_that("token_reduction_light: Tests light token reduction mode preserves mos
   expect_true(if (is.character(result$content)) nchar(result$content) > 0 else length(result$content) > 0)
 })
 
+test_that("token_reduction_reduce_aggressive: Reduce tokens with aggressive compression level", {
+  result <- extract_file()
+  expect_true(nchar(result$result) >= 1)
+})
+
+test_that("token_reduction_reduce_basic: Reduce tokens with light compression level", {
+  result <- extract_file()
+  expect_true(grepl("quick", result$result, fixed = TRUE))
+})
+
 test_that("token_reduction_with_chunking: Tests token reduction combined with chunking", {
   result <- extract_file(path = "pdf/fake_memo.pdf", config = list("chunking" = list("max_chars" = 500, "max_overlap" = 50), "token_reduction" = list("mode" = "moderate")))
   expect_equal(trimws(result$mime_type), "application/pdf")
