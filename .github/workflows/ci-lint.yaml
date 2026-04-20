@@ -76,6 +76,13 @@ jobs:
       - name: Setup kubeconform
         uses: bmuschko/setup-kubeconform@v1
 
+      - name: Install alef CLI
+        shell: bash
+        run: |
+          curl -fsSL "https://github.com/kreuzberg-dev/alef/releases/download/v0.4.1/alef-aarch64-unknown-linux-gnu.tar.gz" \
+            | tar xz -C /usr/local/bin alef
+          alef --version
+
       - name: Run universal prek hooks
         uses: j178/prek-action@v2
         with:
