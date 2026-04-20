@@ -15,83 +15,83 @@ namespace Kreuzberg;
 public abstract record FormatMetadata
 {
     public sealed record Pdf(
-        [property: JsonPropertyName("0")] string 0
+        string Value
     ) : FormatMetadata;
 
     public sealed record Docx(
-        [property: JsonPropertyName("0")] DocxMetadata 0
+        DocxMetadata Value
     ) : FormatMetadata;
 
     public sealed record Excel(
-        [property: JsonPropertyName("0")] ExcelMetadata 0
+        ExcelMetadata Value
     ) : FormatMetadata;
 
     public sealed record Email(
-        [property: JsonPropertyName("0")] EmailMetadata 0
+        EmailMetadata Value
     ) : FormatMetadata;
 
     public sealed record Pptx(
-        [property: JsonPropertyName("0")] PptxMetadata 0
+        PptxMetadata Value
     ) : FormatMetadata;
 
     public sealed record Archive(
-        [property: JsonPropertyName("0")] ArchiveMetadata 0
+        ArchiveMetadata Value
     ) : FormatMetadata;
 
     public sealed record Image(
-        [property: JsonPropertyName("0")] string 0
+        string Value
     ) : FormatMetadata;
 
     public sealed record Xml(
-        [property: JsonPropertyName("0")] XmlMetadata 0
+        XmlMetadata Value
     ) : FormatMetadata;
 
     public sealed record Text(
-        [property: JsonPropertyName("0")] TextMetadata 0
+        TextMetadata Value
     ) : FormatMetadata;
 
     public sealed record Html(
-        [property: JsonPropertyName("0")] HtmlMetadata 0
+        HtmlMetadata Value
     ) : FormatMetadata;
 
     public sealed record Ocr(
-        [property: JsonPropertyName("0")] OcrMetadata 0
+        OcrMetadata Value
     ) : FormatMetadata;
 
     public sealed record Csv(
-        [property: JsonPropertyName("0")] CsvMetadata 0
+        CsvMetadata Value
     ) : FormatMetadata;
 
     public sealed record Bibtex(
-        [property: JsonPropertyName("0")] BibtexMetadata 0
+        BibtexMetadata Value
     ) : FormatMetadata;
 
     public sealed record Citation(
-        [property: JsonPropertyName("0")] CitationMetadata 0
+        CitationMetadata Value
     ) : FormatMetadata;
 
     public sealed record FictionBook(
-        [property: JsonPropertyName("0")] FictionBookMetadata 0
+        FictionBookMetadata Value
     ) : FormatMetadata;
 
     public sealed record Dbf(
-        [property: JsonPropertyName("0")] DbfMetadata 0
+        DbfMetadata Value
     ) : FormatMetadata;
 
     public sealed record Jats(
-        [property: JsonPropertyName("0")] JatsMetadata 0
+        JatsMetadata Value
     ) : FormatMetadata;
 
     public sealed record Epub(
-        [property: JsonPropertyName("0")] EpubMetadata 0
+        EpubMetadata Value
     ) : FormatMetadata;
 
     public sealed record Pst(
-        [property: JsonPropertyName("0")] PstMetadata 0
+        PstMetadata Value
     ) : FormatMetadata;
 
     public sealed record Code(
-        [property: JsonPropertyName("0")] string 0
+        string Value
     ) : FormatMetadata;
 
 }
@@ -109,46 +109,66 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
         var json = root.GetRawText();
         return tag switch
         {
-            "pdf" => JsonSerializer.Deserialize<FormatMetadata.Pdf>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Pdf"),
-            "docx" => JsonSerializer.Deserialize<FormatMetadata.Docx>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Docx"),
-            "excel" => JsonSerializer.Deserialize<FormatMetadata.Excel>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Excel"),
-            "email" => JsonSerializer.Deserialize<FormatMetadata.Email>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Email"),
-            "pptx" => JsonSerializer.Deserialize<FormatMetadata.Pptx>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Pptx"),
-            "archive" => JsonSerializer.Deserialize<FormatMetadata.Archive>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Archive"),
-            "image" => JsonSerializer.Deserialize<FormatMetadata.Image>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Image"),
-            "xml" => JsonSerializer.Deserialize<FormatMetadata.Xml>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Xml"),
-            "text" => JsonSerializer.Deserialize<FormatMetadata.Text>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Text"),
-            "html" => JsonSerializer.Deserialize<FormatMetadata.Html>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Html"),
-            "ocr" => JsonSerializer.Deserialize<FormatMetadata.Ocr>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Ocr"),
-            "csv" => JsonSerializer.Deserialize<FormatMetadata.Csv>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Csv"),
-            "bibtex" => JsonSerializer.Deserialize<FormatMetadata.Bibtex>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Bibtex"),
-            "citation" => JsonSerializer.Deserialize<FormatMetadata.Citation>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Citation"),
-            "fiction_book" => JsonSerializer.Deserialize<FormatMetadata.FictionBook>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.FictionBook"),
-            "dbf" => JsonSerializer.Deserialize<FormatMetadata.Dbf>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Dbf"),
-            "jats" => JsonSerializer.Deserialize<FormatMetadata.Jats>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Jats"),
-            "epub" => JsonSerializer.Deserialize<FormatMetadata.Epub>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Epub"),
-            "pst" => JsonSerializer.Deserialize<FormatMetadata.Pst>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Pst"),
-            "code" => JsonSerializer.Deserialize<FormatMetadata.Code>(json, options)!
-                ?? throw new JsonException("Failed to deserialize FormatMetadata.Code"),
+            "pdf" => new FormatMetadata.Pdf(
+                JsonSerializer.Deserialize<string>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Pdf.Value")),
+            "docx" => new FormatMetadata.Docx(
+                JsonSerializer.Deserialize<DocxMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Docx.Value")),
+            "excel" => new FormatMetadata.Excel(
+                JsonSerializer.Deserialize<ExcelMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Excel.Value")),
+            "email" => new FormatMetadata.Email(
+                JsonSerializer.Deserialize<EmailMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Email.Value")),
+            "pptx" => new FormatMetadata.Pptx(
+                JsonSerializer.Deserialize<PptxMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Pptx.Value")),
+            "archive" => new FormatMetadata.Archive(
+                JsonSerializer.Deserialize<ArchiveMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Archive.Value")),
+            "image" => new FormatMetadata.Image(
+                JsonSerializer.Deserialize<string>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Image.Value")),
+            "xml" => new FormatMetadata.Xml(
+                JsonSerializer.Deserialize<XmlMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Xml.Value")),
+            "text" => new FormatMetadata.Text(
+                JsonSerializer.Deserialize<TextMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Text.Value")),
+            "html" => new FormatMetadata.Html(
+                JsonSerializer.Deserialize<HtmlMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Html.Value")),
+            "ocr" => new FormatMetadata.Ocr(
+                JsonSerializer.Deserialize<OcrMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Ocr.Value")),
+            "csv" => new FormatMetadata.Csv(
+                JsonSerializer.Deserialize<CsvMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Csv.Value")),
+            "bibtex" => new FormatMetadata.Bibtex(
+                JsonSerializer.Deserialize<BibtexMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Bibtex.Value")),
+            "citation" => new FormatMetadata.Citation(
+                JsonSerializer.Deserialize<CitationMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Citation.Value")),
+            "fiction_book" => new FormatMetadata.FictionBook(
+                JsonSerializer.Deserialize<FictionBookMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.FictionBook.Value")),
+            "dbf" => new FormatMetadata.Dbf(
+                JsonSerializer.Deserialize<DbfMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Dbf.Value")),
+            "jats" => new FormatMetadata.Jats(
+                JsonSerializer.Deserialize<JatsMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Jats.Value")),
+            "epub" => new FormatMetadata.Epub(
+                JsonSerializer.Deserialize<EpubMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Epub.Value")),
+            "pst" => new FormatMetadata.Pst(
+                JsonSerializer.Deserialize<PstMetadata>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Pst.Value")),
+            "code" => new FormatMetadata.Code(
+                JsonSerializer.Deserialize<string>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize FormatMetadata.Code.Value")),
             _ => throw new JsonException($"Unknown FormatMetadata discriminator: {tag}")
         };
     }
@@ -160,7 +180,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
         {
             case FormatMetadata.Pdf v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "pdf");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -170,7 +190,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Docx v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "docx");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -180,7 +200,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Excel v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "excel");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -190,7 +210,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Email v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "email");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -200,7 +220,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Pptx v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "pptx");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -210,7 +230,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Archive v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "archive");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -220,7 +240,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Image v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "image");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -230,7 +250,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Xml v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "xml");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -240,7 +260,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Text v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "text");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -250,7 +270,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Html v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "html");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -260,7 +280,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Ocr v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "ocr");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -270,7 +290,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Csv v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "csv");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -280,7 +300,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Bibtex v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "bibtex");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -290,7 +310,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Citation v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "citation");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -300,7 +320,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.FictionBook v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "fiction_book");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -310,7 +330,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Dbf v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "dbf");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -320,7 +340,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Jats v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "jats");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -330,7 +350,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Epub v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "epub");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -340,7 +360,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Pst v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "pst");
                 foreach (var prop in doc.RootElement.EnumerateObject())
@@ -350,7 +370,7 @@ internal sealed class FormatMetadataJsonConverter : JsonConverter<FormatMetadata
             }
             case FormatMetadata.Code v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("format_type", "code");
                 foreach (var prop in doc.RootElement.EnumerateObject())

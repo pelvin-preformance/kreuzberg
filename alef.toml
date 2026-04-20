@@ -48,6 +48,9 @@ sources = [
     "crates/kreuzberg/src/extraction/mod.rs",
     # Plugin system
     "crates/kreuzberg/src/plugins/traits.rs",
+    "crates/kreuzberg/src/plugins/ocr.rs",
+    "crates/kreuzberg/src/plugins/processor/mod.rs",
+    "crates/kreuzberg/src/plugins/validator/mod.rs",
     "crates/kreuzberg/src/plugins/registry/mod.rs",
     # Cache
     "crates/kreuzberg/src/cache/mod.rs",
@@ -356,12 +359,9 @@ types = [
     "PageLayoutRegion",
     "ListItemMetadata",
 
-    # Plugin traits — cannot be bound across languages
+    # Plugin traits — Renderer excluded (no Plugin super-trait, sync-only)
+    # OcrBackend, Plugin, PostProcessor, Validator are kept for trait bridge generation
     "Renderer",
-    "OcrBackend",
-    "Plugin",
-    "PostProcessor",
-    "Validator",
 
     # Internal docx/hwp parser types — missing Serialize/Deserialize derives
     "Table",     # kreuzberg::extraction::docx::parser::Table
@@ -811,17 +811,18 @@ super_trait = "Plugin"
 registry_getter = "kreuzberg::plugins::registry::get_ocr_backend_registry"
 register_fn = "register_ocr_backend"
 
-[[trait_bridges]]
-trait_name = "PostProcessor"
-super_trait = "Plugin"
-registry_getter = "kreuzberg::plugins::registry::get_post_processor_registry"
-register_fn = "register_post_processor"
-
-[[trait_bridges]]
-trait_name = "Validator"
-super_trait = "Plugin"
-registry_getter = "kreuzberg::plugins::registry::get_validator_registry"
-register_fn = "register_validator"
+# TODO: add PostProcessor and Validator bridges once OcrBackend is proven
+# [[trait_bridges]]
+# trait_name = "PostProcessor"
+# super_trait = "Plugin"
+# registry_getter = "kreuzberg::plugins::registry::get_post_processor_registry"
+# register_fn = "register_post_processor"
+#
+# [[trait_bridges]]
+# trait_name = "Validator"
+# super_trait = "Plugin"
+# registry_getter = "kreuzberg::plugins::registry::get_validator_registry"
+# register_fn = "register_validator"
 
 # ---------------------------------------------------------------------------
 # Generation control

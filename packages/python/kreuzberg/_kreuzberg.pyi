@@ -4,13 +4,11 @@
 from typing import Any
 
 class AccelerationConfig:
-    """Hardware acceleration configuration for ONNX Runtime models."""
     provider: ExecutionProviderType
     device_id: int
     def __init__(self, provider: ExecutionProviderType | str, device_id: int) -> None: ...
 
 class ContentFilterConfig:
-    """Cross-extractor content filtering configuration."""
     include_headers: bool
     include_footers: bool
     strip_repeating_text: bool
@@ -26,12 +24,10 @@ class ContentFilterConfig:
     def default() -> ContentFilterConfig: ...
 
 class EmailConfig:
-    """Configuration for email extraction."""
     msg_fallback_codepage: int | None
     def __init__(self, msg_fallback_codepage: int | None = None) -> None: ...
 
 class ExtractionConfig:
-    """Main extraction configuration."""
     use_cache: bool
     enable_quality_processing: bool
     ocr: OcrConfig | None
@@ -108,7 +104,6 @@ class ExtractionConfig:
     def default() -> ExtractionConfig: ...
 
 class FileExtractionConfig:
-    """Per-file extraction configuration overrides for batch processing."""
     enable_quality_processing: bool | None
     ocr: OcrConfig | None
     force_ocr: bool | None
@@ -156,7 +151,6 @@ class FileExtractionConfig:
     ) -> None: ...
 
 class ImageExtractionConfig:
-    """Image extraction configuration."""
     extract_images: bool
     target_dpi: int
     max_image_dimension: int
@@ -176,20 +170,17 @@ class ImageExtractionConfig:
     ) -> None: ...
 
 class TokenReductionOptions:
-    """Token reduction configuration."""
     mode: str
     preserve_important_words: bool
     def __init__(self, mode: str, preserve_important_words: bool) -> None: ...
 
 class LanguageDetectionConfig:
-    """Language detection configuration."""
     enabled: bool
     min_confidence: float
     detect_multiple: bool
     def __init__(self, enabled: bool, min_confidence: float, detect_multiple: bool) -> None: ...
 
 class HtmlOutputConfig:
-    """Configuration for styled HTML output."""
     css: str | None
     css_file: str | None
     theme: HtmlTheme
@@ -207,7 +198,6 @@ class HtmlOutputConfig:
     def default() -> HtmlOutputConfig: ...
 
 class LayoutDetectionConfig:
-    """Layout detection configuration."""
     confidence_threshold: float | None
     apply_heuristics: bool
     table_model: TableModel
@@ -223,7 +213,6 @@ class LayoutDetectionConfig:
     def default() -> LayoutDetectionConfig: ...
 
 class LlmConfig:
-    """Configuration for an LLM provider/model via liter-llm."""
     model: str
     api_key: str | None
     base_url: str | None
@@ -243,7 +232,6 @@ class LlmConfig:
     ) -> None: ...
 
 class StructuredExtractionConfig:
-    """Configuration for LLM-based structured data extraction."""
     schema: dict[str, Any]
     schema_name: str
     schema_description: str | None
@@ -261,7 +249,6 @@ class StructuredExtractionConfig:
     ) -> None: ...
 
 class OcrQualityThresholds:
-    """Quality thresholds for OCR fallback decisions and pipeline quality gating."""
     min_total_non_whitespace: int
     min_non_whitespace_per_page: float
     min_meaningful_word_len: int
@@ -301,7 +288,6 @@ class OcrQualityThresholds:
     def default() -> OcrQualityThresholds: ...
 
 class OcrPipelineStage:
-    """A single backend stage in the OCR pipeline."""
     backend: str
     priority: int
     language: str | None
@@ -319,7 +305,6 @@ class OcrPipelineStage:
     ) -> None: ...
 
 class OcrPipelineConfig:
-    """Multi-backend OCR pipeline with quality-based fallback."""
     stages: list[OcrPipelineStage]
     quality_thresholds: OcrQualityThresholds
     def __init__(
@@ -329,7 +314,6 @@ class OcrPipelineConfig:
     ) -> None: ...
 
 class OcrConfig:
-    """OCR configuration."""
     enabled: bool
     backend: str
     language: str
@@ -364,7 +348,6 @@ class OcrConfig:
     def default() -> OcrConfig: ...
 
 class PageConfig:
-    """Page extraction and tracking configuration."""
     extract_pages: bool
     insert_page_markers: bool
     marker_format: str
@@ -378,7 +361,6 @@ class PageConfig:
     def default() -> PageConfig: ...
 
 class PdfConfig:
-    """PDF-specific configuration."""
     backend: PdfBackend
     extract_images: bool
     passwords: list[str] | None
@@ -404,7 +386,6 @@ class PdfConfig:
     def default() -> PdfConfig: ...
 
 class HierarchyConfig:
-    """Hierarchy extraction configuration for PDF text structure analysis."""
     enabled: bool
     k_clusters: int
     include_bbox: bool
@@ -420,7 +401,6 @@ class HierarchyConfig:
     def default() -> HierarchyConfig: ...
 
 class PostProcessorConfig:
-    """Post-processor configuration."""
     enabled: bool
     enabled_processors: list[str] | None
     disabled_processors: list[str] | None
@@ -439,7 +419,6 @@ class PostProcessorConfig:
     def default() -> PostProcessorConfig: ...
 
 class ChunkingConfig:
-    """Chunking configuration."""
     max_characters: int
     overlap: int
     trim: bool
@@ -469,7 +448,6 @@ class ChunkingConfig:
     def default() -> ChunkingConfig: ...
 
 class EmbeddingConfig:
-    """Embedding configuration for text chunks."""
     model: EmbeddingModelType
     normalize: bool
     batch_size: int
@@ -489,7 +467,6 @@ class EmbeddingConfig:
     def default() -> EmbeddingConfig: ...
 
 class TreeSitterConfig:
-    """Configuration for tree-sitter language pack integration."""
     enabled: bool
     cache_dir: str | None
     languages: list[str] | None
@@ -507,7 +484,6 @@ class TreeSitterConfig:
     def default() -> TreeSitterConfig: ...
 
 class TreeSitterProcessConfig:
-    """Processing options for tree-sitter code analysis."""
     structure: bool
     imports: bool
     exports: bool
@@ -533,13 +509,11 @@ class TreeSitterProcessConfig:
     def default() -> TreeSitterProcessConfig: ...
 
 class SupportedFormat:
-    """A supported document format entry."""
     extension: str
     mime_type: str
     def __init__(self, extension: str, mime_type: str) -> None: ...
 
 class ServerConfig:
-    """API server configuration."""
     host: str
     port: int
     cors_origins: list[str]
@@ -571,7 +545,6 @@ class ServerConfig:
     def from_json_file(path: str) -> ServerConfig: ...
 
 class StructuredDataResult:
-    """Wrapper for StructuredDataResult."""
     content: str
     format: str
     metadata: dict[str, str]
@@ -585,7 +558,6 @@ class StructuredDataResult:
     ) -> None: ...
 
 class StreamReader:
-    """Wrapper for StreamReader."""
     def read_u8(self) -> int: ...
     def read_u16(self) -> int: ...
     def read_u32(self) -> int: ...
@@ -594,7 +566,6 @@ class StreamReader:
     def remaining(self) -> int: ...
 
 class ImageOcrResult:
-    """Result of OCR extraction from an image with optional page tracking."""
     content: str
     boundaries: list[PageBoundary] | None
     page_contents: list[PageContent] | None
@@ -606,7 +577,6 @@ class ImageOcrResult:
     ) -> None: ...
 
 class HtmlExtractionResult:
-    """Result of HTML extraction with optional images and warnings."""
     markdown: str
     images: list[ExtractedInlineImage]
     warnings: list[str]
@@ -618,7 +588,6 @@ class HtmlExtractionResult:
     ) -> None: ...
 
 class ExtractedInlineImage:
-    """Extracted inline image with metadata."""
     data: bytes
     format: str
     filename: str | None
@@ -636,7 +605,6 @@ class ExtractedInlineImage:
     ) -> None: ...
 
 class Drawing:
-    """A drawing object extracted from `<w:drawing>`."""
     drawing_type: str
     extent: str | None
     doc_properties: str | None
@@ -650,7 +618,6 @@ class Drawing:
     ) -> None: ...
 
 class AnchorProperties:
-    """Properties for anchored drawings."""
     behind_doc: bool
     layout_in_cell: bool
     relative_height: int | None
@@ -668,14 +635,12 @@ class AnchorProperties:
     ) -> None: ...
 
 class HeaderFooter:
-    """Wrapper for HeaderFooter."""
     paragraphs: list[str]
     tables: list[str]
     header_type: str
     def __init__(self, paragraphs: list[str], tables: list[str], header_type: str) -> None: ...
 
 class Note:
-    """Wrapper for Note."""
     id: str
     note_type: str
     paragraphs: list[str]
@@ -687,7 +652,6 @@ class Note:
     ) -> None: ...
 
 class PageMarginsPoints:
-    """Page margins converted to points (1/72 inch)."""
     top: float | None
     right: float | None
     bottom: float | None
@@ -707,7 +671,6 @@ class PageMarginsPoints:
     ) -> None: ...
 
 class StyleDefinition:
-    """A single style definition parsed from `<w:style>` in `word/styles.xml`."""
     id: str
     name: str | None
     style_type: str
@@ -729,13 +692,11 @@ class StyleDefinition:
     ) -> None: ...
 
 class ResolvedStyle:
-    """Fully resolved (flattened) style after walking the inheritance chain."""
     paragraph_properties: str
     run_properties: str
     def __init__(self, paragraph_properties: str, run_properties: str) -> None: ...
 
 class TableProperties:
-    """Table-level properties from `<w:tblPr>`."""
     style_id: str | None
     width: str | None
     alignment: str | None
@@ -759,7 +720,6 @@ class TableProperties:
     ) -> None: ...
 
 class XlsxAppProperties:
-    """Application properties from docProps/app.xml for XLSX"""
     application: str | None
     app_version: str | None
     doc_security: int | None
@@ -783,7 +743,6 @@ class XlsxAppProperties:
     ) -> None: ...
 
 class PptxAppProperties:
-    """Application properties from docProps/app.xml for PPTX"""
     application: str | None
     app_version: str | None
     total_time: int | None
@@ -819,11 +778,9 @@ class PptxAppProperties:
     ) -> None: ...
 
 class CustomProperties:
-    """Custom properties from docProps/custom.xml"""
     ...
 
 class OdtProperties:
-    """OpenDocument metadata from meta.xml"""
     title: str | None
     subject: str | None
     creator: str | None
@@ -865,36 +822,29 @@ class OdtProperties:
     ) -> None: ...
 
 class ZipBombValidator:
-    """Helper struct for validating ZIP archives for security issues."""
     ...
 
 class StringGrowthValidator:
-    """Helper struct for tracking and validating string growth."""
     def check_append(self, len: int) -> None: ...
     def current_size(self) -> int: ...
 
 class IterationValidator:
-    """Helper struct for validating iteration counts."""
     def check_iteration(self) -> None: ...
     def current_count(self) -> int: ...
 
 class DepthValidator:
-    """Helper struct for validating nesting depth."""
     def push(self) -> None: ...
     def pop(self) -> None: ...
     def current_depth(self) -> int: ...
 
 class EntityValidator:
-    """Helper struct for validating entity/string length."""
     def validate(self, content: str) -> None: ...
 
 class TableValidator:
-    """Helper struct for validating table cell counts."""
     def add_cells(self, count: int) -> None: ...
     def current_cells(self) -> int: ...
 
 class OcrFallbackDecision:
-    """Wrapper for OcrFallbackDecision."""
     stats: str
     avg_non_whitespace: float
     avg_alnum: float
@@ -908,7 +858,6 @@ class OcrFallbackDecision:
     ) -> None: ...
 
 class TokenReductionConfig:
-    """Wrapper for TokenReductionConfig."""
     level: ReductionLevel
     language_hint: str | None
     preserve_markdown: bool
@@ -938,7 +887,6 @@ class TokenReductionConfig:
     def default() -> TokenReductionConfig: ...
 
 class PdfAnnotation:
-    """A PDF annotation extracted from a document page."""
     annotation_type: PdfAnnotationType
     content: str | None
     page_number: int
@@ -952,7 +900,6 @@ class PdfAnnotation:
     ) -> None: ...
 
 class DjotContent:
-    """Comprehensive Djot document structure with semantic preservation."""
     plain_text: str
     blocks: list[FormattedBlock]
     metadata: Metadata
@@ -974,7 +921,6 @@ class DjotContent:
     ) -> None: ...
 
 class FormattedBlock:
-    """Block-level element in a Djot document."""
     block_type: BlockType
     level: int | None
     inline_content: list[InlineElement]
@@ -994,7 +940,6 @@ class FormattedBlock:
     ) -> None: ...
 
 class InlineElement:
-    """Inline element within a block."""
     element_type: InlineType
     content: str
     attributes: str | None
@@ -1008,7 +953,6 @@ class InlineElement:
     ) -> None: ...
 
 class DjotImage:
-    """Image element in Djot."""
     src: str
     alt: str
     title: str | None
@@ -1022,7 +966,6 @@ class DjotImage:
     ) -> None: ...
 
 class DjotLink:
-    """Link element in Djot."""
     url: str
     text: str
     title: str | None
@@ -1036,13 +979,11 @@ class DjotLink:
     ) -> None: ...
 
 class Footnote:
-    """Footnote in Djot."""
     label: str
     content: list[FormattedBlock]
     def __init__(self, label: str, content: list[FormattedBlock]) -> None: ...
 
 class DocumentStructure:
-    """Top-level structured document representation."""
     nodes: list[DocumentNode]
     source_format: str | None
     relationships: list[DocumentRelationship]
@@ -1066,14 +1007,12 @@ class DocumentStructure:
     def default() -> DocumentStructure: ...
 
 class DocumentRelationship:
-    """A resolved relationship between two nodes in the document tree."""
     source: int
     target: int
     kind: RelationshipKind
     def __init__(self, source: int, target: int, kind: RelationshipKind | str) -> None: ...
 
 class DocumentNode:
-    """A single node in the document tree."""
     id: str
     content: NodeContent
     parent: int | None
@@ -1099,7 +1038,6 @@ class DocumentNode:
     ) -> None: ...
 
 class GridCell:
-    """Individual grid cell with position and span metadata."""
     content: str
     row: int
     col: int
@@ -1119,14 +1057,12 @@ class GridCell:
     ) -> None: ...
 
 class TextAnnotation:
-    """Inline text annotation — byte-range based formatting and links."""
     start: int
     end: int
     kind: AnnotationKind
     def __init__(self, start: int, end: int, kind: AnnotationKind | dict[str, Any]) -> None: ...
 
 class ExtractionResult:
-    """General extraction result used by the core extraction API."""
     content: str
     mime_type: str
     metadata: Metadata
@@ -1176,20 +1112,17 @@ class ExtractionResult:
     ) -> None: ...
 
 class ArchiveEntry:
-    """A single file extracted from an archive."""
     path: str
     mime_type: str
     result: ExtractionResult
     def __init__(self, path: str, mime_type: str, result: ExtractionResult) -> None: ...
 
 class ProcessingWarning:
-    """A non-fatal warning from a processing pipeline stage."""
     source: str
     message: str
     def __init__(self, source: str, message: str) -> None: ...
 
 class LlmUsage:
-    """Token usage and cost data for a single LLM call made during extraction."""
     model: str
     source: str
     input_tokens: int | None
@@ -1209,7 +1142,6 @@ class LlmUsage:
     ) -> None: ...
 
 class Chunk:
-    """A text chunk with optional embedding and metadata."""
     content: str
     chunk_type: ChunkType
     embedding: list[float] | None
@@ -1223,18 +1155,15 @@ class Chunk:
     ) -> None: ...
 
 class HeadingContext:
-    """Heading context for a chunk within a Markdown document."""
     headings: list[HeadingLevel]
     def __init__(self, headings: list[HeadingLevel]) -> None: ...
 
 class HeadingLevel:
-    """A single heading in the hierarchy."""
     level: int
     text: str
     def __init__(self, level: int, text: str) -> None: ...
 
 class ChunkMetadata:
-    """Metadata about a chunk's position in the original document."""
     byte_start: int
     byte_end: int
     token_count: int | None
@@ -1256,7 +1185,6 @@ class ChunkMetadata:
     ) -> None: ...
 
 class ExtractedImage:
-    """Extracted image from a document."""
     data: bytes
     format: str
     image_index: int
@@ -1288,7 +1216,6 @@ class ExtractedImage:
     ) -> None: ...
 
 class ElementMetadata:
-    """Metadata for a semantic element."""
     page_number: int | None
     filename: str | None
     coordinates: str | None
@@ -1304,7 +1231,6 @@ class ElementMetadata:
     ) -> None: ...
 
 class Element:
-    """Semantic element extracted from document."""
     element_id: str
     element_type: ElementType
     text: str
@@ -1318,13 +1244,11 @@ class Element:
     ) -> None: ...
 
 class ExcelWorkbook:
-    """Excel workbook representation."""
     sheets: list[ExcelSheet]
     metadata: dict[str, str]
     def __init__(self, sheets: list[ExcelSheet], metadata: dict[str, str]) -> None: ...
 
 class ExcelSheet:
-    """Single Excel worksheet."""
     name: str
     markdown: str
     row_count: int
@@ -1342,14 +1266,12 @@ class ExcelSheet:
     ) -> None: ...
 
 class XmlExtractionResult:
-    """XML extraction result."""
     content: str
     element_count: int
     unique_elements: list[str]
     def __init__(self, content: str, element_count: int, unique_elements: list[str]) -> None: ...
 
 class TextExtractionResult:
-    """Plain text and Markdown extraction result."""
     content: str
     line_count: int
     word_count: int
@@ -1369,7 +1291,6 @@ class TextExtractionResult:
     ) -> None: ...
 
 class PptxExtractionResult:
-    """PowerPoint (PPTX) extraction result."""
     content: str
     metadata: PptxMetadata
     slide_count: int
@@ -1397,7 +1318,6 @@ class PptxExtractionResult:
     ) -> None: ...
 
 class EmailExtractionResult:
-    """Email extraction result."""
     subject: str | None
     from_email: str | None
     to_emails: list[str]
@@ -1427,7 +1347,6 @@ class EmailExtractionResult:
     ) -> None: ...
 
 class EmailAttachment:
-    """Email attachment representation."""
     name: str | None
     filename: str | None
     mime_type: str | None
@@ -1445,7 +1364,6 @@ class EmailAttachment:
     ) -> None: ...
 
 class OcrExtractionResult:
-    """OCR extraction result."""
     content: str
     mime_type: str
     metadata: dict[str, dict[str, Any]]
@@ -1463,7 +1381,6 @@ class OcrExtractionResult:
     ) -> None: ...
 
 class OcrTable:
-    """Table detected via OCR."""
     cells: list[list[str]]
     markdown: str
     page_number: int
@@ -1477,7 +1394,6 @@ class OcrTable:
     ) -> None: ...
 
 class OcrTableBoundingBox:
-    """Bounding box for an OCR-detected table in pixel coordinates."""
     left: int
     top: int
     right: int
@@ -1485,7 +1401,6 @@ class OcrTableBoundingBox:
     def __init__(self, left: int, top: int, right: int, bottom: int) -> None: ...
 
 class ImagePreprocessingConfig:
-    """Image preprocessing configuration for OCR."""
     target_dpi: int
     auto_rotate: bool
     deskew: bool
@@ -1507,7 +1422,6 @@ class ImagePreprocessingConfig:
     def default() -> ImagePreprocessingConfig: ...
 
 class TesseractConfig:
-    """Tesseract OCR configuration."""
     language: str
     psm: int
     output_format: str
@@ -1557,7 +1471,6 @@ class TesseractConfig:
     def default() -> TesseractConfig: ...
 
 class ImagePreprocessingMetadata:
-    """Image preprocessing metadata."""
     original_dimensions: str
     original_dpi: str
     target_dpi: int
@@ -1587,7 +1500,6 @@ class ImagePreprocessingMetadata:
     ) -> None: ...
 
 class Metadata:
-    """Extraction result metadata."""
     title: str | None
     subject: str | None
     authors: list[str] | None
@@ -1635,13 +1547,11 @@ class Metadata:
     ) -> None: ...
 
 class ExcelMetadata:
-    """Excel/spreadsheet metadata."""
     sheet_count: int
     sheet_names: list[str]
     def __init__(self, sheet_count: int, sheet_names: list[str]) -> None: ...
 
 class EmailMetadata:
-    """Email metadata extracted from .eml and .msg files."""
     from_email: str | None
     from_name: str | None
     to_emails: list[str]
@@ -1661,7 +1571,6 @@ class EmailMetadata:
     ) -> None: ...
 
 class ArchiveMetadata:
-    """Archive (ZIP/TAR/7Z) metadata."""
     format: str
     file_count: int
     file_list: list[str]
@@ -1677,13 +1586,11 @@ class ArchiveMetadata:
     ) -> None: ...
 
 class XmlMetadata:
-    """XML metadata extracted during XML parsing."""
     element_count: int
     unique_elements: list[str]
     def __init__(self, element_count: int, unique_elements: list[str]) -> None: ...
 
 class TextMetadata:
-    """Text/Markdown metadata."""
     line_count: int
     word_count: int
     character_count: int
@@ -1701,7 +1608,6 @@ class TextMetadata:
     ) -> None: ...
 
 class HeaderMetadata:
-    """Header/heading element metadata."""
     level: int
     text: str
     id: str | None
@@ -1717,7 +1623,6 @@ class HeaderMetadata:
     ) -> None: ...
 
 class LinkMetadata:
-    """Link element metadata."""
     href: str
     text: str
     title: str | None
@@ -1735,7 +1640,6 @@ class LinkMetadata:
     ) -> None: ...
 
 class ImageMetadataType:
-    """Image element metadata."""
     src: str
     alt: str | None
     title: str | None
@@ -1753,7 +1657,6 @@ class ImageMetadataType:
     ) -> None: ...
 
 class StructuredData:
-    """Structured data (Schema.org, microdata, RDFa) block."""
     data_type: StructuredDataType
     raw_json: str
     schema_type: str | None
@@ -1765,7 +1668,6 @@ class StructuredData:
     ) -> None: ...
 
 class HtmlMetadata:
-    """HTML metadata extracted from HTML documents."""
     title: str | None
     description: str | None
     keywords: list[str]
@@ -1804,7 +1706,6 @@ class HtmlMetadata:
     def from_(metadata: HtmlMetadata) -> HtmlMetadata: ...
 
 class OcrMetadata:
-    """OCR processing metadata."""
     language: str
     psm: int
     output_format: str
@@ -1822,13 +1723,11 @@ class OcrMetadata:
     ) -> None: ...
 
 class ErrorMetadata:
-    """Error metadata (for batch operations)."""
     error_type: str
     message: str
     def __init__(self, error_type: str, message: str) -> None: ...
 
 class PptxMetadata:
-    """PowerPoint presentation metadata."""
     slide_count: int
     slide_names: list[str]
     image_count: int | None
@@ -1842,7 +1741,6 @@ class PptxMetadata:
     ) -> None: ...
 
 class DocxMetadata:
-    """Word document metadata."""
     core_properties: str | None
     app_properties: str | None
     custom_properties: dict[str, dict[str, Any]] | None
@@ -1854,7 +1752,6 @@ class DocxMetadata:
     ) -> None: ...
 
 class CsvMetadata:
-    """CSV/TSV file metadata."""
     row_count: int
     column_count: int
     delimiter: str | None
@@ -1870,7 +1767,6 @@ class CsvMetadata:
     ) -> None: ...
 
 class BibtexMetadata:
-    """BibTeX bibliography metadata."""
     entry_count: int
     citation_keys: list[str]
     authors: list[str]
@@ -1886,7 +1782,6 @@ class BibtexMetadata:
     ) -> None: ...
 
 class CitationMetadata:
-    """Citation file metadata (RIS, PubMed, EndNote)."""
     citation_count: int
     format: str | None
     authors: list[str]
@@ -1904,7 +1799,6 @@ class CitationMetadata:
     ) -> None: ...
 
 class YearRange:
-    """Year range for bibliographic metadata."""
     min: int | None
     max: int | None
     years: list[int]
@@ -1916,7 +1810,6 @@ class YearRange:
     ) -> None: ...
 
 class FictionBookMetadata:
-    """FictionBook (FB2) metadata."""
     genres: list[str]
     sequences: list[str]
     annotation: str | None
@@ -1928,20 +1821,17 @@ class FictionBookMetadata:
     ) -> None: ...
 
 class DbfMetadata:
-    """dBASE (DBF) file metadata."""
     record_count: int
     field_count: int
     fields: list[DbfFieldInfo]
     def __init__(self, record_count: int, field_count: int, fields: list[DbfFieldInfo]) -> None: ...
 
 class DbfFieldInfo:
-    """dBASE field information."""
     name: str
     field_type: str
     def __init__(self, name: str, field_type: str) -> None: ...
 
 class JatsMetadata:
-    """JATS (Journal Article Tag Suite) metadata."""
     copyright: str | None
     license: str | None
     history_dates: dict[str, str]
@@ -1955,13 +1845,11 @@ class JatsMetadata:
     ) -> None: ...
 
 class ContributorRole:
-    """JATS contributor with role."""
     name: str
     role: str | None
     def __init__(self, name: str, role: str | None = None) -> None: ...
 
 class EpubMetadata:
-    """EPUB metadata (Dublin Core extensions)."""
     coverage: str | None
     dc_format: str | None
     relation: str | None
@@ -1979,12 +1867,10 @@ class EpubMetadata:
     ) -> None: ...
 
 class PstMetadata:
-    """Outlook PST archive metadata."""
     message_count: int
     def __init__(self, message_count: int) -> None: ...
 
 class OcrConfidence:
-    """Confidence scores for an OCR element."""
     detection: float | None
     recognition: float
     def __init__(self, recognition: float, detection: float | None = None) -> None: ...
@@ -1994,7 +1880,6 @@ class OcrConfidence:
     def from_paddle(box_score: float, text_score: float) -> OcrConfidence: ...
 
 class OcrRotation:
-    """Rotation information for an OCR element."""
     angle_degrees: float
     confidence: float | None
     def __init__(self, angle_degrees: float, confidence: float | None = None) -> None: ...
@@ -2002,7 +1887,6 @@ class OcrRotation:
     def from_paddle(angle_index: int, angle_score: float) -> OcrRotation: ...
 
 class OcrElement:
-    """A unified OCR element representing detected text with full metadata."""
     text: str
     geometry: OcrBoundingGeometry
     confidence: OcrConfidence
@@ -2029,7 +1913,6 @@ class OcrElement:
     def with_metadata(self, key: str, value: dict[str, Any]) -> OcrElement: ...
 
 class OcrElementConfig:
-    """Configuration for OCR element extraction."""
     include_elements: bool
     min_level: OcrElementLevel
     min_confidence: float
@@ -2043,7 +1926,6 @@ class OcrElementConfig:
     ) -> None: ...
 
 class PageStructure:
-    """Unified page structure for documents."""
     total_count: int
     unit_type: PageUnitType
     boundaries: list[PageBoundary] | None
@@ -2057,14 +1939,12 @@ class PageStructure:
     ) -> None: ...
 
 class PageBoundary:
-    """Byte offset boundary for a page."""
     byte_start: int
     byte_end: int
     page_number: int
     def __init__(self, byte_start: int, byte_end: int, page_number: int) -> None: ...
 
 class PageInfo:
-    """Metadata for individual page/slide/sheet."""
     number: int
     title: str | None
     dimensions: str | None
@@ -2084,7 +1964,6 @@ class PageInfo:
     ) -> None: ...
 
 class PageContent:
-    """Content for a single page/slide."""
     page_number: int
     content: str
     tables: list[str]
@@ -2104,7 +1983,6 @@ class PageContent:
     ) -> None: ...
 
 class LayoutRegion:
-    """A detected layout region on a page."""
     class: str
     confidence: float
     bounding_box: str
@@ -2118,13 +1996,11 @@ class LayoutRegion:
     ) -> None: ...
 
 class PageHierarchy:
-    """Page hierarchy structure containing heading levels and block information."""
     block_count: int
     blocks: list[HierarchicalBlock]
     def __init__(self, block_count: int, blocks: list[HierarchicalBlock]) -> None: ...
 
 class HierarchicalBlock:
-    """A text block with hierarchy level assignment."""
     text: str
     font_size: float
     level: str
@@ -2138,7 +2014,6 @@ class HierarchicalBlock:
     ) -> None: ...
 
 class Uri:
-    """A URI extracted from a document."""
     url: str
     label: str | None
     page: int | None
@@ -2165,15 +2040,12 @@ class Uri:
     def reference(url: str, label: str | None = None) -> Uri: ...
 
 class StringBufferPool:
-    """Convenience type alias for a pooled String."""
     ...
 
 class ByteBufferPool:
-    """Convenience type alias for a pooled Vec<u8>."""
     ...
 
 class PooledString:
-    """RAII wrapper for a pooled string buffer."""
     def buffer_mut(self) -> str: ...
     def as_str(self) -> str: ...
     def deref(self) -> str: ...
@@ -2182,38 +2054,31 @@ class PooledString:
     def fmt(self, f: str) -> str: ...
 
 class TracingLayer:
-    """A [`tower::Layer`] that wraps each extraction in a semantic tracing span."""
     def layer(self, inner: str) -> str: ...
 
 class ApiDoc:
-    """OpenAPI documentation structure."""
     ...
 
 class HealthResponse:
-    """Health check response."""
     status: str
     version: str
     plugins: str | None
     def __init__(self, status: str, version: str, plugins: str | None = None) -> None: ...
 
 class InfoResponse:
-    """Server information response."""
     version: str
     rust_backend: bool
     def __init__(self, version: str, rust_backend: bool) -> None: ...
 
 class ExtractResponse:
-    """Extraction response (list of results)."""
     ...
 
 class ApiState:
-    """API server state."""
     default_config: ExtractionConfig
     extraction_service: str
     def __init__(self, default_config: ExtractionConfig, extraction_service: str) -> None: ...
 
 class CacheStatsResponse:
-    """Cache statistics response."""
     directory: str
     total_files: int
     total_size_mb: float
@@ -2231,20 +2096,17 @@ class CacheStatsResponse:
     ) -> None: ...
 
 class CacheClearResponse:
-    """Cache clear response."""
     directory: str
     removed_files: int
     freed_mb: float
     def __init__(self, directory: str, removed_files: int, freed_mb: float) -> None: ...
 
 class EmbedRequest:
-    """Embedding request for generating embeddings from text."""
     texts: list[str]
     config: EmbeddingConfig | None
     def __init__(self, texts: list[str], config: EmbeddingConfig | None = None) -> None: ...
 
 class EmbedResponse:
-    """Embedding response containing generated embeddings."""
     embeddings: list[list[float]]
     model: str
     dimensions: int
@@ -2258,14 +2120,12 @@ class EmbedResponse:
     ) -> None: ...
 
 class ChunkRequest:
-    """Chunk request with text and configuration."""
     text: str
     config: str | None
     chunker_type: str
     def __init__(self, text: str, chunker_type: str, config: str | None = None) -> None: ...
 
 class ChunkResponse:
-    """Chunk response with chunks and metadata."""
     chunks: list[str]
     chunk_count: int
     config: str
@@ -2281,18 +2141,15 @@ class ChunkResponse:
     ) -> None: ...
 
 class VersionResponse:
-    """Version response."""
     version: str
     def __init__(self, version: str) -> None: ...
 
 class DetectResponse:
-    """MIME type detection response."""
     mime_type: str
     filename: str | None
     def __init__(self, mime_type: str, filename: str | None = None) -> None: ...
 
 class ManifestEntryResponse:
-    """Model manifest entry for cache management."""
     relative_path: str
     sha256: str
     size_bytes: int
@@ -2306,7 +2163,6 @@ class ManifestEntryResponse:
     ) -> None: ...
 
 class ManifestResponse:
-    """Model manifest response."""
     kreuzberg_version: str
     total_size_bytes: int
     model_count: int
@@ -2320,13 +2176,11 @@ class ManifestResponse:
     ) -> None: ...
 
 class WarmRequest:
-    """Cache warm request."""
     all_embeddings: bool
     embedding_model: str | None
     def __init__(self, all_embeddings: bool, embedding_model: str | None = None) -> None: ...
 
 class WarmResponse:
-    """Cache warm response."""
     cache_dir: str
     downloaded: list[str]
     already_cached: list[str]
@@ -2338,26 +2192,22 @@ class WarmResponse:
     ) -> None: ...
 
 class StructuredExtractionResponse:
-    """Response from structured extraction endpoint."""
     structured_output: dict[str, Any]
     content: str
     mime_type: str
     def __init__(self, structured_output: dict[str, Any], content: str, mime_type: str) -> None: ...
 
 class OpenWebDocumentResponse:
-    """OpenWebUI "External" engine response format."""
     page_content: str
     metadata: str
     def __init__(self, page_content: str, metadata: str) -> None: ...
 
 class DoclingCompatResponse:
-    """OpenWebUI "Docling" engine response format."""
     document: str
     status: str
     def __init__(self, document: str, status: str) -> None: ...
 
 class ExtractFileParams:
-    """Request parameters for file extraction."""
     path: str
     mime_type: str | None
     config: dict[str, Any] | None
@@ -2373,7 +2223,6 @@ class ExtractFileParams:
     ) -> None: ...
 
 class ExtractBytesParams:
-    """Request parameters for bytes extraction."""
     data: str
     mime_type: str | None
     config: dict[str, Any] | None
@@ -2389,7 +2238,6 @@ class ExtractBytesParams:
     ) -> None: ...
 
 class BatchExtractFilesParams:
-    """Request parameters for batch file extraction."""
     paths: list[str]
     config: dict[str, Any] | None
     pdf_password: str | None
@@ -2405,19 +2253,16 @@ class BatchExtractFilesParams:
     ) -> None: ...
 
 class DetectMimeTypeParams:
-    """Request parameters for MIME type detection."""
     path: str
     use_content: bool
     def __init__(self, path: str, use_content: bool) -> None: ...
 
 class CacheWarmParams:
-    """Request parameters for cache warm (model download)."""
     all_embeddings: bool
     embedding_model: str | None
     def __init__(self, all_embeddings: bool, embedding_model: str | None = None) -> None: ...
 
 class EmbedTextParams:
-    """Request parameters for embedding generation."""
     texts: list[str]
     preset: str | None
     model: str | None
@@ -2431,7 +2276,6 @@ class EmbedTextParams:
     ) -> None: ...
 
 class ExtractStructuredParams:
-    """Request parameters for LLM-based structured extraction."""
     path: str
     schema: dict[str, Any]
     model: str
@@ -2453,7 +2297,6 @@ class ExtractStructuredParams:
     ) -> None: ...
 
 class ChunkTextParams:
-    """Request parameters for text chunking."""
     text: str
     max_characters: int | None
     overlap: int | None
@@ -2469,33 +2312,28 @@ class ChunkTextParams:
     ) -> None: ...
 
 class DetectedBoundary:
-    """A detected structural boundary in the text."""
     byte_offset: int
     is_header: bool
     def __init__(self, byte_offset: int, is_header: bool) -> None: ...
 
 class ChunkingResult:
-    """Result of a text chunking operation."""
     chunks: list[Chunk]
     chunk_count: int
     def __init__(self, chunks: list[Chunk], chunk_count: int) -> None: ...
 
 class MergedChunk:
-    """A merged chunk produced by [`merge_segments`]."""
     text: str
     byte_start: int
     byte_end: int
     def __init__(self, text: str, byte_start: int, byte_end: int) -> None: ...
 
 class YakeParams:
-    """YAKE-specific parameters."""
     window_size: int
     def __init__(self, window_size: int) -> None: ...
     @staticmethod
     def default() -> YakeParams: ...
 
 class RakeParams:
-    """RAKE-specific parameters."""
     min_word_length: int
     max_words_per_phrase: int
     def __init__(self, min_word_length: int, max_words_per_phrase: int) -> None: ...
@@ -2503,7 +2341,6 @@ class RakeParams:
     def default() -> RakeParams: ...
 
 class KeywordConfig:
-    """Keyword extraction configuration."""
     algorithm: KeywordAlgorithm
     max_keywords: int
     min_score: float
@@ -2529,7 +2366,6 @@ class KeywordConfig:
     def default() -> KeywordConfig: ...
 
 class Keyword:
-    """Extracted keyword with metadata."""
     text: str
     score: float
     algorithm: KeywordAlgorithm
@@ -2550,25 +2386,21 @@ class Keyword:
     ) -> Keyword: ...
 
 class OcrCacheStats:
-    """Wrapper for OcrCacheStats."""
     total_files: int
     total_size_mb: float
     def __init__(self, total_files: int, total_size_mb: float) -> None: ...
 
 class RecognizedTable:
-    """Pre-computed table markdown for a table detection region."""
     detection_bbox: BBox
     cells: list[list[str]]
     markdown: str
     def __init__(self, detection_bbox: BBox, cells: list[list[str]], markdown: str) -> None: ...
 
 class TessdataManager:
-    """Manages tessdata file downloading, caching, and manifest generation."""
     def cache_dir(self) -> str: ...
     def is_language_cached(self, lang: str) -> bool: ...
 
 class PaddleOcrConfig:
-    """Configuration for PaddleOCR backend."""
     language: str
     cache_dir: str | None
     use_angle_cls: bool
@@ -2611,7 +2443,6 @@ class PaddleOcrConfig:
     def default() -> PaddleOcrConfig: ...
 
 class ModelPaths:
-    """Combined paths to all models needed for OCR (backward compatibility)."""
     det_model: str
     cls_model: str
     rec_model: str
@@ -2619,13 +2450,11 @@ class ModelPaths:
     def __init__(self, det_model: str, cls_model: str, rec_model: str, dict_file: str) -> None: ...
 
 class OrientationResult:
-    """Document orientation detection result."""
     degrees: int
     confidence: float
     def __init__(self, degrees: int, confidence: float) -> None: ...
 
 class BBox:
-    """Bounding box in original image coordinates (x1, y1) top-left, (x2, y2) bottom-right."""
     x1: float
     y1: float
     x2: float
@@ -2642,7 +2471,6 @@ class BBox:
     def fmt(self, f: str) -> str: ...
 
 class LayoutDetection:
-    """A single layout detection result."""
     class: LayoutClass
     confidence: float
     bbox: BBox
@@ -2652,7 +2480,6 @@ class LayoutDetection:
     def sort_by_confidence_desc(detections: list[LayoutDetection]) -> list[LayoutDetection]: ...
 
 class DetectionResult:
-    """Page-level detection result containing all detections and page metadata."""
     page_width: int
     page_height: int
     detections: list[LayoutDetection]
@@ -2664,20 +2491,17 @@ class DetectionResult:
     ) -> None: ...
 
 class EmbeddedFile:
-    """Embedded file descriptor extracted from the PDF name tree."""
     name: str
     data: bytes
     mime_type: str | None
     def __init__(self, name: str, data: bytes, mime_type: str | None = None) -> None: ...
 
 class FontSizeCluster:
-    """A cluster of text blocks with the same font size characteristics."""
     centroid: float
     members: list[str]
     def __init__(self, centroid: float, members: list[str]) -> None: ...
 
 class CharData:
-    """Character information extracted from PDF with font metrics."""
     text: str
     x: float
     y: float
@@ -2701,7 +2525,6 @@ class CharData:
     ) -> None: ...
 
 class HierarchyBlock:
-    """A TextBlock with hierarchy level assignment."""
     text: str
     bbox: str
     font_size: float
@@ -2709,7 +2532,6 @@ class HierarchyBlock:
     def __init__(self, text: str, bbox: str, font_size: float, hierarchy_level: str) -> None: ...
 
 class PdfImage:
-    """Wrapper for PdfImage."""
     page_number: int
     image_index: int
     width: int
@@ -2733,7 +2555,6 @@ class PdfImage:
     ) -> None: ...
 
 class PageLayoutResult:
-    """Layout detection results for a single page."""
     page_index: int
     regions: list[str]
     page_width_pts: float
@@ -2751,7 +2572,6 @@ class PageLayoutResult:
     ) -> None: ...
 
 class PageTiming:
-    """Timing breakdown for a single page."""
     render_ms: float
     preprocess_ms: float
     onnx_ms: float
@@ -2769,7 +2589,6 @@ class PageTiming:
     ) -> None: ...
 
 class CommonPdfMetadata:
-    """Common metadata fields extracted from a PDF."""
     title: str | None
     subject: str | None
     authors: list[str] | None
@@ -2789,11 +2608,9 @@ class CommonPdfMetadata:
     ) -> None: ...
 
 class PdfUnifiedExtractionResult:
-    """Result type for unified PDF text and metadata extraction."""
     ...
 
 class ExecutionProviderType:
-    """ONNX Runtime execution provider type."""
     Auto: ExecutionProviderType = ...
     Cpu: ExecutionProviderType = ...
     CoreMl: ExecutionProviderType = ...
@@ -2802,7 +2619,6 @@ class ExecutionProviderType:
     def __init__(self, value: int | str) -> None: ...
 
 class HtmlTheme:
-    """Built-in HTML theme selection."""
     Default: HtmlTheme = ...
     GitHub: HtmlTheme = ...
     Dark: HtmlTheme = ...
@@ -2811,7 +2627,6 @@ class HtmlTheme:
     def __init__(self, value: int | str) -> None: ...
 
 class TableModel:
-    """Which table structure recognition model to use."""
     Tatr: TableModel = ...
     SlanetWired: TableModel = ...
     SlanetWireless: TableModel = ...
@@ -2821,14 +2636,12 @@ class TableModel:
     def __init__(self, value: int | str) -> None: ...
 
 class PdfBackend:
-    """PDF extraction backend selection."""
     Pdfium: PdfBackend = ...
     PdfOxide: PdfBackend = ...
     Auto: PdfBackend = ...
     def __init__(self, value: int | str) -> None: ...
 
 class ChunkerType:
-    """Type of text chunker to use."""
     Text: ChunkerType = ...
     Markdown: ChunkerType = ...
     Yaml: ChunkerType = ...
@@ -2836,22 +2649,18 @@ class ChunkerType:
     def __init__(self, value: int | str) -> None: ...
 
 class ChunkSizing:
-    """How chunk size is measured."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class EmbeddingModelType:
-    """Embedding model types supported by Kreuzberg."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class CodeContentMode:
-    """Content rendering mode for code extraction."""
     Chunks: CodeContentMode = ...
     Raw: CodeContentMode = ...
     Structure: CodeContentMode = ...
     def __init__(self, value: int | str) -> None: ...
 
 class FracType:
-    """Wrapper for FracType."""
     Bar: FracType = ...
     NoBar: FracType = ...
     Linear: FracType = ...
@@ -2859,7 +2668,6 @@ class FracType:
     def __init__(self, value: int | str) -> None: ...
 
 class OcrBackendType:
-    """OCR backend types."""
     Tesseract: OcrBackendType = ...
     EasyOCR: OcrBackendType = ...
     PaddleOCR: OcrBackendType = ...
@@ -2867,7 +2675,6 @@ class OcrBackendType:
     def __init__(self, value: int | str) -> None: ...
 
 class ReductionLevel:
-    """Wrapper for ReductionLevel."""
     Off: ReductionLevel = ...
     Light: ReductionLevel = ...
     Moderate: ReductionLevel = ...
@@ -2876,7 +2683,6 @@ class ReductionLevel:
     def __init__(self, value: int | str) -> None: ...
 
 class PdfAnnotationType:
-    """Type of PDF annotation."""
     Text: PdfAnnotationType = ...
     Highlight: PdfAnnotationType = ...
     Link: PdfAnnotationType = ...
@@ -2887,7 +2693,6 @@ class PdfAnnotationType:
     def __init__(self, value: int | str) -> None: ...
 
 class BlockType:
-    """Types of block-level elements in Djot."""
     Paragraph: BlockType = ...
     Heading: BlockType = ...
     Blockquote: BlockType = ...
@@ -2907,7 +2712,6 @@ class BlockType:
     def __init__(self, value: int | str) -> None: ...
 
 class InlineType:
-    """Types of inline elements in Djot."""
     Text: InlineType = ...
     Strong: InlineType = ...
     Emphasis: InlineType = ...
@@ -2927,7 +2731,6 @@ class InlineType:
     def __init__(self, value: int | str) -> None: ...
 
 class RelationshipKind:
-    """Semantic kind of a relationship between document elements."""
     FootnoteReference: RelationshipKind = ...
     CitationReference: RelationshipKind = ...
     InternalLink: RelationshipKind = ...
@@ -2938,7 +2741,6 @@ class RelationshipKind:
     def __init__(self, value: int | str) -> None: ...
 
 class ContentLayer:
-    """Content layer classification for document nodes."""
     Body: ContentLayer = ...
     Header: ContentLayer = ...
     Footer: ContentLayer = ...
@@ -2946,15 +2748,12 @@ class ContentLayer:
     def __init__(self, value: int | str) -> None: ...
 
 class NodeContent:
-    """Tagged enum for node content. Each variant carries only type-specific data."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class AnnotationKind:
-    """Types of inline text annotations."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class ChunkType:
-    """Semantic structural classification of a text chunk."""
     Heading: ChunkType = ...
     PartyList: ChunkType = ...
     Definitions: ChunkType = ...
@@ -2971,7 +2770,6 @@ class ChunkType:
     def __init__(self, value: int | str) -> None: ...
 
 class ElementType:
-    """Semantic element type classification."""
     Title: ElementType = ...
     NarrativeText: ElementType = ...
     Heading: ElementType = ...
@@ -2986,18 +2784,15 @@ class ElementType:
     def __init__(self, value: int | str) -> None: ...
 
 class FormatMetadata:
-    """Format-specific metadata (discriminated union)."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class TextDirection:
-    """Text direction enumeration for HTML documents."""
     LeftToRight: TextDirection = ...
     RightToLeft: TextDirection = ...
     Auto: TextDirection = ...
     def __init__(self, value: int | str) -> None: ...
 
 class LinkType:
-    """Link type classification."""
     Anchor: LinkType = ...
     Internal: LinkType = ...
     External: LinkType = ...
@@ -3007,7 +2802,6 @@ class LinkType:
     def __init__(self, value: int | str) -> None: ...
 
 class ImageType:
-    """Image type classification."""
     DataUri: ImageType = ...
     InlineSvg: ImageType = ...
     External: ImageType = ...
@@ -3015,18 +2809,15 @@ class ImageType:
     def __init__(self, value: int | str) -> None: ...
 
 class StructuredDataType:
-    """Structured data type classification."""
     JsonLd: StructuredDataType = ...
     Microdata: StructuredDataType = ...
     RDFa: StructuredDataType = ...
     def __init__(self, value: int | str) -> None: ...
 
 class OcrBoundingGeometry:
-    """Bounding geometry for an OCR element."""
     def __init__(self, value: dict[str, Any]) -> None: ...
 
 class OcrElementLevel:
-    """Hierarchical level of an OCR element."""
     Word: OcrElementLevel = ...
     Line: OcrElementLevel = ...
     Block: OcrElementLevel = ...
@@ -3034,14 +2825,12 @@ class OcrElementLevel:
     def __init__(self, value: int | str) -> None: ...
 
 class PageUnitType:
-    """Type of paginated unit in a document."""
     Page: PageUnitType = ...
     Slide: PageUnitType = ...
     Sheet: PageUnitType = ...
     def __init__(self, value: int | str) -> None: ...
 
 class UriKind:
-    """Semantic classification of an extracted URI."""
     Hyperlink: UriKind = ...
     Image: UriKind = ...
     Anchor: UriKind = ...
@@ -3051,18 +2840,15 @@ class UriKind:
     def __init__(self, value: int | str) -> None: ...
 
 class PoolError:
-    """Error type for pool operations."""
     LockPoisoned: PoolError = ...
     def __init__(self, value: int | str) -> None: ...
 
 class KeywordAlgorithm:
-    """Keyword algorithm selection."""
     Yake: KeywordAlgorithm = ...
     Rake: KeywordAlgorithm = ...
     def __init__(self, value: int | str) -> None: ...
 
 class PSMMode:
-    """Page Segmentation Mode for Tesseract OCR"""
     OsdOnly: PSMMode = ...
     AutoOsd: PSMMode = ...
     AutoOnly: PSMMode = ...
@@ -3077,7 +2863,6 @@ class PSMMode:
     def __init__(self, value: int | str) -> None: ...
 
 class PaddleLanguage:
-    """Supported languages in PaddleOCR."""
     English: PaddleLanguage = ...
     Chinese: PaddleLanguage = ...
     Japanese: PaddleLanguage = ...
@@ -3097,7 +2882,6 @@ class PaddleLanguage:
     def __init__(self, value: int | str) -> None: ...
 
 class LayoutClass:
-    """The 17 canonical document layout classes."""
     Caption: LayoutClass = ...
     Footnote: LayoutClass = ...
     Formula: LayoutClass = ...

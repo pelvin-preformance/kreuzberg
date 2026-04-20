@@ -4071,7 +4071,9 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[rustler::nif]
-pub fn resolve_relationships(doc: String) {}
+pub fn resolve_relationships(doc: String) {
+    
+}
 
 #[rustler::nif]
 pub fn parse_json(data: Vec<u8>, config: Option<String>) -> Result<StructuredDataResult, String> {
@@ -4749,7 +4751,9 @@ pub fn get_metrics() -> String {
 }
 
 #[rustler::nif]
-pub fn record_error_on_current_span(error: String) {}
+pub fn record_error_on_current_span(error: String) {
+    
+}
 
 #[rustler::nif]
 pub fn record_success_on_current_span() {
@@ -5269,13 +5273,19 @@ pub fn preprocess_letterbox(img: String, target_width: u32, target_height: u32) 
 }
 
 #[rustler::nif]
-pub fn return_tatr(model: String) {}
+pub fn return_tatr(model: String) {
+    
+}
 
 #[rustler::nif]
-pub fn return_slanet(variant: String, model: String) {}
+pub fn return_slanet(variant: String, model: String) {
+    
+}
 
 #[rustler::nif]
-pub fn return_table_classifier(model: String) {}
+pub fn return_table_classifier(model: String) {
+    
+}
 
 #[rustler::nif]
 pub fn extract_annotations_from_document(document: String) -> Vec<PdfAnnotation> {
@@ -5558,7 +5568,9 @@ pub fn hierarchyconfig_default() -> HierarchyConfig {
 }
 
 #[rustler::nif]
-pub fn postprocessorconfig_build_lookup_sets(obj: PostProcessorConfig) {}
+pub fn postprocessorconfig_build_lookup_sets(obj: PostProcessorConfig) {
+    
+}
 
 #[rustler::nif]
 pub fn postprocessorconfig_default() -> PostProcessorConfig {
@@ -5725,7 +5737,9 @@ pub fn depthvalidator_push(resource: ResourceArc<DepthValidator>) -> Result<(), 
 }
 
 #[rustler::nif]
-pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) {}
+pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) {
+    
+}
 
 #[rustler::nif]
 pub fn depthvalidator_current_depth(resource: ResourceArc<DepthValidator>) -> usize {
@@ -5734,7 +5748,11 @@ pub fn depthvalidator_current_depth(resource: ResourceArc<DepthValidator>) -> us
 
 #[rustler::nif]
 pub fn entityvalidator_validate(resource: ResourceArc<EntityValidator>, content: String) -> Result<(), String> {
-    let result = resource.inner.as_ref().validate(&content).map_err(|e| e.to_string())?;
+    let result = resource
+        .inner
+        .as_ref()
+        .validate(&content)
+        .map_err(|e| e.to_string())?;
     Ok(result)
 }
 
@@ -5764,7 +5782,9 @@ pub fn documentstructure_push_node(obj: DocumentStructure, node: DocumentNode) -
 }
 
 #[rustler::nif]
-pub fn documentstructure_add_child(obj: DocumentStructure, parent: u32, child: u32) {}
+pub fn documentstructure_add_child(obj: DocumentStructure, parent: u32, child: u32) {
+    
+}
 
 #[rustler::nif]
 pub fn documentstructure_validate(obj: DocumentStructure) -> Result<(), String> {
@@ -5881,7 +5901,9 @@ pub fn pooledstring_deref_mut(resource: ResourceArc<PooledString>) -> String {
 }
 
 #[rustler::nif]
-pub fn pooledstring_drop(resource: ResourceArc<PooledString>) {}
+pub fn pooledstring_drop(resource: ResourceArc<PooledString>) {
+    
+}
 
 #[rustler::nif]
 pub fn tracinglayer_layer(resource: ResourceArc<TracingLayer>, inner: String) -> String {

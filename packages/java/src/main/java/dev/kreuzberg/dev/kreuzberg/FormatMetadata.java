@@ -4,6 +4,7 @@ package dev.kreuzberg;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "format_type", visible = false)
 @JsonSubTypes({
@@ -30,44 +31,44 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 })
 public sealed interface FormatMetadata {
 
-    record Pdf(@JsonProperty("0") String 0) implements FormatMetadata { }
+    record Pdf(@JsonUnwrapped String value) implements FormatMetadata { }
 
-    record Docx(@JsonProperty("0") DocxMetadata 0) implements FormatMetadata { }
+    record Docx(@JsonUnwrapped DocxMetadata value) implements FormatMetadata { }
 
-    record Excel(@JsonProperty("0") ExcelMetadata 0) implements FormatMetadata { }
+    record Excel(@JsonUnwrapped ExcelMetadata value) implements FormatMetadata { }
 
-    record Email(@JsonProperty("0") EmailMetadata 0) implements FormatMetadata { }
+    record Email(@JsonUnwrapped EmailMetadata value) implements FormatMetadata { }
 
-    record Pptx(@JsonProperty("0") PptxMetadata 0) implements FormatMetadata { }
+    record Pptx(@JsonUnwrapped PptxMetadata value) implements FormatMetadata { }
 
-    record Archive(@JsonProperty("0") ArchiveMetadata 0) implements FormatMetadata { }
+    record Archive(@JsonUnwrapped ArchiveMetadata value) implements FormatMetadata { }
 
-    record Image(@JsonProperty("0") String 0) implements FormatMetadata { }
+    record Image(@JsonUnwrapped String value) implements FormatMetadata { }
 
-    record Xml(@JsonProperty("0") XmlMetadata 0) implements FormatMetadata { }
+    record Xml(@JsonUnwrapped XmlMetadata value) implements FormatMetadata { }
 
-    record Text(@JsonProperty("0") TextMetadata 0) implements FormatMetadata { }
+    record Text(@JsonUnwrapped TextMetadata value) implements FormatMetadata { }
 
-    record Html(@JsonProperty("0") HtmlMetadata 0) implements FormatMetadata { }
+    record Html(@JsonUnwrapped HtmlMetadata value) implements FormatMetadata { }
 
-    record Ocr(@JsonProperty("0") OcrMetadata 0) implements FormatMetadata { }
+    record Ocr(@JsonUnwrapped OcrMetadata value) implements FormatMetadata { }
 
-    record Csv(@JsonProperty("0") CsvMetadata 0) implements FormatMetadata { }
+    record Csv(@JsonUnwrapped CsvMetadata value) implements FormatMetadata { }
 
-    record Bibtex(@JsonProperty("0") BibtexMetadata 0) implements FormatMetadata { }
+    record Bibtex(@JsonUnwrapped BibtexMetadata value) implements FormatMetadata { }
 
-    record Citation(@JsonProperty("0") CitationMetadata 0) implements FormatMetadata { }
+    record Citation(@JsonUnwrapped CitationMetadata value) implements FormatMetadata { }
 
-    record FictionBook(@JsonProperty("0") FictionBookMetadata 0) implements FormatMetadata { }
+    record FictionBook(@JsonUnwrapped FictionBookMetadata value) implements FormatMetadata { }
 
-    record Dbf(@JsonProperty("0") DbfMetadata 0) implements FormatMetadata { }
+    record Dbf(@JsonUnwrapped DbfMetadata value) implements FormatMetadata { }
 
-    record Jats(@JsonProperty("0") JatsMetadata 0) implements FormatMetadata { }
+    record Jats(@JsonUnwrapped JatsMetadata value) implements FormatMetadata { }
 
-    record Epub(@JsonProperty("0") EpubMetadata 0) implements FormatMetadata { }
+    record Epub(@JsonUnwrapped EpubMetadata value) implements FormatMetadata { }
 
-    record Pst(@JsonProperty("0") PstMetadata 0) implements FormatMetadata { }
+    record Pst(@JsonUnwrapped PstMetadata value) implements FormatMetadata { }
 
-    record Code(@JsonProperty("0") String 0) implements FormatMetadata { }
+    record Code(@JsonUnwrapped String value) implements FormatMetadata { }
 
 }

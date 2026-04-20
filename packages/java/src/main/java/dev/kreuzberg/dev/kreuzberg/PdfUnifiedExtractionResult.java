@@ -5,7 +5,7 @@ import java.lang.foreign.MemorySegment;
 
 /**
  * Result type for unified PDF text and metadata extraction.
- * 
+ *
  * Contains text, optional page boundaries, optional per-page content, and metadata.
  */
 public class PdfUnifiedExtractionResult implements AutoCloseable {

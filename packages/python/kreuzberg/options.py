@@ -98,26 +98,6 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class DjotContent:
-    """Placeholder for DjotContent type."""
-
-
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
-
-
-class ImagePreprocessingMetadata:
-    """Placeholder for ImagePreprocessingMetadata type."""
-
-
-class TokenReductionOptions:
-    """Placeholder for TokenReductionOptions type."""
-
-
-class StructuredExtractionConfig:
-    """Placeholder for StructuredExtractionConfig type."""
-
-
 class PageStructure:
     """Placeholder for PageStructure type."""
 
@@ -126,16 +106,36 @@ class ErrorMetadata:
     """Placeholder for ErrorMetadata type."""
 
 
-class OcrRotation:
-    """Placeholder for OcrRotation type."""
-
-
 class YearRange:
     """Placeholder for YearRange type."""
 
 
+class ImagePreprocessingMetadata:
+    """Placeholder for ImagePreprocessingMetadata type."""
+
+
 class OcrPipelineConfig:
     """Placeholder for OcrPipelineConfig type."""
+
+
+class DjotContent:
+    """Placeholder for DjotContent type."""
+
+
+class OcrRotation:
+    """Placeholder for OcrRotation type."""
+
+
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
+
+
+class TokenReductionOptions:
+    """Placeholder for TokenReductionOptions type."""
+
+
+class StructuredExtractionConfig:
+    """Placeholder for StructuredExtractionConfig type."""
 
 
 @dataclass
@@ -1652,5 +1652,3 @@ class PaddleOcrConfig:
 
     model_tier: str = ""
     """Model tier controlling detection/recognition model size and accuracy trade-off."""
-
-

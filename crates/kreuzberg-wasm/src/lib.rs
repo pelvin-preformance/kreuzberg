@@ -2253,7 +2253,9 @@ impl WasmPostProcessorConfig {
     }
 
     #[wasm_bindgen(js_name = "buildLookupSets")]
-    pub fn build_lookup_sets(&self) {}
+    pub fn build_lookup_sets(&self) {
+        
+    }
 
     #[allow(clippy::should_implement_trait)]
     #[wasm_bindgen]
@@ -4436,7 +4438,9 @@ impl WasmDepthValidator {
     }
 
     #[wasm_bindgen]
-    pub fn pop(&self) {}
+    pub fn pop(&self) {
+        
+    }
 
     #[wasm_bindgen(js_name = "currentDepth")]
     pub fn current_depth(&self) -> usize {
@@ -5230,7 +5234,9 @@ impl WasmDocumentStructure {
     }
 
     #[wasm_bindgen(js_name = "addChild")]
-    pub fn add_child(&self, _parent: u32, _child: u32) {}
+    pub fn add_child(&self, _parent: u32, _child: u32) {
+        
+    }
 
     #[allow(clippy::missing_errors_doc)]
     #[wasm_bindgen]
@@ -10892,7 +10898,9 @@ impl WasmPooledString {
     }
 
     #[wasm_bindgen]
-    pub fn drop(&self) {}
+    pub fn drop(&self) {
+        
+    }
 
     #[wasm_bindgen]
     pub fn fmt(&self, _f: String) -> String {
@@ -14190,7 +14198,9 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[wasm_bindgen(js_name = "resolveRelationships")]
-pub fn resolve_relationships(_doc: String) {}
+pub fn resolve_relationships(_doc: String) {
+    
+}
 
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "parseJson")]
@@ -15489,7 +15499,9 @@ pub fn take_or_create_tatr(_accel: Option<WasmAccelerationConfig>) -> Option<Str
 }
 
 #[wasm_bindgen(js_name = "returnTatr")]
-pub fn return_tatr(_model: String) {}
+pub fn return_tatr(_model: String) {
+    
+}
 
 #[wasm_bindgen(js_name = "takeOrCreateSlanet")]
 pub fn take_or_create_slanet(_variant: String, _accel: Option<WasmAccelerationConfig>) -> Option<String> {
@@ -15497,7 +15509,9 @@ pub fn take_or_create_slanet(_variant: String, _accel: Option<WasmAccelerationCo
 }
 
 #[wasm_bindgen(js_name = "returnSlanet")]
-pub fn return_slanet(_variant: String, _model: String) {}
+pub fn return_slanet(_variant: String, _model: String) {
+    
+}
 
 #[wasm_bindgen(js_name = "takeOrCreateTableClassifier")]
 pub fn take_or_create_table_classifier(_accel: Option<WasmAccelerationConfig>) -> Option<String> {
@@ -15505,7 +15519,9 @@ pub fn take_or_create_table_classifier(_accel: Option<WasmAccelerationConfig>) -
 }
 
 #[wasm_bindgen(js_name = "returnTableClassifier")]
-pub fn return_table_classifier(_model: String) {}
+pub fn return_table_classifier(_model: String) {
+    
+}
 
 #[wasm_bindgen(js_name = "extractAnnotationsFromDocument")]
 pub fn extract_annotations_from_document(_document: String) -> Vec<WasmPdfAnnotation> {

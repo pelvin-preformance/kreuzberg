@@ -2282,5 +2282,3 @@ def serialize_to_json(result: ExtractionResult) -> str:
     """Serialize an [`ExtractionResult`] to pretty-printed JSON."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.serialize_to_json(_rust_result)
-
-

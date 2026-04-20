@@ -830,7 +830,9 @@ impl JsDepthValidator {
     }
 
     #[napi]
-    pub fn pop(&self) {}
+    pub fn pop(&self) {
+        
+    }
 
     #[napi(js_name = "currentDepth")]
     pub fn current_depth(&self) -> i64 {
@@ -1960,7 +1962,9 @@ impl JsPooledString {
     }
 
     #[napi]
-    pub fn drop(&self) {}
+    pub fn drop(&self) {
+        
+    }
 
     #[napi]
     pub fn fmt(&self, f: String) -> String {
@@ -3698,6 +3702,7 @@ pub fn is_page_text_blank(text: String) -> bool {
 #[napi(js_name = "resolveRelationships")]
 pub fn resolve_relationships(doc: String) {
     let _ = doc;
+    
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4648,6 +4653,7 @@ pub fn get_metrics() -> String {
 #[napi(js_name = "recordErrorOnCurrentSpan")]
 pub fn record_error_on_current_span(error: String) {
     let _ = error;
+    
 }
 
 #[napi(js_name = "recordSuccessOnCurrentSpan")]
@@ -5438,6 +5444,7 @@ pub fn take_or_create_tatr(accel: Option<JsAccelerationConfig>) -> Option<String
 #[napi(js_name = "returnTatr")]
 pub fn return_tatr(model: String) {
     let _ = model;
+    
 }
 
 #[napi(js_name = "takeOrCreateSlanet")]
@@ -5449,6 +5456,7 @@ pub fn take_or_create_slanet(variant: String, accel: Option<JsAccelerationConfig
 #[napi(js_name = "returnSlanet")]
 pub fn return_slanet(variant: String, model: String) {
     let _ = (variant, model);
+    
 }
 
 #[napi(js_name = "takeOrCreateTableClassifier")]
@@ -5460,6 +5468,7 @@ pub fn take_or_create_table_classifier(accel: Option<JsAccelerationConfig>) -> O
 #[napi(js_name = "returnTableClassifier")]
 pub fn return_table_classifier(model: String) {
     let _ = model;
+    
 }
 
 #[napi(js_name = "extractAnnotationsFromDocument")]

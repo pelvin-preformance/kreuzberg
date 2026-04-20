@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |spec|
   spec.name = 'kreuzberg'
-  spec.version = '4.9.1'
+  spec.version = '4.9.2'
   spec.authors       = ['Na'aman Hirschfeld <naaman@kreuzberg.dev>']
   spec.summary       = 'High-performance document intelligence library'
   spec.description   = 'High-performance document intelligence library'

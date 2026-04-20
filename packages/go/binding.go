@@ -16708,7 +16708,15 @@ func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *Ex
     C.free(unsafe.Pointer(tmpStrcOverrides))
     defer C.kreuzberg_file_extraction_config_free(cOverrides)
 
-    ptr := C.kreuzberg_extraction_config_with_file_overrides ((*C.KREUZBERGExtractionConfig)(unsafe.Pointer(r.ptr)), cOverrides)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_extraction_config_free(cRecv)
+    ptr := C.kreuzberg_extraction_config_with_file_overrides (cRecv, cOverrides)
     defer C.kreuzberg_extraction_config_free(ptr)
     return func() *ExtractionConfig {
 	jsonPtr := C.kreuzberg_extraction_config_to_json(ptr)
@@ -16730,7 +16738,15 @@ func (r *ExtractionConfig) WithFileOverrides(overrides FileExtractionConfig) *Ex
 // - Auto-enabling `extract_pages` when chunking is configured, because the chunker
 // needs page boundaries to assign correct page numbers to chunks.
 func (r *ExtractionConfig) Normalized() *ExtractionConfig {
-    ptr := C.kreuzberg_extraction_config_normalized ((*C.KREUZBERGExtractionConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_extraction_config_free(cRecv)
+    ptr := C.kreuzberg_extraction_config_normalized (cRecv)
     defer C.kreuzberg_extraction_config_free(ptr)
     return func() *ExtractionConfig {
 	jsonPtr := C.kreuzberg_extraction_config_to_json(ptr)
@@ -16751,7 +16767,15 @@ func (r *ExtractionConfig) Normalized() *ExtractionConfig {
 // - Pipeline stage backends and VLM configs are valid
 // - Structured extraction schema and LLM model are non-empty
 func (r *ExtractionConfig) Validate() error {
-    C.kreuzberg_extraction_config_validate ((*C.KREUZBERGExtractionConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_extraction_config_free(cRecv)
+    C.kreuzberg_extraction_config_validate (cRecv)
     return lastError()
 }
 
@@ -16763,7 +16787,15 @@ func (r *ExtractionConfig) Validate() error {
 // `disable_ocr = true`. This method is the single source of truth for whether
 // OCR should be skipped.
 func (r *ExtractionConfig) EffectiveDisableOcr() *bool {
-    ptr := C.kreuzberg_extraction_config_effective_disable_ocr ((*C.KREUZBERGExtractionConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_extraction_config_free(cRecv)
+    ptr := C.kreuzberg_extraction_config_effective_disable_ocr (cRecv)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -16780,7 +16812,15 @@ func (r *ExtractionConfig) EffectiveDisableOcr() *bool {
 // decompression can improve CPU utilization by 5-10% by avoiding wasteful
 // image I/O and processing when results won't be used.
 func (r *ExtractionConfig) NeedsImageProcessing() *bool {
-    ptr := C.kreuzberg_extraction_config_needs_image_processing ((*C.KREUZBERGExtractionConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_extraction_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_extraction_config_free(cRecv)
+    ptr := C.kreuzberg_extraction_config_needs_image_processing (cRecv)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -16795,14 +16835,30 @@ func (r *ExtractionConfig) NeedsImageProcessing() *bool {
 // Typos in backend names are caught at configuration validation time, not at runtime.
 // Also validates pipeline stage backends when a pipeline is configured.
 func (r *OcrConfig) Validate() error {
-    C.kreuzberg_ocr_config_validate ((*C.KREUZBERGOcrConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_config_free(cRecv)
+    C.kreuzberg_ocr_config_validate (cRecv)
     return lastError()
 }
 
 
 // Returns the effective quality thresholds, using configured values or defaults.
 func (r *OcrConfig) EffectiveThresholds() *OcrQualityThresholds {
-    ptr := C.kreuzberg_ocr_config_effective_thresholds ((*C.KREUZBERGOcrConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_ocr_config_effective_thresholds (cRecv)
     defer C.kreuzberg_ocr_quality_thresholds_free(ptr)
     return func() *OcrQualityThresholds {
 	jsonPtr := C.kreuzberg_ocr_quality_thresholds_to_json(ptr)
@@ -16818,11 +16874,22 @@ func (r *OcrConfig) EffectiveThresholds() *OcrQualityThresholds {
 // Returns the effective pipeline config.
 //
 // - If `pipeline` is explicitly set, returns it.
-// - If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
-// auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
-// - Otherwise returns `None` (single-backend mode, same as today).
+// - If `paddle-ocr` is compiled in and the backend is the default
+// (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+// - Otherwise returns `None` (single-backend mode).
+//
+// Explicit non-default backend selections are honored as-is — a silent
+// paddleocr fallback would mask errors from the chosen backend.
 func (r *OcrConfig) EffectivePipeline() **OcrPipelineConfig {
-    ptr := C.kreuzberg_ocr_config_effective_pipeline ((*C.KREUZBERGOcrConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_ocr_config_effective_pipeline (cRecv)
     return func() *OcrPipelineConfig {
 	jsonPtr := C.kreuzberg_ocr_pipeline_config_to_json(ptr)
 	if jsonPtr == nil { return nil }
@@ -16839,7 +16906,15 @@ func (r *OcrConfig) EffectivePipeline() **OcrPipelineConfig {
 // This method converts the enabled/disabled processor Vec to HashSet
 // for constant-time lookups in the pipeline.
 func (r *PostProcessorConfig) BuildLookupSets() {
-    C.kreuzberg_post_processor_config_build_lookup_sets ((*C.KREUZBERGPostProcessorConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_post_processor_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_post_processor_config_free(cRecv)
+    C.kreuzberg_post_processor_config_build_lookup_sets (cRecv)
 }
 
 
@@ -16854,7 +16929,15 @@ func (r *ChunkingConfig) WithChunkerType(chunker_type ChunkerType) *ChunkingConf
     C.free(unsafe.Pointer(tmpStrcChunkerType))
     defer C.kreuzberg_chunker_type_free(cChunkerType)
 
-    ptr := C.kreuzberg_chunking_config_with_chunker_type ((*C.KREUZBERGChunkingConfig)(unsafe.Pointer(r.ptr)), cChunkerType)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_chunking_config_free(cRecv)
+    ptr := C.kreuzberg_chunking_config_with_chunker_type (cRecv, cChunkerType)
     defer C.kreuzberg_chunking_config_free(ptr)
     return func() *ChunkingConfig {
 	jsonPtr := C.kreuzberg_chunking_config_to_json(ptr)
@@ -16878,7 +16961,15 @@ func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) *ChunkingConfig {
     C.free(unsafe.Pointer(tmpStrcSizing))
     defer C.kreuzberg_chunk_sizing_free(cSizing)
 
-    ptr := C.kreuzberg_chunking_config_with_sizing ((*C.KREUZBERGChunkingConfig)(unsafe.Pointer(r.ptr)), cSizing)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_chunking_config_free(cRecv)
+    ptr := C.kreuzberg_chunking_config_with_sizing (cRecv, cSizing)
     defer C.kreuzberg_chunking_config_free(ptr)
     return func() *ChunkingConfig {
 	jsonPtr := C.kreuzberg_chunking_config_to_json(ptr)
@@ -16893,7 +16984,15 @@ func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) *ChunkingConfig {
 
 // Enable or disable prepending heading context to chunk content.
 func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) *ChunkingConfig {
-    ptr := C.kreuzberg_chunking_config_with_prepend_heading_context ((*C.KREUZBERGChunkingConfig)(unsafe.Pointer(r.ptr)), cPrepend)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_chunking_config_free(cRecv)
+    ptr := C.kreuzberg_chunking_config_with_prepend_heading_context (cRecv, cPrepend)
     defer C.kreuzberg_chunking_config_free(ptr)
     return func() *ChunkingConfig {
 	jsonPtr := C.kreuzberg_chunking_config_to_json(ptr)
@@ -16912,7 +17011,15 @@ func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) *ChunkingConfig
 //
 // Panics if `threshold` is outside `[0.0, 1.0]`.
 func (r *ChunkingConfig) WithTopicThreshold(threshold float32) *ChunkingConfig {
-    ptr := C.kreuzberg_chunking_config_with_topic_threshold ((*C.KREUZBERGChunkingConfig)(unsafe.Pointer(r.ptr)), cThreshold)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_chunking_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_chunking_config_free(cRecv)
+    ptr := C.kreuzberg_chunking_config_with_topic_threshold (cRecv, cThreshold)
     defer C.kreuzberg_chunking_config_free(ptr)
     return func() *ChunkingConfig {
 	jsonPtr := C.kreuzberg_chunking_config_to_json(ptr)
@@ -16936,7 +17043,15 @@ func (r *ChunkingConfig) WithTopicThreshold(threshold float32) *ChunkingConfig {
 // assert_eq!(config.listen_addr(), "127.0.0.1:8000");
 // ```
 func (r *ServerConfig) ListenAddr() *string {
-    ptr := C.kreuzberg_server_config_listen_addr ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    ptr := C.kreuzberg_server_config_listen_addr (cRecv)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -16959,7 +17074,15 @@ func (r *ServerConfig) ListenAddr() *string {
 // assert!(!config.cors_allows_all());
 // ```
 func (r *ServerConfig) CorsAllowsAll() *bool {
-    ptr := C.kreuzberg_server_config_cors_allows_all ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    ptr := C.kreuzberg_server_config_cors_allows_all (cRecv)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -16990,7 +17113,15 @@ func (r *ServerConfig) IsOriginAllowed(origin string) *bool {
     cOrigin := C.CString(origin)
     defer C.free(unsafe.Pointer(cOrigin))
 
-    ptr := C.kreuzberg_server_config_is_origin_allowed ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)), cOrigin)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    ptr := C.kreuzberg_server_config_is_origin_allowed (cRecv, cOrigin)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -17006,7 +17137,15 @@ func (r *ServerConfig) IsOriginAllowed(origin string) *bool {
 // assert_eq!(config.max_request_body_mb(), 100);
 // ```
 func (r *ServerConfig) MaxRequestBodyMb() *uint {
-    ptr := C.kreuzberg_server_config_max_request_body_mb ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    ptr := C.kreuzberg_server_config_max_request_body_mb (cRecv)
     return func() *uint { v := uint(ptr); return &v }()
 }
 
@@ -17022,7 +17161,15 @@ func (r *ServerConfig) MaxRequestBodyMb() *uint {
 // assert_eq!(config.max_multipart_field_mb(), 100);
 // ```
 func (r *ServerConfig) MaxMultipartFieldMb() *uint {
-    ptr := C.kreuzberg_server_config_max_multipart_field_mb ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    ptr := C.kreuzberg_server_config_max_multipart_field_mb (cRecv)
     return func() *uint { v := uint(ptr); return &v }()
 }
 
@@ -17064,7 +17211,15 @@ func (r *ServerConfig) MaxMultipartFieldMb() *uint {
 // # }
 // ```
 func (r *ServerConfig) ApplyEnvOverrides() error {
-    C.kreuzberg_server_config_apply_env_overrides ((*C.KREUZBERGServerConfig)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_server_config_free(cRecv)
+    C.kreuzberg_server_config_apply_env_overrides (cRecv)
     return lastError()
 }
 
@@ -17230,7 +17385,15 @@ func (r *DocumentStructure) PushNode(node DocumentNode) *uint32 {
     C.free(unsafe.Pointer(tmpStrcNode))
     defer C.kreuzberg_document_node_free(cNode)
 
-    ptr := C.kreuzberg_document_structure_push_node ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)), cNode)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_push_node (cRecv, cNode)
     return func() *uint32 { v := uint32(ptr); return &v }()
 }
 
@@ -17243,7 +17406,15 @@ func (r *DocumentStructure) PushNode(node DocumentNode) *uint32 {
 //
 // Panics if either index is out of bounds.
 func (r *DocumentStructure) AddChild(parent uint32, child uint32) {
-    C.kreuzberg_document_structure_add_child ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)), cParent, cChild)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    C.kreuzberg_document_structure_add_child (cRecv, cParent, cChild)
 }
 
 
@@ -17254,14 +17425,30 @@ func (r *DocumentStructure) AddChild(parent uint32, child uint32) {
 //
 // Returns a descriptive error string if validation fails.
 func (r *DocumentStructure) Validate() error {
-    C.kreuzberg_document_structure_validate ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    C.kreuzberg_document_structure_validate (cRecv)
     return lastError()
 }
 
 
 // Iterate over root-level body nodes (content_layer == Body, parent == None).
 func (r *DocumentStructure) BodyRoots() *string {
-    ptr := C.kreuzberg_document_structure_body_roots ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_body_roots (cRecv)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -17269,7 +17456,15 @@ func (r *DocumentStructure) BodyRoots() *string {
 
 // Iterate over root-level furniture nodes (non-Body content_layer, parent == None).
 func (r *DocumentStructure) FurnitureRoots() *string {
-    ptr := C.kreuzberg_document_structure_furniture_roots ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_furniture_roots (cRecv)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -17277,7 +17472,15 @@ func (r *DocumentStructure) FurnitureRoots() *string {
 
 // Get a node by index.
 func (r *DocumentStructure) Get(index uint32) **DocumentNode {
-    ptr := C.kreuzberg_document_structure_get ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)), cIndex)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_get (cRecv, cIndex)
     return func() *DocumentNode {
 	jsonPtr := C.kreuzberg_document_node_to_json(ptr)
 	if jsonPtr == nil { return nil }
@@ -17291,21 +17494,45 @@ func (r *DocumentStructure) Get(index uint32) **DocumentNode {
 
 // Get the total number of nodes.
 func (r *DocumentStructure) Len() *uint {
-    ptr := C.kreuzberg_document_structure_len ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_len (cRecv)
     return func() *uint { v := uint(ptr); return &v }()
 }
 
 
 // Check if the document structure is empty.
 func (r *DocumentStructure) IsEmpty() *bool {
-    ptr := C.kreuzberg_document_structure_is_empty ((*C.KREUZBERGDocumentStructure)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_document_structure_free(cRecv)
+    ptr := C.kreuzberg_document_structure_is_empty (cRecv)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
 
 // Check if metadata is empty (no meaningful content extracted).
 func (r *HtmlMetadata) IsEmpty() *bool {
-    ptr := C.kreuzberg_html_metadata_is_empty ((*C.KREUZBERGHtmlMetadata)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_html_metadata_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_html_metadata_free(cRecv)
+    ptr := C.kreuzberg_html_metadata_is_empty (cRecv)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -17321,7 +17548,15 @@ func (r *OcrElement) WithLevel(level OcrElementLevel) *OcrElement {
     C.free(unsafe.Pointer(tmpStrcLevel))
     defer C.kreuzberg_ocr_element_level_free(cLevel)
 
-    ptr := C.kreuzberg_ocr_element_with_level ((*C.KREUZBERGOcrElement)(unsafe.Pointer(r.ptr)), cLevel)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_element_free(cRecv)
+    ptr := C.kreuzberg_ocr_element_with_level (cRecv, cLevel)
     defer C.kreuzberg_ocr_element_free(ptr)
     return func() *OcrElement {
 	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
@@ -17345,7 +17580,15 @@ func (r *OcrElement) WithRotation(rotation OcrRotation) *OcrElement {
     C.free(unsafe.Pointer(tmpStrcRotation))
     defer C.kreuzberg_ocr_rotation_free(cRotation)
 
-    ptr := C.kreuzberg_ocr_element_with_rotation ((*C.KREUZBERGOcrElement)(unsafe.Pointer(r.ptr)), cRotation)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_element_free(cRecv)
+    ptr := C.kreuzberg_ocr_element_with_rotation (cRecv, cRotation)
     defer C.kreuzberg_ocr_element_free(ptr)
     return func() *OcrElement {
 	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
@@ -17360,7 +17603,15 @@ func (r *OcrElement) WithRotation(rotation OcrRotation) *OcrElement {
 
 // Set page number.
 func (r *OcrElement) WithPageNumber(page_number uint) *OcrElement {
-    ptr := C.kreuzberg_ocr_element_with_page_number ((*C.KREUZBERGOcrElement)(unsafe.Pointer(r.ptr)), cPageNumber)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_element_free(cRecv)
+    ptr := C.kreuzberg_ocr_element_with_page_number (cRecv, cPageNumber)
     defer C.kreuzberg_ocr_element_free(ptr)
     return func() *OcrElement {
 	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
@@ -17378,7 +17629,15 @@ func (r *OcrElement) WithParentId(parent_id string) *OcrElement {
     cParentId := C.CString(parent_id)
     defer C.free(unsafe.Pointer(cParentId))
 
-    ptr := C.kreuzberg_ocr_element_with_parent_id ((*C.KREUZBERGOcrElement)(unsafe.Pointer(r.ptr)), cParentId)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_element_free(cRecv)
+    ptr := C.kreuzberg_ocr_element_with_parent_id (cRecv, cParentId)
     defer C.kreuzberg_ocr_element_free(ptr)
     return func() *OcrElement {
 	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
@@ -17396,7 +17655,15 @@ func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) *Ocr
     cKey := C.CString(key)
     defer C.free(unsafe.Pointer(cKey))
 
-    ptr := C.kreuzberg_ocr_element_with_metadata ((*C.KREUZBERGOcrElement)(unsafe.Pointer(r.ptr)), cKey, cValue)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_ocr_element_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_ocr_element_free(cRecv)
+    ptr := C.kreuzberg_ocr_element_with_metadata (cRecv, cKey, cValue)
     defer C.kreuzberg_ocr_element_free(ptr)
     return func() *OcrElement {
 	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
@@ -17411,7 +17678,15 @@ func (r *OcrElement) WithMetadata(key string, value map[string]interface{}) *Ocr
 
 // Set the page number.
 func (r *Uri) WithPage(page uint32) *Uri {
-    ptr := C.kreuzberg_uri_with_page ((*C.KREUZBERGUri)(unsafe.Pointer(r.ptr)), cPage)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_uri_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_uri_free(cRecv)
+    ptr := C.kreuzberg_uri_with_page (cRecv, cPage)
     defer C.kreuzberg_uri_free(ptr)
     return func() *Uri {
 	jsonPtr := C.kreuzberg_uri_to_json(ptr)
@@ -17486,7 +17761,15 @@ func (r *TracingLayer) Layer(inner string) *string {
 
 // Set maximum number of keywords to extract.
 func (r *KeywordConfig) WithMaxKeywords(max uint) *KeywordConfig {
-    ptr := C.kreuzberg_keyword_config_with_max_keywords ((*C.KREUZBERGKeywordConfig)(unsafe.Pointer(r.ptr)), cMax)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_max_keywords (cRecv, cMax)
     defer C.kreuzberg_keyword_config_free(ptr)
     return func() *KeywordConfig {
 	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
@@ -17501,7 +17784,15 @@ func (r *KeywordConfig) WithMaxKeywords(max uint) *KeywordConfig {
 
 // Set minimum score threshold.
 func (r *KeywordConfig) WithMinScore(score float32) *KeywordConfig {
-    ptr := C.kreuzberg_keyword_config_with_min_score ((*C.KREUZBERGKeywordConfig)(unsafe.Pointer(r.ptr)), cScore)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_min_score (cRecv, cScore)
     defer C.kreuzberg_keyword_config_free(ptr)
     return func() *KeywordConfig {
 	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
@@ -17516,7 +17807,15 @@ func (r *KeywordConfig) WithMinScore(score float32) *KeywordConfig {
 
 // Set n-gram range.
 func (r *KeywordConfig) WithNgramRange(min uint, max uint) *KeywordConfig {
-    ptr := C.kreuzberg_keyword_config_with_ngram_range ((*C.KREUZBERGKeywordConfig)(unsafe.Pointer(r.ptr)), cMin, cMax)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_ngram_range (cRecv, cMin, cMax)
     defer C.kreuzberg_keyword_config_free(ptr)
     return func() *KeywordConfig {
 	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
@@ -17534,7 +17833,15 @@ func (r *KeywordConfig) WithLanguage(lang string) *KeywordConfig {
     cLang := C.CString(lang)
     defer C.free(unsafe.Pointer(cLang))
 
-    ptr := C.kreuzberg_keyword_config_with_language ((*C.KREUZBERGKeywordConfig)(unsafe.Pointer(r.ptr)), cLang)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_keyword_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_keyword_config_free(cRecv)
+    ptr := C.kreuzberg_keyword_config_with_language (cRecv, cLang)
     defer C.kreuzberg_keyword_config_free(ptr)
     return func() *KeywordConfig {
 	jsonPtr := C.kreuzberg_keyword_config_to_json(ptr)
@@ -17584,7 +17891,15 @@ func (r *PaddleOcrConfig) WithCacheDir(path string) *PaddleOcrConfig {
     cPath := C.CString(path)
     defer C.free(unsafe.Pointer(cPath))
 
-    ptr := C.kreuzberg_paddle_ocr_config_with_cache_dir ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cPath)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_cache_dir (cRecv, cPath)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17612,7 +17927,15 @@ func (r *PaddleOcrConfig) WithCacheDir(path string) *PaddleOcrConfig {
 // .with_table_detection(true);
 // ```
 func (r *PaddleOcrConfig) WithTableDetection(enable bool) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_table_detection ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cEnable)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_table_detection (cRecv, cEnable)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17631,7 +17954,15 @@ func (r *PaddleOcrConfig) WithTableDetection(enable bool) *PaddleOcrConfig {
 //
 // * `enable` - Whether to enable angle classification
 func (r *PaddleOcrConfig) WithAngleCls(enable bool) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_angle_cls ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cEnable)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_angle_cls (cRecv, cEnable)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17650,7 +17981,15 @@ func (r *PaddleOcrConfig) WithAngleCls(enable bool) *PaddleOcrConfig {
 //
 // * `threshold` - Detection threshold (0.0-1.0)
 func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_thresh ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cThreshold)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_thresh (cRecv, cThreshold)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17669,7 +18008,15 @@ func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) *PaddleOcrConfig {
 //
 // * `threshold` - Box threshold (0.0-1.0)
 func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_box_thresh ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cThreshold)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_box_thresh (cRecv, cThreshold)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17688,7 +18035,15 @@ func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) *PaddleOcrConfig
 //
 // * `ratio` - Unclip ratio (typically 1.5-2.0)
 func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_unclip_ratio ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cRatio)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_det_db_unclip_ratio (cRecv, cRatio)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17707,7 +18062,15 @@ func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) *PaddleOcrConfig {
 //
 // * `length` - Maximum side length in pixels
 func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_det_limit_side_len ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cLength)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_det_limit_side_len (cRecv, cLength)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17726,7 +18089,15 @@ func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) *PaddleOcrConfig {
 //
 // * `batch_size` - Number of text regions to process simultaneously
 func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_rec_batch_num ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cBatchSize)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_rec_batch_num (cRecv, cBatchSize)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17745,7 +18116,15 @@ func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) *PaddleOcrConfig {
 //
 // * `score` - Minimum confidence (0.0-1.0), text below this is dropped
 func (r *PaddleOcrConfig) WithDropScore(score float32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_drop_score ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cScore)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_drop_score (cRecv, cScore)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17764,7 +18143,15 @@ func (r *PaddleOcrConfig) WithDropScore(score float32) *PaddleOcrConfig {
 //
 // * `padding` - Padding in pixels (0-100)
 func (r *PaddleOcrConfig) WithPadding(padding uint32) *PaddleOcrConfig {
-    ptr := C.kreuzberg_paddle_ocr_config_with_padding ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cPadding)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_padding (cRecv, cPadding)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17786,7 +18173,15 @@ func (r *PaddleOcrConfig) WithModelTier(tier string) *PaddleOcrConfig {
     cTier := C.CString(tier)
     defer C.free(unsafe.Pointer(cTier))
 
-    ptr := C.kreuzberg_paddle_ocr_config_with_model_tier ((*C.KREUZBERGPaddleOcrConfig)(unsafe.Pointer(r.ptr)), cTier)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_paddle_ocr_config_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_paddle_ocr_config_free(cRecv)
+    ptr := C.kreuzberg_paddle_ocr_config_with_model_tier (cRecv, cTier)
     defer C.kreuzberg_paddle_ocr_config_free(ptr)
     return func() *PaddleOcrConfig {
 	jsonPtr := C.kreuzberg_paddle_ocr_config_to_json(ptr)
@@ -17801,28 +18196,60 @@ func (r *PaddleOcrConfig) WithModelTier(tier string) *PaddleOcrConfig {
 
 // Width is a method.
 func (r *BBox) Width() *float32 {
-    ptr := C.kreuzberg_b_box_width ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_width (cRecv)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
 
 // Height is a method.
 func (r *BBox) Height() *float32 {
-    ptr := C.kreuzberg_b_box_height ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_height (cRecv)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
 
 // Area is a method.
 func (r *BBox) Area() *float32 {
-    ptr := C.kreuzberg_b_box_area ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_area (cRecv)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
 
 // Center is a method.
 func (r *BBox) Center() *string {
-    ptr := C.kreuzberg_b_box_center ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)))
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_center (cRecv)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -17839,7 +18266,15 @@ func (r *BBox) IntersectionArea(other BBox) *float32 {
     C.free(unsafe.Pointer(tmpStrcOther))
     defer C.kreuzberg_b_box_free(cOther)
 
-    ptr := C.kreuzberg_b_box_intersection_area ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)), cOther)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_intersection_area (cRecv, cOther)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
@@ -17855,7 +18290,15 @@ func (r *BBox) Iou(other BBox) *float32 {
     C.free(unsafe.Pointer(tmpStrcOther))
     defer C.kreuzberg_b_box_free(cOther)
 
-    ptr := C.kreuzberg_b_box_iou ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)), cOther)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_iou (cRecv, cOther)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
@@ -17872,14 +18315,30 @@ func (r *BBox) ContainmentOf(other BBox) *float32 {
     C.free(unsafe.Pointer(tmpStrcOther))
     defer C.kreuzberg_b_box_free(cOther)
 
-    ptr := C.kreuzberg_b_box_containment_of ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)), cOther)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_containment_of (cRecv, cOther)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
 
 // Fraction of page area this bbox covers.
 func (r *BBox) PageCoverage(page_width float32, page_height float32) *float32 {
-    ptr := C.kreuzberg_b_box_page_coverage ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)), cPageWidth, cPageHeight)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_page_coverage (cRecv, cPageWidth, cPageHeight)
     return func() *float32 { v := float32(ptr); return &v }()
 }
 
@@ -17889,7 +18348,15 @@ func (r *BBox) Fmt(f string) *string {
     cF := C.CString(f)
     defer C.free(unsafe.Pointer(cF))
 
-    ptr := C.kreuzberg_b_box_fmt ((*C.KREUZBERGBBox)(unsafe.Pointer(r.ptr)), cF)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_fmt (cRecv, cF)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -17920,8 +18387,15 @@ func (r *LayoutDetection) Fmt(f string) *string {
     cF := C.CString(f)
     defer C.free(unsafe.Pointer(cF))
 
-    ptr := C.kreuzberg_layout_detection_fmt ((*C.KREUZBERGLayoutDetection)(unsafe.Pointer(r.ptr)), cF)
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        panic(fmt.Sprintf("failed to marshal receiver: %v", err))
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_layout_detection_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_layout_detection_free(cRecv)
+    ptr := C.kreuzberg_layout_detection_fmt (cRecv, cF)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
-

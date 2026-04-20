@@ -33,7 +33,7 @@ public abstract record EmbeddingModelType
     /// `"openai/text-embedding-3-small"`).
     /// </summary>
     public sealed record Llm(
-        [property: JsonPropertyName("llm")] LlmConfig Llm
+        LlmConfig Value
     ) : EmbeddingModelType;
 
 }
@@ -55,8 +55,9 @@ internal sealed class EmbeddingModelTypeJsonConverter : JsonConverter<EmbeddingM
                 ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Preset"),
             "custom" => JsonSerializer.Deserialize<EmbeddingModelType.Custom>(json, options)!
                 ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Custom"),
-            "llm" => JsonSerializer.Deserialize<EmbeddingModelType.Llm>(json, options)!
-                ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Llm"),
+            "llm" => new EmbeddingModelType.Llm(
+                JsonSerializer.Deserialize<LlmConfig>(json, options)!
+                    ?? throw new JsonException("Failed to deserialize EmbeddingModelType.Llm.Value")),
             _ => throw new JsonException($"Unknown EmbeddingModelType discriminator: {tag}")
         };
     }
@@ -88,7 +89,7 @@ internal sealed class EmbeddingModelTypeJsonConverter : JsonConverter<EmbeddingM
             }
             case EmbeddingModelType.Llm v:
             {
-                var doc = JsonSerializer.SerializeToDocument(v, options);
+                var doc = JsonSerializer.SerializeToDocument(v.Value, options);
                 writer.WriteStartObject();
                 writer.WriteString("type", "llm");
                 foreach (var prop in doc.RootElement.EnumerateObject())

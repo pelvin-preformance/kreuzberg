@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Kreuzberg</RootNamespace>
     <PackageId>Kreuzberg</PackageId>
-    <Version>4.9.1</Version>
+    <Version>4.9.2</Version>
     <Description>High-performance document intelligence library</Description>
     <PackageLicenseExpression>Elastic-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/kreuzberg-dev/kreuzberg</RepositoryUrl>

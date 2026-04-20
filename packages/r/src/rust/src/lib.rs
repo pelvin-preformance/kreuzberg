@@ -10208,6 +10208,8 @@ extendr_module! {
     impl EntityValidator;
     impl TableValidator;
     impl OcrFallbackDecision;
+    impl OcrBackend;
+    impl Plugin;
     impl TokenReductionConfig;
     impl PdfAnnotation;
     impl DjotContent;

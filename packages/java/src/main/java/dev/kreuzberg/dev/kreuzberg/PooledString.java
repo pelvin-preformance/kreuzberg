@@ -5,7 +5,7 @@ import java.lang.foreign.MemorySegment;
 
 /**
  * RAII wrapper for a pooled string buffer.
- * 
+ *
  * Automatically returns the buffer to the pool when dropped.
  */
 public class PooledString implements AutoCloseable {

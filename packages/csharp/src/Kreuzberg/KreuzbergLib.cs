@@ -9252,9 +9252,12 @@ public static class KreuzbergLib
     /// Returns the effective pipeline config.
     ///
     /// - If `pipeline` is explicitly set, returns it.
-    /// - If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
-    ///   auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
-    /// - Otherwise returns `None` (single-backend mode, same as today).
+    /// - If `paddle-ocr` is compiled in and the backend is the default
+    ///   (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+    /// - Otherwise returns `None` (single-backend mode).
+    ///
+    /// Explicit non-default backend selections are honored as-is — a silent
+    /// paddleocr fallback would mask errors from the chosen backend.
     /// </summary>
     public static OcrPipelineConfig? OcrConfigEffectivePipeline()
     {

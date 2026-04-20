@@ -14,6 +14,7 @@
     clippy::too_many_arguments
 )]
 
+use async_trait::async_trait;
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 use std::collections::HashMap;
@@ -8987,6 +8988,7 @@ impl serde::Serialize for ChunkSizing {
     }
 }
 
+
 impl<'de> serde::Deserialize<'de> for ChunkSizing {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let inner = kreuzberg::ChunkSizing::deserialize(deserializer)?;
@@ -9030,6 +9032,7 @@ impl serde::Serialize for EmbeddingModelType {
         self.inner.serialize(serializer)
     }
 }
+
 
 impl<'de> serde::Deserialize<'de> for EmbeddingModelType {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -9195,6 +9198,7 @@ impl serde::Serialize for NodeContent {
     }
 }
 
+
 impl<'de> serde::Deserialize<'de> for NodeContent {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let inner = kreuzberg::NodeContent::deserialize(deserializer)?;
@@ -9238,6 +9242,7 @@ impl serde::Serialize for AnnotationKind {
         self.inner.serialize(serializer)
     }
 }
+
 
 impl<'de> serde::Deserialize<'de> for AnnotationKind {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -9318,6 +9323,7 @@ impl serde::Serialize for FormatMetadata {
         self.inner.serialize(serializer)
     }
 }
+
 
 impl<'de> serde::Deserialize<'de> for FormatMetadata {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -9402,6 +9408,7 @@ impl serde::Serialize for OcrBoundingGeometry {
         self.inner.serialize(serializer)
     }
 }
+
 
 impl<'de> serde::Deserialize<'de> for OcrBoundingGeometry {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -9646,8 +9653,7 @@ pub fn sort_cache_by_access_time(entries: Vec<String>) -> Vec<String> {
 #[pyfunction]
 #[pyo3(signature = (namespace))]
 pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace)
-}
+    kreuzberg::cache::sanitize_namespace(&namespace)}
 
 #[pyfunction]
 #[pyo3(signature = ())]
@@ -9939,7 +9945,8 @@ pub fn detect_mime_type(path: String, check_exists: bool) -> PyResult<String> {
 #[pyfunction]
 #[pyo3(signature = (mime_type))]
 pub fn validate_mime_type(mime_type: String) -> PyResult<String> {
-    kreuzberg::validate_mime_type(&mime_type).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+    kreuzberg::validate_mime_type(&mime_type)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10710,8 +10717,7 @@ pub fn extract_frontmatter(content: String) -> String {
 #[pyfunction]
 #[pyo3(signature = (content))]
 pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)
-}
+    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)}
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
@@ -10742,8 +10748,7 @@ pub fn decode_iwa_stream(data: Vec<u8>) -> PyResult<Vec<u8>> {
 #[pyo3(signature = (data))]
 pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
     kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-        .into_iter()
-        .collect()
+        .into_iter().collect()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10763,7 +10768,8 @@ pub fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
 #[pyfunction]
 #[pyo3(signature = (texts))]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
-    kreuzberg::extractors::iwork::dedup_text(texts).into_iter().collect()
+    kreuzberg::extractors::iwork::dedup_text(texts)
+        .into_iter().collect()
 }
 
 #[pyfunction]
@@ -10801,8 +10807,7 @@ pub fn extract_pict_image(chars: String) -> String {
 #[pyfunction]
 #[pyo3(signature = (segment))]
 pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
-}
+    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)}
 
 #[pyfunction]
 #[pyo3(signature = (rtf_content, extracted_text))]
@@ -10954,7 +10959,8 @@ pub fn unregister_renderer(name: String) -> PyResult<()> {
 #[pyfunction]
 #[pyo3(signature = ())]
 pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers().into_iter().collect()
+    kreuzberg::plugins::list_renderers()
+        .into_iter().collect()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -12278,7 +12284,8 @@ pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<S
 #[pyo3(signature = (result))]
 pub fn serialize_to_toon(result: ExtractionResult) -> PyResult<String> {
     let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::serialize_to_toon(&result_core).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+    kreuzberg::serialize_to_toon(&result_core)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -12286,7 +12293,248 @@ pub fn serialize_to_toon(result: ExtractionResult) -> PyResult<String> {
 #[pyo3(signature = (result))]
 pub fn serialize_to_json(result: ExtractionResult) -> PyResult<String> {
     let result_core: kreuzberg::ExtractionResult = result.into();
-    kreuzberg::serialize_to_json(&result_core).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+    kreuzberg::serialize_to_json(&result_core)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+pub struct PyOcrBackendBridge {
+    python_obj: Py<PyAny>,
+    name: String,
+    supported_languages: Vec<String>,
+}
+
+impl kreuzberg::plugins::Plugin for PyOcrBackendBridge {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn version(&self) -> String {
+        Python::attach(|py| {
+            self.python_obj
+                .bind(py)
+                .call_method0("version")
+                .and_then(|v| v.extract::<String>())
+                .unwrap_or_else(|_| "1.0.0".to_string())
+        })
+    }
+
+    fn initialize(&self) -> kreuzberg::Result<()> {
+        Python::attach(|py| {
+            let obj = self.python_obj.bind(py);
+            if obj.hasattr("initialize").unwrap_or(false) {
+                obj.call_method0("initialize")
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' initialize failed: {}", self.name, e),
+                        plugin_name: self.name.clone(),
+                    })?;
+            }
+            Ok(())
+        })
+    }
+
+    fn shutdown(&self) -> kreuzberg::Result<()> {
+        Python::attach(|py| {
+            let obj = self.python_obj.bind(py);
+            if obj.hasattr("shutdown").unwrap_or(false) {
+                obj.call_method0("shutdown")
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' shutdown failed: {}", self.name, e),
+                        plugin_name: self.name.clone(),
+                    })?;
+            }
+            Ok(())
+        })
+    }
+}
+
+#[async_trait]
+impl kreuzberg::plugins::OcrBackend for PyOcrBackendBridge {
+    async fn process_image(
+        &self,
+        image_bytes: &[u8],
+        config: &kreuzberg::OcrConfig,
+    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
+        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
+        let cached_name = self.name.clone();
+        let image_bytes = image_bytes.to_vec();
+        let language = config.language.clone();
+
+        tokio::task::spawn_blocking(move || {
+            Python::attach(|py| {
+                let obj = python_obj.bind(py);
+                let py_result = obj
+                    .call_method1(
+                        "process_image",
+                        (pyo3::types::PyBytes::new(py, &image_bytes), language.as_str()),
+                    )
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' method 'process_image' failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                let json_val: String = py
+                    .import("json")
+                    .and_then(|m| m.call_method1("dumps", (py_result,)))
+                    .and_then(|v| v.extract())
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
+                    plugin_name: cached_name.clone(),
+                })
+            })
+        })
+        .await
+        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+            message: format!("spawn_blocking failed: {}", e),
+            plugin_name: self.name.clone(),
+        })?
+    }
+
+    async fn process_image_file(
+        &self,
+        path: &std::path::Path,
+        config: &kreuzberg::OcrConfig,
+    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
+        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
+        let cached_name = self.name.clone();
+        let path_str = path.to_string_lossy().to_string();
+        let language = config.language.clone();
+
+        tokio::task::spawn_blocking(move || {
+            Python::attach(|py| {
+                let obj = python_obj.bind(py);
+                let py_result = obj
+                    .call_method1("process_image_file", (path_str.as_str(), language.as_str()))
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' method 'process_image_file' failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                let json_val: String = py
+                    .import("json")
+                    .and_then(|m| m.call_method1("dumps", (py_result,)))
+                    .and_then(|v| v.extract())
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
+                    plugin_name: cached_name.clone(),
+                })
+            })
+        })
+        .await
+        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+            message: format!("spawn_blocking failed: {}", e),
+            plugin_name: self.name.clone(),
+        })?
+    }
+
+    fn supports_language(&self, lang: &str) -> bool {
+        self.supported_languages.iter().any(|l| l == lang)
+    }
+
+    fn backend_type(&self) -> kreuzberg::plugins::OcrBackendType {
+        kreuzberg::plugins::OcrBackendType::Custom
+    }
+
+    fn supported_languages(&self) -> Vec<String> {
+        self.supported_languages.clone()
+    }
+
+    fn supports_table_detection(&self) -> bool {
+        Python::attach(|py| {
+            self.python_obj
+                .bind(py)
+                .call_method0("supports_table_detection")
+                .and_then(|v| v.extract::<bool>())
+                .unwrap_or_default()
+        })
+    }
+
+    fn supports_document_processing(&self) -> bool {
+        Python::attach(|py| {
+            self.python_obj
+                .bind(py)
+                .call_method0("supports_document_processing")
+                .and_then(|v| v.extract::<bool>())
+                .unwrap_or_default()
+        })
+    }
+
+    async fn process_document(
+        &self,
+        _path: &std::path::Path,
+        _config: &kreuzberg::OcrConfig,
+    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
+        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
+        let cached_name = self.name.clone();
+        let _path_str = _path.to_string_lossy().to_string();
+        let language = _config.language.clone();
+
+        tokio::task::spawn_blocking(move || {
+            Python::attach(|py| {
+                let obj = python_obj.bind(py);
+                let py_result = obj
+                    .call_method1("process_document", (_path_str.as_str(), language.as_str()))
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}' method 'process_document' failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                let json_val: String = py
+                    .import("json")
+                    .and_then(|m| m.call_method1("dumps", (py_result,)))
+                    .and_then(|v| v.extract())
+                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
+                        plugin_name: cached_name.clone(),
+                    })?;
+                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
+                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
+                    plugin_name: cached_name.clone(),
+                })
+            })
+        })
+        .await
+        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
+            message: format!("spawn_blocking failed: {}", e),
+            plugin_name: self.name.clone(),
+        })?
+    }
+}
+
+#[pyfunction]
+pub fn register_ocr_backend(py: Python<'_>, backend: Py<PyAny>) -> PyResult<()> {
+    let obj = backend.bind(py);
+    for method in &["name", "supported_languages", "process_image"] {
+        if !obj.hasattr(*method)? {
+            return Err(pyo3::exceptions::PyAttributeError::new_err(format!(
+                "OcrBackend missing required method: {}",
+                method
+            )));
+        }
+    }
+
+    let name: String = obj.call_method0("name")?.extract()?;
+    let supported_languages: Vec<String> = obj.call_method0("supported_languages")?.extract()?;
+
+    let wrapper = PyOcrBackendBridge {
+        python_obj: backend,
+        name,
+        supported_languages,
+    };
+    let arc: Arc<dyn kreuzberg::plugins::OcrBackend> = Arc::new(wrapper);
+
+    py.detach(|| {
+        let registry = kreuzberg::plugins::registry::get_ocr_backend_registry();
+        let mut registry = registry.write();
+        registry
+            .register(arc)
+            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to register OcrBackend: {}", e)))
+    })?;
+    Ok(())
 }
 
 // Error types
@@ -17184,6 +17432,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(extract_text_from_pdf_with_passwords, m)?)?;
     m.add_function(wrap_pyfunction!(serialize_to_toon, m)?)?;
     m.add_function(wrap_pyfunction!(serialize_to_json, m)?)?;
+    m.add_function(wrap_pyfunction!(register_ocr_backend, m)?)?;
     m.add("IoError", m.py().get_type::<IoError>())?;
     m.add("ParsingError", m.py().get_type::<ParsingError>())?;
     m.add("OcrError", m.py().get_type::<OcrError>())?;

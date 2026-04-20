@@ -1528,7 +1528,9 @@ impl PostProcessorConfig {
         }
     }
 
-    pub fn build_lookup_sets(&self) {}
+    pub fn build_lookup_sets(&self) {
+        
+    }
 
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> PostProcessorConfig {
@@ -2757,7 +2759,9 @@ impl DepthValidator {
         ))
     }
 
-    pub fn pop(&self) {}
+    pub fn pop(&self) {
+        
+    }
 
     pub fn current_depth(&self) -> i64 {
         self.inner.current_depth() as i64
@@ -3146,7 +3150,9 @@ impl DocumentStructure {
         0
     }
 
-    pub fn add_child(&self, parent: u32, child: u32) {}
+    pub fn add_child(&self, parent: u32, child: u32) {
+        
+    }
 
     pub fn validate(&self) -> PhpResult<()> {
         let core_self = kreuzberg::DocumentStructure {
@@ -8792,7 +8798,9 @@ impl KreuzbergApi {
         kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
     }
 
-    pub fn resolve_relationships(doc: String) {}
+    pub fn resolve_relationships(doc: String) {
+        
+    }
 
     pub fn parse_json(data: Vec<u8>, config: Option<String>) -> PhpResult<StructuredDataResult> {
         Err(ext_php_rs::exception::PhpException::default(
@@ -9473,7 +9481,9 @@ impl KreuzbergApi {
         String::from("[unimplemented: get_metrics]")
     }
 
-    pub fn record_error_on_current_span(error: String) {}
+    pub fn record_error_on_current_span(error: String) {
+        
+    }
 
     pub fn record_success_on_current_span() {
         kreuzberg::telemetry::spans::record_success_on_current_span()
@@ -9940,19 +9950,25 @@ impl KreuzbergApi {
         None
     }
 
-    pub fn return_tatr(model: String) {}
+    pub fn return_tatr(model: String) {
+        
+    }
 
     pub fn take_or_create_slanet(variant: String, accel: Option<&AccelerationConfig>) -> Option<String> {
         None
     }
 
-    pub fn return_slanet(variant: String, model: String) {}
+    pub fn return_slanet(variant: String, model: String) {
+        
+    }
 
     pub fn take_or_create_table_classifier(accel: Option<&AccelerationConfig>) -> Option<String> {
         None
     }
 
-    pub fn return_table_classifier(model: String) {}
+    pub fn return_table_classifier(model: String) {
+        
+    }
 
     pub fn extract_annotations_from_document(document: String) -> Vec<PdfAnnotation> {
         Vec::new()

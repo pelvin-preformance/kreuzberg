@@ -270,7 +270,7 @@ final class Kreuzberg
      */
     public static function initThreadPools(int $budget): void
     {
-        return \Kreuzberg\KreuzbergApi::initThreadPools($budget); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::initThreadPools($budget); // delegate to native extension class
     }
 
     /**
@@ -361,7 +361,7 @@ final class Kreuzberg
      */
     public static function validatePort(int $port): void
     {
-        return \Kreuzberg\KreuzbergApi::validatePort($port); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validatePort($port); // delegate to native extension class
     }
 
     /**
@@ -398,7 +398,7 @@ final class Kreuzberg
      */
     public static function validateHost(string $host): void
     {
-        return \Kreuzberg\KreuzbergApi::validateHost($host); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateHost($host); // delegate to native extension class
     }
 
     /**
@@ -433,7 +433,7 @@ final class Kreuzberg
      */
     public static function validateCorsOrigin(string $origin): void
     {
-        return \Kreuzberg\KreuzbergApi::validateCorsOrigin($origin); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateCorsOrigin($origin); // delegate to native extension class
     }
 
     /**
@@ -465,7 +465,7 @@ final class Kreuzberg
      */
     public static function validateUploadSize(int $size): void
     {
-        return \Kreuzberg\KreuzbergApi::validateUploadSize($size); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateUploadSize($size); // delegate to native extension class
     }
 
     /**
@@ -495,7 +495,7 @@ final class Kreuzberg
      */
     public static function validateBinarizationMethod(string $method): void
     {
-        return \Kreuzberg\KreuzbergApi::validateBinarizationMethod($method); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateBinarizationMethod($method); // delegate to native extension class
     }
 
     /**
@@ -525,7 +525,7 @@ final class Kreuzberg
      */
     public static function validateTokenReductionLevel(string $level): void
     {
-        return \Kreuzberg\KreuzbergApi::validateTokenReductionLevel($level); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateTokenReductionLevel($level); // delegate to native extension class
     }
 
     /**
@@ -555,7 +555,7 @@ final class Kreuzberg
      */
     public static function validateOcrBackend(string $backend): void
     {
-        return \Kreuzberg\KreuzbergApi::validateOcrBackend($backend); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateOcrBackend($backend); // delegate to native extension class
     }
 
     /**
@@ -590,7 +590,7 @@ final class Kreuzberg
      */
     public static function validateLanguageCode(string $code): void
     {
-        return \Kreuzberg\KreuzbergApi::validateLanguageCode($code); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateLanguageCode($code); // delegate to native extension class
     }
 
     /**
@@ -620,7 +620,7 @@ final class Kreuzberg
      */
     public static function validateTesseractPsm(int $psm): void
     {
-        return \Kreuzberg\KreuzbergApi::validateTesseractPsm($psm); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateTesseractPsm($psm); // delegate to native extension class
     }
 
     /**
@@ -650,7 +650,7 @@ final class Kreuzberg
      */
     public static function validateTesseractOem(int $oem): void
     {
-        return \Kreuzberg\KreuzbergApi::validateTesseractOem($oem); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateTesseractOem($oem); // delegate to native extension class
     }
 
     /**
@@ -690,7 +690,7 @@ final class Kreuzberg
      */
     public static function validateOutputFormat(string $format): void
     {
-        return \Kreuzberg\KreuzbergApi::validateOutputFormat($format); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateOutputFormat($format); // delegate to native extension class
     }
 
     /**
@@ -724,7 +724,7 @@ final class Kreuzberg
      */
     public static function validateConfidence(float $confidence): void
     {
-        return \Kreuzberg\KreuzbergApi::validateConfidence($confidence); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateConfidence($confidence); // delegate to native extension class
     }
 
     /**
@@ -757,7 +757,7 @@ final class Kreuzberg
      */
     public static function validateDpi(int $dpi): void
     {
-        return \Kreuzberg\KreuzbergApi::validateDpi($dpi); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateDpi($dpi); // delegate to native extension class
     }
 
     /**
@@ -792,7 +792,7 @@ final class Kreuzberg
      */
     public static function validateChunkingParams(int $max_chars, int $max_overlap): void
     {
-        return \Kreuzberg\KreuzbergApi::validateChunkingParams($max_chars, $max_overlap); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateChunkingParams($max_chars, $max_overlap); // delegate to native extension class
     }
 
     /**
@@ -821,7 +821,7 @@ final class Kreuzberg
      */
     public static function validateLlmConfigModel(string $model): void
     {
-        return \Kreuzberg\KreuzbergApi::validateLlmConfigModel($model); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateLlmConfigModel($model); // delegate to native extension class
     }
 
     /**
@@ -867,7 +867,7 @@ final class Kreuzberg
      */
     public static function validateVlmBackendConfig(string $backend, ?LlmConfig $vlm_config = null): void
     {
-        return \Kreuzberg\KreuzbergApi::validateVlmBackendConfig($backend, $vlm_config); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateVlmBackendConfig($backend, $vlm_config); // delegate to native extension class
     }
 
     /**
@@ -911,7 +911,7 @@ final class Kreuzberg
      */
     public static function validateStructuredExtractionSchema(string $schema, string $llm_model): void
     {
-        return \Kreuzberg\KreuzbergApi::validateStructuredExtractionSchema($schema, $llm_model); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateStructuredExtractionSchema($schema, $llm_model); // delegate to native extension class
     }
 
     /**
@@ -1143,7 +1143,7 @@ final class Kreuzberg
      */
     public static function validateFileExists(string $path): void
     {
-        return \Kreuzberg\KreuzbergApi::validateFileExists($path); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateFileExists($path); // delegate to native extension class
     }
 
     /**
@@ -1349,7 +1349,7 @@ final class Kreuzberg
      */
     public static function clearProcessorCache(): void
     {
-        return \Kreuzberg\KreuzbergApi::clearProcessorCache(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::clearProcessorCache(); // delegate to native extension class
     }
 
     /**
@@ -1409,7 +1409,7 @@ final class Kreuzberg
      */
     public static function resolveRelationships(string $doc): void
     {
-        return \Kreuzberg\KreuzbergApi::resolveRelationships($doc); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::resolveRelationships($doc); // delegate to native extension class
     }
 
     /**
@@ -3362,7 +3362,7 @@ final class Kreuzberg
      */
     public static function registerDefaultExtractors(): void
     {
-        return \Kreuzberg\KreuzbergApi::registerDefaultExtractors(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::registerDefaultExtractors(); // delegate to native extension class
     }
 
     /**
@@ -3458,7 +3458,7 @@ final class Kreuzberg
      */
     public static function registerExtractor(string $extractor): void
     {
-        return \Kreuzberg\KreuzbergApi::registerExtractor($extractor); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::registerExtractor($extractor); // delegate to native extension class
     }
 
     /**
@@ -3492,7 +3492,7 @@ final class Kreuzberg
      */
     public static function unregisterExtractor(string $name): void
     {
-        return \Kreuzberg\KreuzbergApi::unregisterExtractor($name); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::unregisterExtractor($name); // delegate to native extension class
     }
 
     /**
@@ -3552,7 +3552,7 @@ final class Kreuzberg
      */
     public static function clearExtractors(): void
     {
-        return \Kreuzberg\KreuzbergApi::clearExtractors(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::clearExtractors(); // delegate to native extension class
     }
 
     /**
@@ -3586,7 +3586,7 @@ final class Kreuzberg
      */
     public static function unregisterOcrBackend(string $name): void
     {
-        return \Kreuzberg\KreuzbergApi::unregisterOcrBackend($name); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::unregisterOcrBackend($name); // delegate to native extension class
     }
 
     /**
@@ -3646,7 +3646,7 @@ final class Kreuzberg
      */
     public static function clearOcrBackends(): void
     {
-        return \Kreuzberg\KreuzbergApi::clearOcrBackends(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::clearOcrBackends(); // delegate to native extension class
     }
 
     /**
@@ -3751,7 +3751,7 @@ final class Kreuzberg
      */
     public static function unregisterRenderer(string $name): void
     {
-        return \Kreuzberg\KreuzbergApi::unregisterRenderer($name); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::unregisterRenderer($name); // delegate to native extension class
     }
 
     /**
@@ -3793,7 +3793,7 @@ final class Kreuzberg
      */
     public static function clearRenderers(): void
     {
-        return \Kreuzberg\KreuzbergApi::clearRenderers(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::clearRenderers(); // delegate to native extension class
     }
 
     /**
@@ -3899,7 +3899,7 @@ final class Kreuzberg
      */
     public static function registerValidator(string $validator): void
     {
-        return \Kreuzberg\KreuzbergApi::registerValidator($validator); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::registerValidator($validator); // delegate to native extension class
     }
 
     /**
@@ -3933,7 +3933,7 @@ final class Kreuzberg
      */
     public static function unregisterValidator(string $name): void
     {
-        return \Kreuzberg\KreuzbergApi::unregisterValidator($name); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::unregisterValidator($name); // delegate to native extension class
     }
 
     /**
@@ -3993,7 +3993,7 @@ final class Kreuzberg
      */
     public static function clearValidators(): void
     {
-        return \Kreuzberg\KreuzbergApi::clearValidators(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::clearValidators(); // delegate to native extension class
     }
 
     /**
@@ -4089,7 +4089,7 @@ final class Kreuzberg
      */
     public static function recordErrorOnCurrentSpan(string $error): void
     {
-        return \Kreuzberg\KreuzbergApi::recordErrorOnCurrentSpan($error); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::recordErrorOnCurrentSpan($error); // delegate to native extension class
     }
 
     /**
@@ -4099,7 +4099,7 @@ final class Kreuzberg
      */
     public static function recordSuccessOnCurrentSpan(): void
     {
-        return \Kreuzberg\KreuzbergApi::recordSuccessOnCurrentSpan(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::recordSuccessOnCurrentSpan(); // delegate to native extension class
     }
 
     /**
@@ -5168,7 +5168,7 @@ final class Kreuzberg
      */
     public static function serve(string $host, int $port): void
     {
-        return \Kreuzberg\KreuzbergApi::serveAsync($host, $port); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::serveAsync($host, $port); // delegate to native extension class
     }
 
     /**
@@ -5203,7 +5203,7 @@ final class Kreuzberg
      */
     public static function serveWithConfig(string $host, int $port, ExtractionConfig $config): void
     {
-        return \Kreuzberg\KreuzbergApi::serveWithConfigAsync($host, $port, $config); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::serveWithConfigAsync($host, $port, $config); // delegate to native extension class
     }
 
     /**
@@ -5244,7 +5244,7 @@ final class Kreuzberg
      */
     public static function serveWithServerConfig(ExtractionConfig $extraction_config, ServerConfig $server_config): void
     {
-        return \Kreuzberg\KreuzbergApi::serveWithServerConfigAsync($extraction_config, $server_config); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::serveWithServerConfigAsync($extraction_config, $server_config); // delegate to native extension class
     }
 
     /**
@@ -5260,7 +5260,7 @@ final class Kreuzberg
      */
     public static function serveDefault(): void
     {
-        return \Kreuzberg\KreuzbergApi::serveDefaultAsync(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::serveDefaultAsync(); // delegate to native extension class
     }
 
     /**
@@ -5311,7 +5311,7 @@ final class Kreuzberg
      */
     public static function startMcpServer(): void
     {
-        return \Kreuzberg\KreuzbergApi::startMcpServerAsync(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::startMcpServerAsync(); // delegate to native extension class
     }
 
     /**
@@ -5326,7 +5326,7 @@ final class Kreuzberg
      */
     public static function startMcpServerWithConfig(ExtractionConfig $config): void
     {
-        return \Kreuzberg\KreuzbergApi::startMcpServerWithConfigAsync($config); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::startMcpServerWithConfigAsync($config); // delegate to native extension class
     }
 
     /**
@@ -5353,7 +5353,7 @@ final class Kreuzberg
      */
     public static function validatePageBoundaries(array $boundaries): void
     {
-        return \Kreuzberg\KreuzbergApi::validatePageBoundaries($boundaries); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validatePageBoundaries($boundaries); // delegate to native extension class
     }
 
     /**
@@ -5682,7 +5682,7 @@ final class Kreuzberg
      */
     public static function validateUtf8Boundaries(string $text, array $boundaries): void
     {
-        return \Kreuzberg\KreuzbergApi::validateUtf8Boundaries($text, $boundaries); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateUtf8Boundaries($text, $boundaries); // delegate to native extension class
     }
 
     /**
@@ -5748,7 +5748,7 @@ final class Kreuzberg
      */
     public static function warmModel(EmbeddingModelType $model_type, ?string $cache_dir = null): void
     {
-        return \Kreuzberg\KreuzbergApi::warmModel($model_type, $cache_dir); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::warmModel($model_type, $cache_dir); // delegate to native extension class
     }
 
     /**
@@ -5768,7 +5768,7 @@ final class Kreuzberg
      */
     public static function downloadModel(EmbeddingModelType $model_type, ?string $cache_dir = null): void
     {
-        return \Kreuzberg\KreuzbergApi::downloadModel($model_type, $cache_dir); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::downloadModel($model_type, $cache_dir); // delegate to native extension class
     }
 
     /**
@@ -5868,7 +5868,7 @@ final class Kreuzberg
      */
     public static function registerLanguageDetectionProcessor(): void
     {
-        return \Kreuzberg\KreuzbergApi::registerLanguageDetectionProcessor(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::registerLanguageDetectionProcessor(); // delegate to native extension class
     }
 
     /**
@@ -6230,7 +6230,7 @@ final class Kreuzberg
      */
     public static function validateTesseractVersion(int $version): void
     {
-        return \Kreuzberg\KreuzbergApi::validateTesseractVersion($version); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::validateTesseractVersion($version); // delegate to native extension class
     }
 
     /**
@@ -6243,7 +6243,7 @@ final class Kreuzberg
      */
     public static function ensureOrtAvailable(): void
     {
-        return \Kreuzberg\KreuzbergApi::ensureOrtAvailable(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::ensureOrtAvailable(); // delegate to native extension class
     }
 
     /**
@@ -6465,7 +6465,7 @@ final class Kreuzberg
      */
     public static function returnTatr(string $model): void
     {
-        return \Kreuzberg\KreuzbergApi::returnTatr($model); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::returnTatr($model); // delegate to native extension class
     }
 
     /**
@@ -6489,7 +6489,7 @@ final class Kreuzberg
      */
     public static function returnSlanet(string $variant, string $model): void
     {
-        return \Kreuzberg\KreuzbergApi::returnSlanet($variant, $model); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::returnSlanet($variant, $model); // delegate to native extension class
     }
 
     /**
@@ -6511,7 +6511,7 @@ final class Kreuzberg
      */
     public static function returnTableClassifier(string $model): void
     {
-        return \Kreuzberg\KreuzbergApi::returnTableClassifier($model); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::returnTableClassifier($model); // delegate to native extension class
     }
 
     /**
@@ -6602,7 +6602,7 @@ final class Kreuzberg
      */
     public static function initializeFontCache(): void
     {
-        return \Kreuzberg\KreuzbergApi::initializeFontCache(); // delegate to native extension class
+        \Kreuzberg\KreuzbergApi::initializeFontCache(); // delegate to native extension class
     }
 
     /**

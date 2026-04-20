@@ -3356,9 +3356,12 @@ pub unsafe extern "C" fn kreuzberg_ocr_config_effective_thresholds(
 /// Returns the effective pipeline config.
 ///
 /// - If `pipeline` is explicitly set, returns it.
-/// - If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
-///   auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
-/// - Otherwise returns `None` (single-backend mode, same as today).
+/// - If `paddle-ocr` is compiled in and the backend is the default
+///   (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+/// - Otherwise returns `None` (single-backend mode).
+///
+/// Explicit non-default backend selections are honored as-is — a silent
+/// paddleocr fallback would mask errors from the chosen backend.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
 /// Returned pointers must be freed with the appropriate free function.
@@ -5227,7 +5230,7 @@ pub unsafe extern "C" fn kreuzberg_server_config_max_request_body_mb(this: *cons
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.max_request_body_mb()
 }
 
@@ -5253,7 +5256,7 @@ pub unsafe extern "C" fn kreuzberg_server_config_max_multipart_field_mb(this: *c
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.max_multipart_field_mb()
 }
 
@@ -5685,7 +5688,7 @@ pub unsafe extern "C" fn kreuzberg_stream_reader_position(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.position()
 }
 
@@ -5704,7 +5707,7 @@ pub unsafe extern "C" fn kreuzberg_stream_reader_remaining(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.remaining()
 }
 
@@ -7603,7 +7606,7 @@ pub unsafe extern "C" fn kreuzberg_string_growth_validator_current_size(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.current_size()
 }
 
@@ -7665,7 +7668,7 @@ pub unsafe extern "C" fn kreuzberg_iteration_validator_current_count(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.current_count()
 }
 
@@ -7741,7 +7744,7 @@ pub unsafe extern "C" fn kreuzberg_depth_validator_current_depth(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.current_depth()
 }
 
@@ -7856,7 +7859,7 @@ pub unsafe extern "C" fn kreuzberg_table_validator_current_cells(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.current_cells()
 }
 
@@ -9362,7 +9365,7 @@ pub unsafe extern "C" fn kreuzberg_document_structure_len(this: *const kreuzberg
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.len()
 }
 
@@ -24729,7 +24732,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_width(this: *const kreuzberg::BBox) -> 
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.width()
 }
 
@@ -24745,7 +24748,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_height(this: *const kreuzberg::BBox) ->
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.height()
 }
 
@@ -24761,7 +24764,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_area(this: *const kreuzberg::BBox) -> f
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-
+    
     obj.area()
 }
 
@@ -24796,7 +24799,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_intersection_area(
         return 0.0;
     }
     let other_rs = *unsafe { &*other };
-
+    
     obj.intersection_area(&other_rs)
 }
 
@@ -24818,7 +24821,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_iou(this: *const kreuzberg::BBox, other
         return 0.0;
     }
     let other_rs = *unsafe { &*other };
-
+    
     obj.iou(&other_rs)
 }
 
@@ -24844,7 +24847,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_containment_of(
         return 0.0;
     }
     let other_rs = *unsafe { &*other };
-
+    
     obj.containment_of(&other_rs)
 }
 
@@ -24867,7 +24870,7 @@ pub unsafe extern "C" fn kreuzberg_b_box_page_coverage(
     let obj = unsafe { &*this };
     let page_width_rs = page_width;
     let page_height_rs = page_height;
-
+    
     obj.page_coverage(page_width_rs, page_height_rs)
 }
 
@@ -27965,7 +27968,7 @@ pub unsafe extern "C" fn kreuzberg_fast_hash(data: *const u8, data_len: usize) -
         return 0;
     }
     let data_rs = unsafe { std::slice::from_raw_parts(data, data_len) }.to_vec();
-
+    
     kreuzberg::cache::fast_hash(&data_rs)
 }
 
@@ -30125,7 +30128,7 @@ pub unsafe extern "C" fn kreuzberg_estimate_content_capacity(file_size: u64, for
             return 0;
         }
     };
-
+    
     kreuzberg::extraction::estimate_content_capacity(file_size_rs, &format_rs)
 }
 
@@ -30148,7 +30151,7 @@ pub unsafe extern "C" fn kreuzberg_estimate_content_capacity(file_size: u64, for
 pub unsafe extern "C" fn kreuzberg_estimate_html_markdown_capacity(html_size: u64) -> usize {
     clear_last_error();
     let html_size_rs = html_size;
-
+    
     kreuzberg::extraction::estimate_html_markdown_capacity(html_size_rs)
 }
 
@@ -30171,7 +30174,7 @@ pub unsafe extern "C" fn kreuzberg_estimate_html_markdown_capacity(html_size: u6
 pub unsafe extern "C" fn kreuzberg_estimate_spreadsheet_capacity(file_size: u64) -> usize {
     clear_last_error();
     let file_size_rs = file_size;
-
+    
     kreuzberg::extraction::estimate_spreadsheet_capacity(file_size_rs)
 }
 
@@ -30194,7 +30197,7 @@ pub unsafe extern "C" fn kreuzberg_estimate_spreadsheet_capacity(file_size: u64)
 pub unsafe extern "C" fn kreuzberg_estimate_presentation_capacity(file_size: u64) -> usize {
     clear_last_error();
     let file_size_rs = file_size;
-
+    
     kreuzberg::extraction::estimate_presentation_capacity(file_size_rs)
 }
 
@@ -30219,7 +30222,7 @@ pub unsafe extern "C" fn kreuzberg_estimate_table_markdown_capacity(row_count: u
     clear_last_error();
     let row_count_rs = row_count;
     let col_count_rs = col_count;
-
+    
     kreuzberg::extraction::estimate_table_markdown_capacity(row_count_rs, col_count_rs)
 }
 
@@ -34074,7 +34077,7 @@ pub unsafe extern "C" fn kreuzberg_calculate_text_confidence(text: *const std::f
             return 0.0;
         }
     };
-
+    
     kreuzberg::utils::calculate_text_confidence(&text_rs)
 }
 
@@ -35741,7 +35744,7 @@ pub unsafe extern "C" fn kreuzberg_calculate_smart_dpi(
     let target_dpi_rs = target_dpi;
     let max_dimension_rs = max_dimension;
     let max_memory_mb_rs = max_memory_mb;
-
+    
     kreuzberg::image::dpi::calculate_smart_dpi(
         page_width_rs,
         page_height_rs,
@@ -35771,7 +35774,7 @@ pub unsafe extern "C" fn kreuzberg_calculate_optimal_dpi(
     let max_dimension_rs = max_dimension;
     let min_dpi_rs = min_dpi;
     let max_dpi_rs = max_dpi;
-
+    
     kreuzberg::image::calculate_optimal_dpi(
         page_width_rs,
         page_height_rs,
@@ -36902,7 +36905,7 @@ pub unsafe extern "C" fn kreuzberg_get_font_descriptors() -> *mut std::ffi::c_ch
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kreuzberg_cached_font_count() -> usize {
     clear_last_error();
-
+    
     kreuzberg::pdf::cached_font_count()
 }
 

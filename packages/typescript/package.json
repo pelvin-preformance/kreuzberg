@@ -1,6 +1,6 @@
 {
   "name": "kreuzberg",
-  "version": "4.9.1",
+  "version": "4.9.2",
   "description": "High-performance document intelligence library",
   "license": "Elastic-2.0",
   "main": "index.js",

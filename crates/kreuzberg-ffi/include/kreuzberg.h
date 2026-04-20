@@ -138,6 +138,7 @@ typedef struct KREUZBERGMetadata KREUZBERGMetadata;
 typedef struct KREUZBERGModelPaths KREUZBERGModelPaths;
 typedef struct KREUZBERGNodeContent KREUZBERGNodeContent;
 typedef struct KREUZBERGNote KREUZBERGNote;
+typedef struct KREUZBERGOcrBackend KREUZBERGOcrBackend;
 typedef struct KREUZBERGOcrBackendType KREUZBERGOcrBackendType;
 typedef struct KREUZBERGOcrBoundingGeometry KREUZBERGOcrBoundingGeometry;
 typedef struct KREUZBERGOcrCacheStats KREUZBERGOcrCacheStats;
@@ -176,6 +177,7 @@ typedef struct KREUZBERGPdfBackend KREUZBERGPdfBackend;
 typedef struct KREUZBERGPdfConfig KREUZBERGPdfConfig;
 typedef struct KREUZBERGPdfImage KREUZBERGPdfImage;
 typedef struct KREUZBERGPdfUnifiedExtractionResult KREUZBERGPdfUnifiedExtractionResult;
+typedef struct KREUZBERGPlugin KREUZBERGPlugin;
 typedef struct KREUZBERGPoolError KREUZBERGPoolError;
 typedef struct KREUZBERGPooledString KREUZBERGPooledString;
 typedef struct KREUZBERGPostProcessorConfig KREUZBERGPostProcessorConfig;
@@ -1627,9 +1629,12 @@ KREUZBERGOcrQualityThresholds *kreuzberg_ocr_config_effective_thresholds(const K
  * Returns the effective pipeline config.
  *
  * - If `pipeline` is explicitly set, returns it.
- * - If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
- *   auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
- * - Otherwise returns `None` (single-backend mode, same as today).
+ * - If `paddle-ocr` is compiled in and the backend is the default
+ *   (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+ * - Otherwise returns `None` (single-backend mode).
+ *
+ * Explicit non-default backend selections are honored as-is — a silent
+ * paddleocr fallback would mask errors from the chosen backend.
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.

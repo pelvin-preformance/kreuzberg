@@ -1976,4 +1976,3 @@ serialize_to_toon <- function(result) {
 serialize_to_json <- function(result) {
   .Call("kreuzberg_serialize_to_json", result)
 }
-

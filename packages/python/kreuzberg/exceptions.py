@@ -66,5 +66,3 @@ class CancelledError(KreuzbergError):
 
 class OtherError(KreuzbergError):
     """Other error."""
-
-
