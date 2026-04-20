@@ -64,7 +64,7 @@ jobs:
         with:
           python-version: "3.13"
           cache-prefix: lint-py
-          install-command: "uv sync --all-extras --group dev --no-install-project --no-install-workspace --package kreuzberg"
+          install-command: "uv sync --all-extras --group dev --no-install-project --no-install-workspace"
 
       - name: Setup Node
         uses: kreuzberg-dev/actions/setup-node-workspace@v1

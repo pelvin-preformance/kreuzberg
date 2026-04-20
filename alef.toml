@@ -1213,6 +1213,450 @@ args = [
     { name = "config", field = "input.config", type = "json_object", optional = true },
 ]
 
+# --- Text extraction standalone ---
+
+[e2e.calls.extract_text_from_pdf]
+function = "extract_text_from_pdf"
+module = "kreuzberg"
+async = false
+args = [{ name = "pdf_bytes", field = "input.data", type = "bytes" }]
+
+[e2e.calls.extract_doc_text]
+function = "extract_doc_text"
+module = "kreuzberg"
+async = false
+args = [{ name = "content", field = "input.data", type = "bytes" }]
+
+[e2e.calls.extract_email_content]
+function = "extract_email_content"
+module = "kreuzberg"
+async = false
+args = [{ name = "bytes", field = "input.data", type = "bytes" }]
+
+[e2e.calls.extract_pptx_from_bytes]
+function = "extract_pptx_from_bytes"
+module = "kreuzberg"
+async = false
+args = [{ name = "bytes", field = "input.data", type = "bytes" }]
+
+# --- Rendering standalone ---
+
+[e2e.calls.render_html]
+function = "render_html"
+module = "kreuzberg"
+async = false
+args = [{ name = "doc", field = "input.doc", type = "string" }]
+
+[e2e.calls.render_markdown]
+function = "render_markdown"
+module = "kreuzberg"
+async = false
+args = [{ name = "doc", field = "input.doc", type = "string" }]
+
+[e2e.calls.render_djot]
+function = "render_djot"
+module = "kreuzberg"
+async = false
+args = [{ name = "doc", field = "input.doc", type = "string" }]
+
+[e2e.calls.render_json]
+function = "render_json"
+module = "kreuzberg"
+async = false
+args = [{ name = "doc", field = "input.doc", type = "string" }]
+
+[e2e.calls.render_plain]
+function = "render_plain"
+module = "kreuzberg"
+async = false
+args = [{ name = "doc", field = "input.doc", type = "string" }]
+
+[e2e.calls.convert_html_to_markdown]
+function = "convert_html_to_markdown"
+module = "kreuzberg"
+async = false
+args = [{ name = "html", field = "input.html", type = "string" }]
+
+[e2e.calls.djot_to_html]
+function = "djot_to_html"
+module = "kreuzberg"
+async = false
+args = [{ name = "djot", field = "input.djot", type = "string" }]
+
+# --- Chunking ---
+
+[e2e.calls.chunk_text]
+function = "chunk_text"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "config", field = "input.config", type = "json_object" },
+]
+
+[e2e.calls.chunk_semantic]
+function = "chunk_semantic"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "config", field = "input.config", type = "json_object" },
+]
+
+[e2e.calls.chunk_texts_batch]
+function = "chunk_texts_batch"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "texts", field = "input.texts", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object" },
+]
+
+# --- Detection ---
+
+[e2e.calls.detect_languages]
+function = "detect_languages"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.detect_mime_type_standalone]
+function = "detect_mime_type"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "path", field = "input.path", type = "string" },
+    { name = "check_exists", field = "input.check_exists", type = "bool", optional = true },
+]
+
+[e2e.calls.detect_mime_type_from_bytes]
+function = "detect_mime_type_from_bytes"
+module = "kreuzberg"
+async = false
+args = [{ name = "content", field = "input.data", type = "bytes" }]
+
+[e2e.calls.detect_image_format]
+function = "detect_image_format"
+module = "kreuzberg"
+async = false
+args = [{ name = "data", field = "input.data", type = "bytes" }]
+
+# --- Hashing ---
+
+[e2e.calls.blake3_hash_bytes]
+function = "blake3_hash_bytes"
+module = "kreuzberg"
+async = false
+args = [{ name = "data", field = "input.data", type = "bytes" }]
+
+[e2e.calls.blake3_hash_file]
+function = "blake3_hash_file"
+module = "kreuzberg"
+async = false
+args = [{ name = "path", field = "input.path", type = "string" }]
+
+[e2e.calls.fast_hash]
+function = "fast_hash"
+module = "kreuzberg"
+async = false
+args = [{ name = "data", field = "input.data", type = "bytes" }]
+
+[e2e.calls.compute_hash]
+function = "compute_hash"
+module = "kreuzberg"
+async = false
+args = [{ name = "data", field = "input.data", type = "bytes" }]
+
+# --- Validation ---
+
+[e2e.calls.validate_port]
+function = "validate_port"
+module = "kreuzberg"
+async = false
+args = [{ name = "port", field = "input.port", type = "int" }]
+
+[e2e.calls.validate_host]
+function = "validate_host"
+module = "kreuzberg"
+async = false
+args = [{ name = "host", field = "input.host", type = "string" }]
+
+[e2e.calls.validate_mime_type]
+function = "validate_mime_type"
+module = "kreuzberg"
+async = false
+args = [{ name = "mime_type", field = "input.mime_type", type = "string" }]
+
+[e2e.calls.validate_language_code]
+function = "validate_language_code"
+module = "kreuzberg"
+async = false
+args = [{ name = "code", field = "input.code", type = "string" }]
+
+[e2e.calls.validate_tesseract_psm]
+function = "validate_tesseract_psm"
+module = "kreuzberg"
+async = false
+args = [{ name = "psm", field = "input.psm", type = "int" }]
+
+[e2e.calls.validate_tesseract_oem]
+function = "validate_tesseract_oem"
+module = "kreuzberg"
+async = false
+args = [{ name = "oem", field = "input.oem", type = "int" }]
+
+[e2e.calls.validate_output_format_fn]
+function = "validate_output_format"
+module = "kreuzberg"
+async = false
+args = [{ name = "format", field = "input.format", type = "string" }]
+
+[e2e.calls.validate_confidence_fn]
+function = "validate_confidence"
+module = "kreuzberg"
+async = false
+args = [{ name = "confidence", field = "input.confidence", type = "float" }]
+
+# --- Text processing ---
+
+[e2e.calls.normalize_whitespace]
+function = "normalize_whitespace"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.clean_extracted_text]
+function = "clean_extracted_text"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.fix_mojibake]
+function = "fix_mojibake"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.escape_html_entities]
+function = "escape_html_entities"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.dedup_text]
+function = "dedup_text"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.is_valid_utf8]
+function = "is_valid_utf8"
+module = "kreuzberg"
+async = false
+args = [{ name = "bytes", field = "input.data", type = "bytes" }]
+
+# --- String utilities ---
+
+[e2e.calls.camel_to_snake]
+function = "camel_to_snake"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.snake_to_camel]
+function = "snake_to_camel"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.sanitize_filename]
+function = "sanitize_filename"
+module = "kreuzberg"
+async = false
+args = [{ name = "filename", field = "input.filename", type = "string" }]
+
+[e2e.calls.sanitize_path]
+function = "sanitize_path"
+module = "kreuzberg"
+async = false
+args = [{ name = "path", field = "input.path", type = "string" }]
+
+# --- Markup formatting ---
+
+[e2e.calls.bold]
+function = "bold"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.italic]
+function = "italic"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.code_markup]
+function = "code"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.strikethrough]
+function = "strikethrough"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.underline]
+function = "underline"
+module = "kreuzberg"
+async = false
+args = [{ name = "text", field = "input.text", type = "string" }]
+
+[e2e.calls.link]
+function = "link"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "url", field = "input.url", type = "string" },
+]
+
+# --- Table processing ---
+
+[e2e.calls.cells_to_markdown]
+function = "cells_to_markdown"
+module = "kreuzberg"
+async = false
+args = [{ name = "cells", field = "input.cells", type = "json_object" }]
+
+[e2e.calls.cells_to_text]
+function = "cells_to_text"
+module = "kreuzberg"
+async = false
+args = [{ name = "cells", field = "input.cells", type = "json_object" }]
+
+[e2e.calls.excel_to_text]
+function = "excel_to_text"
+module = "kreuzberg"
+async = false
+args = [{ name = "bytes", field = "input.data", type = "bytes" }]
+
+[e2e.calls.excel_to_markdown]
+function = "excel_to_markdown"
+module = "kreuzberg"
+async = false
+args = [{ name = "bytes", field = "input.data", type = "bytes" }]
+
+# --- Cache management ---
+
+[e2e.calls.generate_cache_key]
+function = "generate_cache_key"
+module = "kreuzberg"
+async = false
+args = [{ name = "parts", field = "input.parts", type = "json_object" }]
+
+[e2e.calls.validate_cache_key]
+function = "validate_cache_key"
+module = "kreuzberg"
+async = false
+args = [{ name = "key", field = "input.key", type = "string" }]
+
+# --- Embedding extras ---
+
+[e2e.calls.embed_text]
+function = "embed_text"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.list_presets]
+function = "list_presets"
+module = "kreuzberg"
+async = false
+args = []
+
+[e2e.calls.normalize_vec]
+function = "normalize"
+module = "kreuzberg"
+async = false
+args = [{ name = "data", field = "input.data", type = "json_object" }]
+
+# --- Registry & list ---
+
+[e2e.calls.list_supported_formats]
+function = "list_supported_formats"
+module = "kreuzberg"
+async = false
+args = []
+
+[e2e.calls.get_extensions_for_mime]
+function = "get_extensions_for_mime"
+module = "kreuzberg"
+async = false
+args = [{ name = "mime_type", field = "input.mime_type", type = "string" }]
+
+# --- Batch extraction ---
+
+[e2e.calls.batch_extract_file]
+function = "batch_extract_file"
+module = "kreuzberg"
+async = true
+args = [
+    { name = "paths", field = "input.paths", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.batch_extract_file_sync]
+function = "batch_extract_file_sync"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "paths", field = "input.paths", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+# --- Image processing ---
+
+[e2e.calls.calculate_optimal_dpi]
+function = "calculate_optimal_dpi"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "width", field = "input.width", type = "int" },
+    { name = "height", field = "input.height", type = "int" },
+    { name = "target_size_mb", field = "input.target_size_mb", type = "float" },
+]
+
+# --- Keyword extraction ---
+
+[e2e.calls.extract_keywords]
+function = "extract_keywords"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+# --- Token reduction ---
+
+[e2e.calls.reduce_tokens]
+function = "reduce_tokens"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "text", field = "input.text", type = "string" },
+    { name = "level", field = "input.level", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
 # Package references for e2e tests
 
 [e2e.packages.rust]
