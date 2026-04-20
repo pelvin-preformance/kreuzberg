@@ -3,7 +3,7 @@
 	"category": "render",
 	"description": "Iterate all PDF pages as PNG images",
 	"tags": ["render", "pdf", "iterator"],
-	"call": "render",
+	"call": "render_page",
 	"input": {
 		"path": "pdf/tiny.pdf",
 		"dpi": 150,

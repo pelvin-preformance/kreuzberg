@@ -8,7 +8,7 @@
 		"path": "archives/documents.zip",
 		"config": {
 			"security_limits": {
-				"max_archive_files": 0
+				"max_files_in_archive": 0
 			}
 		}
 	},

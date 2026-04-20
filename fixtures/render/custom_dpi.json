@@ -3,7 +3,7 @@
 	"category": "render",
 	"description": "Render PDF page with custom DPI",
 	"tags": ["render", "pdf", "dpi"],
-	"call": "render",
+	"call": "render_page",
 	"input": {
 		"path": "pdf/tiny.pdf",
 		"page_index": 0,

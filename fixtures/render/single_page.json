@@ -3,7 +3,7 @@
 	"category": "render",
 	"description": "Render a single PDF page to PNG",
 	"tags": ["render", "pdf", "single_page"],
-	"call": "render",
+	"call": "render_page",
 	"input": {
 		"path": "pdf/tiny.pdf",
 		"page_index": 0,

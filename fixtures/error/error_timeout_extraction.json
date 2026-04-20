@@ -7,7 +7,7 @@
 	"input": {
 		"path": "pdf/large.pdf",
 		"config": {
-			"extraction_timeout_ms": 1
+			"extraction_timeout_secs": 1
 		}
 	},
 	"assertions": [
