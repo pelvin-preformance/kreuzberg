@@ -15,6 +15,7 @@ concurrency:
 
 env:
   ORT_VERSION: "1.24.2"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 permissions:
   contents: read

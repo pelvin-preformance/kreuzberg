@@ -29,6 +29,7 @@ env:
   MEASURE_QUALITY: "true"
   OCR_ENABLED: "true"
   RUN_OCR_BENCHMARKS: "true"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   GROUND_TRUTH_DIR: "test_documents/ground_truth"
 
 concurrency:

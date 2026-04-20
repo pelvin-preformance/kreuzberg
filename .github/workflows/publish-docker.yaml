@@ -36,6 +36,7 @@ env:
   PDFIUM_STATIC_VERSION: "7678"
   ORT_VERSION: "1.24.2"
   MACOSX_DEPLOYMENT_TARGET: "14.0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 permissions:
   contents: read
