@@ -64,7 +64,7 @@ jobs:
         with:
           python-version: "3.13"
           cache-prefix: lint-py
-          install-command: "echo 'Skipping uv sync — lint only needs prek'"
+          install-command: "uv sync --group dev --no-install-project --no-install-workspace --frozen"
 
       - name: Setup Node
         uses: kreuzberg-dev/actions/setup-node-workspace@v1
