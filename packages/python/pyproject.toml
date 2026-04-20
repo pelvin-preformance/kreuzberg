@@ -21,6 +21,10 @@ authors = [
 ]
 keywords = ["document", "extraction", "pdf", "ocr", "text"]
 homepage = "https://kreuzberg.dev"
+
+[project.optional-dependencies]
+easyocr = ["easyocr>=1.7.2", "torch>=2.9.1"]
+
 [project.urls]
 repository = "https://github.com/kreuzberg-dev/kreuzberg"
 
@@ -29,3 +33,8 @@ module-name = "kreuzberg._kreuzberg"
 manifest-path = "../../crates/kreuzberg-py/Cargo.toml"
 features = ["pyo3/extension-module"]
 python-packages = ["kreuzberg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_functions = "test_*"

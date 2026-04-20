@@ -802,6 +802,28 @@ authors = ["Na'aman Hirschfeld <naaman@kreuzberg.dev>"]
 keywords = ["document", "extraction", "pdf", "ocr", "text"]
 
 # ---------------------------------------------------------------------------
+# Trait bridges — generate FFI bridge code for plugin traits
+# ---------------------------------------------------------------------------
+
+[[trait_bridges]]
+trait_name = "OcrBackend"
+super_trait = "Plugin"
+registry_getter = "kreuzberg::plugins::registry::get_ocr_backend_registry"
+register_fn = "register_ocr_backend"
+
+[[trait_bridges]]
+trait_name = "PostProcessor"
+super_trait = "Plugin"
+registry_getter = "kreuzberg::plugins::registry::get_post_processor_registry"
+register_fn = "register_post_processor"
+
+[[trait_bridges]]
+trait_name = "Validator"
+super_trait = "Plugin"
+registry_getter = "kreuzberg::plugins::registry::get_validator_registry"
+register_fn = "register_validator"
+
+# ---------------------------------------------------------------------------
 # Generation control
 # ---------------------------------------------------------------------------
 
