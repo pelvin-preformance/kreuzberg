@@ -3205,7 +3205,7 @@ pub fn resolve_thread_budget(config: Option<String>) -> i64 {
 }
 
 #[napi(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: i64) {
+pub fn init_thread_pools(budget: i64) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget as usize)
 }
 
@@ -3544,9 +3544,9 @@ pub fn is_page_text_blank(text: String) -> bool {
 }
 
 #[napi(js_name = "resolveRelationships")]
-pub fn resolve_relationships(doc: String) {
+pub fn resolve_relationships(doc: String) -> () {
     let _ = doc;
-    
+    ()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3837,7 +3837,7 @@ pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseMsgContent")]
 pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3849,7 +3849,7 @@ pub fn extract_email_content(
     mime_type: String,
     fallback_codepage: Option<u32>,
 ) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v))
+    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v as u32))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -4549,13 +4549,13 @@ pub fn get_metrics() -> String {
 }
 
 #[napi(js_name = "recordErrorOnCurrentSpan")]
-pub fn record_error_on_current_span(error: String) {
+pub fn record_error_on_current_span(error: String) -> () {
     let _ = error;
-    
+    ()
 }
 
 #[napi(js_name = "recordSuccessOnCurrentSpan")]
-pub fn record_success_on_current_span() {
+pub fn record_success_on_current_span() -> () {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
 
@@ -4649,57 +4649,57 @@ pub fn get_reduction_statistics(original: String, reduced: String) -> String {
 
 #[napi]
 pub fn bold(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::bold(start, end).into()
+    kreuzberg::builder::bold(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn italic(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::italic(start, end).into()
+    kreuzberg::builder::italic(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn underline(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::underline(start, end).into()
+    kreuzberg::builder::underline(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn link(start: u32, end: u32, url: String, title: Option<String>) -> JsTextAnnotation {
-    kreuzberg::builder::link(start, end, &url, title.as_deref()).into()
+    kreuzberg::builder::link(start as u32, end as u32, &url, title.as_deref()).into()
 }
 
 #[napi]
 pub fn code(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::code(start, end).into()
+    kreuzberg::builder::code(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn strikethrough(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::strikethrough(start, end).into()
+    kreuzberg::builder::strikethrough(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn subscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::subscript(start, end).into()
+    kreuzberg::builder::subscript(start as u32, end as u32).into()
 }
 
 #[napi]
 pub fn superscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::superscript(start, end).into()
+    kreuzberg::builder::superscript(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "fontSize")]
 pub fn font_size(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::font_size(start, end, &value).into()
+    kreuzberg::builder::font_size(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn color(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::color(start, end, &value).into()
+    kreuzberg::builder::color(start as u32, end as u32, &value).into()
 }
 
 #[napi]
 pub fn highlight(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::highlight(start, end).into()
+    kreuzberg::builder::highlight(start as u32, end as u32).into()
 }
 
 #[napi(js_name = "classifyUri")]
@@ -5279,12 +5279,12 @@ pub fn compute_hash(data: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateTesseractVersion")]
 pub fn validate_tesseract_version(version: u32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version)
+    kreuzberg::ocr::validate_tesseract_version(version as u32)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "ensureOrtAvailable")]
-pub fn ensure_ort_available() {
+pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
 }
 
@@ -5372,9 +5372,9 @@ pub fn take_or_create_tatr(accel: Option<JsAccelerationConfig>) -> Option<String
 }
 
 #[napi(js_name = "returnTatr")]
-pub fn return_tatr(model: String) {
+pub fn return_tatr(model: String) -> () {
     let _ = model;
-    
+    ()
 }
 
 #[napi(js_name = "takeOrCreateSlanet")]
@@ -5384,9 +5384,9 @@ pub fn take_or_create_slanet(variant: String, accel: Option<JsAccelerationConfig
 }
 
 #[napi(js_name = "returnSlanet")]
-pub fn return_slanet(variant: String, model: String) {
+pub fn return_slanet(variant: String, model: String) -> () {
     let _ = (variant, model);
-    
+    ()
 }
 
 #[napi(js_name = "takeOrCreateTableClassifier")]
@@ -5396,9 +5396,9 @@ pub fn take_or_create_table_classifier(accel: Option<JsAccelerationConfig>) -> O
 }
 
 #[napi(js_name = "returnTableClassifier")]
-pub fn return_table_classifier(model: String) {
+pub fn return_table_classifier(model: String) -> () {
     let _ = model;
-    
+    ()
 }
 
 #[napi(js_name = "extractAnnotationsFromDocument")]
@@ -9777,7 +9777,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "image" => Self::Image {
                 description: val.description,
-                image_index: val.image_index.map(|v| v),
+                image_index: val.image_index.map(|v| v as u32),
                 src: val.src,
             },
             "code" => Self::Code {
@@ -9798,7 +9798,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "pagebreak" => Self::PageBreak,
             "slide" => Self::Slide {
-                number: val.number.map(|v| v).unwrap_or_default(),
+                number: val.number.map(|v| v as u32).unwrap_or_default(),
                 title: val.title,
             },
             "definitionlist" => Self::DefinitionList,
@@ -10775,10 +10775,10 @@ impl From<JsOcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
     fn from(val: JsOcrBoundingGeometry) -> Self {
         match val.type_tag.as_str() {
             "rectangle" => Self::Rectangle {
-                left: val.left.map(|v| v).unwrap_or_default(),
-                top: val.top.map(|v| v).unwrap_or_default(),
-                width: val.width.map(|v| v).unwrap_or_default(),
-                height: val.height.map(|v| v).unwrap_or_default(),
+                left: val.left.map(|v| v as u32).unwrap_or_default(),
+                top: val.top.map(|v| v as u32).unwrap_or_default(),
+                width: val.width.map(|v| v as u32).unwrap_or_default(),
+                height: val.height.map(|v| v as u32).unwrap_or_default(),
             },
             "quadrilateral" => Self::Quadrilateral {
                 points: Default::default(),

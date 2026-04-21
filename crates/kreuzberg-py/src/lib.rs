@@ -24,7 +24,7 @@ use std::ops::DerefMut;
 use std::sync::Arc;
 use std::sync::Mutex;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct AccelerationConfig {
     /// Execution provider to use for ONNX inference.
@@ -860,7 +860,7 @@ impl LanguageDetectionConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct HtmlOutputConfig {
     /// Inline CSS string injected into the output after the theme stylesheet.
@@ -918,7 +918,7 @@ impl HtmlOutputConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct LayoutDetectionConfig {
     /// Confidence threshold override (None = use model default).
@@ -1024,7 +1024,7 @@ impl LlmConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct StructuredExtractionConfig {
     /// JSON Schema defining the desired output structure.
@@ -1231,7 +1231,7 @@ impl OcrPipelineStage {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct OcrPipelineConfig {
     /// Ordered list of backends to try. Sorted by priority (descending) at runtime.
@@ -1466,7 +1466,7 @@ impl PageConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct PdfConfig {
     /// PDF extraction backend. Default: `Pdfium`.
@@ -1658,7 +1658,7 @@ impl PostProcessorConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ChunkingConfig {
     /// Maximum size per chunk (in units determined by `sizing`).
@@ -1816,7 +1816,7 @@ impl ChunkingConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct EmbeddingConfig {
     /// The embedding model to use (defaults to "balanced" preset if not specified)
@@ -1876,7 +1876,7 @@ impl EmbeddingConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct TreeSitterConfig {
     /// Enable code intelligence processing (default: true).
@@ -1930,7 +1930,7 @@ impl TreeSitterConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 #[allow(clippy::similar_names)]
 pub struct TreeSitterProcessConfig {
@@ -3117,7 +3117,7 @@ impl OcrFallbackDecision {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct TokenReductionConfig {
     #[pyo3(get)]
@@ -3186,7 +3186,7 @@ impl TokenReductionConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct PdfAnnotation {
     /// The type of annotation.
@@ -3223,7 +3223,7 @@ impl PdfAnnotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct DjotContent {
     /// Plain text representation for backwards compatibility
@@ -3281,7 +3281,7 @@ impl DjotContent {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct FormattedBlock {
     /// Type of block element
@@ -3333,7 +3333,7 @@ impl FormattedBlock {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct InlineElement {
     /// Type of inline element
@@ -3583,7 +3583,7 @@ impl DocumentStructure {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct DocumentRelationship {
     /// Source node index (the referencing node).
@@ -3607,7 +3607,7 @@ impl DocumentRelationship {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct DocumentNode {
     /// Deterministic identifier (hash of content + position).
@@ -3733,7 +3733,7 @@ impl GridCell {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct TextAnnotation {
     /// Start byte offset in the node's text content (inclusive).
@@ -3757,7 +3757,7 @@ impl TextAnnotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ExtractionResult {
     #[pyo3(get)]
@@ -3971,7 +3971,7 @@ impl ExtractionResult {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ArchiveEntry {
     /// Archive-relative file path (e.g. "folder/document.pdf").
@@ -4074,7 +4074,7 @@ impl LlmUsage {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct Chunk {
     /// The text content of this chunk.
@@ -4351,7 +4351,7 @@ impl ElementMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct Element {
     /// Unique element identifier
@@ -4534,7 +4534,7 @@ impl TextExtractionResult {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct PptxExtractionResult {
     /// Extracted text content from all slides
@@ -5507,7 +5507,7 @@ impl HeaderMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct LinkMetadata {
     /// The href URL value
@@ -5554,7 +5554,7 @@ impl LinkMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ImageMetadataType {
     /// Image source (URL, data URI, or SVG content)
@@ -5601,7 +5601,7 @@ impl ImageMetadataType {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct StructuredData {
     /// Type of structured data
@@ -6290,7 +6290,7 @@ impl OcrRotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct OcrElement {
     /// The recognized text content.
@@ -6410,7 +6410,7 @@ impl OcrElement {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct OcrElementConfig {
     /// Whether to include OCR elements in the extraction result.
@@ -6456,7 +6456,7 @@ impl OcrElementConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct PageStructure {
     /// Total number of pages/slides/sheets
@@ -6748,7 +6748,7 @@ impl HierarchicalBlock {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct Uri {
     /// The URL or path string.
@@ -6908,7 +6908,7 @@ pub struct ExtractResponse {
     inner: Arc<kreuzberg::api::ExtractResponse>,
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ApiState {
     /// Default extraction configuration
@@ -7796,7 +7796,7 @@ impl RakeParams {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 #[allow(clippy::similar_names)]
 pub struct KeywordConfig {
@@ -7955,7 +7955,7 @@ impl KeywordConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct Keyword {
     /// The keyword text.
@@ -8016,7 +8016,7 @@ impl OcrCacheStats {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct RecognizedTable {
     /// Detection bbox that this table corresponds to (for matching).
@@ -8539,7 +8539,7 @@ impl BBox {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct LayoutDetection {
     #[pyo3(get)]

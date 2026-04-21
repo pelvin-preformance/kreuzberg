@@ -5,7 +5,7 @@ use extendr_api::prelude::*;
 use std::ops::Deref;
 use std::ops::DerefMut;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct AccelerationConfig {
     /// Execution provider to use for ONNX inference.
     pub provider: ExecutionProviderType,
@@ -838,7 +838,7 @@ impl LanguageDetectionConfig {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct HtmlOutputConfig {
     /// Inline CSS string injected into the output after the theme stylesheet.
     /// Concatenated after `css_file` content when both are set.
@@ -898,7 +898,7 @@ pub fn new_htmloutputconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct LayoutDetectionConfig {
     /// Confidence threshold override (None = use model default).
     pub confidence_threshold: Option<f64>,
@@ -1010,7 +1010,7 @@ pub fn new_llmconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct StructuredExtractionConfig {
     /// JSON Schema defining the desired output structure.
     pub schema: String,
@@ -1187,7 +1187,7 @@ impl OcrPipelineStage {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct OcrPipelineConfig {
     /// Ordered list of backends to try. Sorted by priority (descending) at runtime.
     pub stages: Vec<OcrPipelineStage>,
@@ -1408,7 +1408,7 @@ pub fn new_pageconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PdfConfig {
     /// PDF extraction backend. Default: `Pdfium`.
     pub backend: PdfBackend,
@@ -1605,7 +1605,7 @@ pub fn new_postprocessorconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ChunkingConfig {
     /// Maximum size per chunk (in units determined by `sizing`).
     /// 
@@ -1760,7 +1760,7 @@ pub fn new_chunkingconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct EmbeddingConfig {
     /// The embedding model to use (defaults to "balanced" preset if not specified)
     pub model: EmbeddingModelType,
@@ -1822,7 +1822,7 @@ pub fn new_embeddingconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TreeSitterConfig {
     /// Enable code intelligence processing (default: true).
     /// 
@@ -1878,7 +1878,7 @@ pub fn new_treesitterconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[allow(clippy::similar_names)]
 pub struct TreeSitterProcessConfig {
     /// Extract structural items (functions, classes, structs, etc.). Default: true.
@@ -2939,7 +2939,7 @@ impl OcrFallbackDecision {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TokenReductionConfig {
     pub level: ReductionLevel,
     pub language_hint: Option<String>,
@@ -3010,7 +3010,7 @@ pub fn new_tokenreductionconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PdfAnnotation {
     /// The type of annotation.
     pub annotation_type: PdfAnnotationType,
@@ -3035,7 +3035,7 @@ impl PdfAnnotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct DjotContent {
     /// Plain text representation for backwards compatibility
     pub plain_text: String,
@@ -3073,7 +3073,7 @@ impl DjotContent {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct FormattedBlock {
     /// Type of block element
     pub block_type: BlockType,
@@ -3107,7 +3107,7 @@ impl FormattedBlock {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct InlineElement {
     /// Type of inline element
     pub element_type: InlineType,
@@ -3306,7 +3306,7 @@ pub fn new_documentstructure(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct DocumentRelationship {
     /// Source node index (the referencing node).
     pub source: i32,
@@ -3324,7 +3324,7 @@ impl DocumentRelationship {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct DocumentNode {
     /// Deterministic identifier (hash of content + position).
     pub id: String,
@@ -3408,7 +3408,7 @@ impl GridCell {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TextAnnotation {
     /// Start byte offset in the node's text content (inclusive).
     pub start: i32,
@@ -3426,7 +3426,7 @@ impl TextAnnotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ExtractionResult {
     pub content: String,
     pub mime_type: String,
@@ -3644,7 +3644,7 @@ pub fn new_extractionresult(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ArchiveEntry {
     /// Archive-relative file path (e.g. "folder/document.pdf").
     pub path: String,
@@ -3736,7 +3736,7 @@ pub fn new_llmusage(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct Chunk {
     /// The text content of this chunk.
     pub content: String,
@@ -3928,7 +3928,7 @@ impl ElementMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct Element {
     /// Unique element identifier
     pub element_id: String,
@@ -4050,7 +4050,7 @@ impl TextExtractionResult {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PptxExtractionResult {
     /// Extracted text content from all slides
     pub content: String,
@@ -4899,7 +4899,7 @@ impl HeaderMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct LinkMetadata {
     /// The href URL value
     pub href: String,
@@ -4930,7 +4930,7 @@ impl LinkMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ImageMetadataType {
     /// Image source (URL, data URI, or SVG content)
     pub src: String,
@@ -4961,7 +4961,7 @@ impl ImageMetadataType {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct StructuredData {
     /// Type of structured data
     pub data_type: StructuredDataType,
@@ -5652,7 +5652,7 @@ impl OcrRotation {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct OcrElement {
     /// The recognized text content.
     pub text: String,
@@ -5761,7 +5761,7 @@ pub fn new_ocrelement(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct OcrElementConfig {
     /// Whether to include OCR elements in the extraction result.
     /// 
@@ -5811,7 +5811,7 @@ pub fn new_ocrelementconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PageStructure {
     /// Total number of pages/slides/sheets
     pub total_count: f64,
@@ -6032,7 +6032,7 @@ impl HierarchicalBlock {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct Uri {
     /// The URL or path string.
     pub url: String,
@@ -6187,7 +6187,7 @@ impl InfoResponse {
 pub struct ExtractResponse {
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ApiState {
     /// Default extraction configuration
     pub default_config: ExtractionConfig,
@@ -6818,7 +6818,7 @@ pub fn new_rakeparams(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 #[allow(clippy::similar_names)]
 pub struct KeywordConfig {
     /// Algorithm to use for extraction.
@@ -6969,7 +6969,7 @@ pub fn new_keywordconfig(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct Keyword {
     /// The keyword text.
     pub text: String,
@@ -7020,7 +7020,7 @@ pub fn new_ocrcachestats(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct RecognizedTable {
     /// Detection bbox that this table corresponds to (for matching).
     pub detection_bbox: BBox,
@@ -7486,7 +7486,7 @@ impl BBox {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct LayoutDetection {
     pub class: LayoutClass,
     pub confidence: f64,

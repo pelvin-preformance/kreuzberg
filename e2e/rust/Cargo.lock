@@ -2664,7 +2664,7 @@ dependencies = [
 
 [[package]]
 name = "kreuzberg-e2e-rust"
-version = "4.9.2"
+version = "0.1.0"
 dependencies = [
  "kreuzberg",
  "serde_json",
