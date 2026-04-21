@@ -1779,9 +1779,7 @@ impl JsByteBufferPool {}
 
 #[derive(Clone)]
 #[napi]
-pub struct JsTracingLayer {
-    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
-}
+pub struct JsTracingLayer {}
 
 #[napi]
 impl JsTracingLayer {

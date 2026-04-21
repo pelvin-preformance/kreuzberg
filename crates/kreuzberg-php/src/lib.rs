@@ -6211,9 +6211,7 @@ impl ByteBufferPool {}
 #[derive(Clone)]
 #[php_class]
 #[php(name = "Kreuzberg\\TracingLayer")]
-pub struct TracingLayer {
-    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
-}
+pub struct TracingLayer {}
 
 #[php_impl]
 impl TracingLayer {
