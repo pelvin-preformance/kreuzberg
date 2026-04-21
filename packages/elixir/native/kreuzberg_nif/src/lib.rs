@@ -3719,16 +3719,6 @@ pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
 }
 
 #[rustler::nif]
-pub fn batch_cleanup_caches(
-    cache_dirs: Vec<String>,
-    max_age_days: f64,
-    max_size_mb: f64,
-    min_free_space_mb: f64,
-) -> Result<Vec<String>, String> {
-    Err(String::from("Not implemented: batch_cleanup_caches"))
-}
-
-#[rustler::nif]
 pub fn generate_cache_key(parts: Vec<String>) -> String {
     String::from("[unimplemented: generate_cache_key]")
 }
@@ -4083,11 +4073,6 @@ pub fn extract_email_content(
 }
 
 #[rustler::nif]
-pub fn build_email_text_output(result: EmailExtractionResult) -> String {
-    String::from("[unimplemented: build_email_text_output]")
-}
-
-#[rustler::nif]
 pub fn read_excel_file(file_path: String) -> Result<ExcelWorkbook, String> {
     let result = kreuzberg::extraction::read_excel_file(&file_path).map_err(|e| e.to_string())?;
     Ok(result.into())
@@ -4156,29 +4141,9 @@ pub fn cells_to_markdown(cells: Vec<Vec<String>>) -> String {
 }
 
 #[rustler::nif]
-pub fn parse_jotdown_attributes(attrs: String) -> String {
-    String::from("[unimplemented: parse_jotdown_attributes]")
-}
-
-#[rustler::nif]
-pub fn djot_content_to_djot(content: DjotContent) -> String {
-    String::from("[unimplemented: djot_content_to_djot]")
-}
-
-#[rustler::nif]
 pub fn djot_to_html(djot_source: String) -> Result<String, String> {
     let result = kreuzberg::extractors::djot_format::djot_to_html(&djot_source).map_err(|e| e.to_string())?;
     Ok(result)
-}
-
-#[rustler::nif]
-pub fn render_block_to_djot(block: FormattedBlock, indent_level: usize) -> String {
-    String::from("[unimplemented: render_block_to_djot]")
-}
-
-#[rustler::nif]
-pub fn render_list_item(item: FormattedBlock, indent: String, marker: String) -> String {
-    String::from("[unimplemented: render_list_item]")
 }
 
 #[rustler::nif]
@@ -4207,11 +4172,6 @@ pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
 #[rustler::nif]
 pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
     kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-#[rustler::nif]
-pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String, String> {
-    Err(String::from("Not implemented: extract_text_from_iwa_files"))
 }
 
 #[rustler::nif]
@@ -4380,11 +4340,6 @@ pub fn render_plain(doc: String) -> String {
 #[rustler::nif]
 pub fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(&std::path::PathBuf::from(path)).into()
-}
-
-#[rustler::nif]
-pub fn record_error_on_current_span(error: String) -> () {
-    ()
 }
 
 #[rustler::nif]
@@ -4569,11 +4524,6 @@ pub fn escape_html_entities(text: String) -> String {
 }
 
 #[rustler::nif]
-pub fn reconstruct_table(words: Vec<String>, column_threshold: u32, row_threshold_ratio: f64) -> Vec<Vec<String>> {
-    Vec::new()
-}
-
-#[rustler::nif]
 pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
     kreuzberg::table_core::table_to_markdown(&table)
 }
@@ -4712,16 +4662,6 @@ pub fn extract_keywords(text: String, config: Option<String>) -> Result<Vec<Keyw
 }
 
 #[rustler::nif]
-pub fn recognize_page_tables(
-    page_image: String,
-    detection: DetectionResult,
-    elements: Vec<OcrElement>,
-    tatr_model: String,
-) -> Vec<RecognizedTable> {
-    Vec::new()
-}
-
-#[rustler::nif]
 pub fn compute_hash(data: String) -> String {
     kreuzberg::ocr::compute_hash(&data)
 }
@@ -4743,11 +4683,6 @@ pub fn language_to_script_family(paddle_lang: String) -> String {
 }
 
 #[rustler::nif]
-pub fn build_cell_grid(result: String, table_bbox: Option<String>) -> Vec<Vec<String>> {
-    Vec::new()
-}
-
-#[rustler::nif]
 pub fn initialize_font_cache() -> Result<(), String> {
     let result = kreuzberg::pdf::initialize_font_cache().map_err(|e| e.to_string())?;
     Ok(result)
@@ -4756,20 +4691,6 @@ pub fn initialize_font_cache() -> Result<(), String> {
 #[rustler::nif]
 pub fn cached_font_count() -> usize {
     kreuzberg::pdf::cached_font_count()
-}
-
-#[rustler::nif]
-pub fn cluster_font_sizes(blocks: Vec<String>, k: usize) -> Result<Vec<FontSizeCluster>, String> {
-    Err(String::from("Not implemented: cluster_font_sizes"))
-}
-
-#[rustler::nif]
-pub fn assign_heading_levels_smart(
-    clusters: Vec<FontSizeCluster>,
-    min_heading_ratio: f32,
-    min_heading_gap: f32,
-) -> Vec<String> {
-    Vec::new()
 }
 
 #[rustler::nif]
@@ -4783,16 +4704,6 @@ pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: Strin
     let result = kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
         .map_err(|e| e.to_string())?;
     Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif]
-pub fn detect_layout_for_images(images: Vec<String>, engine: String) -> Result<Vec<DetectionResult>, String> {
-    Err(String::from("Not implemented: detect_layout_for_images"))
-}
-
-#[rustler::nif]
-pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String, String> {
-    Err(String::from("Not implemented: extract_metadata_with_passwords"))
 }
 
 #[rustler::nif]
@@ -4832,11 +4743,6 @@ pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String)
     let result =
         kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| e.to_string())?;
     Ok(result)
-}
-
-#[rustler::nif]
-pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String, String> {
-    Err(String::from("Not implemented: extract_text_from_pdf_with_passwords"))
 }
 
 #[rustler::nif]
@@ -6159,16 +6065,6 @@ impl From<kreuzberg::extraction::StructuredDataResult> for StructuredDataResult 
             format: format!("{:?}", val.format),
             metadata: val.metadata.into_iter().collect(),
             text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<ImageOcrResult> for kreuzberg::extraction::image::ImageOcrResult {
-    fn from(val: ImageOcrResult) -> Self {
-        Self {
-            content: val.content,
-            boundaries: val.boundaries.map(|v| v.into_iter().map(Into::into).collect()),
-            page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
         }
     }
 }
@@ -8563,16 +8459,6 @@ impl From<kreuzberg::chunking::ChunkingResult> for ChunkingResult {
     }
 }
 
-impl From<MergedChunk> for kreuzberg::chunking::semantic::merge::MergedChunk {
-    fn from(val: MergedChunk) -> Self {
-        Self {
-            text: val.text,
-            byte_start: val.byte_start,
-            byte_end: val.byte_end,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::semantic::merge::MergedChunk> for MergedChunk {
     fn from(val: kreuzberg::chunking::semantic::merge::MergedChunk) -> Self {
         Self {
@@ -8674,16 +8560,6 @@ impl From<kreuzberg::ocr::OcrCacheStats> for OcrCacheStats {
         Self {
             total_files: val.total_files,
             total_size_mb: val.total_size_mb,
-        }
-    }
-}
-
-impl From<RecognizedTable> for kreuzberg::RecognizedTable {
-    fn from(val: RecognizedTable) -> Self {
-        Self {
-            detection_bbox: val.detection_bbox.into(),
-            cells: val.cells,
-            markdown: val.markdown,
         }
     }
 }
@@ -8798,16 +8674,6 @@ impl From<kreuzberg::LayoutDetection> for LayoutDetection {
     }
 }
 
-impl From<DetectionResult> for kreuzberg::DetectionResult {
-    fn from(val: DetectionResult) -> Self {
-        Self {
-            page_width: val.page_width,
-            page_height: val.page_height,
-            detections: val.detections.into_iter().map(Into::into).collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::DetectionResult> for DetectionResult {
     fn from(val: kreuzberg::DetectionResult) -> Self {
         Self {
@@ -8828,36 +8694,11 @@ impl From<kreuzberg::pdf::embedded_files::EmbeddedFile> for EmbeddedFile {
     }
 }
 
-impl From<FontSizeCluster> for kreuzberg::pdf::FontSizeCluster {
-    fn from(val: FontSizeCluster) -> Self {
-        Self {
-            centroid: val.centroid,
-            members: Default::default(),
-        }
-    }
-}
-
 impl From<kreuzberg::pdf::FontSizeCluster> for FontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
             members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
-        }
-    }
-}
-
-impl From<CharData> for kreuzberg::pdf::CharData {
-    fn from(val: CharData) -> Self {
-        Self {
-            text: val.text,
-            x: val.x,
-            y: val.y,
-            font_size: val.font_size,
-            width: val.width,
-            height: val.height,
-            is_bold: val.is_bold,
-            is_italic: val.is_italic,
-            baseline_y: val.baseline_y,
         }
     }
 }

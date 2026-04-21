@@ -11479,11 +11479,6 @@ impl WasmPooledString {
     pub fn drop(&self) -> () {
         ()
     }
-
-    #[wasm_bindgen]
-    pub fn fmt(&self, _f: String) -> String {
-        String::from("[unimplemented: fmt]")
-    }
 }
 
 /// A [`tower::Layer`] that wraps each extraction in a semantic tracing span.
@@ -14545,17 +14540,6 @@ pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "batchCleanupCaches")]
-pub fn batch_cleanup_caches(
-    _cache_dirs: Vec<String>,
-    _max_age_days: f64,
-    _max_size_mb: f64,
-    _min_free_space_mb: f64,
-) -> Result<Vec<String>, JsValue> {
-    Err(JsValue::from_str("Not implemented: batch_cleanup_caches"))
-}
-
 /// Generate a deterministic cache key from configuration parameters.
 ///
 /// # Algorithm
@@ -14617,11 +14601,6 @@ pub fn validate_cache_key(key: String) -> bool {
 #[wasm_bindgen(js_name = "filterOldCacheEntries")]
 pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<usize> {
     kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-#[wasm_bindgen(js_name = "sortCacheByAccessTime")]
-pub fn sort_cache_by_access_time(_entries: Vec<String>) -> Vec<String> {
-    Vec::new()
 }
 
 /// Validate and sanitize a cache namespace string.
@@ -15101,46 +15080,6 @@ pub fn validate_llm_config_model(model: String) -> Result<(), JsValue> {
     Ok(result)
 }
 
-/// Validate that a VLM OCR backend has the required `vlm_config`.
-///
-/// When the OCR backend is set to `"vlm"`, the `vlm_config` field must be present
-/// to provide the model endpoint configuration, and the model string must be non-empty.
-///
-/// # Arguments
-///
-/// * `backend` - The OCR backend name
-/// * `vlm_config` - The optional VLM config to validate
-///
-/// # Returns
-///
-/// `Ok(())` if the backend is not `"vlm"` or `vlm_config` is present with a valid model,
-/// or a `ValidationError` if `"vlm"` backend is used without `vlm_config` or with an empty model.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::core::config_validation::validate_vlm_backend_config;
-/// use kreuzberg::core::config::LlmConfig;
-///
-/// assert!(validate_vlm_backend_config("tesseract", None).is_ok());
-/// let config = LlmConfig {
-///     model: "openai/gpt-4o".to_string(),
-///     api_key: None,
-///     base_url: None,
-///     timeout_secs: None,
-///     max_retries: None,
-///     temperature: None,
-///     max_tokens: None,
-/// };
-/// assert!(validate_vlm_backend_config("vlm", Some(&config)).is_ok());
-/// assert!(validate_vlm_backend_config("vlm", None).is_err());
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validateVlmBackendConfig")]
-pub fn validate_vlm_backend_config(_backend: String, _vlm_config: Option<WasmLlmConfig>) -> Result<(), JsValue> {
-    Err(JsValue::from_str("Not implemented: validate_vlm_backend_config"))
-}
-
 /// Extract content from a byte array.
 ///
 /// This is the main entry point for in-memory extraction. It performs the following steps:
@@ -15462,23 +15401,6 @@ pub fn clear_processor_cache() -> Result<(), JsValue> {
     Ok(result)
 }
 
-/// Apply output format conversion to the extraction result.
-///
-/// Records the output format in metadata and swaps in pre-rendered content
-/// (produced during `derive_extraction_result`) if available.
-///
-/// This runs as the final pipeline step, after post-processors have operated
-/// on the plain-text `content` field.
-///
-/// # Arguments
-///
-/// * `result` - The extraction result to modify
-/// * `output_format` - The desired output format
-#[wasm_bindgen(js_name = "applyOutputFormat")]
-pub fn apply_output_format(_result: WasmExtractionResult, _output_format: String) -> WasmExtractionResult {
-    panic!("alef: apply_output_format not auto-delegatable")
-}
-
 /// Determine if a page's text content indicates a blank page.
 ///
 /// A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -15582,33 +15504,6 @@ pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, JsValue> {
 pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, JsValue> {
     let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result)
-}
-
-/// Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
-///
-/// This function:
-/// - Detects if the image is a multi-frame TIFF
-/// - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
-/// - For single-frame images or when page tracking is disabled, runs OCR on the whole image
-/// - Returns (content, boundaries, page_contents) tuple
-///
-/// # Arguments
-/// * `bytes` - Image file bytes
-/// * `mime_type` - MIME type (e.g., "image/tiff")
-/// * `ocr_result` - OCR backend result containing the text
-/// * `page_config` - Optional page configuration for boundary tracking
-///
-/// # Returns
-/// ImageOcrResult with content and optional boundaries for pagination
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractTextFromImageWithOcr")]
-pub fn extract_text_from_image_with_ocr(
-    _bytes: Vec<u8>,
-    _mime_type: String,
-    _ocr_result: String,
-    _page_config: Option<WasmPageConfig>,
-) -> Result<WasmImageOcrResult, JsValue> {
-    Err(JsValue::from_str("Not implemented: extract_text_from_image_with_ocr"))
 }
 
 /// Estimate the capacity needed for content extracted from a file.
@@ -15765,12 +15660,6 @@ pub fn extract_email_content(
     Ok(result.into())
 }
 
-/// Build text output from email extraction result
-#[wasm_bindgen(js_name = "buildEmailTextOutput")]
-pub fn build_email_text_output(_result: WasmEmailExtractionResult) -> String {
-    String::from("[unimplemented: build_email_text_output]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "readExcelFile")]
 pub fn read_excel_file(file_path: String) -> Result<WasmExcelWorkbook, JsValue> {
@@ -15846,34 +15735,6 @@ pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<WasmXm
     Ok(result.into())
 }
 
-/// Convert DjotContent back to djot markup.
-///
-/// This function takes a `DjotContent` structure and generates valid djot markup
-/// from it, preserving:
-/// - Block structure (headings, code blocks, lists, blockquotes, etc.)
-/// - Inline formatting (strong, emphasis, highlight, subscript, superscript, etc.)
-/// - Attributes where present ({.class #id key="value"})
-///
-/// # Arguments
-///
-/// * `content` - The DjotContent to convert
-///
-/// # Returns
-///
-/// A String containing valid djot markup
-///
-/// # Example
-///
-/// ```ignore
-/// let djot_content = // ... extract from some source
-/// let markup = djot_content_to_djot(&djot_content);
-/// println!("{}", markup);
-/// ```
-#[wasm_bindgen(js_name = "djotContentToDjot")]
-pub fn djot_content_to_djot(_content: WasmDjotContent) -> String {
-    String::from("[unimplemented: djot_content_to_djot]")
-}
-
 /// Render djot content to HTML.
 ///
 /// This function takes djot source text and renders it to HTML using jotdown's
@@ -15902,18 +15763,6 @@ pub fn djot_to_html(djot_source: String) -> Result<String, JsValue> {
     let result = kreuzberg::extractors::djot_format::djot_to_html(&djot_source)
         .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result)
-}
-
-/// Render a single block to djot markup.
-#[wasm_bindgen(js_name = "renderBlockToDjot")]
-pub fn render_block_to_djot(_block: WasmFormattedBlock, _indent_level: usize) -> String {
-    String::from("[unimplemented: render_block_to_djot]")
-}
-
-/// Render a list item with the given marker.
-#[wasm_bindgen(js_name = "renderListItem")]
-pub fn render_list_item(_item: WasmFormattedBlock, _indent: String, _marker: String) -> String {
-    String::from("[unimplemented: render_list_item]")
 }
 
 /// Render inline content to djot markup.
@@ -16001,16 +15850,6 @@ pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, JsValue> {
 #[wasm_bindgen(js_name = "extractTextFromProto")]
 pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
     kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-/// Extract all text from an iWork ZIP archive by reading specified IWA entries.
-///
-/// `iwa_paths` should list the IWA file paths to read (e.g. `["Index/Document.iwa"]`).
-/// Returns a flat joined string of all text found across all IWA files.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractTextFromIwaFiles")]
-pub fn extract_text_from_iwa_files(_content: Vec<u8>, _iwa_paths: Vec<String>) -> Result<String, JsValue> {
-    Err(JsValue::from_str("Not implemented: extract_text_from_iwa_files"))
 }
 
 /// Extract metadata from an iWork ZIP archive.
@@ -16937,108 +16776,6 @@ pub fn openapi_json() -> String {
     kreuzberg::api::openapi::openapi_json()
 }
 
-/// Create the API router with all routes configured.
-///
-/// This is public to allow users to embed the router in their own applications.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::create_router};
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Create router with default config and size limits
-/// let config = ExtractionConfig::default();
-/// let router = create_router(config);
-/// # }
-/// ```
-#[wasm_bindgen(js_name = "createRouter")]
-pub fn create_router(_config: WasmExtractionConfig) -> String {
-    String::from("[unimplemented: create_router]")
-}
-
-/// Create the API router with custom size limits.
-///
-/// This allows fine-grained control over request body and multipart field size limits.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-/// * `limits` - Size limits for request bodies and multipart uploads.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Create router with 50 MB limits
-/// let config = ExtractionConfig::default();
-/// let limits = ApiSizeLimits::from_mb(50, 50);
-/// let router = create_router_with_limits(config, limits);
-/// # }
-/// ```
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-/// use tower_http::limit::RequestBodyLimitLayer;
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Custom limits for very large documents (500 MB)
-/// let config = ExtractionConfig::default();
-/// let limits = ApiSizeLimits::from_mb(500, 500);
-/// let router = create_router_with_limits(config, limits);
-/// # }
-/// ```
-#[wasm_bindgen(js_name = "createRouterWithLimits")]
-pub fn create_router_with_limits(_config: WasmExtractionConfig, _limits: String) -> String {
-    String::from("[unimplemented: create_router_with_limits]")
-}
-
-/// Create the API router with custom size limits and server configuration.
-///
-/// This function provides full control over request limits, CORS, and server settings via ServerConfig.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-/// * `limits` - Size limits for request bodies and multipart uploads.
-/// * `server_config` - Server configuration including host, port, and CORS settings.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits_and_server_config, ApiSizeLimits}, core::ServerConfig};
-///
-/// # #[tokio::main]
-/// # async fn main() -> kreuzberg::Result<()> {
-/// let extraction_config = ExtractionConfig::default();
-/// let mut server_config = ServerConfig::default();
-/// server_config.cors_origins = vec!["https://example.com".to_string()];
-/// let router = create_router_with_limits_and_server_config(
-///     extraction_config,
-///     ApiSizeLimits::default(),
-///     server_config
-/// );
-/// # Ok(())
-/// # }
-/// ```
-#[wasm_bindgen(js_name = "createRouterWithLimitsAndServerConfig")]
-pub fn create_router_with_limits_and_server_config(
-    _config: WasmExtractionConfig,
-    _limits: String,
-    _server_config: WasmServerConfig,
-) -> String {
-    String::from("[unimplemented: create_router_with_limits_and_server_config]")
-}
-
 /// Start the API server with explicit extraction config and server config.
 ///
 /// This function accepts a fully-configured ServerConfig, including CORS origins,
@@ -17456,75 +17193,6 @@ pub fn extract_keywords(_text: String, _config: WasmKeywordConfig) -> Result<Vec
     Err(JsValue::from_str("Not implemented: extract_keywords"))
 }
 
-/// Convert an OcrElement to an HocrWord for table reconstruction.
-///
-/// This enables reuse of the existing table detection algorithms from
-/// html-to-markdown-rs with PaddleOCR results.
-///
-/// # Arguments
-///
-/// * `element` - Unified OCR element with geometry and text
-///
-/// # Returns
-///
-/// An `HocrWord` suitable for table reconstruction algorithms.
-#[wasm_bindgen(js_name = "elementToHocrWord")]
-pub fn element_to_hocr_word(_element: WasmOcrElement) -> String {
-    String::from("[unimplemented: element_to_hocr_word]")
-}
-
-/// Convert a vector of OcrElements to HocrWords for batch table processing.
-///
-/// Filters to word-level elements only, as table reconstruction
-/// works best with word-level granularity.
-///
-/// # Arguments
-///
-/// * `elements` - Slice of OCR elements to convert
-/// * `min_confidence` - Minimum recognition confidence threshold (0.0-1.0)
-///
-/// # Returns
-///
-/// A vector of HocrWords filtered by confidence and element level.
-#[wasm_bindgen(js_name = "elementsToHocrWords")]
-pub fn elements_to_hocr_words(_elements: Vec<WasmOcrElement>, _min_confidence: f64) -> Vec<String> {
-    Vec::new()
-}
-
-/// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
-///
-/// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
-/// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
-///
-/// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "applyExecutionProviders")]
-pub fn apply_execution_providers(_builder: String, _accel: Option<WasmAccelerationConfig>) -> Result<String, JsValue> {
-    Err(JsValue::from_str("Not implemented: apply_execution_providers"))
-}
-
-/// Take the cached TATR model, or create a new one if the cache is empty.
-///
-/// Returns `None` if the model cannot be loaded. Once a load attempt fails,
-/// subsequent calls return `None` immediately without retrying, avoiding
-/// repeated download attempts and redundant warning logs.
-#[wasm_bindgen(js_name = "takeOrCreateTatr")]
-pub fn take_or_create_tatr(_accel: Option<WasmAccelerationConfig>) -> Option<String> {
-    None
-}
-
-/// Take a cached SLANeXT model for the given variant, or create a new one.
-#[wasm_bindgen(js_name = "takeOrCreateSlanet")]
-pub fn take_or_create_slanet(_variant: String, _accel: Option<WasmAccelerationConfig>) -> Option<String> {
-    None
-}
-
-/// Take a cached table classifier, or create a new one.
-#[wasm_bindgen(js_name = "takeOrCreateTableClassifier")]
-pub fn take_or_create_table_classifier(_accel: Option<WasmAccelerationConfig>) -> Option<String> {
-    None
-}
-
 /// Initialize the global font cache.
 ///
 /// On first call, discovers and loads all system fonts. Subsequent calls are no-ops.
@@ -17557,148 +17225,6 @@ pub fn cached_font_count() -> usize {
     kreuzberg::pdf::cached_font_count()
 }
 
-/// Cluster text blocks by font size using k-means algorithm.
-///
-/// Uses k-means clustering to group text blocks by their font size, which helps
-/// identify document hierarchy levels (H1, H2, Body, etc.). The algorithm:
-/// 1. Extracts font sizes from text blocks
-/// 2. Applies k-means clustering to group similar font sizes
-/// 3. Sorts clusters by centroid size in descending order (largest = H1)
-/// 4. Returns clusters with their member blocks
-///
-/// # Arguments
-///
-/// * `blocks` - Slice of TextBlock objects to cluster
-/// * `k` - Number of clusters to create
-///
-/// # Returns
-///
-/// Result with vector of FontSizeCluster ordered by size (descending),
-/// or an error if clustering fails
-///
-/// # Example
-///
-/// ```rust,no_run
-/// # #[cfg(feature = "pdf")]
-/// # {
-/// use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, cluster_font_sizes};
-///
-/// let blocks = vec![
-///     TextBlock {
-///         text: "Title".to_string(),
-///         bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
-///         font_size: 24.0,
-///     },
-///     TextBlock {
-///         text: "Body".to_string(),
-///         bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
-///         font_size: 12.0,
-///     },
-/// ];
-///
-/// let clusters = cluster_font_sizes(&blocks, 2).unwrap();
-/// assert_eq!(clusters.len(), 2);
-/// assert_eq!(clusters[0].centroid, 24.0); // Largest is first
-/// # }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clusterFontSizes")]
-pub fn cluster_font_sizes(_blocks: Vec<String>, _k: usize) -> Result<Vec<WasmFontSizeCluster>, JsValue> {
-    Err(JsValue::from_str("Not implemented: cluster_font_sizes"))
-}
-
-/// Assign heading levels using the "most frequent cluster = Body" rule.
-///
-/// Instead of naively mapping the largest font size to H1, this function
-/// identifies the cluster with the most members as body text. Only clusters
-/// with fewer members AND sufficiently larger font size than body become headings.
-///
-/// # Arguments
-///
-/// * `clusters` - Slice of FontSizeCluster objects (sorted by centroid descending)
-/// * `min_heading_ratio` - Minimum ratio of heading centroid to body centroid (e.g. 1.15)
-/// * `min_heading_gap` - Minimum absolute font-size difference in points (e.g. 1.5)
-///
-/// # Returns
-///
-/// Vector of tuples `(centroid, heading_level)` where `None` means body text
-/// and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
-#[wasm_bindgen(js_name = "assignHeadingLevelsSmart")]
-pub fn assign_heading_levels_smart(
-    _clusters: Vec<WasmFontSizeCluster>,
-    _min_heading_ratio: f32,
-    _min_heading_gap: f32,
-) -> Vec<String> {
-    Vec::new()
-}
-
-/// Assign hierarchy levels to text blocks based on font size clusters.
-///
-/// Maps font size clusters to heading levels (H1-H6) and body text.
-/// Larger font sizes are assigned higher hierarchy levels.
-///
-/// # Arguments
-///
-/// * `blocks` - Vector of TextBlock objects to assign levels to
-/// * `clusters` - Vector of FontSizeCluster objects from clustering
-///
-/// # Returns
-///
-/// Vector of tuples containing (TextBlock, HierarchyLevel).
-/// If blocks is empty or clusters is empty, returns empty vector.
-/// All blocks get Body level if only one cluster exists.
-#[wasm_bindgen(js_name = "assignHierarchyLevelsFromClusters")]
-pub fn assign_hierarchy_levels_from_clusters(_blocks: Vec<String>, _clusters: Vec<WasmFontSizeCluster>) -> Vec<String> {
-    Vec::new()
-}
-
-/// Merge characters into text blocks using a greedy clustering algorithm.
-///
-/// Groups characters based on spatial proximity using weighted distance and
-/// intersection ratio metrics. Characters are merged greedily based on their
-/// proximity and overlap.
-///
-/// # Arguments
-///
-/// * `chars` - Vector of CharData to merge into blocks
-///
-/// # Returns
-///
-/// Vector of TextBlock objects containing merged characters
-///
-/// # Algorithm
-///
-/// The function uses a greedy approach:
-/// 1. Create bounding boxes for each character
-/// 2. Use weighted_distance (5.0 * dx + 1.0 * dy) with maximum threshold of ~2.5x font size
-/// 3. Use intersection_ratio to detect overlapping or very close characters
-/// 4. Merge characters into blocks based on proximity thresholds
-/// 5. Return sorted blocks by position (top to bottom, left to right)
-#[wasm_bindgen(js_name = "mergeCharsIntoBlocks")]
-pub fn merge_chars_into_blocks(_chars: Vec<WasmCharData>) -> Vec<String> {
-    Vec::new()
-}
-
-/// Determine whether OCR should be triggered based on text block coverage.
-///
-/// Analyzes the coverage of text blocks on a PDF page and decides if OCR
-/// should be run. OCR is triggered when the text blocks cover less than a
-/// certain percentage (default 50%) of the page area.
-///
-/// # Arguments
-///
-/// * `page` - The PDF page to analyze
-/// * `blocks` - Slice of TextBlock objects present on the page
-/// * `config` - Extraction configuration containing OCR and PDF settings
-///
-/// # Returns
-///
-/// `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
-#[wasm_bindgen(js_name = "shouldTriggerOcr")]
-pub fn should_trigger_ocr(_page: String, _blocks: Vec<String>, _config: WasmExtractionConfig) -> bool {
-    false
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractImagesFromPdf")]
 pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<WasmPdfImage>, JsValue> {
@@ -17715,12 +17241,6 @@ pub fn extract_images_from_pdf_with_password(
     let result = kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
         .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractMetadataWithPasswords")]
-pub fn extract_metadata_with_passwords(_pdf_bytes: Vec<u8>, _passwords: Vec<String>) -> Result<String, JsValue> {
-    Err(JsValue::from_str("Not implemented: extract_metadata_with_passwords"))
 }
 
 /// Render a single PDF page to a PNG-encoded byte buffer.
@@ -17768,14 +17288,6 @@ pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String)
     let result = kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password)
         .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractTextFromPdfWithPasswords")]
-pub fn extract_text_from_pdf_with_passwords(_pdf_bytes: Vec<u8>, _passwords: Vec<String>) -> Result<String, JsValue> {
-    Err(JsValue::from_str(
-        "Not implemented: extract_text_from_pdf_with_passwords",
-    ))
 }
 
 /// Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation).
@@ -18511,16 +18023,6 @@ impl From<kreuzberg::extraction::StructuredDataResult> for WasmStructuredDataRes
             format: format!("{:?}", val.format),
             metadata: serde_wasm_bindgen::to_value(&val.metadata).unwrap_or(JsValue::NULL),
             text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<WasmImageOcrResult> for kreuzberg::extraction::image::ImageOcrResult {
-    fn from(val: WasmImageOcrResult) -> Self {
-        Self {
-            content: val.content,
-            boundaries: val.boundaries.map(|v| v.into_iter().map(Into::into).collect()),
-            page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
         }
     }
 }
@@ -20827,16 +20329,6 @@ impl From<kreuzberg::chunking::ChunkingResult> for WasmChunkingResult {
     }
 }
 
-impl From<WasmMergedChunk> for kreuzberg::chunking::semantic::merge::MergedChunk {
-    fn from(val: WasmMergedChunk) -> Self {
-        Self {
-            text: val.text,
-            byte_start: val.byte_start,
-            byte_end: val.byte_end,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::semantic::merge::MergedChunk> for WasmMergedChunk {
     fn from(val: kreuzberg::chunking::semantic::merge::MergedChunk) -> Self {
         Self {
@@ -20943,36 +20435,11 @@ impl From<kreuzberg::pdf::embedded_files::EmbeddedFile> for WasmEmbeddedFile {
     }
 }
 
-impl From<WasmFontSizeCluster> for kreuzberg::pdf::FontSizeCluster {
-    fn from(val: WasmFontSizeCluster) -> Self {
-        Self {
-            centroid: val.centroid,
-            members: Default::default(),
-        }
-    }
-}
-
 impl From<kreuzberg::pdf::FontSizeCluster> for WasmFontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
             members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
-        }
-    }
-}
-
-impl From<WasmCharData> for kreuzberg::pdf::CharData {
-    fn from(val: WasmCharData) -> Self {
-        Self {
-            text: val.text,
-            x: val.x,
-            y: val.y,
-            font_size: val.font_size,
-            width: val.width,
-            height: val.height,
-            is_bold: val.is_bold,
-            is_italic: val.is_italic,
-            baseline_y: val.baseline_y,
         }
     }
 }

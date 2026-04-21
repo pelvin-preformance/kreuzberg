@@ -8,17 +8,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.is_cache_valid(cache_path, max_age_days)
   end
 
-  @doc "Function"
-  @spec batch_cleanup_caches(
-          [String.t()],
-          float(),
-          float(),
-          float()
-        ) :: {:ok, [String.t()]} | {:error, String.t()}
-  def batch_cleanup_caches(cache_dirs, max_age_days, max_size_mb, min_free_space_mb) do
-    Kreuzberg.Native.batch_cleanup_caches(cache_dirs, max_age_days, max_size_mb, min_free_space_mb)
-  end
-
   @doc "Generate a deterministic cache key from configuration parameters."
   @spec generate_cache_key([String.t()]) :: String.t()
   def generate_cache_key(parts) do
@@ -59,12 +48,6 @@ defmodule Kreuzberg do
   @spec filter_old_cache_entries([float()], float(), float()) :: [non_neg_integer()]
   def filter_old_cache_entries(cache_times, current_time, max_age_seconds) do
     Kreuzberg.Native.filter_old_cache_entries(cache_times, current_time, max_age_seconds)
-  end
-
-  @doc "Function"
-  @spec sort_cache_by_access_time([String.t()]) :: [String.t()]
-  def sort_cache_by_access_time(entries) do
-    Kreuzberg.Native.sort_cache_by_access_time(entries)
   end
 
   @doc "Validate and sanitize a cache namespace string."
@@ -176,21 +159,6 @@ defmodule Kreuzberg do
   @spec validate_llm_config_model(String.t()) :: {:ok, nil} | {:error, String.t()}
   def validate_llm_config_model(model) do
     Kreuzberg.Native.validate_llm_config_model(model)
-  end
-
-  @doc "Validate that a VLM OCR backend has the required `vlm_config`."
-  @spec validate_vlm_backend_config(String.t()) :: {:ok, nil} | {:error, String.t()}
-  def validate_vlm_backend_config(backend) do
-    Kreuzberg.Native.validate_vlm_backend_config(backend, nil)
-  end
-
-  @doc "Validate that a VLM OCR backend has the required `vlm_config`."
-  @spec validate_vlm_backend_config(
-          String.t(),
-          String.t() | nil | nil
-        ) :: {:ok, nil} | {:error, String.t()}
-  def validate_vlm_backend_config(backend, vlm_config) do
-    Kreuzberg.Native.validate_vlm_backend_config(backend, vlm_config)
   end
 
   @doc "Extract content from a byte array."
@@ -326,12 +294,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.clear_processor_cache()
   end
 
-  @doc "Apply output format conversion to the extraction result."
-  @spec apply_output_format(String.t() | nil, String.t()) :: String.t() | nil
-  def apply_output_format(result, output_format) do
-    Kreuzberg.Native.apply_output_format(result, output_format)
-  end
-
   @doc "Determine if a page's text content indicates a blank page."
   @spec is_page_text_blank(String.t()) :: boolean()
   def is_page_text_blank(text) do
@@ -378,27 +340,6 @@ defmodule Kreuzberg do
   @spec extract_hwp_text(binary()) :: {:ok, String.t()} | {:error, String.t()}
   def extract_hwp_text(bytes) do
     Kreuzberg.Native.extract_hwp_text(bytes)
-  end
-
-  @doc "Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."
-  @spec extract_text_from_image_with_ocr(
-          binary(),
-          String.t(),
-          String.t()
-        ) :: {:ok, map()} | {:error, String.t()}
-  def extract_text_from_image_with_ocr(bytes, mime_type, ocr_result) do
-    Kreuzberg.Native.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, nil)
-  end
-
-  @doc "Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."
-  @spec extract_text_from_image_with_ocr(
-          binary(),
-          String.t(),
-          String.t(),
-          String.t() | nil | nil
-        ) :: {:ok, map()} | {:error, String.t()}
-  def extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config) do
-    Kreuzberg.Native.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config)
   end
 
   @doc "Estimate the capacity needed for content extracted from a file."
@@ -471,12 +412,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.extract_email_content(data, mime_type, fallback_codepage)
   end
 
-  @doc "Build text output from email extraction result"
-  @spec build_email_text_output(map()) :: String.t()
-  def build_email_text_output(result) do
-    Kreuzberg.Native.build_email_text_output(result)
-  end
-
   @doc "Function"
   @spec read_excel_file(String.t()) :: {:ok, map()} | {:error, String.t()}
   def read_excel_file(file_path) do
@@ -531,15 +466,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.detect_image_format(data)
   end
 
-  @doc "Process extracted images with OCR if configured."
-  @spec process_images_with_ocr_async(
-          [map()],
-          String.t() | nil
-        ) :: {:ok, [map()]} | {:error, String.t()}
-  def process_images_with_ocr_async(images, config) do
-    Kreuzberg.Native.process_images_with_ocr_async(images, config)
-  end
-
   @doc "Parse XML with optional SVG mode."
   @spec parse_xml_svg(binary(), boolean()) :: {:ok, map()} | {:error, String.t()}
   def parse_xml_svg(xml_bytes, preserve_whitespace) do
@@ -564,34 +490,10 @@ defmodule Kreuzberg do
     Kreuzberg.Native.cells_to_markdown(cells)
   end
 
-  @doc "Parse jotdown attributes into our Attributes representation."
-  @spec parse_jotdown_attributes(String.t()) :: String.t()
-  def parse_jotdown_attributes(attrs) do
-    Kreuzberg.Native.parse_jotdown_attributes(attrs)
-  end
-
-  @doc "Convert DjotContent back to djot markup."
-  @spec djot_content_to_djot(map()) :: String.t()
-  def djot_content_to_djot(content) do
-    Kreuzberg.Native.djot_content_to_djot(content)
-  end
-
   @doc "Render djot content to HTML."
   @spec djot_to_html(String.t()) :: {:ok, String.t()} | {:error, String.t()}
   def djot_to_html(djot_source) do
     Kreuzberg.Native.djot_to_html(djot_source)
-  end
-
-  @doc "Render a single block to djot markup."
-  @spec render_block_to_djot(map(), non_neg_integer()) :: String.t()
-  def render_block_to_djot(block, indent_level) do
-    Kreuzberg.Native.render_block_to_djot(block, indent_level)
-  end
-
-  @doc "Render a list item with the given marker."
-  @spec render_list_item(map(), String.t(), String.t()) :: String.t()
-  def render_list_item(item, indent, marker) do
-    Kreuzberg.Native.render_list_item(item, indent, marker)
   end
 
   @doc "Render inline content to djot markup."
@@ -628,15 +530,6 @@ defmodule Kreuzberg do
   @spec extract_text_from_proto(binary()) :: [String.t()]
   def extract_text_from_proto(data) do
     Kreuzberg.Native.extract_text_from_proto(data)
-  end
-
-  @doc "Extract all text from an iWork ZIP archive by reading specified IWA entries."
-  @spec extract_text_from_iwa_files(
-          binary(),
-          [String.t()]
-        ) :: {:ok, String.t()} | {:error, String.t()}
-  def extract_text_from_iwa_files(content, iwa_paths) do
-    Kreuzberg.Native.extract_text_from_iwa_files(content, iwa_paths)
   end
 
   @doc "Extract metadata from an iWork ZIP archive."
@@ -846,12 +739,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.sanitize_filename(path)
   end
 
-  @doc "Record an error on the current span using semantic conventions."
-  @spec record_error_on_current_span(String.t()) :: nil
-  def record_error_on_current_span(error) do
-    Kreuzberg.Native.record_error_on_current_span(error)
-  end
-
   @doc "Record extraction success on the current span."
   @spec record_success_on_current_span() :: nil
   def record_success_on_current_span do
@@ -880,18 +767,6 @@ defmodule Kreuzberg do
   @spec is_valid_utf8(binary()) :: boolean()
   def is_valid_utf8(bytes) do
     Kreuzberg.Native.is_valid_utf8(bytes)
-  end
-
-  @doc "Function"
-  @spec calculate_quality_score(String.t()) :: float()
-  def calculate_quality_score(text) do
-    Kreuzberg.Native.calculate_quality_score(text, nil)
-  end
-
-  @doc "Function"
-  @spec calculate_quality_score(String.t(), String.t() | nil) :: float()
-  def calculate_quality_score(text, metadata) do
-    Kreuzberg.Native.calculate_quality_score(text, metadata)
   end
 
   @doc "Function"
@@ -1085,12 +960,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.escape_html_entities(text)
   end
 
-  @doc "Reconstruct a table grid from words with bounding box positions."
-  @spec reconstruct_table([String.t()], non_neg_integer(), float()) :: [[String.t()]]
-  def reconstruct_table(words, column_threshold, row_threshold_ratio) do
-    Kreuzberg.Native.reconstruct_table(words, column_threshold, row_threshold_ratio)
-  end
-
   @doc "Convert a table grid to markdown format."
   @spec table_to_markdown([[String.t()]]) :: String.t()
   def table_to_markdown(table) do
@@ -1113,28 +982,6 @@ defmodule Kreuzberg do
   @spec openapi_json() :: String.t()
   def openapi_json do
     Kreuzberg.Native.openapi_json()
-  end
-
-  @doc "Create the API router with all routes configured."
-  @spec create_router(String.t() | nil) :: String.t()
-  def create_router(config) do
-    Kreuzberg.Native.create_router(config)
-  end
-
-  @doc "Create the API router with custom size limits."
-  @spec create_router_with_limits(String.t() | nil, String.t()) :: String.t()
-  def create_router_with_limits(config, limits) do
-    Kreuzberg.Native.create_router_with_limits(config, limits)
-  end
-
-  @doc "Create the API router with custom size limits and server configuration."
-  @spec create_router_with_limits_and_server_config(
-          String.t() | nil,
-          String.t(),
-          String.t() | nil
-        ) :: String.t()
-  def create_router_with_limits_and_server_config(config, limits, server_config) do
-    Kreuzberg.Native.create_router_with_limits_and_server_config(config, limits, server_config)
   end
 
   @doc "Start the API server with explicit extraction config and server config."
@@ -1240,18 +1087,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.chunk_texts_batch(texts, config)
   end
 
-  @doc "Merge segments into chunks guided by topic boundaries."
-  @spec merge_segments(
-          String.t(),
-          [String.t()],
-          [boolean()],
-          non_neg_integer(),
-          non_neg_integer()
-        ) :: [map()]
-  def merge_segments(source_text, segments, boundaries, max_characters, overlap) do
-    Kreuzberg.Native.merge_segments(source_text, segments, boundaries, max_characters, overlap)
-  end
-
   @doc "Split text into semantically coherent chunks."
   @spec chunk_semantic(String.t(), String.t() | nil) :: {:ok, map()} | {:error, String.t()}
   def chunk_semantic(text, config) do
@@ -1353,36 +1188,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.extract_keywords(text, config)
   end
 
-  @doc "Convert an OcrElement to an HocrWord for table reconstruction."
-  @spec element_to_hocr_word(String.t() | nil) :: String.t()
-  def element_to_hocr_word(element) do
-    Kreuzberg.Native.element_to_hocr_word(element)
-  end
-
-  @doc "Convert a vector of OcrElements to HocrWords for batch table processing."
-  @spec elements_to_hocr_words([String.t() | nil], float()) :: [String.t()]
-  def elements_to_hocr_words(elements, min_confidence) do
-    Kreuzberg.Native.elements_to_hocr_words(elements, min_confidence)
-  end
-
-  @doc "Assemble structured markdown from OCR elements using layout detection results."
-  @spec assemble_ocr_markdown(
-          [String.t() | nil],
-          map() | nil,
-          non_neg_integer(),
-          non_neg_integer(),
-          [map()]
-        ) :: String.t()
-  def assemble_ocr_markdown(elements, detection, img_width, img_height, recognized_tables) do
-    Kreuzberg.Native.assemble_ocr_markdown(elements, detection, img_width, img_height, recognized_tables)
-  end
-
-  @doc "Run TATR table recognition for all Table regions in a page."
-  @spec recognize_page_tables(String.t(), map(), [String.t() | nil], String.t()) :: [map()]
-  def recognize_page_tables(page_image, detection, elements, tatr_model) do
-    Kreuzberg.Native.recognize_page_tables(page_image, detection, elements, tatr_model)
-  end
-
   @doc "Compute a blake3 hash string from input data."
   @spec compute_hash(String.t()) :: String.t()
   def compute_hash(data) do
@@ -1399,21 +1204,6 @@ defmodule Kreuzberg do
   @spec ensure_ort_available() :: nil
   def ensure_ort_available do
     Kreuzberg.Native.ensure_ort_available()
-  end
-
-  @doc "Apply execution providers to an ORT session builder based on [`AccelerationConfig`]."
-  @spec apply_execution_providers(String.t()) :: {:ok, String.t()} | {:error, String.t()}
-  def apply_execution_providers(builder) do
-    Kreuzberg.Native.apply_execution_providers(builder, nil)
-  end
-
-  @doc "Apply execution providers to an ORT session builder based on [`AccelerationConfig`]."
-  @spec apply_execution_providers(
-          String.t(),
-          String.t() | nil | nil
-        ) :: {:ok, String.t()} | {:error, String.t()}
-  def apply_execution_providers(builder, accel) do
-    Kreuzberg.Native.apply_execution_providers(builder, accel)
   end
 
   @doc "Check if a language code is supported by PaddleOCR."
@@ -1434,18 +1224,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.map_language_code(kreuzberg_code)
   end
 
-  @doc "Build a 2D cell grid from TATR detections."
-  @spec build_cell_grid(String.t()) :: [[String.t()]]
-  def build_cell_grid(result) do
-    Kreuzberg.Native.build_cell_grid(result, nil)
-  end
-
-  @doc "Build a 2D cell grid from TATR detections."
-  @spec build_cell_grid(String.t(), String.t() | nil) :: [[String.t()]]
-  def build_cell_grid(result, table_bbox) do
-    Kreuzberg.Native.build_cell_grid(result, table_bbox)
-  end
-
   @doc "Apply Docling-style postprocessing heuristics to raw detections."
   @spec apply_heuristics([map()], float(), float()) :: [map()]
   def apply_heuristics(detections, page_width, page_height) do
@@ -1458,48 +1236,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.greedy_nms(detections, iou_threshold)
   end
 
-  @doc "Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`]."
-  @spec config_from_extraction(String.t() | nil) :: String.t()
-  def config_from_extraction(layout_config) do
-    Kreuzberg.Native.config_from_extraction(layout_config)
-  end
-
-  @doc "Take the cached TATR model, or create a new one if the cache is empty."
-  @spec take_or_create_tatr() :: String.t() | nil
-  def take_or_create_tatr do
-    Kreuzberg.Native.take_or_create_tatr(nil)
-  end
-
-  @doc "Take the cached TATR model, or create a new one if the cache is empty."
-  @spec take_or_create_tatr(String.t() | nil | nil) :: String.t() | nil
-  def take_or_create_tatr(accel) do
-    Kreuzberg.Native.take_or_create_tatr(accel)
-  end
-
-  @doc "Take a cached SLANeXT model for the given variant, or create a new one."
-  @spec take_or_create_slanet(String.t()) :: String.t() | nil
-  def take_or_create_slanet(variant) do
-    Kreuzberg.Native.take_or_create_slanet(variant, nil)
-  end
-
-  @doc "Take a cached SLANeXT model for the given variant, or create a new one."
-  @spec take_or_create_slanet(String.t(), String.t() | nil | nil) :: String.t() | nil
-  def take_or_create_slanet(variant, accel) do
-    Kreuzberg.Native.take_or_create_slanet(variant, accel)
-  end
-
-  @doc "Take a cached table classifier, or create a new one."
-  @spec take_or_create_table_classifier() :: String.t() | nil
-  def take_or_create_table_classifier do
-    Kreuzberg.Native.take_or_create_table_classifier(nil)
-  end
-
-  @doc "Take a cached table classifier, or create a new one."
-  @spec take_or_create_table_classifier(String.t() | nil | nil) :: String.t() | nil
-  def take_or_create_table_classifier(accel) do
-    Kreuzberg.Native.take_or_create_table_classifier(accel)
-  end
-
   @doc "Initialize the global font cache."
   @spec initialize_font_cache() :: {:ok, nil} | {:error, String.t()}
   def initialize_font_cache do
@@ -1510,39 +1246,6 @@ defmodule Kreuzberg do
   @spec cached_font_count() :: non_neg_integer()
   def cached_font_count do
     Kreuzberg.Native.cached_font_count()
-  end
-
-  @doc "Cluster text blocks by font size using k-means algorithm."
-  @spec cluster_font_sizes(
-          [String.t()],
-          non_neg_integer()
-        ) :: {:ok, [map()]} | {:error, String.t()}
-  def cluster_font_sizes(blocks, k) do
-    Kreuzberg.Native.cluster_font_sizes(blocks, k)
-  end
-
-  @doc "Assign heading levels using the "most frequent cluster = Body" rule."
-  @spec assign_heading_levels_smart([map()], float(), float()) :: [String.t()]
-  def assign_heading_levels_smart(clusters, min_heading_ratio, min_heading_gap) do
-    Kreuzberg.Native.assign_heading_levels_smart(clusters, min_heading_ratio, min_heading_gap)
-  end
-
-  @doc "Assign hierarchy levels to text blocks based on font size clusters."
-  @spec assign_hierarchy_levels_from_clusters([String.t()], [map()]) :: [String.t()]
-  def assign_hierarchy_levels_from_clusters(blocks, clusters) do
-    Kreuzberg.Native.assign_hierarchy_levels_from_clusters(blocks, clusters)
-  end
-
-  @doc "Merge characters into text blocks using a greedy clustering algorithm."
-  @spec merge_chars_into_blocks([map()]) :: [String.t()]
-  def merge_chars_into_blocks(chars) do
-    Kreuzberg.Native.merge_chars_into_blocks(chars)
-  end
-
-  @doc "Determine whether OCR should be triggered based on text block coverage."
-  @spec should_trigger_ocr(String.t(), [String.t()], String.t() | nil) :: boolean()
-  def should_trigger_ocr(page, blocks, config) do
-    Kreuzberg.Native.should_trigger_ocr(page, blocks, config)
   end
 
   @doc "Function"
@@ -1567,24 +1270,6 @@ defmodule Kreuzberg do
         ) :: {:ok, non_neg_integer()} | {:error, String.t()}
   def reextract_raw_images_via_pdfium(pdf_bytes, images) do
     Kreuzberg.Native.reextract_raw_images_via_pdfium(pdf_bytes, images)
-  end
-
-  @doc "Run layout detection on pre-rendered images."
-  @spec detect_layout_for_images(
-          [String.t()],
-          String.t()
-        ) :: {:ok, [map()]} | {:error, String.t()}
-  def detect_layout_for_images(images, engine) do
-    Kreuzberg.Native.detect_layout_for_images(images, engine)
-  end
-
-  @doc "Function"
-  @spec extract_metadata_with_passwords(
-          binary(),
-          [String.t()]
-        ) :: {:ok, String.t()} | {:error, String.t()}
-  def extract_metadata_with_passwords(pdf_bytes, passwords) do
-    Kreuzberg.Native.extract_metadata_with_passwords(pdf_bytes, passwords)
   end
 
   @doc "Render a single PDF page to a PNG-encoded byte buffer."
@@ -1642,15 +1327,6 @@ defmodule Kreuzberg do
         ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_text_from_pdf_with_password(pdf_bytes, password) do
     Kreuzberg.Native.extract_text_from_pdf_with_password(pdf_bytes, password)
-  end
-
-  @doc "Function"
-  @spec extract_text_from_pdf_with_passwords(
-          binary(),
-          [String.t()]
-        ) :: {:ok, String.t()} | {:error, String.t()}
-  def extract_text_from_pdf_with_passwords(pdf_bytes, passwords) do
-    Kreuzberg.Native.extract_text_from_pdf_with_passwords(pdf_bytes, passwords)
   end
 
   @doc "Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation)."
@@ -2098,12 +1774,6 @@ defmodule Kreuzberg do
   end
 
   @doc "Method"
-  @spec pooledstring_fmt(map(), String.t()) :: String.t()
-  def pooledstring_fmt(obj, f) do
-    Kreuzberg.Native.pooledstring_fmt(obj, f)
-  end
-
-  @doc "Method"
   @spec yakeparams_default() :: String.t() | nil
   def yakeparams_default do
     Kreuzberg.Native.yakeparams_default()
@@ -2313,21 +1983,9 @@ defmodule Kreuzberg do
     Kreuzberg.Native.bbox_page_coverage(obj, page_width, page_height)
   end
 
-  @doc "Method"
-  @spec bbox_fmt(map(), String.t()) :: String.t()
-  def bbox_fmt(obj, f) do
-    Kreuzberg.Native.bbox_fmt(obj, f)
-  end
-
   @doc "Sort detections by confidence in descending order."
   @spec layoutdetection_sort_by_confidence_desc([map()]) :: [map()]
   def layoutdetection_sort_by_confidence_desc(detections) do
     Kreuzberg.Native.layoutdetection_sort_by_confidence_desc(detections)
-  end
-
-  @doc "Method"
-  @spec layoutdetection_fmt(map(), String.t()) :: String.t()
-  def layoutdetection_fmt(obj, f) do
-    Kreuzberg.Native.layoutdetection_fmt(obj, f)
   end
 end

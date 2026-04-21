@@ -19686,19 +19686,6 @@ pub unsafe extern "C" fn kreuzberg_pooled_string_drop(this: *mut kreuzberg::util
     std::mem::drop(obj);
 }
 
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_pooled_string_fmt(
-    _this: *const kreuzberg::utils::string_pool::PooledString,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: PooledString::fmt");
-    std::ptr::null_mut()
-}
-
 /// Free a `TracingLayer` handle.
 /// # Safety
 /// Pointer must have been returned by this library, or be null.
@@ -24512,19 +24499,6 @@ pub unsafe extern "C" fn kreuzberg_b_box_page_coverage(
     obj.page_coverage(page_width_rs, page_height_rs)
 }
 
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_b_box_fmt(
-    _this: *const kreuzberg::BBox,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: BBox::fmt");
-    std::ptr::null_mut()
-}
-
 /// Create a `LayoutDetection` from a JSON string. Returns null on failure.
 /// # Safety
 /// JSON string must be valid UTF-8 and null-terminated.
@@ -24666,19 +24640,6 @@ pub unsafe extern "C" fn kreuzberg_layout_detection_sort_by_confidence_desc(
         },
         Err(_) => std::ptr::null_mut(),
     }
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_layout_detection_fmt(
-    _this: *const kreuzberg::LayoutDetection,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: LayoutDetection::fmt");
-    std::ptr::null_mut()
 }
 
 /// Create a `DetectionResult` from a JSON string. Returns null on failure.
@@ -27422,21 +27383,6 @@ pub unsafe extern "C" fn kreuzberg_is_cache_valid(cache_path: *const std::ffi::c
     }
 }
 
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_batch_cleanup_caches(
-    _cache_dirs: *const std::ffi::c_char,
-    _max_age_days: f64,
-    _max_size_mb: f64,
-    _min_free_space_mb: f64,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: batch_cleanup_caches");
-    std::ptr::null_mut()
-}
-
 /// Generate a deterministic cache key from configuration parameters.
 ///
 /// # Algorithm
@@ -27623,18 +27569,6 @@ pub unsafe extern "C" fn kreuzberg_filter_old_cache_entries(
         },
         Err(_) => std::ptr::null_mut(),
     }
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_sort_cache_by_access_time(
-    _entries: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: sort_cache_by_access_time");
-    std::ptr::null_mut()
 }
 
 /// Validate and sanitize a cache namespace string.
@@ -29123,31 +29057,6 @@ pub unsafe extern "C" fn kreuzberg_clear_processor_cache() -> i32 {
     }
 }
 
-/// Apply output format conversion to the extraction result.
-///
-/// Records the output format in metadata and swaps in pre-rendered content
-/// (produced during `derive_extraction_result`) if available.
-///
-/// This runs as the final pipeline step, after post-processors have operated
-/// on the plain-text `content` field.
-///
-/// # Arguments
-///
-/// * `result` - The extraction result to modify
-/// * `output_format` - The desired output format
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_apply_output_format(
-    _result: *const kreuzberg::ExtractionResult,
-    _output_format: *const std::ffi::c_char,
-) -> *mut kreuzberg::ExtractionResult {
-    clear_last_error();
-    set_last_error(99, "Not implemented: apply_output_format");
-    std::ptr::null_mut()
-}
-
 /// Determine if a page's text content indicates a blank page.
 ///
 /// A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -29650,27 +29559,6 @@ pub unsafe extern "C" fn kreuzberg_extract_email_content(
     }
 }
 
-/// Build text output from email extraction result
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_build_email_text_output(
-    result: *const kreuzberg::EmailExtractionResult,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if result.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'result'");
-        return std::ptr::null_mut();
-    }
-    let result_rs = unsafe { &*result };
-    let result = kreuzberg::extraction::build_email_text_output(&result_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
 /// Returned pointers must be freed with the appropriate free function.
@@ -29934,74 +29822,6 @@ pub unsafe extern "C" fn kreuzberg_detect_image_format(_data: *const u8, _data_l
     std::ptr::null_mut()
 }
 
-/// Process extracted images with OCR if configured.
-///
-/// For each image, spawns a blocking OCR task and stores the result
-/// in `image.ocr_result`. If OCR is not configured or fails for an
-/// individual image, that image's `ocr_result` remains `None`.
-///
-/// This function is the single shared implementation used by all
-/// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
-///
-/// # Recursion Safety
-///
-/// The produced `ExtractionResult` for each image explicitly sets
-/// `images: None`, preventing further image extraction cycles when
-/// OCR results are consumed by archive or recursive extraction paths.
-///
-/// # Concurrency
-///
-/// Concurrency is bounded by the configured thread budget
-/// using a semaphore to prevent resource exhaustion.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_process_images_with_ocr(
-    images: *const std::ffi::c_char,
-    config: *const kreuzberg::ExtractionConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if images.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'images'");
-        return std::ptr::null_mut();
-    }
-    let images_rs_str = match unsafe { CStr::from_ptr(images) }.to_str() {
-        Ok(s) => s,
-        Err(_) => {
-            set_last_error(1, "Invalid UTF-8 in parameter 'images'");
-            return std::ptr::null_mut();
-        }
-    };
-    let images_rs = match serde_json::from_str(images_rs_str) {
-        Ok(v) => v,
-        Err(e) => {
-            set_last_error(2, &e.to_string());
-            return std::ptr::null_mut();
-        }
-    };
-    if config.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'config'");
-        return std::ptr::null_mut();
-    }
-    let config_rs = unsafe { &*config };
-    let result = get_ffi_runtime()
-        .block_on(async { kreuzberg::extraction::image_ocr::process_images_with_ocr(images_rs, &config_rs).await });
-    match result {
-        Ok(val) => match serde_json::to_string(&val) {
-            Ok(s) => match CString::new(s) {
-                Ok(cs) => cs.into_raw(),
-                Err(_) => std::ptr::null_mut(),
-            },
-            Err(_) => std::ptr::null_mut(),
-        },
-        Err(e) => {
-            set_last_error(2, &e.to_string());
-            std::ptr::null_mut()
-        }
-    }
-}
-
 /// Parse XML with optional SVG mode.
 ///
 /// In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
@@ -30170,63 +29990,6 @@ pub unsafe extern "C" fn kreuzberg_cells_to_markdown(cells: *const std::ffi::c_c
     }
 }
 
-/// Parse jotdown attributes into our Attributes representation.
-///
-/// Converts jotdown's internal attribute representation to Kreuzberg's
-/// standardized Attributes struct, handling IDs, classes, and key-value pairs.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_parse_jotdown_attributes(_attrs: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: parse_jotdown_attributes");
-    std::ptr::null_mut()
-}
-
-/// Convert DjotContent back to djot markup.
-///
-/// This function takes a `DjotContent` structure and generates valid djot markup
-/// from it, preserving:
-/// - Block structure (headings, code blocks, lists, blockquotes, etc.)
-/// - Inline formatting (strong, emphasis, highlight, subscript, superscript, etc.)
-/// - Attributes where present ({.class #id key="value"})
-///
-/// # Arguments
-///
-/// * `content` - The DjotContent to convert
-///
-/// # Returns
-///
-/// A String containing valid djot markup
-///
-/// # Example
-///
-/// ```ignore
-/// let djot_content = // ... extract from some source
-/// let markup = djot_content_to_djot(&djot_content);
-/// println!("{}", markup);
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_djot_content_to_djot(
-    content: *const kreuzberg::DjotContent,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if content.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'content'");
-        return std::ptr::null_mut();
-    }
-    let content_rs = unsafe { &*content };
-    let result = kreuzberg::extractors::djot_format::djot_content_to_djot(&content_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
 /// Render djot content to HTML.
 ///
 /// This function takes djot source text and renders it to HTML using jotdown's
@@ -30276,74 +30039,6 @@ pub unsafe extern "C" fn kreuzberg_djot_to_html(djot_source: *const std::ffi::c_
             set_last_error(2, &e.to_string());
             std::ptr::null_mut()
         }
-    }
-}
-
-/// Render a single block to djot markup.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_block_to_djot(
-    block: *const kreuzberg::FormattedBlock,
-    indent_level: usize,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if block.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'block'");
-        return std::ptr::null_mut();
-    }
-    let block_rs = unsafe { &*block };
-    let indent_level_rs = indent_level;
-    let result = kreuzberg::extractors::djot_format::rendering::render_block_to_djot(&block_rs, indent_level_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
-/// Render a list item with the given marker.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_list_item(
-    item: *const kreuzberg::FormattedBlock,
-    indent: *const std::ffi::c_char,
-    marker: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if item.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'item'");
-        return std::ptr::null_mut();
-    }
-    let item_rs = unsafe { &*item };
-    if indent.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'indent'");
-        return std::ptr::null_mut();
-    }
-    let indent_rs = match unsafe { CStr::from_ptr(indent) }.to_str() {
-        Ok(s) => s.to_string(),
-        Err(_) => {
-            set_last_error(1, "Invalid UTF-8 in parameter 'indent'");
-            return std::ptr::null_mut();
-        }
-    };
-    if marker.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'marker'");
-        return std::ptr::null_mut();
-    }
-    let marker_rs = match unsafe { CStr::from_ptr(marker) }.to_str() {
-        Ok(s) => s.to_string(),
-        Err(_) => {
-            set_last_error(1, "Invalid UTF-8 in parameter 'marker'");
-            return std::ptr::null_mut();
-        }
-    };
-    let result = kreuzberg::extractors::djot_format::rendering::render_list_item(&item_rs, &indent_rs, &marker_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
     }
 }
 
@@ -31410,18 +31105,6 @@ pub unsafe extern "C" fn kreuzberg_sanitize_filename(path: *const std::ffi::c_ch
     }
 }
 
-/// Record an error on the current span using semantic conventions.
-///
-/// Sets `otel.status_code = "ERROR"`, `kreuzberg.error.type`, and `error.message`.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_record_error_on_current_span(_error: *const std::ffi::c_char) {
-    clear_last_error();
-    set_last_error(99, "Not implemented: record_error_on_current_span");
-}
-
 /// Record extraction success on the current span.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
@@ -31576,19 +31259,6 @@ pub unsafe extern "C" fn kreuzberg_is_valid_utf8(bytes: *const u8, bytes_len: us
     } else {
         0
     }
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_calculate_quality_score(
-    _text: *const std::ffi::c_char,
-    _metadata: *const std::ffi::c_char,
-) -> f64 {
-    clear_last_error();
-    set_last_error(99, "Not implemented: calculate_quality_score");
-    0.0
 }
 
 /// # Safety
@@ -32183,29 +31853,6 @@ pub unsafe extern "C" fn kreuzberg_escape_html_entities(_text: *const std::ffi::
     std::ptr::null_mut()
 }
 
-/// Reconstruct a table grid from words with bounding box positions.
-///
-/// Takes detected words and reconstructs a 2D table by:
-/// 1. Detecting column positions (grouping by x-coordinate within `column_threshold`)
-/// 2. Detecting row positions (grouping by y-center within `row_threshold_ratio` * median height)
-/// 3. Assigning words to cells based on closest row/column
-/// 4. Combining words within the same cell
-///
-/// Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_reconstruct_table(
-    _words: *const std::ffi::c_char,
-    _column_threshold: u32,
-    _row_threshold_ratio: f64,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: reconstruct_table");
-    std::ptr::null_mut()
-}
-
 /// Convert a table grid to markdown format.
 ///
 /// The first row is treated as the header row, with a separator line added after it.
@@ -32332,126 +31979,6 @@ pub unsafe extern "C" fn kreuzberg_openapi_json() -> *mut std::ffi::c_char {
         Ok(cs) => cs.into_raw(),
         Err(_) => std::ptr::null_mut(),
     }
-}
-
-/// Create the API router with all routes configured.
-///
-/// This is public to allow users to embed the router in their own applications.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::create_router};
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Create router with default config and size limits
-/// let config = ExtractionConfig::default();
-/// let router = create_router(config);
-/// # }
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_create_router(_config: *const kreuzberg::ExtractionConfig) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: create_router");
-    std::ptr::null_mut()
-}
-
-/// Create the API router with custom size limits.
-///
-/// This allows fine-grained control over request body and multipart field size limits.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-/// * `limits` - Size limits for request bodies and multipart uploads.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Create router with 50 MB limits
-/// let config = ExtractionConfig::default();
-/// let limits = ApiSizeLimits::from_mb(50, 50);
-/// let router = create_router_with_limits(config, limits);
-/// # }
-/// ```
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-/// use tower_http::limit::RequestBodyLimitLayer;
-///
-/// # #[tokio::main]
-/// # async fn main() {
-/// // Custom limits for very large documents (500 MB)
-/// let config = ExtractionConfig::default();
-/// let limits = ApiSizeLimits::from_mb(500, 500);
-/// let router = create_router_with_limits(config, limits);
-/// # }
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_create_router_with_limits(
-    _config: *const kreuzberg::ExtractionConfig,
-    _limits: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: create_router_with_limits");
-    std::ptr::null_mut()
-}
-
-/// Create the API router with custom size limits and server configuration.
-///
-/// This function provides full control over request limits, CORS, and server settings via ServerConfig.
-///
-/// # Arguments
-///
-/// * `config` - Default extraction configuration. Per-request configs override these defaults.
-/// * `limits` - Size limits for request bodies and multipart uploads.
-/// * `server_config` - Server configuration including host, port, and CORS settings.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits_and_server_config, ApiSizeLimits}, core::ServerConfig};
-///
-/// # #[tokio::main]
-/// # async fn main() -> kreuzberg::Result<()> {
-/// let extraction_config = ExtractionConfig::default();
-/// let mut server_config = ServerConfig::default();
-/// server_config.cors_origins = vec!["https://example.com".to_string()];
-/// let router = create_router_with_limits_and_server_config(
-///     extraction_config,
-///     ApiSizeLimits::default(),
-///     server_config
-/// );
-/// # Ok(())
-/// # }
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_create_router_with_limits_and_server_config(
-    _config: *const kreuzberg::ExtractionConfig,
-    _limits: *const std::ffi::c_char,
-    _server_config: *const kreuzberg::ServerConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: create_router_with_limits_and_server_config");
-    std::ptr::null_mut()
 }
 
 /// Start the API server with explicit extraction config and server config.
@@ -32636,37 +32163,6 @@ pub unsafe extern "C" fn kreuzberg_chunk_text_with_type(
             std::ptr::null_mut()
         }
     }
-}
-
-/// Merge segments into chunks guided by topic boundaries.
-///
-/// # Arguments
-///
-/// * `source_text` – the original document text that segments reference.
-/// * `segments` – ordered text segments (subslices of `source_text`).
-/// * `boundaries` – parallel bool slice; `true` at index `i` means segment `i`
-///   starts a new topic group.
-/// * `max_characters` – maximum characters per output chunk.
-/// * `overlap` – number of characters from the tail of the previous group to
-///   prepend to the next group's first chunk.
-///
-/// # Panics (debug)
-///
-/// Debug-asserts that `segments.len() == boundaries.len()`.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_merge_segments(
-    _source_text: *const std::ffi::c_char,
-    _segments: *const std::ffi::c_char,
-    _boundaries: *const std::ffi::c_char,
-    _max_characters: usize,
-    _overlap: usize,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: merge_segments");
-    std::ptr::null_mut()
 }
 
 /// L2-normalize a vector.
@@ -33047,75 +32543,6 @@ pub unsafe extern "C" fn kreuzberg_extract_keywords(
     }
 }
 
-/// Convert an OcrElement to an HocrWord for table reconstruction.
-///
-/// This enables reuse of the existing table detection algorithms from
-/// html-to-markdown-rs with PaddleOCR results.
-///
-/// # Arguments
-///
-/// * `element` - Unified OCR element with geometry and text
-///
-/// # Returns
-///
-/// An `HocrWord` suitable for table reconstruction algorithms.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_element_to_hocr_word(
-    _element: *const kreuzberg::OcrElement,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: element_to_hocr_word");
-    std::ptr::null_mut()
-}
-
-/// Convert a vector of OcrElements to HocrWords for batch table processing.
-///
-/// Filters to word-level elements only, as table reconstruction
-/// works best with word-level granularity.
-///
-/// # Arguments
-///
-/// * `elements` - Slice of OCR elements to convert
-/// * `min_confidence` - Minimum recognition confidence threshold (0.0-1.0)
-///
-/// # Returns
-///
-/// A vector of HocrWords filtered by confidence and element level.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_elements_to_hocr_words(
-    _elements: *const std::ffi::c_char,
-    _min_confidence: f64,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: elements_to_hocr_words");
-    std::ptr::null_mut()
-}
-
-/// Run TATR table recognition for all Table regions in a page.
-///
-/// For each Table detection, crops the page image, runs TATR inference,
-/// matches OCR elements to cells, and produces markdown tables.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_recognize_page_tables(
-    _page_image: *const std::ffi::c_char,
-    _detection: *const kreuzberg::DetectionResult,
-    _elements: *const std::ffi::c_char,
-    _tatr_model: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: recognize_page_tables");
-    std::ptr::null_mut()
-}
-
 /// Compute a blake3 hash string from input data.
 ///
 /// Returns a 32-character hex string (128 bits of blake3 output).
@@ -33171,25 +32598,6 @@ pub unsafe extern "C" fn kreuzberg_validate_tesseract_version(version: u32) -> i
 pub unsafe extern "C" fn kreuzberg_ensure_ort_available() {
     clear_last_error();
     let result = kreuzberg::ort_discovery::ensure_ort_available();
-}
-
-/// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
-///
-/// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
-/// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
-///
-/// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_apply_execution_providers(
-    _builder: *const std::ffi::c_char,
-    _accel: *const kreuzberg::AccelerationConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: apply_execution_providers");
-    std::ptr::null_mut()
 }
 
 /// Check if a language code is supported by PaddleOCR.
@@ -33293,31 +32701,6 @@ pub unsafe extern "C" fn kreuzberg_map_language_code(kreuzberg_code: *const std:
     }
 }
 
-/// Build a 2D cell grid from TATR detections.
-///
-/// The grid is `[num_rows][num_cols]` where each cell is the intersection
-/// of a row bounding box and a column bounding box.
-///
-/// Processing steps:
-/// 1. Widen all rows to span the full table width (min x1 to max x2 across rows)
-/// 2. Apply NMS using IoB: sort by confidence descending, remove detections
-///    whose IoB with any higher-confidence detection exceeds [`NMS_IOB_THRESHOLD`]
-/// 3. For each (row, column) pair, compute the intersection rectangle
-///
-/// If `table_bbox` is provided, it is used to clip the row widening bounds.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_build_cell_grid(
-    _result: *const std::ffi::c_char,
-    _table_bbox: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: build_cell_grid");
-    std::ptr::null_mut()
-}
-
 /// Apply Docling-style postprocessing heuristics to raw detections.
 ///
 /// This implements the key heuristics from `docling/utils/layout_postprocessor.py`:
@@ -33410,63 +32793,6 @@ pub unsafe extern "C" fn kreuzberg_greedy_nms(
     }
 }
 
-/// Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_config_from_extraction(
-    _layout_config: *const kreuzberg::LayoutDetectionConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: config_from_extraction");
-    std::ptr::null_mut()
-}
-
-/// Take the cached TATR model, or create a new one if the cache is empty.
-///
-/// Returns `None` if the model cannot be loaded. Once a load attempt fails,
-/// subsequent calls return `None` immediately without retrying, avoiding
-/// repeated download attempts and redundant warning logs.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_take_or_create_tatr(
-    _accel: *const kreuzberg::AccelerationConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: take_or_create_tatr");
-    std::ptr::null_mut()
-}
-
-/// Take a cached SLANeXT model for the given variant, or create a new one.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_take_or_create_slanet(
-    _variant: *const std::ffi::c_char,
-    _accel: *const kreuzberg::AccelerationConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: take_or_create_slanet");
-    std::ptr::null_mut()
-}
-
-/// Take a cached table classifier, or create a new one.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_take_or_create_table_classifier(
-    _accel: *const kreuzberg::AccelerationConfig,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: take_or_create_table_classifier");
-    std::ptr::null_mut()
-}
-
 /// Initialize the global font cache.
 ///
 /// On first call, discovers and loads all system fonts. Subsequent calls are no-ops.
@@ -33511,182 +32837,6 @@ pub unsafe extern "C" fn kreuzberg_cached_font_count() -> usize {
     clear_last_error();
     
     kreuzberg::pdf::cached_font_count()
-}
-
-/// Cluster text blocks by font size using k-means algorithm.
-///
-/// Uses k-means clustering to group text blocks by their font size, which helps
-/// identify document hierarchy levels (H1, H2, Body, etc.). The algorithm:
-/// 1. Extracts font sizes from text blocks
-/// 2. Applies k-means clustering to group similar font sizes
-/// 3. Sorts clusters by centroid size in descending order (largest = H1)
-/// 4. Returns clusters with their member blocks
-///
-/// # Arguments
-///
-/// * `blocks` - Slice of TextBlock objects to cluster
-/// * `k` - Number of clusters to create
-///
-/// # Returns
-///
-/// Result with vector of FontSizeCluster ordered by size (descending),
-/// or an error if clustering fails
-///
-/// # Example
-///
-/// ```rust,no_run
-/// # #[cfg(feature = "pdf")]
-/// # {
-/// use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, cluster_font_sizes};
-///
-/// let blocks = vec![
-///     TextBlock {
-///         text: "Title".to_string(),
-///         bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
-///         font_size: 24.0,
-///     },
-///     TextBlock {
-///         text: "Body".to_string(),
-///         bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
-///         font_size: 12.0,
-///     },
-/// ];
-///
-/// let clusters = cluster_font_sizes(&blocks, 2).unwrap();
-/// assert_eq!(clusters.len(), 2);
-/// assert_eq!(clusters[0].centroid, 24.0); // Largest is first
-/// # }
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_cluster_font_sizes(
-    _blocks: *const std::ffi::c_char,
-    _k: usize,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: cluster_font_sizes");
-    std::ptr::null_mut()
-}
-
-/// Assign heading levels using the "most frequent cluster = Body" rule.
-///
-/// Instead of naively mapping the largest font size to H1, this function
-/// identifies the cluster with the most members as body text. Only clusters
-/// with fewer members AND sufficiently larger font size than body become headings.
-///
-/// # Arguments
-///
-/// * `clusters` - Slice of FontSizeCluster objects (sorted by centroid descending)
-/// * `min_heading_ratio` - Minimum ratio of heading centroid to body centroid (e.g. 1.15)
-/// * `min_heading_gap` - Minimum absolute font-size difference in points (e.g. 1.5)
-///
-/// # Returns
-///
-/// Vector of tuples `(centroid, heading_level)` where `None` means body text
-/// and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_assign_heading_levels_smart(
-    _clusters: *const std::ffi::c_char,
-    _min_heading_ratio: f32,
-    _min_heading_gap: f32,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: assign_heading_levels_smart");
-    std::ptr::null_mut()
-}
-
-/// Assign hierarchy levels to text blocks based on font size clusters.
-///
-/// Maps font size clusters to heading levels (H1-H6) and body text.
-/// Larger font sizes are assigned higher hierarchy levels.
-///
-/// # Arguments
-///
-/// * `blocks` - Vector of TextBlock objects to assign levels to
-/// * `clusters` - Vector of FontSizeCluster objects from clustering
-///
-/// # Returns
-///
-/// Vector of tuples containing (TextBlock, HierarchyLevel).
-/// If blocks is empty or clusters is empty, returns empty vector.
-/// All blocks get Body level if only one cluster exists.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_assign_hierarchy_levels_from_clusters(
-    _blocks: *const std::ffi::c_char,
-    _clusters: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: assign_hierarchy_levels_from_clusters");
-    std::ptr::null_mut()
-}
-
-/// Merge characters into text blocks using a greedy clustering algorithm.
-///
-/// Groups characters based on spatial proximity using weighted distance and
-/// intersection ratio metrics. Characters are merged greedily based on their
-/// proximity and overlap.
-///
-/// # Arguments
-///
-/// * `chars` - Vector of CharData to merge into blocks
-///
-/// # Returns
-///
-/// Vector of TextBlock objects containing merged characters
-///
-/// # Algorithm
-///
-/// The function uses a greedy approach:
-/// 1. Create bounding boxes for each character
-/// 2. Use weighted_distance (5.0 * dx + 1.0 * dy) with maximum threshold of ~2.5x font size
-/// 3. Use intersection_ratio to detect overlapping or very close characters
-/// 4. Merge characters into blocks based on proximity thresholds
-/// 5. Return sorted blocks by position (top to bottom, left to right)
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_merge_chars_into_blocks(_chars: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: merge_chars_into_blocks");
-    std::ptr::null_mut()
-}
-
-/// Determine whether OCR should be triggered based on text block coverage.
-///
-/// Analyzes the coverage of text blocks on a PDF page and decides if OCR
-/// should be run. OCR is triggered when the text blocks cover less than a
-/// certain percentage (default 50%) of the page area.
-///
-/// # Arguments
-///
-/// * `page` - The PDF page to analyze
-/// * `blocks` - Slice of TextBlock objects present on the page
-/// * `config` - Extraction configuration containing OCR and PDF settings
-///
-/// # Returns
-///
-/// `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_should_trigger_ocr(
-    _page: *const std::ffi::c_char,
-    _blocks: *const std::ffi::c_char,
-    _config: *const kreuzberg::ExtractionConfig,
-) -> i32 {
-    clear_last_error();
-    set_last_error(99, "Not implemented: should_trigger_ocr");
-    0
 }
 
 /// # Safety
@@ -33759,38 +32909,6 @@ pub unsafe extern "C" fn kreuzberg_extract_images_from_pdf_with_password(
             std::ptr::null_mut()
         }
     }
-}
-
-/// Run layout detection on pre-rendered images.
-///
-/// Returns pixel-space [`DetectionResult`]s — no PDF coordinate conversion.
-/// Use this when images are already available (e.g., from the OCR rendering
-/// path) to avoid redundant PDF re-rendering.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_detect_layout_for_images(
-    _images: *const std::ffi::c_char,
-    _engine: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: detect_layout_for_images");
-    std::ptr::null_mut()
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_extract_metadata_with_passwords(
-    _pdf_bytes: *const u8,
-    _pdf_bytes_len: usize,
-    _passwords: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: extract_metadata_with_passwords");
-    std::ptr::null_mut()
 }
 
 /// Render a single PDF page to a PNG-encoded byte buffer.

@@ -8110,14 +8110,6 @@ char *kreuzberg_pooled_string_as_str(const KREUZBERGPooledString *this_);
 void kreuzberg_pooled_string_drop(KREUZBERGPooledString *this_);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_pooled_string_fmt(const KREUZBERGPooledString *_this,
-                                  const char *_f);
-
-/**
  * Free a `TracingLayer` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
@@ -10083,14 +10075,6 @@ float kreuzberg_b_box_page_coverage(const KREUZBERGBBox *this_,
                                     float page_height);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_b_box_fmt(const KREUZBERGBBox *_this,
-                          const char *_f);
-
-/**
  * Create a `LayoutDetection` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -10141,14 +10125,6 @@ KREUZBERGBBox *kreuzberg_layout_detection_bbox(const KREUZBERGLayoutDetection *p
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_layout_detection_sort_by_confidence_desc(const char *detections);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_layout_detection_fmt(const KREUZBERGLayoutDetection *_this,
-                                     const char *_f);
 
 /**
  * Create a `DetectionResult` from a JSON string. Returns null on failure.
@@ -11088,16 +11064,6 @@ int32_t kreuzberg_is_cache_valid(const char *cache_path,
                                  double max_age_days);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_batch_cleanup_caches(const char *_cache_dirs,
-                                     double _max_age_days,
-                                     double _max_size_mb,
-                                     double _min_free_space_mb);
-
-/**
  * Generate a deterministic cache key from configuration parameters.
  *
  * # Algorithm
@@ -11172,13 +11138,6 @@ int32_t kreuzberg_validate_cache_key(const char *key);
 char *kreuzberg_filter_old_cache_entries(const char *cache_times,
                                          double current_time,
                                          double max_age_seconds);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_sort_cache_by_access_time(const char *_entries);
 
 /**
  * Validate and sanitize a cache namespace string.
@@ -12170,26 +12129,6 @@ char *kreuzberg_list_supported_formats(void);
 int32_t kreuzberg_clear_processor_cache(void);
 
 /**
- * Apply output format conversion to the extraction result.
- *
- * Records the output format in metadata and swaps in pre-rendered content
- * (produced during `derive_extraction_result`) if available.
- *
- * This runs as the final pipeline step, after post-processors have operated
- * on the plain-text `content` field.
- *
- * # Arguments
- *
- * * `result` - The extraction result to modify
- * * `output_format` - The desired output format
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGExtractionResult *kreuzberg_apply_output_format(const KREUZBERGExtractionResult *_result,
-                                                         const char *_output_format);
-
-/**
  * Determine if a page's text content indicates a blank page.
  *
  * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -12471,14 +12410,6 @@ KREUZBERGEmailExtractionResult *kreuzberg_extract_email_content(const uint8_t *d
                                                                 uint32_t fallback_codepage);
 
 /**
- * Build text output from email extraction result
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_build_email_text_output(const KREUZBERGEmailExtractionResult *result);
-
-/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -12585,33 +12516,6 @@ char *kreuzberg_detect_image_format(const uint8_t *_data,
                                     uintptr_t _data_len);
 
 /**
- * Process extracted images with OCR if configured.
- *
- * For each image, spawns a blocking OCR task and stores the result
- * in `image.ocr_result`. If OCR is not configured or fails for an
- * individual image, that image's `ocr_result` remains `None`.
- *
- * This function is the single shared implementation used by all
- * document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
- *
- * # Recursion Safety
- *
- * The produced `ExtractionResult` for each image explicitly sets
- * `images: None`, preventing further image extraction cycles when
- * OCR results are consumed by archive or recursive extraction paths.
- *
- * # Concurrency
- *
- * Concurrency is bounded by the configured thread budget
- * using a semaphore to prevent resource exhaustion.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_process_images_with_ocr(const char *images,
-                                        const KREUZBERGExtractionConfig *config);
-
-/**
  * Parse XML with optional SVG mode.
  *
  * In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
@@ -12698,47 +12602,6 @@ char *kreuzberg_cells_to_text(const char *cells);
 char *kreuzberg_cells_to_markdown(const char *cells);
 
 /**
- * Parse jotdown attributes into our Attributes representation.
- *
- * Converts jotdown's internal attribute representation to Kreuzberg's
- * standardized Attributes struct, handling IDs, classes, and key-value pairs.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_parse_jotdown_attributes(const char *_attrs);
-
-/**
- * Convert DjotContent back to djot markup.
- *
- * This function takes a `DjotContent` structure and generates valid djot markup
- * from it, preserving:
- * - Block structure (headings, code blocks, lists, blockquotes, etc.)
- * - Inline formatting (strong, emphasis, highlight, subscript, superscript, etc.)
- * - Attributes where present ({.class #id key="value"})
- *
- * # Arguments
- *
- * * `content` - The DjotContent to convert
- *
- * # Returns
- *
- * A String containing valid djot markup
- *
- * # Example
- *
- * ```ignore
- * let djot_content = // ... extract from some source
- * let markup = djot_content_to_djot(&djot_content);
- * println!("{}", markup);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_djot_content_to_djot(const KREUZBERGDjotContent *content);
-
-/**
  * Render djot content to HTML.
  *
  * This function takes djot source text and renders it to HTML using jotdown's
@@ -12766,25 +12629,6 @@ char *kreuzberg_djot_content_to_djot(const KREUZBERGDjotContent *content);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_djot_to_html(const char *djot_source);
-
-/**
- * Render a single block to djot markup.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_render_block_to_djot(const KREUZBERGFormattedBlock *block,
-                                     uintptr_t indent_level);
-
-/**
- * Render a list item with the given marker.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_render_list_item(const KREUZBERGFormattedBlock *item,
-                                 const char *indent,
-                                 const char *marker);
 
 /**
  * Extract first heading as title from content.
@@ -13406,16 +13250,6 @@ char *kreuzberg_render_plain(const char *_doc);
 char *kreuzberg_sanitize_filename(const char *path);
 
 /**
- * Record an error on the current span using semantic conventions.
- *
- * Sets `otel.status_code = "ERROR"`, `kreuzberg.error.type`, and `error.message`.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_record_error_on_current_span(const char *_error);
-
-/**
  * Record extraction success on the current span.
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
@@ -13508,14 +13342,6 @@ char *kreuzberg_string_from_utf8(const uint8_t *bytes,
  */
 int32_t kreuzberg_is_valid_utf8(const uint8_t *bytes,
                                 uintptr_t bytes_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-double kreuzberg_calculate_quality_score(const char *_text,
-                                         const char *_metadata);
 
 /**
  * # Safety
@@ -13839,24 +13665,6 @@ KREUZBERGPooledString *kreuzberg_acquire_string_buffer(void);
 char *kreuzberg_escape_html_entities(const char *_text);
 
 /**
- * Reconstruct a table grid from words with bounding box positions.
- *
- * Takes detected words and reconstructs a 2D table by:
- * 1. Detecting column positions (grouping by x-coordinate within `column_threshold`)
- * 2. Detecting row positions (grouping by y-center within `row_threshold_ratio` * median height)
- * 3. Assigning words to cells based on closest row/column
- * 4. Combining words within the same cell
- *
- * Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_reconstruct_table(const char *_words,
-                                  uint32_t _column_threshold,
-                                  double _row_threshold_ratio);
-
-/**
  * Convert a table grid to markdown format.
  *
  * The first row is treated as the header row, with a separator line added after it.
@@ -13931,113 +13739,6 @@ KREUZBERGServerConfig *kreuzberg_load_server_config(const char *config_path);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_openapi_json(void);
-
-/**
- * Create the API router with all routes configured.
- *
- * This is public to allow users to embed the router in their own applications.
- *
- * # Arguments
- *
- * * `config` - Default extraction configuration. Per-request configs override these defaults.
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::{ExtractionConfig, api::create_router};
- *
- * # #[tokio::main]
- * # async fn main() {
- * // Create router with default config and size limits
- * let config = ExtractionConfig::default();
- * let router = create_router(config);
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_create_router(const KREUZBERGExtractionConfig *_config);
-
-/**
- * Create the API router with custom size limits.
- *
- * This allows fine-grained control over request body and multipart field size limits.
- *
- * # Arguments
- *
- * * `config` - Default extraction configuration. Per-request configs override these defaults.
- * * `limits` - Size limits for request bodies and multipart uploads.
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
- *
- * # #[tokio::main]
- * # async fn main() {
- * // Create router with 50 MB limits
- * let config = ExtractionConfig::default();
- * let limits = ApiSizeLimits::from_mb(50, 50);
- * let router = create_router_with_limits(config, limits);
- * # }
- * ```
- *
- * ```no_run
- * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
- * use tower_http::limit::RequestBodyLimitLayer;
- *
- * # #[tokio::main]
- * # async fn main() {
- * // Custom limits for very large documents (500 MB)
- * let config = ExtractionConfig::default();
- * let limits = ApiSizeLimits::from_mb(500, 500);
- * let router = create_router_with_limits(config, limits);
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_create_router_with_limits(const KREUZBERGExtractionConfig *_config,
-                                          const char *_limits);
-
-/**
- * Create the API router with custom size limits and server configuration.
- *
- * This function provides full control over request limits, CORS, and server settings via ServerConfig.
- *
- * # Arguments
- *
- * * `config` - Default extraction configuration. Per-request configs override these defaults.
- * * `limits` - Size limits for request bodies and multipart uploads.
- * * `server_config` - Server configuration including host, port, and CORS settings.
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits_and_server_config, ApiSizeLimits}, core::ServerConfig};
- *
- * # #[tokio::main]
- * # async fn main() -> kreuzberg::Result<()> {
- * let extraction_config = ExtractionConfig::default();
- * let mut server_config = ServerConfig::default();
- * server_config.cors_origins = vec!["https://example.com".to_string()];
- * let router = create_router_with_limits_and_server_config(
- *     extraction_config,
- *     ApiSizeLimits::default(),
- *     server_config
- * );
- * # Ok(())
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_create_router_with_limits_and_server_config(const KREUZBERGExtractionConfig *_config,
-                                                            const char *_limits,
-                                                            const KREUZBERGServerConfig *_server_config);
 
 /**
  * Start the API server with explicit extraction config and server config.
@@ -14138,32 +13839,6 @@ KREUZBERGChunkingResult *kreuzberg_chunk_text_with_type(const char *text,
                                                         uintptr_t overlap,
                                                         int32_t trim,
                                                         const KREUZBERGChunkerType *chunker_type);
-
-/**
- * Merge segments into chunks guided by topic boundaries.
- *
- * # Arguments
- *
- * * `source_text` – the original document text that segments reference.
- * * `segments` – ordered text segments (subslices of `source_text`).
- * * `boundaries` – parallel bool slice; `true` at index `i` means segment `i`
- *   starts a new topic group.
- * * `max_characters` – maximum characters per output chunk.
- * * `overlap` – number of characters from the tail of the previous group to
- *   prepend to the next group's first chunk.
- *
- * # Panics (debug)
- *
- * Debug-asserts that `segments.len() == boundaries.len()`.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_merge_segments(const char *_source_text,
-                               const char *_segments,
-                               const char *_boundaries,
-                               uintptr_t _max_characters,
-                               uintptr_t _overlap);
 
 /**
  * L2-normalize a vector.
@@ -14339,60 +14014,6 @@ char *kreuzberg_extract_keywords(const char *text,
                                  const KREUZBERGKeywordConfig *config);
 
 /**
- * Convert an OcrElement to an HocrWord for table reconstruction.
- *
- * This enables reuse of the existing table detection algorithms from
- * html-to-markdown-rs with PaddleOCR results.
- *
- * # Arguments
- *
- * * `element` - Unified OCR element with geometry and text
- *
- * # Returns
- *
- * An `HocrWord` suitable for table reconstruction algorithms.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_element_to_hocr_word(const KREUZBERGOcrElement *_element);
-
-/**
- * Convert a vector of OcrElements to HocrWords for batch table processing.
- *
- * Filters to word-level elements only, as table reconstruction
- * works best with word-level granularity.
- *
- * # Arguments
- *
- * * `elements` - Slice of OCR elements to convert
- * * `min_confidence` - Minimum recognition confidence threshold (0.0-1.0)
- *
- * # Returns
- *
- * A vector of HocrWords filtered by confidence and element level.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_elements_to_hocr_words(const char *_elements,
-                                       double _min_confidence);
-
-/**
- * Run TATR table recognition for all Table regions in a page.
- *
- * For each Table detection, crops the page image, runs TATR inference,
- * matches OCR elements to cells, and produces markdown tables.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_recognize_page_tables(const char *_page_image,
-                                      const KREUZBERGDetectionResult *_detection,
-                                      const char *_elements,
-                                      const char *_tatr_model);
-
-/**
  * Compute a blake3 hash string from input data.
  *
  * Returns a 32-character hex string (128 bits of blake3 output).
@@ -14419,20 +14040,6 @@ int32_t kreuzberg_validate_tesseract_version(uint32_t version);
  * Returned pointers must be freed with the appropriate free function.
  */
 void kreuzberg_ensure_ort_available(void);
-
-/**
- * Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
- *
- * Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
- * ORT silently falls back to CPU if the requested EP is unavailable at runtime.
- *
- * [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_apply_execution_providers(const char *_builder,
-                                          const KREUZBERGAccelerationConfig *_accel);
 
 /**
  * Check if a language code is supported by PaddleOCR.
@@ -14479,26 +14086,6 @@ char *kreuzberg_language_to_script_family(const char *paddle_lang);
 char *kreuzberg_map_language_code(const char *kreuzberg_code);
 
 /**
- * Build a 2D cell grid from TATR detections.
- *
- * The grid is `[num_rows][num_cols]` where each cell is the intersection
- * of a row bounding box and a column bounding box.
- *
- * Processing steps:
- * 1. Widen all rows to span the full table width (min x1 to max x2 across rows)
- * 2. Apply NMS using IoB: sort by confidence descending, remove detections
- *    whose IoB with any higher-confidence detection exceeds [`NMS_IOB_THRESHOLD`]
- * 3. For each (row, column) pair, compute the intersection rectangle
- *
- * If `table_bbox` is provided, it is used to clip the row widening bounds.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_build_cell_grid(const char *_result,
-                                const char *_table_bbox);
-
-/**
  * Apply Docling-style postprocessing heuristics to raw detections.
  *
  * This implements the key heuristics from `docling/utils/layout_postprocessor.py`:
@@ -14527,43 +14114,6 @@ char *kreuzberg_apply_heuristics(const char *detections,
  */
 char *kreuzberg_greedy_nms(const char *detections,
                            float iou_threshold);
-
-/**
- * Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_config_from_extraction(const KREUZBERGLayoutDetectionConfig *_layout_config);
-
-/**
- * Take the cached TATR model, or create a new one if the cache is empty.
- *
- * Returns `None` if the model cannot be loaded. Once a load attempt fails,
- * subsequent calls return `None` immediately without retrying, avoiding
- * repeated download attempts and redundant warning logs.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_take_or_create_tatr(const KREUZBERGAccelerationConfig *_accel);
-
-/**
- * Take a cached SLANeXT model for the given variant, or create a new one.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_take_or_create_slanet(const char *_variant,
-                                      const KREUZBERGAccelerationConfig *_accel);
-
-/**
- * Take a cached table classifier, or create a new one.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_take_or_create_table_classifier(const KREUZBERGAccelerationConfig *_accel);
 
 /**
  * Initialize the global font cache.
@@ -14600,159 +14150,6 @@ int32_t kreuzberg_initialize_font_cache(void);
 uintptr_t kreuzberg_cached_font_count(void);
 
 /**
- * Cluster text blocks by font size using k-means algorithm.
- *
- * Uses k-means clustering to group text blocks by their font size, which helps
- * identify document hierarchy levels (H1, H2, Body, etc.). The algorithm:
- * 1. Extracts font sizes from text blocks
- * 2. Applies k-means clustering to group similar font sizes
- * 3. Sorts clusters by centroid size in descending order (largest = H1)
- * 4. Returns clusters with their member blocks
- *
- * # Arguments
- *
- * * `blocks` - Slice of TextBlock objects to cluster
- * * `k` - Number of clusters to create
- *
- * # Returns
- *
- * Result with vector of FontSizeCluster ordered by size (descending),
- * or an error if clustering fails
- *
- * # Example
- *
- * ```rust,no_run
- * # #[cfg(feature = "pdf")]
- * # {
- * use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, cluster_font_sizes};
- *
- * let blocks = vec![
- *     TextBlock {
- *         text: "Title".to_string(),
- *         bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
- *         font_size: 24.0,
- *     },
- *     TextBlock {
- *         text: "Body".to_string(),
- *         bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
- *         font_size: 12.0,
- *     },
- * ];
- *
- * let clusters = cluster_font_sizes(&blocks, 2).unwrap();
- * assert_eq!(clusters.len(), 2);
- * assert_eq!(clusters[0].centroid, 24.0); // Largest is first
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_cluster_font_sizes(const char *_blocks,
-                                   uintptr_t _k);
-
-/**
- * Assign heading levels using the "most frequent cluster = Body" rule.
- *
- * Instead of naively mapping the largest font size to H1, this function
- * identifies the cluster with the most members as body text. Only clusters
- * with fewer members AND sufficiently larger font size than body become headings.
- *
- * # Arguments
- *
- * * `clusters` - Slice of FontSizeCluster objects (sorted by centroid descending)
- * * `min_heading_ratio` - Minimum ratio of heading centroid to body centroid (e.g. 1.15)
- * * `min_heading_gap` - Minimum absolute font-size difference in points (e.g. 1.5)
- *
- * # Returns
- *
- * Vector of tuples `(centroid, heading_level)` where `None` means body text
- * and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_assign_heading_levels_smart(const char *_clusters,
-                                            float _min_heading_ratio,
-                                            float _min_heading_gap);
-
-/**
- * Assign hierarchy levels to text blocks based on font size clusters.
- *
- * Maps font size clusters to heading levels (H1-H6) and body text.
- * Larger font sizes are assigned higher hierarchy levels.
- *
- * # Arguments
- *
- * * `blocks` - Vector of TextBlock objects to assign levels to
- * * `clusters` - Vector of FontSizeCluster objects from clustering
- *
- * # Returns
- *
- * Vector of tuples containing (TextBlock, HierarchyLevel).
- * If blocks is empty or clusters is empty, returns empty vector.
- * All blocks get Body level if only one cluster exists.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_assign_hierarchy_levels_from_clusters(const char *_blocks,
-                                                      const char *_clusters);
-
-/**
- * Merge characters into text blocks using a greedy clustering algorithm.
- *
- * Groups characters based on spatial proximity using weighted distance and
- * intersection ratio metrics. Characters are merged greedily based on their
- * proximity and overlap.
- *
- * # Arguments
- *
- * * `chars` - Vector of CharData to merge into blocks
- *
- * # Returns
- *
- * Vector of TextBlock objects containing merged characters
- *
- * # Algorithm
- *
- * The function uses a greedy approach:
- * 1. Create bounding boxes for each character
- * 2. Use weighted_distance (5.0 * dx + 1.0 * dy) with maximum threshold of ~2.5x font size
- * 3. Use intersection_ratio to detect overlapping or very close characters
- * 4. Merge characters into blocks based on proximity thresholds
- * 5. Return sorted blocks by position (top to bottom, left to right)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_merge_chars_into_blocks(const char *_chars);
-
-/**
- * Determine whether OCR should be triggered based on text block coverage.
- *
- * Analyzes the coverage of text blocks on a PDF page and decides if OCR
- * should be run. OCR is triggered when the text blocks cover less than a
- * certain percentage (default 50%) of the page area.
- *
- * # Arguments
- *
- * * `page` - The PDF page to analyze
- * * `blocks` - Slice of TextBlock objects present on the page
- * * `config` - Extraction configuration containing OCR and PDF settings
- *
- * # Returns
- *
- * `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_should_trigger_ocr(const char *_page,
-                                     const char *_blocks,
-                                     const KREUZBERGExtractionConfig *_config);
-
-/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -14768,28 +14165,6 @@ char *kreuzberg_extract_images_from_pdf(const uint8_t *pdf_bytes,
 char *kreuzberg_extract_images_from_pdf_with_password(const uint8_t *pdf_bytes,
                                                       uintptr_t pdf_bytes_len,
                                                       const char *password);
-
-/**
- * Run layout detection on pre-rendered images.
- *
- * Returns pixel-space [`DetectionResult`]s — no PDF coordinate conversion.
- * Use this when images are already available (e.g., from the OCR rendering
- * path) to avoid redundant PDF re-rendering.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_detect_layout_for_images(const char *_images,
-                                         const char *_engine);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_metadata_with_passwords(const uint8_t *_pdf_bytes,
-                                                uintptr_t _pdf_bytes_len,
-                                                const char *_passwords);
 
 /**
  * Render a single PDF page to a PNG-encoded byte buffer.

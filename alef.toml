@@ -575,6 +575,48 @@ functions = [
     "spans_to_annotations",
     "split_segment_to_words",
     "xml_tag_name",
+
+    # Internal functions that leaked through pub mod re-exports
+    "apply_output_format",
+    "apply_execution_providers",
+    "assign_heading_levels_smart",
+    "assign_hierarchy_levels_from_clusters",
+    "assemble_ocr_markdown",
+    "batch_cleanup_caches",
+    "build_cell_grid",
+    "build_email_text_output",
+    "calculate_quality_score",
+    "cluster_font_sizes",
+    "config_from_extraction",
+    "create_router",
+    "create_router_with_limits",
+    "create_router_with_limits_and_server_config",
+    "detect_layout_for_images",
+    "djot_content_to_djot",
+    "element_to_hocr_word",
+    "elements_to_hocr_words",
+    "extract_metadata_with_passwords",
+    "extract_text_from_image_with_ocr",
+    "extract_text_from_iwa_files",
+    "extract_text_from_pdf_with_passwords",
+    "merge_chars_into_blocks",
+    "merge_segments",
+    "parse_jotdown_attributes",
+    "process_images_with_ocr",
+    "recognize_page_tables",
+    "reconstruct_table",
+    "record_error_on_current_span",
+    "render_block_to_djot",
+    "render_list_item",
+    "should_trigger_ocr",
+    "sort_cache_by_access_time",
+    "take_or_create_slanet",
+    "take_or_create_table_classifier",
+    "take_or_create_tatr",
+    "validate_vlm_backend_config",
+
+    # fmt trait impls — not callable functions
+    "fmt",
 ]
 methods = [
     "OcrElement.with_rotation_opt",
@@ -611,6 +653,11 @@ methods = [
     "IterationValidator.check_iteration",
     "DepthValidator.push",
     "TableValidator.add_cells",
+
+    # fmt trait impls — not callable from bindings
+    "BBox.fmt",
+    "LayoutDetection.fmt",
+    "PooledString.fmt",
 ]
 
 # ---------------------------------------------------------------------------

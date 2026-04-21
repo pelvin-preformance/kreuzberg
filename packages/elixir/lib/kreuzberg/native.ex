@@ -14,10 +14,6 @@ defmodule Kreuzberg.Native do
     nif_versions: ["2.16", "2.17"]
 
   def is_cache_valid(_cache_path, _max_age_days), do: :erlang.nif_error(:nif_not_loaded)
-
-  def batch_cleanup_caches(_cache_dirs, _max_age_days, _max_size_mb, _min_free_space_mb),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def generate_cache_key(_parts), do: :erlang.nif_error(:nif_not_loaded)
   def blake3_hash_bytes(_data), do: :erlang.nif_error(:nif_not_loaded)
   def blake3_hash_file(_path), do: :erlang.nif_error(:nif_not_loaded)
@@ -77,7 +73,6 @@ defmodule Kreuzberg.Native do
   def extract_email_content(_data, _mime_type, _fallback_codepage),
     do: :erlang.nif_error(:nif_not_loaded)
 
-  def build_email_text_output(_result), do: :erlang.nif_error(:nif_not_loaded)
   def read_excel_file(_file_path), do: :erlang.nif_error(:nif_not_loaded)
   def read_excel_bytes(_data, _file_extension), do: :erlang.nif_error(:nif_not_loaded)
   def excel_to_text(_workbook), do: :erlang.nif_error(:nif_not_loaded)
@@ -90,17 +85,12 @@ defmodule Kreuzberg.Native do
   def parse_xml(_xml_bytes, _preserve_whitespace), do: :erlang.nif_error(:nif_not_loaded)
   def cells_to_text(_cells), do: :erlang.nif_error(:nif_not_loaded)
   def cells_to_markdown(_cells), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_jotdown_attributes(_attrs), do: :erlang.nif_error(:nif_not_loaded)
-  def djot_content_to_djot(_content), do: :erlang.nif_error(:nif_not_loaded)
   def djot_to_html(_djot_source), do: :erlang.nif_error(:nif_not_loaded)
-  def render_block_to_djot(_block, _indent_level), do: :erlang.nif_error(:nif_not_loaded)
-  def render_list_item(_item, _indent, _marker), do: :erlang.nif_error(:nif_not_loaded)
   def extract_title_from_content(_content), do: :erlang.nif_error(:nif_not_loaded)
   def collect_iwa_paths(_content), do: :erlang.nif_error(:nif_not_loaded)
   def read_iwa_file(_content, _path), do: :erlang.nif_error(:nif_not_loaded)
   def decode_iwa_stream(_data), do: :erlang.nif_error(:nif_not_loaded)
   def extract_text_from_proto(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_text_from_iwa_files(_content, _iwa_paths), do: :erlang.nif_error(:nif_not_loaded)
   def extract_metadata_from_zip(_content), do: :erlang.nif_error(:nif_not_loaded)
   def dedup_text(_texts), do: :erlang.nif_error(:nif_not_loaded)
   def hex_digit_to_u8(_c), do: :erlang.nif_error(:nif_not_loaded)
@@ -132,7 +122,6 @@ defmodule Kreuzberg.Native do
   def render_markdown(_doc), do: :erlang.nif_error(:nif_not_loaded)
   def render_plain(_doc), do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_filename(_path), do: :erlang.nif_error(:nif_not_loaded)
-  def record_error_on_current_span(_error), do: :erlang.nif_error(:nif_not_loaded)
   def record_success_on_current_span, do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_path(_path), do: :erlang.nif_error(:nif_not_loaded)
   def from_utf8(_bytes), do: :erlang.nif_error(:nif_not_loaded)
@@ -168,10 +157,6 @@ defmodule Kreuzberg.Native do
 
   def acquire_string_buffer, do: :erlang.nif_error(:nif_not_loaded)
   def escape_html_entities(_text), do: :erlang.nif_error(:nif_not_loaded)
-
-  def reconstruct_table(_words, _column_threshold, _row_threshold_ratio),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def table_to_markdown(_table), do: :erlang.nif_error(:nif_not_loaded)
   def load_server_config(_config_path), do: :erlang.nif_error(:nif_not_loaded)
   def openapi_json, do: :erlang.nif_error(:nif_not_loaded)
@@ -198,30 +183,15 @@ defmodule Kreuzberg.Native do
   def detect_languages(_text, _config), do: :erlang.nif_error(:nif_not_loaded)
   def register_language_detection_processor, do: :erlang.nif_error(:nif_not_loaded)
   def extract_keywords(_text, _config), do: :erlang.nif_error(:nif_not_loaded)
-
-  def recognize_page_tables(_page_image, _detection, _elements, _tatr_model),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def compute_hash(_data), do: :erlang.nif_error(:nif_not_loaded)
   def validate_tesseract_version(_version), do: :erlang.nif_error(:nif_not_loaded)
   def ensure_ort_available, do: :erlang.nif_error(:nif_not_loaded)
   def language_to_script_family(_paddle_lang), do: :erlang.nif_error(:nif_not_loaded)
-  def build_cell_grid(_result, _table_bbox), do: :erlang.nif_error(:nif_not_loaded)
   def initialize_font_cache, do: :erlang.nif_error(:nif_not_loaded)
   def cached_font_count, do: :erlang.nif_error(:nif_not_loaded)
-  def cluster_font_sizes(_blocks, _k), do: :erlang.nif_error(:nif_not_loaded)
-
-  def assign_heading_levels_smart(_clusters, _min_heading_ratio, _min_heading_gap),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def extract_images_from_pdf(_pdf_bytes), do: :erlang.nif_error(:nif_not_loaded)
 
   def extract_images_from_pdf_with_password(_pdf_bytes, _password),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def detect_layout_for_images(_images, _engine), do: :erlang.nif_error(:nif_not_loaded)
-
-  def extract_metadata_with_passwords(_pdf_bytes, _passwords),
     do: :erlang.nif_error(:nif_not_loaded)
 
   def render_pdf_page_to_png(_pdf_bytes, _page_index, _dpi, _password),
@@ -234,9 +204,6 @@ defmodule Kreuzberg.Native do
   def extract_text_from_pdf(_pdf_bytes), do: :erlang.nif_error(:nif_not_loaded)
 
   def extract_text_from_pdf_with_password(_pdf_bytes, _password),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def extract_text_from_pdf_with_passwords(_pdf_bytes, _passwords),
     do: :erlang.nif_error(:nif_not_loaded)
 
   def serialize_to_toon(_result), do: :erlang.nif_error(:nif_not_loaded)

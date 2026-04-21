@@ -98,14 +98,6 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
-
-
-class StructuredExtractionConfig:
-    """Placeholder for StructuredExtractionConfig type."""
-
-
 class OcrPipelineConfig:
     """Placeholder for OcrPipelineConfig type."""
 
@@ -114,12 +106,8 @@ class OcrRotation:
     """Placeholder for OcrRotation type."""
 
 
-class YearRange:
-    """Placeholder for YearRange type."""
-
-
-class PageStructure:
-    """Placeholder for PageStructure type."""
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
 
 
 class DjotContent:
@@ -134,8 +122,20 @@ class ErrorMetadata:
     """Placeholder for ErrorMetadata type."""
 
 
+class YearRange:
+    """Placeholder for YearRange type."""
+
+
+class StructuredExtractionConfig:
+    """Placeholder for StructuredExtractionConfig type."""
+
+
 class TokenReductionOptions:
     """Placeholder for TokenReductionOptions type."""
+
+
+class PageStructure:
+    """Placeholder for PageStructure type."""
 
 
 @dataclass

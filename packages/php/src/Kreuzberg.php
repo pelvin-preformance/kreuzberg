@@ -19,21 +19,6 @@ final class Kreuzberg
     }
 
     /**
-     * batchCleanupCaches.
-     *
-     * @param array<string> $cache_dirs
-     * @param float $max_age_days
-     * @param float $max_size_mb
-     * @param float $min_free_space_mb
-     * @return array<string>
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function batchCleanupCaches(array $cache_dirs, float $max_age_days, float $max_size_mb, float $min_free_space_mb): array
-    {
-        return \Kreuzberg\KreuzbergApi::batchCleanupCaches($cache_dirs, $max_age_days, $max_size_mb, $min_free_space_mb); // delegate to native extension class
-    }
-
-    /**
      * Generate a deterministic cache key from configuration parameters.
      *
      * # Algorithm
@@ -132,17 +117,6 @@ final class Kreuzberg
     public static function filterOldCacheEntries(array $cache_times, float $current_time, float $max_age_seconds): array
     {
         return \Kreuzberg\KreuzbergApi::filterOldCacheEntries($cache_times, $current_time, $max_age_seconds); // delegate to native extension class
-    }
-
-    /**
-     * sortCacheByAccessTime.
-     *
-     * @param array<string> $entries
-     * @return array<string>
-     */
-    public static function sortCacheByAccessTime(array $entries): array
-    {
-        return \Kreuzberg\KreuzbergApi::sortCacheByAccessTime($entries); // delegate to native extension class
     }
 
     /**
@@ -687,52 +661,6 @@ final class Kreuzberg
     public static function validateLlmConfigModel(string $model): void
     {
         \Kreuzberg\KreuzbergApi::validateLlmConfigModel($model); // delegate to native extension class
-    }
-
-    /**
-     * Validate that a VLM OCR backend has the required `vlm_config`.
-     *
-     * When the OCR backend is set to `"vlm"`, the `vlm_config` field must be present
-     * to provide the model endpoint configuration, and the model string must be non-empty.
-     *
-     * # Arguments
-     *
-     * * `backend` - The OCR backend name
-     * * `vlm_config` - The optional VLM config to validate
-     *
-     * # Returns
-     *
-     * `Ok(())` if the backend is not `"vlm"` or `vlm_config` is present with a valid model,
-     * or a `ValidationError` if `"vlm"` backend is used without `vlm_config` or with an empty model.
-     *
-     * # Examples
-     *
-     * ```rust
-     * use kreuzberg::core::config_validation::validate_vlm_backend_config;
-     * use kreuzberg::core::config::LlmConfig;
-     *
-     * assert!(validate_vlm_backend_config("tesseract", None).is_ok());
-     * let config = LlmConfig {
-     *     model: "openai/gpt-4o".to_string(),
-     *     api_key: None,
-     *     base_url: None,
-     *     timeout_secs: None,
-     *     max_retries: None,
-     *     temperature: None,
-     *     max_tokens: None,
-     * };
-     * assert!(validate_vlm_backend_config("vlm", Some(&config)).is_ok());
-     * assert!(validate_vlm_backend_config("vlm", None).is_err());
-     * ```
-     *
-     * @param string $backend
-     * @param ?LlmConfig $vlm_config
-     * @return void
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function validateVlmBackendConfig(string $backend, ?LlmConfig $vlm_config = null): void
-    {
-        \Kreuzberg\KreuzbergApi::validateVlmBackendConfig($backend, $vlm_config); // delegate to native extension class
     }
 
     /**
@@ -1302,29 +1230,6 @@ final class Kreuzberg
     }
 
     /**
-     * Apply output format conversion to the extraction result.
-     *
-     * Records the output format in metadata and swaps in pre-rendered content
-     * (produced during `derive_extraction_result`) if available.
-     *
-     * This runs as the final pipeline step, after post-processors have operated
-     * on the plain-text `content` field.
-     *
-     * # Arguments
-     *
-     * * `result` - The extraction result to modify
-     * * `output_format` - The desired output format
-     *
-     * @param ExtractionResult $result
-     * @param string $output_format
-     * @return ExtractionResult
-     */
-    public static function applyOutputFormat(ExtractionResult $result, string $output_format): ExtractionResult
-    {
-        return \Kreuzberg\KreuzbergApi::applyOutputFormat($result, $output_format); // delegate to native extension class
-    }
-
-    /**
      * Determine if a page's text content indicates a blank page.
      *
      * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -1464,36 +1369,6 @@ final class Kreuzberg
     public static function extractHwpText(string $bytes): string
     {
         return \Kreuzberg\KreuzbergApi::extractHwpText($bytes); // delegate to native extension class
-    }
-
-    /**
-     * Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
-     *
-     * This function:
-     * - Detects if the image is a multi-frame TIFF
-     * - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
-     * - For single-frame images or when page tracking is disabled, runs OCR on the whole image
-     * - Returns (content, boundaries, page_contents) tuple
-     *
-     * # Arguments
-     * * `bytes` - Image file bytes
-     * * `mime_type` - MIME type (e.g., "image/tiff")
-     * * `ocr_result` - OCR backend result containing the text
-     * * `page_config` - Optional page configuration for boundary tracking
-     *
-     * # Returns
-     * ImageOcrResult with content and optional boundaries for pagination
-     *
-     * @param string $bytes
-     * @param string $mime_type
-     * @param string $ocr_result
-     * @param ?PageConfig $page_config
-     * @return ImageOcrResult
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function extractTextFromImageWithOcr(string $bytes, string $mime_type, string $ocr_result, ?PageConfig $page_config = null): ImageOcrResult
-    {
-        return \Kreuzberg\KreuzbergApi::extractTextFromImageWithOcr($bytes, $mime_type, $ocr_result, $page_config); // delegate to native extension class
     }
 
     /**
@@ -1687,17 +1562,6 @@ final class Kreuzberg
     }
 
     /**
-     * Build text output from email extraction result
-     *
-     * @param EmailExtractionResult $result
-     * @return string
-     */
-    public static function buildEmailTextOutput(EmailExtractionResult $result): string
-    {
-        return \Kreuzberg\KreuzbergApi::buildEmailTextOutput($result); // delegate to native extension class
-    }
-
-    /**
      * readExcelFile.
      *
      * @param string $file_path
@@ -1834,37 +1698,6 @@ final class Kreuzberg
     }
 
     /**
-     * Process extracted images with OCR if configured.
-     *
-     * For each image, spawns a blocking OCR task and stores the result
-     * in `image.ocr_result`. If OCR is not configured or fails for an
-     * individual image, that image's `ocr_result` remains `None`.
-     *
-     * This function is the single shared implementation used by all
-     * document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
-     *
-     * # Recursion Safety
-     *
-     * The produced `ExtractionResult` for each image explicitly sets
-     * `images: None`, preventing further image extraction cycles when
-     * OCR results are consumed by archive or recursive extraction paths.
-     *
-     * # Concurrency
-     *
-     * Concurrency is bounded by the configured thread budget
-     * using a semaphore to prevent resource exhaustion.
-     *
-     * @param array<ExtractedImage> $images
-     * @param ExtractionConfig $config
-     * @return array<ExtractedImage>
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function processImagesWithOcr(array $images, ExtractionConfig $config): array
-    {
-        return \Kreuzberg\KreuzbergApi::processImagesWithOcrAsync($images, $config); // delegate to native extension class
-    }
-
-    /**
      * Parse XML with optional SVG mode.
      *
      * In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
@@ -1965,53 +1798,6 @@ final class Kreuzberg
     }
 
     /**
-     * Parse jotdown attributes into our Attributes representation.
-     *
-     * Converts jotdown's internal attribute representation to Kreuzberg's
-     * standardized Attributes struct, handling IDs, classes, and key-value pairs.
-     *
-     * @param string $attrs
-     * @return string
-     */
-    public static function parseJotdownAttributes(string $attrs): string
-    {
-        return \Kreuzberg\KreuzbergApi::parseJotdownAttributes($attrs); // delegate to native extension class
-    }
-
-    /**
-     * Convert DjotContent back to djot markup.
-     *
-     * This function takes a `DjotContent` structure and generates valid djot markup
-     * from it, preserving:
-     * - Block structure (headings, code blocks, lists, blockquotes, etc.)
-     * - Inline formatting (strong, emphasis, highlight, subscript, superscript, etc.)
-     * - Attributes where present ({.class #id key="value"})
-     *
-     * # Arguments
-     *
-     * * `content` - The DjotContent to convert
-     *
-     * # Returns
-     *
-     * A String containing valid djot markup
-     *
-     * # Example
-     *
-     * ```ignore
-     * let djot_content = // ... extract from some source
-     * let markup = djot_content_to_djot(&djot_content);
-     * println!("{}", markup);
-     * ```
-     *
-     * @param DjotContent $content
-     * @return string
-     */
-    public static function djotContentToDjot(DjotContent $content): string
-    {
-        return \Kreuzberg\KreuzbergApi::djotContentToDjot($content); // delegate to native extension class
-    }
-
-    /**
      * Render djot content to HTML.
      *
      * This function takes djot source text and renders it to HTML using jotdown's
@@ -2042,31 +1828,6 @@ final class Kreuzberg
     public static function djotToHtml(string $djot_source): string
     {
         return \Kreuzberg\KreuzbergApi::djotToHtml($djot_source); // delegate to native extension class
-    }
-
-    /**
-     * Render a single block to djot markup.
-     *
-     * @param FormattedBlock $block
-     * @param int $indent_level
-     * @return string
-     */
-    public static function renderBlockToDjot(FormattedBlock $block, int $indent_level): string
-    {
-        return \Kreuzberg\KreuzbergApi::renderBlockToDjot($block, $indent_level); // delegate to native extension class
-    }
-
-    /**
-     * Render a list item with the given marker.
-     *
-     * @param FormattedBlock $item
-     * @param string $indent
-     * @param string $marker
-     * @return string
-     */
-    public static function renderListItem(FormattedBlock $item, string $indent, string $marker): string
-    {
-        return \Kreuzberg\KreuzbergApi::renderListItem($item, $indent, $marker); // delegate to native extension class
     }
 
     /**
@@ -2178,22 +1939,6 @@ final class Kreuzberg
     public static function extractTextFromProto(string $data): array
     {
         return \Kreuzberg\KreuzbergApi::extractTextFromProto($data); // delegate to native extension class
-    }
-
-    /**
-     * Extract all text from an iWork ZIP archive by reading specified IWA entries.
-     *
-     * `iwa_paths` should list the IWA file paths to read (e.g. `["Index/Document.iwa"]`).
-     * Returns a flat joined string of all text found across all IWA files.
-     *
-     * @param string $content
-     * @param array<string> $iwa_paths
-     * @return string
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function extractTextFromIwaFiles(string $content, array $iwa_paths): string
-    {
-        return \Kreuzberg\KreuzbergApi::extractTextFromIwaFiles($content, $iwa_paths); // delegate to native extension class
     }
 
     /**
@@ -2837,19 +2582,6 @@ final class Kreuzberg
     }
 
     /**
-     * Record an error on the current span using semantic conventions.
-     *
-     * Sets `otel.status_code = "ERROR"`, `kreuzberg.error.type`, and `error.message`.
-     *
-     * @param string $error
-     * @return void
-     */
-    public static function recordErrorOnCurrentSpan(string $error): void
-    {
-        \Kreuzberg\KreuzbergApi::recordErrorOnCurrentSpan($error); // delegate to native extension class
-    }
-
-    /**
      * Record extraction success on the current span.
      *
      * @return void
@@ -2954,18 +2686,6 @@ final class Kreuzberg
     public static function isValidUtf8(string $bytes): bool
     {
         return \Kreuzberg\KreuzbergApi::isValidUtf8($bytes); // delegate to native extension class
-    }
-
-    /**
-     * calculateQualityScore.
-     *
-     * @param string $text
-     * @param ?string $metadata
-     * @return float
-     */
-    public static function calculateQualityScore(string $text, ?string $metadata = null): float
-    {
-        return \Kreuzberg\KreuzbergApi::calculateQualityScore($text, $metadata); // delegate to native extension class
     }
 
     /**
@@ -3414,27 +3134,6 @@ final class Kreuzberg
     }
 
     /**
-     * Reconstruct a table grid from words with bounding box positions.
-     *
-     * Takes detected words and reconstructs a 2D table by:
-     * 1. Detecting column positions (grouping by x-coordinate within `column_threshold`)
-     * 2. Detecting row positions (grouping by y-center within `row_threshold_ratio` * median height)
-     * 3. Assigning words to cells based on closest row/column
-     * 4. Combining words within the same cell
-     *
-     * Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
-     *
-     * @param array<string> $words
-     * @param int $column_threshold
-     * @param float $row_threshold_ratio
-     * @return array<array<string>>
-     */
-    public static function reconstructTable(array $words, int $column_threshold, float $row_threshold_ratio): array
-    {
-        return \Kreuzberg\KreuzbergApi::reconstructTable($words, $column_threshold, $row_threshold_ratio); // delegate to native extension class
-    }
-
-    /**
      * Convert a table grid to markdown format.
      *
      * The first row is treated as the header row, with a separator line added after it.
@@ -3517,122 +3216,6 @@ final class Kreuzberg
     public static function openapiJson(): string
     {
         return \Kreuzberg\KreuzbergApi::openapiJson(); // delegate to native extension class
-    }
-
-    /**
-     * Create the API router with all routes configured.
-     *
-     * This is public to allow users to embed the router in their own applications.
-     *
-     * # Arguments
-     *
-     * * `config` - Default extraction configuration. Per-request configs override these defaults.
-     *
-     * # Examples
-     *
-     * ```no_run
-     * use kreuzberg::{ExtractionConfig, api::create_router};
-     *
-     * # #[tokio::main]
-     * # async fn main() {
-     * // Create router with default config and size limits
-     * let config = ExtractionConfig::default();
-     * let router = create_router(config);
-     * # }
-     * ```
-     *
-     * @param ExtractionConfig $config
-     * @return string
-     */
-    public static function createRouter(ExtractionConfig $config): string
-    {
-        return \Kreuzberg\KreuzbergApi::createRouter($config); // delegate to native extension class
-    }
-
-    /**
-     * Create the API router with custom size limits.
-     *
-     * This allows fine-grained control over request body and multipart field size limits.
-     *
-     * # Arguments
-     *
-     * * `config` - Default extraction configuration. Per-request configs override these defaults.
-     * * `limits` - Size limits for request bodies and multipart uploads.
-     *
-     * # Examples
-     *
-     * ```no_run
-     * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-     *
-     * # #[tokio::main]
-     * # async fn main() {
-     * // Create router with 50 MB limits
-     * let config = ExtractionConfig::default();
-     * let limits = ApiSizeLimits::from_mb(50, 50);
-     * let router = create_router_with_limits(config, limits);
-     * # }
-     * ```
-     *
-     * ```no_run
-     * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-     * use tower_http::limit::RequestBodyLimitLayer;
-     *
-     * # #[tokio::main]
-     * # async fn main() {
-     * // Custom limits for very large documents (500 MB)
-     * let config = ExtractionConfig::default();
-     * let limits = ApiSizeLimits::from_mb(500, 500);
-     * let router = create_router_with_limits(config, limits);
-     * # }
-     * ```
-     *
-     * @param ExtractionConfig $config
-     * @param string $limits
-     * @return string
-     */
-    public static function createRouterWithLimits(ExtractionConfig $config, string $limits): string
-    {
-        return \Kreuzberg\KreuzbergApi::createRouterWithLimits($config, $limits); // delegate to native extension class
-    }
-
-    /**
-     * Create the API router with custom size limits and server configuration.
-     *
-     * This function provides full control over request limits, CORS, and server settings via ServerConfig.
-     *
-     * # Arguments
-     *
-     * * `config` - Default extraction configuration. Per-request configs override these defaults.
-     * * `limits` - Size limits for request bodies and multipart uploads.
-     * * `server_config` - Server configuration including host, port, and CORS settings.
-     *
-     * # Examples
-     *
-     * ```no_run
-     * use kreuzberg::{ExtractionConfig, api::{create_router_with_limits_and_server_config, ApiSizeLimits}, core::ServerConfig};
-     *
-     * # #[tokio::main]
-     * # async fn main() -> kreuzberg::Result<()> {
-     * let extraction_config = ExtractionConfig::default();
-     * let mut server_config = ServerConfig::default();
-     * server_config.cors_origins = vec!["https://example.com".to_string()];
-     * let router = create_router_with_limits_and_server_config(
-     *     extraction_config,
-     *     ApiSizeLimits::default(),
-     *     server_config
-     * );
-     * # Ok(())
-     * # }
-     * ```
-     *
-     * @param ExtractionConfig $config
-     * @param string $limits
-     * @param ServerConfig $server_config
-     * @return string
-     */
-    public static function createRouterWithLimitsAndServerConfig(ExtractionConfig $config, string $limits, ServerConfig $server_config): string
-    {
-        return \Kreuzberg\KreuzbergApi::createRouterWithLimitsAndServerConfig($config, $limits, $server_config); // delegate to native extension class
     }
 
     /**
@@ -3921,35 +3504,6 @@ final class Kreuzberg
     }
 
     /**
-     * Merge segments into chunks guided by topic boundaries.
-     *
-     * # Arguments
-     *
-     * * `source_text` – the original document text that segments reference.
-     * * `segments` – ordered text segments (subslices of `source_text`).
-     * * `boundaries` – parallel bool slice; `true` at index `i` means segment `i`
-     *   starts a new topic group.
-     * * `max_characters` – maximum characters per output chunk.
-     * * `overlap` – number of characters from the tail of the previous group to
-     *   prepend to the next group's first chunk.
-     *
-     * # Panics (debug)
-     *
-     * Debug-asserts that `segments.len() == boundaries.len()`.
-     *
-     * @param string $source_text
-     * @param array<string> $segments
-     * @param array<bool> $boundaries
-     * @param int $max_characters
-     * @param int $overlap
-     * @return array<MergedChunk>
-     */
-    public static function mergeSegments(string $source_text, array $segments, array $boundaries, int $max_characters, int $overlap): array
-    {
-        return \Kreuzberg\KreuzbergApi::mergeSegments($source_text, $segments, $boundaries, $max_characters, $overlap); // delegate to native extension class
-    }
-
-    /**
      * Split text into semantically coherent chunks.
      *
      * Splits text into fine-grained segments, detects structural (and optionally
@@ -4221,91 +3775,6 @@ final class Kreuzberg
     }
 
     /**
-     * Convert an OcrElement to an HocrWord for table reconstruction.
-     *
-     * This enables reuse of the existing table detection algorithms from
-     * html-to-markdown-rs with PaddleOCR results.
-     *
-     * # Arguments
-     *
-     * * `element` - Unified OCR element with geometry and text
-     *
-     * # Returns
-     *
-     * An `HocrWord` suitable for table reconstruction algorithms.
-     *
-     * @param OcrElement $element
-     * @return string
-     */
-    public static function elementToHocrWord(OcrElement $element): string
-    {
-        return \Kreuzberg\KreuzbergApi::elementToHocrWord($element); // delegate to native extension class
-    }
-
-    /**
-     * Convert a vector of OcrElements to HocrWords for batch table processing.
-     *
-     * Filters to word-level elements only, as table reconstruction
-     * works best with word-level granularity.
-     *
-     * # Arguments
-     *
-     * * `elements` - Slice of OCR elements to convert
-     * * `min_confidence` - Minimum recognition confidence threshold (0.0-1.0)
-     *
-     * # Returns
-     *
-     * A vector of HocrWords filtered by confidence and element level.
-     *
-     * @param array<OcrElement> $elements
-     * @param float $min_confidence
-     * @return array<string>
-     */
-    public static function elementsToHocrWords(array $elements, float $min_confidence): array
-    {
-        return \Kreuzberg\KreuzbergApi::elementsToHocrWords($elements, $min_confidence); // delegate to native extension class
-    }
-
-    /**
-     * Assemble structured markdown from OCR elements using layout detection results.
-     *
-     * Both inputs must be in the same pixel coordinate space (from the same
-     * rendered page image). Returns plain text join when `detection` is `None`.
-     *
-     * `recognized_tables` provides pre-computed markdown for Table regions
-     * (from TATR or other table structure recognizer). When empty, Table
-     * regions fall back to heuristic grid reconstruction from OCR elements.
-     *
-     * @param array<OcrElement> $elements
-     * @param ?DetectionResult $detection
-     * @param int $img_width
-     * @param int $img_height
-     * @param array<RecognizedTable> $recognized_tables
-     * @return string
-     */
-    public static function assembleOcrMarkdown(array $elements, ?DetectionResult $detection = null, int $img_width, int $img_height, array $recognized_tables): string
-    {
-        return \Kreuzberg\KreuzbergApi::assembleOcrMarkdown($elements, $detection, $img_width, $img_height, $recognized_tables); // delegate to native extension class
-    }
-
-    /**
-     * Run TATR table recognition for all Table regions in a page.
-     *
-     * For each Table detection, crops the page image, runs TATR inference,
-     * matches OCR elements to cells, and produces markdown tables.
-     *
-     * @param string $page_image
-     * @param DetectionResult $detection
-     * @param array<OcrElement> $elements
-     * @param string $tatr_model
-     * @return array<RecognizedTable>
-     */
-    public static function recognizePageTables(string $page_image, DetectionResult $detection, array $elements, string $tatr_model): array
-    {
-        return \Kreuzberg\KreuzbergApi::recognizePageTables($page_image, $detection, $elements, $tatr_model); // delegate to native extension class
-    }
-
-    /**
      * Compute a blake3 hash string from input data.
      *
      * Returns a 32-character hex string (128 bits of blake3 output).
@@ -4341,24 +3810,6 @@ final class Kreuzberg
     public static function ensureOrtAvailable(): void
     {
         \Kreuzberg\KreuzbergApi::ensureOrtAvailable(); // delegate to native extension class
-    }
-
-    /**
-     * Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
-     *
-     * Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
-     * ORT silently falls back to CPU if the requested EP is unavailable at runtime.
-     *
-     * [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
-     *
-     * @param string $builder
-     * @param ?AccelerationConfig $accel
-     * @return string
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function applyExecutionProviders(string $builder, ?AccelerationConfig $accel = null): string
-    {
-        return \Kreuzberg\KreuzbergApi::applyExecutionProviders($builder, $accel); // delegate to native extension class
     }
 
     /**
@@ -4415,29 +3866,6 @@ final class Kreuzberg
     }
 
     /**
-     * Build a 2D cell grid from TATR detections.
-     *
-     * The grid is `[num_rows][num_cols]` where each cell is the intersection
-     * of a row bounding box and a column bounding box.
-     *
-     * Processing steps:
-     * 1. Widen all rows to span the full table width (min x1 to max x2 across rows)
-     * 2. Apply NMS using IoB: sort by confidence descending, remove detections
-     *    whose IoB with any higher-confidence detection exceeds [`NMS_IOB_THRESHOLD`]
-     * 3. For each (row, column) pair, compute the intersection rectangle
-     *
-     * If `table_bbox` is provided, it is used to clip the row widening bounds.
-     *
-     * @param string $result
-     * @param ?string $table_bbox
-     * @return array<array<string>>
-     */
-    public static function buildCellGrid(string $result, ?string $table_bbox = null): array
-    {
-        return \Kreuzberg\KreuzbergApi::buildCellGrid($result, $table_bbox); // delegate to native extension class
-    }
-
-    /**
      * Apply Docling-style postprocessing heuristics to raw detections.
      *
      * This implements the key heuristics from `docling/utils/layout_postprocessor.py`:
@@ -4471,55 +3899,6 @@ final class Kreuzberg
     public static function greedyNms(array $detections, float $iou_threshold): array
     {
         return \Kreuzberg\KreuzbergApi::greedyNms($detections, $iou_threshold); // delegate to native extension class
-    }
-
-    /**
-     * Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
-     *
-     * @param LayoutDetectionConfig $layout_config
-     * @return string
-     */
-    public static function configFromExtraction(LayoutDetectionConfig $layout_config): string
-    {
-        return \Kreuzberg\KreuzbergApi::configFromExtraction($layout_config); // delegate to native extension class
-    }
-
-    /**
-     * Take the cached TATR model, or create a new one if the cache is empty.
-     *
-     * Returns `None` if the model cannot be loaded. Once a load attempt fails,
-     * subsequent calls return `None` immediately without retrying, avoiding
-     * repeated download attempts and redundant warning logs.
-     *
-     * @param ?AccelerationConfig $accel
-     * @return ?string
-     */
-    public static function takeOrCreateTatr(?AccelerationConfig $accel = null): ?string
-    {
-        return \Kreuzberg\KreuzbergApi::takeOrCreateTatr($accel); // delegate to native extension class
-    }
-
-    /**
-     * Take a cached SLANeXT model for the given variant, or create a new one.
-     *
-     * @param string $variant
-     * @param ?AccelerationConfig $accel
-     * @return ?string
-     */
-    public static function takeOrCreateSlanet(string $variant, ?AccelerationConfig $accel = null): ?string
-    {
-        return \Kreuzberg\KreuzbergApi::takeOrCreateSlanet($variant, $accel); // delegate to native extension class
-    }
-
-    /**
-     * Take a cached table classifier, or create a new one.
-     *
-     * @param ?AccelerationConfig $accel
-     * @return ?string
-     */
-    public static function takeOrCreateTableClassifier(?AccelerationConfig $accel = null): ?string
-    {
-        return \Kreuzberg\KreuzbergApi::takeOrCreateTableClassifier($accel); // delegate to native extension class
     }
 
     /**
@@ -4562,175 +3941,6 @@ final class Kreuzberg
     }
 
     /**
-     * Cluster text blocks by font size using k-means algorithm.
-     *
-     * Uses k-means clustering to group text blocks by their font size, which helps
-     * identify document hierarchy levels (H1, H2, Body, etc.). The algorithm:
-     * 1. Extracts font sizes from text blocks
-     * 2. Applies k-means clustering to group similar font sizes
-     * 3. Sorts clusters by centroid size in descending order (largest = H1)
-     * 4. Returns clusters with their member blocks
-     *
-     * # Arguments
-     *
-     * * `blocks` - Slice of TextBlock objects to cluster
-     * * `k` - Number of clusters to create
-     *
-     * # Returns
-     *
-     * Result with vector of FontSizeCluster ordered by size (descending),
-     * or an error if clustering fails
-     *
-     * # Example
-     *
-     * ```rust,no_run
-     * # #[cfg(feature = "pdf")]
-     * # {
-     * use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, cluster_font_sizes};
-     *
-     * let blocks = vec![
-     *     TextBlock {
-     *         text: "Title".to_string(),
-     *         bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
-     *         font_size: 24.0,
-     *     },
-     *     TextBlock {
-     *         text: "Body".to_string(),
-     *         bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
-     *         font_size: 12.0,
-     *     },
-     * ];
-     *
-     * let clusters = cluster_font_sizes(&blocks, 2).unwrap();
-     * assert_eq!(clusters.len(), 2);
-     * assert_eq!(clusters[0].centroid, 24.0); // Largest is first
-     * # }
-     * ```
-     *
-     * @param array<string> $blocks
-     * @param int $k
-     * @return array<FontSizeCluster>
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function clusterFontSizes(array $blocks, int $k): array
-    {
-        return \Kreuzberg\KreuzbergApi::clusterFontSizes($blocks, $k); // delegate to native extension class
-    }
-
-    /**
-     * Assign heading levels using the "most frequent cluster = Body" rule.
-     *
-     * Instead of naively mapping the largest font size to H1, this function
-     * identifies the cluster with the most members as body text. Only clusters
-     * with fewer members AND sufficiently larger font size than body become headings.
-     *
-     * # Arguments
-     *
-     * * `clusters` - Slice of FontSizeCluster objects (sorted by centroid descending)
-     * * `min_heading_ratio` - Minimum ratio of heading centroid to body centroid (e.g. 1.15)
-     * * `min_heading_gap` - Minimum absolute font-size difference in points (e.g. 1.5)
-     *
-     * # Returns
-     *
-     * Vector of tuples `(centroid, heading_level)` where `None` means body text
-     * and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
-     *
-     * @param array<FontSizeCluster> $clusters
-     * @param float $min_heading_ratio
-     * @param float $min_heading_gap
-     * @return array<string>
-     */
-    public static function assignHeadingLevelsSmart(array $clusters, float $min_heading_ratio, float $min_heading_gap): array
-    {
-        return \Kreuzberg\KreuzbergApi::assignHeadingLevelsSmart($clusters, $min_heading_ratio, $min_heading_gap); // delegate to native extension class
-    }
-
-    /**
-     * Assign hierarchy levels to text blocks based on font size clusters.
-     *
-     * Maps font size clusters to heading levels (H1-H6) and body text.
-     * Larger font sizes are assigned higher hierarchy levels.
-     *
-     * # Arguments
-     *
-     * * `blocks` - Vector of TextBlock objects to assign levels to
-     * * `clusters` - Vector of FontSizeCluster objects from clustering
-     *
-     * # Returns
-     *
-     * Vector of tuples containing (TextBlock, HierarchyLevel).
-     * If blocks is empty or clusters is empty, returns empty vector.
-     * All blocks get Body level if only one cluster exists.
-     *
-     * @param array<string> $blocks
-     * @param array<FontSizeCluster> $clusters
-     * @return array<string>
-     */
-    public static function assignHierarchyLevelsFromClusters(array $blocks, array $clusters): array
-    {
-        return \Kreuzberg\KreuzbergApi::assignHierarchyLevelsFromClusters($blocks, $clusters); // delegate to native extension class
-    }
-
-    /**
-     * Merge characters into text blocks using a greedy clustering algorithm.
-     *
-     * Groups characters based on spatial proximity using weighted distance and
-     * intersection ratio metrics. Characters are merged greedily based on their
-     * proximity and overlap.
-     *
-     * # Arguments
-     *
-     * * `chars` - Vector of CharData to merge into blocks
-     *
-     * # Returns
-     *
-     * Vector of TextBlock objects containing merged characters
-     *
-     * # Algorithm
-     *
-     * The function uses a greedy approach:
-     * 1. Create bounding boxes for each character
-     * 2. Use weighted_distance (5.0 * dx + 1.0 * dy) with maximum threshold of ~2.5x font size
-     * 3. Use intersection_ratio to detect overlapping or very close characters
-     * 4. Merge characters into blocks based on proximity thresholds
-     * 5. Return sorted blocks by position (top to bottom, left to right)
-     *
-     * @param array<CharData> $chars
-     * @return array<string>
-     */
-    public static function mergeCharsIntoBlocks(array $chars): array
-    {
-        return \Kreuzberg\KreuzbergApi::mergeCharsIntoBlocks($chars); // delegate to native extension class
-    }
-
-    /**
-     * Determine whether OCR should be triggered based on text block coverage.
-     *
-     * Analyzes the coverage of text blocks on a PDF page and decides if OCR
-     * should be run. OCR is triggered when the text blocks cover less than a
-     * certain percentage (default 50%) of the page area.
-     *
-     * # Arguments
-     *
-     * * `page` - The PDF page to analyze
-     * * `blocks` - Slice of TextBlock objects present on the page
-     * * `config` - Extraction configuration containing OCR and PDF settings
-     *
-     * # Returns
-     *
-     * `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
-     *
-     * @param string $page
-     * @param array<string> $blocks
-     * @param ExtractionConfig $config
-     * @return bool
-     */
-    public static function shouldTriggerOcr(string $page, array $blocks, ExtractionConfig $config): bool
-    {
-        return \Kreuzberg\KreuzbergApi::shouldTriggerOcr($page, $blocks, $config); // delegate to native extension class
-    }
-
-    /**
      * extractImagesFromPdf.
      *
      * @param string $pdf_bytes
@@ -4770,36 +3980,6 @@ final class Kreuzberg
     public static function reextractRawImagesViaPdfium(string $pdf_bytes, array $images): int
     {
         return \Kreuzberg\KreuzbergApi::reextractRawImagesViaPdfium($pdf_bytes, $images); // delegate to native extension class
-    }
-
-    /**
-     * Run layout detection on pre-rendered images.
-     *
-     * Returns pixel-space [`DetectionResult`]s — no PDF coordinate conversion.
-     * Use this when images are already available (e.g., from the OCR rendering
-     * path) to avoid redundant PDF re-rendering.
-     *
-     * @param array<string> $images
-     * @param string $engine
-     * @return array<DetectionResult>
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function detectLayoutForImages(array $images, string $engine): array
-    {
-        return \Kreuzberg\KreuzbergApi::detectLayoutForImages($images, $engine); // delegate to native extension class
-    }
-
-    /**
-     * extractMetadataWithPasswords.
-     *
-     * @param string $pdf_bytes
-     * @param array<string> $passwords
-     * @return string
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function extractMetadataWithPasswords(string $pdf_bytes, array $passwords): string
-    {
-        return \Kreuzberg\KreuzbergApi::extractMetadataWithPasswords($pdf_bytes, $passwords); // delegate to native extension class
     }
 
     /**
@@ -4904,19 +4084,6 @@ final class Kreuzberg
     public static function extractTextFromPdfWithPassword(string $pdf_bytes, string $password): string
     {
         return \Kreuzberg\KreuzbergApi::extractTextFromPdfWithPassword($pdf_bytes, $password); // delegate to native extension class
-    }
-
-    /**
-     * extractTextFromPdfWithPasswords.
-     *
-     * @param string $pdf_bytes
-     * @param array<string> $passwords
-     * @return string
-     * @throws \Kreuzberg\KreuzbergException
-     */
-    public static function extractTextFromPdfWithPasswords(string $pdf_bytes, array $passwords): string
-    {
-        return \Kreuzberg\KreuzbergApi::extractTextFromPdfWithPasswords($pdf_bytes, $passwords); // delegate to native extension class
     }
 
     /**

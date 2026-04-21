@@ -28,24 +28,6 @@ public static class KreuzbergLib
         return returnValue;
     }
 
-    public static List<string> BatchCleanupCaches(List<string> cacheDirs, double maxAgeDays, double maxSizeMb, double minFreeSpaceMb)
-    {
-        var cacheDirsJson = JsonSerializer.Serialize(cacheDirs, JsonOptions);
-        var cacheDirsHandle = Marshal.StringToHGlobalAnsi(cacheDirsJson);
-        var result = NativeMethods.BatchCleanupCaches(
-            cacheDirsHandle,
-            maxAgeDays,
-            maxSizeMb,
-            minFreeSpaceMb
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(cacheDirsHandle);
-        return returnValue;
-    }
-
     /// <summary>
     /// Generate a deterministic cache key from configuration parameters.
     ///
@@ -162,21 +144,6 @@ public static class KreuzbergLib
         NativeMethods.FreeString(result);
         var returnValue = JsonSerializer.Deserialize<List<ulong>>(json ?? "null", JsonOptions)!;
         Marshal.FreeHGlobal(cacheTimesHandle);
-        return returnValue;
-    }
-
-    public static List<string> SortCacheByAccessTime(List<string> entries)
-    {
-        var entriesJson = JsonSerializer.Serialize(entries, JsonOptions);
-        var entriesHandle = Marshal.StringToHGlobalAnsi(entriesJson);
-        var result = NativeMethods.SortCacheByAccessTime(
-            entriesHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(entriesHandle);
         return returnValue;
     }
 
@@ -723,56 +690,6 @@ public static class KreuzbergLib
         NativeMethods.ValidateLlmConfigModel(
             model
         );
-    }
-
-    /// <summary>
-    /// Validate that a VLM OCR backend has the required `vlm_config`.
-    ///
-    /// When the OCR backend is set to `"vlm"`, the `vlm_config` field must be present
-    /// to provide the model endpoint configuration, and the model string must be non-empty.
-    ///
-    /// # Arguments
-    ///
-    /// * `backend` - The OCR backend name
-    /// * `vlm_config` - The optional VLM config to validate
-    ///
-    /// # Returns
-    ///
-    /// `Ok(())` if the backend is not `"vlm"` or `vlm_config` is present with a valid model,
-    /// or a `ValidationError` if `"vlm"` backend is used without `vlm_config` or with an empty model.
-    ///
-    /// # Examples
-    ///
-    /// ```rust
-    /// use kreuzberg::core::config_validation::validate_vlm_backend_config;
-    /// use kreuzberg::core::config::LlmConfig;
-    ///
-    /// assert!(validate_vlm_backend_config("tesseract", None).is_ok());
-    /// let config = LlmConfig {
-    ///     model: "openai/gpt-4o".to_string(),
-    ///     api_key: None,
-    ///     base_url: None,
-    ///     timeout_secs: None,
-    ///     max_retries: None,
-    ///     temperature: None,
-    ///     max_tokens: None,
-    /// };
-    /// assert!(validate_vlm_backend_config("vlm", Some(&config)).is_ok());
-    /// assert!(validate_vlm_backend_config("vlm", None).is_err());
-    /// ```
-    /// </summary>
-    /// <param name="backend"></param>
-    /// <param name="vlmConfig">Optional.</param>
-    public static void ValidateVlmBackendConfig(string backend, LlmConfig? vlmConfig)
-    {
-        ArgumentNullException.ThrowIfNull(backend);
-        var vlmConfigJson = vlmConfig != null ? JsonSerializer.Serialize(vlmConfig, JsonOptions) : "null";
-        var vlmConfigHandle = NativeMethods.LlmConfigFromJson(vlmConfigJson);
-        NativeMethods.ValidateVlmBackendConfig(
-            backend,
-            vlmConfigHandle
-        );
-        NativeMethods.LlmConfigFree(vlmConfigHandle);
     }
 
     /// <summary>
@@ -1477,42 +1394,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Apply output format conversion to the extraction result.
-    ///
-    /// Records the output format in metadata and swaps in pre-rendered content
-    /// (produced during `derive_extraction_result`) if available.
-    ///
-    /// This runs as the final pipeline step, after post-processors have operated
-    /// on the plain-text `content` field.
-    ///
-    /// # Arguments
-    ///
-    /// * `result` - The extraction result to modify
-    /// * `output_format` - The desired output format
-    /// </summary>
-    /// <param name="result"></param>
-    /// <param name="outputFormat"></param>
-    public static ExtractionResult ApplyOutputFormat(ExtractionResult result, string outputFormat)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        ArgumentNullException.ThrowIfNull(outputFormat);
-        var resultJson = JsonSerializer.Serialize(result, JsonOptions);
-        var resultHandle = NativeMethods.ExtractionResultFromJson(resultJson);
-        var result = NativeMethods.ApplyOutputFormat(
-            resultHandle,
-            outputFormat
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var jsonPtr = NativeMethods.ExtractionResultToJson(result);
-        var json = Marshal.PtrToStringUTF8(jsonPtr);
-        NativeMethods.FreeString(jsonPtr);
-        NativeMethods.ExtractionResultFree(result);
-        var returnValue = JsonSerializer.Deserialize<ExtractionResult>(json ?? "null", JsonOptions)!;
-        NativeMethods.ExtractionResultFree(resultHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Determine if a page's text content indicates a blank page.
     ///
     /// A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -1693,51 +1574,6 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
-    ///
-    /// This function:
-    /// - Detects if the image is a multi-frame TIFF
-    /// - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
-    /// - For single-frame images or when page tracking is disabled, runs OCR on the whole image
-    /// - Returns (content, boundaries, page_contents) tuple
-    ///
-    /// # Arguments
-    /// * `bytes` - Image file bytes
-    /// * `mime_type` - MIME type (e.g., "image/tiff")
-    /// * `ocr_result` - OCR backend result containing the text
-    /// * `page_config` - Optional page configuration for boundary tracking
-    ///
-    /// # Returns
-    /// ImageOcrResult with content and optional boundaries for pagination
-    /// </summary>
-    /// <param name="bytes"></param>
-    /// <param name="mimeType"></param>
-    /// <param name="ocrResult"></param>
-    /// <param name="pageConfig">Optional.</param>
-    public static ImageOcrResult ExtractTextFromImageWithOcr(byte[] bytes, string mimeType, string ocrResult, PageConfig? pageConfig)
-    {
-        ArgumentNullException.ThrowIfNull(bytes);
-        ArgumentNullException.ThrowIfNull(mimeType);
-        ArgumentNullException.ThrowIfNull(ocrResult);
-        var pageConfigJson = pageConfig != null ? JsonSerializer.Serialize(pageConfig, JsonOptions) : "null";
-        var pageConfigHandle = NativeMethods.PageConfigFromJson(pageConfigJson);
-        var result = NativeMethods.ExtractTextFromImageWithOcr(
-            bytes,
-            mimeType,
-            ocrResult,
-            pageConfigHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var jsonPtr = NativeMethods.ImageOcrResultToJson(result);
-        var json = Marshal.PtrToStringUTF8(jsonPtr);
-        NativeMethods.FreeString(jsonPtr);
-        NativeMethods.ImageOcrResultFree(result);
-        var returnValue = JsonSerializer.Deserialize<ImageOcrResult>(json ?? "null", JsonOptions)!;
-        NativeMethods.PageConfigFree(pageConfigHandle);
         return returnValue;
     }
 
@@ -1974,25 +1810,6 @@ public static class KreuzbergLib
         return returnValue;
     }
 
-    /// <summary>
-    /// Build text output from email extraction result
-    /// </summary>
-    /// <param name="result"></param>
-    public static string BuildEmailTextOutput(EmailExtractionResult result)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        var resultJson = JsonSerializer.Serialize(result, JsonOptions);
-        var resultHandle = NativeMethods.EmailExtractionResultFromJson(resultJson);
-        var result = NativeMethods.BuildEmailTextOutput(
-            resultHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.EmailExtractionResultFree(resultHandle);
-        return returnValue;
-    }
-
     public static ExcelWorkbook ReadExcelFile(string filePath)
     {
         ArgumentNullException.ThrowIfNull(filePath);
@@ -2172,52 +1989,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Process extracted images with OCR if configured.
-    ///
-    /// For each image, spawns a blocking OCR task and stores the result
-    /// in `image.ocr_result`. If OCR is not configured or fails for an
-    /// individual image, that image's `ocr_result` remains `None`.
-    ///
-    /// This function is the single shared implementation used by all
-    /// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
-    ///
-    /// # Recursion Safety
-    ///
-    /// The produced `ExtractionResult` for each image explicitly sets
-    /// `images: None`, preventing further image extraction cycles when
-    /// OCR results are consumed by archive or recursive extraction paths.
-    ///
-    /// # Concurrency
-    ///
-    /// Concurrency is bounded by the configured thread budget
-    /// using a semaphore to prevent resource exhaustion.
-    /// </summary>
-    /// <param name="images"></param>
-    /// <param name="config"></param>
-    public static async Task<List<ExtractedImage>> ProcessImagesWithOcr(List<ExtractedImage> images, ExtractionConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var imagesJson = JsonSerializer.Serialize(images, JsonOptions);
-        var imagesHandle = Marshal.StringToHGlobalAnsi(imagesJson);
-        var configJson = JsonSerializer.Serialize(config, JsonOptions);
-        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
-        return await Task.Run(() =>
-        {
-            var result = NativeMethods.ProcessImagesWithOcr(
-                imagesHandle,
-                configHandle
-            );
-            if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-            var json = Marshal.PtrToStringUTF8(result);
-            NativeMethods.FreeString(result);
-            var returnValue = JsonSerializer.Deserialize<List<ExtractedImage>>(json ?? "null", JsonOptions)!;
-            Marshal.FreeHGlobal(imagesHandle);
-            NativeMethods.ExtractionConfigFree(configHandle);
-            return returnValue;
-        });
-    }
-
-    /// <summary>
     /// Parse XML with optional SVG mode.
     ///
     /// In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
@@ -2339,66 +2110,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Parse jotdown attributes into our Attributes representation.
-    ///
-    /// Converts jotdown's internal attribute representation to Kreuzberg's
-    /// standardized Attributes struct, handling IDs, classes, and key-value pairs.
-    /// </summary>
-    /// <param name="attrs"></param>
-    public static string ParseJotdownAttributes(string attrs)
-    {
-        ArgumentNullException.ThrowIfNull(attrs);
-        var result = NativeMethods.ParseJotdownAttributes(
-            attrs
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Convert DjotContent back to djot markup.
-    ///
-    /// This function takes a `DjotContent` structure and generates valid djot markup
-    /// from it, preserving:
-    /// - Block structure (headings, code blocks, lists, blockquotes, etc.)
-    /// - Inline formatting (strong, emphasis, highlight, subscript, superscript, etc.)
-    /// - Attributes where present ({.class #id key="value"})
-    ///
-    /// # Arguments
-    ///
-    /// * `content` - The DjotContent to convert
-    ///
-    /// # Returns
-    ///
-    /// A String containing valid djot markup
-    ///
-    /// # Example
-    ///
-    /// ```ignore
-    /// let djot_content = // ... extract from some source
-    /// let markup = djot_content_to_djot(&djot_content);
-    /// println!("{}", markup);
-    /// ```
-    /// </summary>
-    /// <param name="content"></param>
-    public static string DjotContentToDjot(DjotContent content)
-    {
-        ArgumentNullException.ThrowIfNull(content);
-        var contentJson = JsonSerializer.Serialize(content, JsonOptions);
-        var contentHandle = NativeMethods.DjotContentFromJson(contentJson);
-        var result = NativeMethods.DjotContentToDjot(
-            contentHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.DjotContentFree(contentHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Render djot content to HTML.
     ///
     /// This function takes djot source text and renders it to HTML using jotdown's
@@ -2432,52 +2143,6 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Render a single block to djot markup.
-    /// </summary>
-    /// <param name="block"></param>
-    /// <param name="indentLevel"></param>
-    public static string RenderBlockToDjot(FormattedBlock block, ulong indentLevel)
-    {
-        ArgumentNullException.ThrowIfNull(block);
-        var blockJson = JsonSerializer.Serialize(block, JsonOptions);
-        var blockHandle = NativeMethods.FormattedBlockFromJson(blockJson);
-        var result = NativeMethods.RenderBlockToDjot(
-            blockHandle,
-            indentLevel
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.FormattedBlockFree(blockHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Render a list item with the given marker.
-    /// </summary>
-    /// <param name="item"></param>
-    /// <param name="indent"></param>
-    /// <param name="marker"></param>
-    public static string RenderListItem(FormattedBlock item, string indent, string marker)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(indent);
-        ArgumentNullException.ThrowIfNull(marker);
-        var itemJson = JsonSerializer.Serialize(item, JsonOptions);
-        var itemHandle = NativeMethods.FormattedBlockFromJson(itemJson);
-        var result = NativeMethods.RenderListItem(
-            itemHandle,
-            indent,
-            marker
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.FormattedBlockFree(itemHandle);
         return returnValue;
     }
 
@@ -2625,30 +2290,6 @@ public static class KreuzbergLib
         var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
         var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Extract all text from an iWork ZIP archive by reading specified IWA entries.
-    ///
-    /// `iwa_paths` should list the IWA file paths to read (e.g. `["Index/Document.iwa"]`).
-    /// Returns a flat joined string of all text found across all IWA files.
-    /// </summary>
-    /// <param name="content"></param>
-    /// <param name="iwaPaths"></param>
-    public static string ExtractTextFromIwaFiles(byte[] content, List<string> iwaPaths)
-    {
-        ArgumentNullException.ThrowIfNull(content);
-        var iwaPathsJson = JsonSerializer.Serialize(iwaPaths, JsonOptions);
-        var iwaPathsHandle = Marshal.StringToHGlobalAnsi(iwaPathsJson);
-        var result = NativeMethods.ExtractTextFromIwaFiles(
-            content,
-            iwaPathsHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        Marshal.FreeHGlobal(iwaPathsHandle);
         return returnValue;
     }
 
@@ -3391,20 +3032,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Record an error on the current span using semantic conventions.
-    ///
-    /// Sets `otel.status_code = "ERROR"`, `kreuzberg.error.type`, and `error.message`.
-    /// </summary>
-    /// <param name="error"></param>
-    public static void RecordErrorOnCurrentSpan(string error)
-    {
-        ArgumentNullException.ThrowIfNull(error);
-        NativeMethods.RecordErrorOnCurrentSpan(
-            error
-        );
-    }
-
-    /// <summary>
     /// Record extraction success on the current span.
     /// </summary>
     public static void RecordSuccessOnCurrentSpan()
@@ -3522,18 +3149,6 @@ public static class KreuzbergLib
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = result != 0;
-        return returnValue;
-    }
-
-    public static double CalculateQualityScore(string text, string? metadata)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var result = NativeMethods.CalculateQualityScore(
-            text,
-            metadata!
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = result;
         return returnValue;
     }
 
@@ -4152,37 +3767,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Reconstruct a table grid from words with bounding box positions.
-    ///
-    /// Takes detected words and reconstructs a 2D table by:
-    /// 1. Detecting column positions (grouping by x-coordinate within `column_threshold`)
-    /// 2. Detecting row positions (grouping by y-center within `row_threshold_ratio` * median height)
-    /// 3. Assigning words to cells based on closest row/column
-    /// 4. Combining words within the same cell
-    ///
-    /// Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
-    /// </summary>
-    /// <param name="words"></param>
-    /// <param name="columnThreshold"></param>
-    /// <param name="rowThresholdRatio"></param>
-    public static List<List<string>> ReconstructTable(List<string> words, uint columnThreshold, double rowThresholdRatio)
-    {
-        var wordsJson = JsonSerializer.Serialize(words, JsonOptions);
-        var wordsHandle = Marshal.StringToHGlobalAnsi(wordsJson);
-        var result = NativeMethods.ReconstructTable(
-            wordsHandle,
-            columnThreshold,
-            rowThresholdRatio
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<List<string>>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(wordsHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Convert a table grid to markdown format.
     ///
     /// The first row is treated as the header row, with a separator line added after it.
@@ -4279,155 +3863,6 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Create the API router with all routes configured.
-    ///
-    /// This is public to allow users to embed the router in their own applications.
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - Default extraction configuration. Per-request configs override these defaults.
-    ///
-    /// # Examples
-    ///
-    /// ```no_run
-    /// use kreuzberg::{ExtractionConfig, api::create_router};
-    ///
-    /// # #[tokio::main]
-    /// # async fn main() {
-    /// // Create router with default config and size limits
-    /// let config = ExtractionConfig::default();
-    /// let router = create_router(config);
-    /// # }
-    /// ```
-    /// </summary>
-    /// <param name="config"></param>
-    public static string CreateRouter(ExtractionConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var configJson = JsonSerializer.Serialize(config, JsonOptions);
-        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
-        var result = NativeMethods.CreateRouter(
-            configHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.ExtractionConfigFree(configHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Create the API router with custom size limits.
-    ///
-    /// This allows fine-grained control over request body and multipart field size limits.
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - Default extraction configuration. Per-request configs override these defaults.
-    /// * `limits` - Size limits for request bodies and multipart uploads.
-    ///
-    /// # Examples
-    ///
-    /// ```no_run
-    /// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-    ///
-    /// # #[tokio::main]
-    /// # async fn main() {
-    /// // Create router with 50 MB limits
-    /// let config = ExtractionConfig::default();
-    /// let limits = ApiSizeLimits::from_mb(50, 50);
-    /// let router = create_router_with_limits(config, limits);
-    /// # }
-    /// ```
-    ///
-    /// ```no_run
-    /// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits, ApiSizeLimits}};
-    /// use tower_http::limit::RequestBodyLimitLayer;
-    ///
-    /// # #[tokio::main]
-    /// # async fn main() {
-    /// // Custom limits for very large documents (500 MB)
-    /// let config = ExtractionConfig::default();
-    /// let limits = ApiSizeLimits::from_mb(500, 500);
-    /// let router = create_router_with_limits(config, limits);
-    /// # }
-    /// ```
-    /// </summary>
-    /// <param name="config"></param>
-    /// <param name="limits"></param>
-    public static string CreateRouterWithLimits(ExtractionConfig config, string limits)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        ArgumentNullException.ThrowIfNull(limits);
-        var configJson = JsonSerializer.Serialize(config, JsonOptions);
-        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
-        var result = NativeMethods.CreateRouterWithLimits(
-            configHandle,
-            limits
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.ExtractionConfigFree(configHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Create the API router with custom size limits and server configuration.
-    ///
-    /// This function provides full control over request limits, CORS, and server settings via ServerConfig.
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - Default extraction configuration. Per-request configs override these defaults.
-    /// * `limits` - Size limits for request bodies and multipart uploads.
-    /// * `server_config` - Server configuration including host, port, and CORS settings.
-    ///
-    /// # Examples
-    ///
-    /// ```no_run
-    /// use kreuzberg::{ExtractionConfig, api::{create_router_with_limits_and_server_config, ApiSizeLimits}, core::ServerConfig};
-    ///
-    /// # #[tokio::main]
-    /// # async fn main() -> kreuzberg::Result<()> {
-    /// let extraction_config = ExtractionConfig::default();
-    /// let mut server_config = ServerConfig::default();
-    /// server_config.cors_origins = vec!["https://example.com".to_string()];
-    /// let router = create_router_with_limits_and_server_config(
-    ///     extraction_config,
-    ///     ApiSizeLimits::default(),
-    ///     server_config
-    /// );
-    /// # Ok(())
-    /// # }
-    /// ```
-    /// </summary>
-    /// <param name="config"></param>
-    /// <param name="limits"></param>
-    /// <param name="serverConfig"></param>
-    public static string CreateRouterWithLimitsAndServerConfig(ExtractionConfig config, string limits, ServerConfig serverConfig)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        ArgumentNullException.ThrowIfNull(limits);
-        ArgumentNullException.ThrowIfNull(serverConfig);
-        var configJson = JsonSerializer.Serialize(config, JsonOptions);
-        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
-        var serverConfigJson = JsonSerializer.Serialize(serverConfig, JsonOptions);
-        var serverConfigHandle = NativeMethods.ServerConfigFromJson(serverConfigJson);
-        var result = NativeMethods.CreateRouterWithLimitsAndServerConfig(
-            configHandle,
-            limits,
-            serverConfigHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.ExtractionConfigFree(configHandle);
-        NativeMethods.ServerConfigFree(serverConfigHandle);
         return returnValue;
     }
 
@@ -4806,51 +4241,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Merge segments into chunks guided by topic boundaries.
-    ///
-    /// # Arguments
-    ///
-    /// * `source_text` – the original document text that segments reference.
-    /// * `segments` – ordered text segments (subslices of `source_text`).
-    /// * `boundaries` – parallel bool slice; `true` at index `i` means segment `i`
-    ///   starts a new topic group.
-    /// * `max_characters` – maximum characters per output chunk.
-    /// * `overlap` – number of characters from the tail of the previous group to
-    ///   prepend to the next group's first chunk.
-    ///
-    /// # Panics (debug)
-    ///
-    /// Debug-asserts that `segments.len() == boundaries.len()`.
-    /// </summary>
-    /// <param name="sourceText"></param>
-    /// <param name="segments"></param>
-    /// <param name="boundaries"></param>
-    /// <param name="maxCharacters"></param>
-    /// <param name="overlap"></param>
-    public static List<MergedChunk> MergeSegments(string sourceText, List<string> segments, List<bool> boundaries, ulong maxCharacters, ulong overlap)
-    {
-        ArgumentNullException.ThrowIfNull(sourceText);
-        var segmentsJson = JsonSerializer.Serialize(segments, JsonOptions);
-        var segmentsHandle = Marshal.StringToHGlobalAnsi(segmentsJson);
-        var boundariesJson = JsonSerializer.Serialize(boundaries, JsonOptions);
-        var boundariesHandle = Marshal.StringToHGlobalAnsi(boundariesJson);
-        var result = NativeMethods.MergeSegments(
-            sourceText,
-            segmentsHandle,
-            boundariesHandle,
-            maxCharacters,
-            overlap
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<MergedChunk>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(segmentsHandle);
-        Marshal.FreeHGlobal(boundariesHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Split text into semantically coherent chunks.
     ///
     /// Splits text into fine-grained segments, detects structural (and optionally
@@ -5199,142 +4589,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Convert an OcrElement to an HocrWord for table reconstruction.
-    ///
-    /// This enables reuse of the existing table detection algorithms from
-    /// html-to-markdown-rs with PaddleOCR results.
-    ///
-    /// # Arguments
-    ///
-    /// * `element` - Unified OCR element with geometry and text
-    ///
-    /// # Returns
-    ///
-    /// An `HocrWord` suitable for table reconstruction algorithms.
-    /// </summary>
-    /// <param name="element"></param>
-    public static string ElementToHocrWord(OcrElement element)
-    {
-        ArgumentNullException.ThrowIfNull(element);
-        var elementJson = JsonSerializer.Serialize(element, JsonOptions);
-        var elementHandle = NativeMethods.OcrElementFromJson(elementJson);
-        var result = NativeMethods.ElementToHocrWord(
-            elementHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.OcrElementFree(elementHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Convert a vector of OcrElements to HocrWords for batch table processing.
-    ///
-    /// Filters to word-level elements only, as table reconstruction
-    /// works best with word-level granularity.
-    ///
-    /// # Arguments
-    ///
-    /// * `elements` - Slice of OCR elements to convert
-    /// * `min_confidence` - Minimum recognition confidence threshold (0.0-1.0)
-    ///
-    /// # Returns
-    ///
-    /// A vector of HocrWords filtered by confidence and element level.
-    /// </summary>
-    /// <param name="elements"></param>
-    /// <param name="minConfidence"></param>
-    public static List<string> ElementsToHocrWords(List<OcrElement> elements, double minConfidence)
-    {
-        var elementsJson = JsonSerializer.Serialize(elements, JsonOptions);
-        var elementsHandle = Marshal.StringToHGlobalAnsi(elementsJson);
-        var result = NativeMethods.ElementsToHocrWords(
-            elementsHandle,
-            minConfidence
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(elementsHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Assemble structured markdown from OCR elements using layout detection results.
-    ///
-    /// Both inputs must be in the same pixel coordinate space (from the same
-    /// rendered page image). Returns plain text join when `detection` is `None`.
-    ///
-    /// `recognized_tables` provides pre-computed markdown for Table regions
-    /// (from TATR or other table structure recognizer). When empty, Table
-    /// regions fall back to heuristic grid reconstruction from OCR elements.
-    /// </summary>
-    /// <param name="elements"></param>
-    /// <param name="detection">Optional.</param>
-    /// <param name="imgWidth"></param>
-    /// <param name="imgHeight"></param>
-    /// <param name="recognizedTables"></param>
-    public static string AssembleOcrMarkdown(List<OcrElement> elements, DetectionResult? detection, uint imgWidth, uint imgHeight, List<RecognizedTable> recognizedTables)
-    {
-        var elementsJson = JsonSerializer.Serialize(elements, JsonOptions);
-        var elementsHandle = Marshal.StringToHGlobalAnsi(elementsJson);
-        var detectionJson = detection != null ? JsonSerializer.Serialize(detection, JsonOptions) : "null";
-        var detectionHandle = NativeMethods.DetectionResultFromJson(detectionJson);
-        var recognizedTablesJson = JsonSerializer.Serialize(recognizedTables, JsonOptions);
-        var recognizedTablesHandle = Marshal.StringToHGlobalAnsi(recognizedTablesJson);
-        var result = NativeMethods.AssembleOcrMarkdown(
-            elementsHandle,
-            detectionHandle,
-            imgWidth,
-            imgHeight,
-            recognizedTablesHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        Marshal.FreeHGlobal(elementsHandle);
-        NativeMethods.DetectionResultFree(detectionHandle);
-        Marshal.FreeHGlobal(recognizedTablesHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Run TATR table recognition for all Table regions in a page.
-    ///
-    /// For each Table detection, crops the page image, runs TATR inference,
-    /// matches OCR elements to cells, and produces markdown tables.
-    /// </summary>
-    /// <param name="pageImage"></param>
-    /// <param name="detection"></param>
-    /// <param name="elements"></param>
-    /// <param name="tatrModel"></param>
-    public static List<RecognizedTable> RecognizePageTables(string pageImage, DetectionResult detection, List<OcrElement> elements, string tatrModel)
-    {
-        ArgumentNullException.ThrowIfNull(pageImage);
-        ArgumentNullException.ThrowIfNull(detection);
-        ArgumentNullException.ThrowIfNull(tatrModel);
-        var detectionJson = JsonSerializer.Serialize(detection, JsonOptions);
-        var detectionHandle = NativeMethods.DetectionResultFromJson(detectionJson);
-        var elementsJson = JsonSerializer.Serialize(elements, JsonOptions);
-        var elementsHandle = Marshal.StringToHGlobalAnsi(elementsJson);
-        var result = NativeMethods.RecognizePageTables(
-            pageImage,
-            detectionHandle,
-            elementsHandle,
-            tatrModel
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<RecognizedTable>>(json ?? "null", JsonOptions)!;
-        NativeMethods.DetectionResultFree(detectionHandle);
-        Marshal.FreeHGlobal(elementsHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Compute a blake3 hash string from input data.
     ///
     /// Returns a 32-character hex string (128 bits of blake3 output).
@@ -5368,32 +4622,6 @@ public static class KreuzbergLib
     public static void EnsureOrtAvailable()
     {
         NativeMethods.EnsureOrtAvailable();
-    }
-
-    /// <summary>
-    /// Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
-    ///
-    /// Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
-    /// ORT silently falls back to CPU if the requested EP is unavailable at runtime.
-    ///
-    /// [`AccelerationConfig`]: crate::core::config::acceleration::AccelerationConfig
-    /// </summary>
-    /// <param name="builder"></param>
-    /// <param name="accel">Optional.</param>
-    public static string ApplyExecutionProviders(string builder, AccelerationConfig? accel)
-    {
-        ArgumentNullException.ThrowIfNull(builder);
-        var accelJson = accel != null ? JsonSerializer.Serialize(accel, JsonOptions) : "null";
-        var accelHandle = NativeMethods.AccelerationConfigFromJson(accelJson);
-        var result = NativeMethods.ApplyExecutionProviders(
-            builder,
-            accelHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.AccelerationConfigFree(accelHandle);
-        return returnValue;
     }
 
     /// <summary>
@@ -5465,36 +4693,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Build a 2D cell grid from TATR detections.
-    ///
-    /// The grid is `[num_rows][num_cols]` where each cell is the intersection
-    /// of a row bounding box and a column bounding box.
-    ///
-    /// Processing steps:
-    /// 1. Widen all rows to span the full table width (min x1 to max x2 across rows)
-    /// 2. Apply NMS using IoB: sort by confidence descending, remove detections
-    ///    whose IoB with any higher-confidence detection exceeds [`NMS_IOB_THRESHOLD`]
-    /// 3. For each (row, column) pair, compute the intersection rectangle
-    ///
-    /// If `table_bbox` is provided, it is used to clip the row widening bounds.
-    /// </summary>
-    /// <param name="result"></param>
-    /// <param name="tableBbox">Optional.</param>
-    public static List<List<string>> BuildCellGrid(string result, string? tableBbox)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        var result = NativeMethods.BuildCellGrid(
-            result,
-            tableBbox!
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<List<string>>>(json ?? "null", JsonOptions)!;
-        return returnValue;
-    }
-
-    /// <summary>
     /// Apply Docling-style postprocessing heuristics to raw detections.
     ///
     /// This implements the key heuristics from `docling/utils/layout_postprocessor.py`:
@@ -5550,89 +4748,6 @@ public static class KreuzbergLib
     }
 
     /// <summary>
-    /// Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
-    /// </summary>
-    /// <param name="layoutConfig"></param>
-    public static string ConfigFromExtraction(LayoutDetectionConfig layoutConfig)
-    {
-        ArgumentNullException.ThrowIfNull(layoutConfig);
-        var layoutConfigJson = JsonSerializer.Serialize(layoutConfig, JsonOptions);
-        var layoutConfigHandle = NativeMethods.LayoutDetectionConfigFromJson(layoutConfigJson);
-        var result = NativeMethods.ConfigFromExtraction(
-            layoutConfigHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        NativeMethods.LayoutDetectionConfigFree(layoutConfigHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Take the cached TATR model, or create a new one if the cache is empty.
-    ///
-    /// Returns `None` if the model cannot be loaded. Once a load attempt fails,
-    /// subsequent calls return `None` immediately without retrying, avoiding
-    /// repeated download attempts and redundant warning logs.
-    /// </summary>
-    /// <param name="accel">Optional.</param>
-    public static string? TakeOrCreateTatr(AccelerationConfig? accel)
-    {
-        var accelJson = accel != null ? JsonSerializer.Serialize(accel, JsonOptions) : "null";
-        var accelHandle = NativeMethods.AccelerationConfigFromJson(accelJson);
-        var result = NativeMethods.TakeOrCreateTatr(
-            accelHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<string?>(json ?? "null", JsonOptions)!;
-        NativeMethods.AccelerationConfigFree(accelHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Take a cached SLANeXT model for the given variant, or create a new one.
-    /// </summary>
-    /// <param name="variant"></param>
-    /// <param name="accel">Optional.</param>
-    public static string? TakeOrCreateSlanet(string variant, AccelerationConfig? accel)
-    {
-        ArgumentNullException.ThrowIfNull(variant);
-        var accelJson = accel != null ? JsonSerializer.Serialize(accel, JsonOptions) : "null";
-        var accelHandle = NativeMethods.AccelerationConfigFromJson(accelJson);
-        var result = NativeMethods.TakeOrCreateSlanet(
-            variant,
-            accelHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<string?>(json ?? "null", JsonOptions)!;
-        NativeMethods.AccelerationConfigFree(accelHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Take a cached table classifier, or create a new one.
-    /// </summary>
-    /// <param name="accel">Optional.</param>
-    public static string? TakeOrCreateTableClassifier(AccelerationConfig? accel)
-    {
-        var accelJson = accel != null ? JsonSerializer.Serialize(accel, JsonOptions) : "null";
-        var accelHandle = NativeMethods.AccelerationConfigFromJson(accelJson);
-        var result = NativeMethods.TakeOrCreateTableClassifier(
-            accelHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<string?>(json ?? "null", JsonOptions)!;
-        NativeMethods.AccelerationConfigFree(accelHandle);
-        return returnValue;
-    }
-
-    /// <summary>
     /// Initialize the global font cache.
     ///
     /// On first call, discovers and loads all system fonts. Subsequent calls are no-ops.
@@ -5666,226 +4781,6 @@ public static class KreuzbergLib
         var result = NativeMethods.CachedFontCount();
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = result;
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Cluster text blocks by font size using k-means algorithm.
-    ///
-    /// Uses k-means clustering to group text blocks by their font size, which helps
-    /// identify document hierarchy levels (H1, H2, Body, etc.). The algorithm:
-    /// 1. Extracts font sizes from text blocks
-    /// 2. Applies k-means clustering to group similar font sizes
-    /// 3. Sorts clusters by centroid size in descending order (largest = H1)
-    /// 4. Returns clusters with their member blocks
-    ///
-    /// # Arguments
-    ///
-    /// * `blocks` - Slice of TextBlock objects to cluster
-    /// * `k` - Number of clusters to create
-    ///
-    /// # Returns
-    ///
-    /// Result with vector of FontSizeCluster ordered by size (descending),
-    /// or an error if clustering fails
-    ///
-    /// # Example
-    ///
-    /// ```rust,no_run
-    /// # #[cfg(feature = "pdf")]
-    /// # {
-    /// use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, cluster_font_sizes};
-    ///
-    /// let blocks = vec![
-    ///     TextBlock {
-    ///         text: "Title".to_string(),
-    ///         bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
-    ///         font_size: 24.0,
-    ///     },
-    ///     TextBlock {
-    ///         text: "Body".to_string(),
-    ///         bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
-    ///         font_size: 12.0,
-    ///     },
-    /// ];
-    ///
-    /// let clusters = cluster_font_sizes(&blocks, 2).unwrap();
-    /// assert_eq!(clusters.len(), 2);
-    /// assert_eq!(clusters[0].centroid, 24.0); // Largest is first
-    /// # }
-    /// ```
-    /// </summary>
-    /// <param name="blocks"></param>
-    /// <param name="k"></param>
-    public static List<FontSizeCluster> ClusterFontSizes(List<string> blocks, ulong k)
-    {
-        var blocksJson = JsonSerializer.Serialize(blocks, JsonOptions);
-        var blocksHandle = Marshal.StringToHGlobalAnsi(blocksJson);
-        var result = NativeMethods.ClusterFontSizes(
-            blocksHandle,
-            k
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<FontSizeCluster>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(blocksHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Assign heading levels using the "most frequent cluster = Body" rule.
-    ///
-    /// Instead of naively mapping the largest font size to H1, this function
-    /// identifies the cluster with the most members as body text. Only clusters
-    /// with fewer members AND sufficiently larger font size than body become headings.
-    ///
-    /// # Arguments
-    ///
-    /// * `clusters` - Slice of FontSizeCluster objects (sorted by centroid descending)
-    /// * `min_heading_ratio` - Minimum ratio of heading centroid to body centroid (e.g. 1.15)
-    /// * `min_heading_gap` - Minimum absolute font-size difference in points (e.g. 1.5)
-    ///
-    /// # Returns
-    ///
-    /// Vector of tuples `(centroid, heading_level)` where `None` means body text
-    /// and `Some(1..=6)` means H1-H6. Sorted by centroid descending.
-    /// </summary>
-    /// <param name="clusters"></param>
-    /// <param name="minHeadingRatio"></param>
-    /// <param name="minHeadingGap"></param>
-    public static List<string> AssignHeadingLevelsSmart(List<FontSizeCluster> clusters, float minHeadingRatio, float minHeadingGap)
-    {
-        var clustersJson = JsonSerializer.Serialize(clusters, JsonOptions);
-        var clustersHandle = Marshal.StringToHGlobalAnsi(clustersJson);
-        var result = NativeMethods.AssignHeadingLevelsSmart(
-            clustersHandle,
-            minHeadingRatio,
-            minHeadingGap
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(clustersHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Assign hierarchy levels to text blocks based on font size clusters.
-    ///
-    /// Maps font size clusters to heading levels (H1-H6) and body text.
-    /// Larger font sizes are assigned higher hierarchy levels.
-    ///
-    /// # Arguments
-    ///
-    /// * `blocks` - Vector of TextBlock objects to assign levels to
-    /// * `clusters` - Vector of FontSizeCluster objects from clustering
-    ///
-    /// # Returns
-    ///
-    /// Vector of tuples containing (TextBlock, HierarchyLevel).
-    /// If blocks is empty or clusters is empty, returns empty vector.
-    /// All blocks get Body level if only one cluster exists.
-    /// </summary>
-    /// <param name="blocks"></param>
-    /// <param name="clusters"></param>
-    public static List<string> AssignHierarchyLevelsFromClusters(List<string> blocks, List<FontSizeCluster> clusters)
-    {
-        var blocksJson = JsonSerializer.Serialize(blocks, JsonOptions);
-        var blocksHandle = Marshal.StringToHGlobalAnsi(blocksJson);
-        var clustersJson = JsonSerializer.Serialize(clusters, JsonOptions);
-        var clustersHandle = Marshal.StringToHGlobalAnsi(clustersJson);
-        var result = NativeMethods.AssignHierarchyLevelsFromClusters(
-            blocksHandle,
-            clustersHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(blocksHandle);
-        Marshal.FreeHGlobal(clustersHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Merge characters into text blocks using a greedy clustering algorithm.
-    ///
-    /// Groups characters based on spatial proximity using weighted distance and
-    /// intersection ratio metrics. Characters are merged greedily based on their
-    /// proximity and overlap.
-    ///
-    /// # Arguments
-    ///
-    /// * `chars` - Vector of CharData to merge into blocks
-    ///
-    /// # Returns
-    ///
-    /// Vector of TextBlock objects containing merged characters
-    ///
-    /// # Algorithm
-    ///
-    /// The function uses a greedy approach:
-    /// 1. Create bounding boxes for each character
-    /// 2. Use weighted_distance (5.0 * dx + 1.0 * dy) with maximum threshold of ~2.5x font size
-    /// 3. Use intersection_ratio to detect overlapping or very close characters
-    /// 4. Merge characters into blocks based on proximity thresholds
-    /// 5. Return sorted blocks by position (top to bottom, left to right)
-    /// </summary>
-    /// <param name="chars"></param>
-    public static List<string> MergeCharsIntoBlocks(List<CharData> chars)
-    {
-        var charsJson = JsonSerializer.Serialize(chars, JsonOptions);
-        var charsHandle = Marshal.StringToHGlobalAnsi(charsJson);
-        var result = NativeMethods.MergeCharsIntoBlocks(
-            charsHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<string>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(charsHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Determine whether OCR should be triggered based on text block coverage.
-    ///
-    /// Analyzes the coverage of text blocks on a PDF page and decides if OCR
-    /// should be run. OCR is triggered when the text blocks cover less than a
-    /// certain percentage (default 50%) of the page area.
-    ///
-    /// # Arguments
-    ///
-    /// * `page` - The PDF page to analyze
-    /// * `blocks` - Slice of TextBlock objects present on the page
-    /// * `config` - Extraction configuration containing OCR and PDF settings
-    ///
-    /// # Returns
-    ///
-    /// `true` if OCR should be triggered (coverage below threshold), `false` otherwise.
-    /// </summary>
-    /// <param name="page"></param>
-    /// <param name="blocks"></param>
-    /// <param name="config"></param>
-    public static bool ShouldTriggerOcr(string page, List<string> blocks, ExtractionConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(page);
-        ArgumentNullException.ThrowIfNull(config);
-        var blocksJson = JsonSerializer.Serialize(blocks, JsonOptions);
-        var blocksHandle = Marshal.StringToHGlobalAnsi(blocksJson);
-        var configJson = JsonSerializer.Serialize(config, JsonOptions);
-        var configHandle = NativeMethods.ExtractionConfigFromJson(configJson);
-        var result = NativeMethods.ShouldTriggerOcr(
-            page,
-            blocksHandle,
-            configHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = result != 0;
-        Marshal.FreeHGlobal(blocksHandle);
-        NativeMethods.ExtractionConfigFree(configHandle);
         return returnValue;
     }
 
@@ -5938,48 +4833,6 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = result;
         Marshal.FreeHGlobal(imagesHandle);
-        return returnValue;
-    }
-
-    /// <summary>
-    /// Run layout detection on pre-rendered images.
-    ///
-    /// Returns pixel-space [`DetectionResult`]s — no PDF coordinate conversion.
-    /// Use this when images are already available (e.g., from the OCR rendering
-    /// path) to avoid redundant PDF re-rendering.
-    /// </summary>
-    /// <param name="images"></param>
-    /// <param name="engine"></param>
-    public static List<DetectionResult> DetectLayoutForImages(List<string> images, string engine)
-    {
-        ArgumentNullException.ThrowIfNull(engine);
-        var imagesJson = JsonSerializer.Serialize(images, JsonOptions);
-        var imagesHandle = Marshal.StringToHGlobalAnsi(imagesJson);
-        var result = NativeMethods.DetectLayoutForImages(
-            imagesHandle,
-            engine
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var json = Marshal.PtrToStringUTF8(result);
-        NativeMethods.FreeString(result);
-        var returnValue = JsonSerializer.Deserialize<List<DetectionResult>>(json ?? "null", JsonOptions)!;
-        Marshal.FreeHGlobal(imagesHandle);
-        return returnValue;
-    }
-
-    public static string ExtractMetadataWithPasswords(byte[] pdfBytes, List<string> passwords)
-    {
-        ArgumentNullException.ThrowIfNull(pdfBytes);
-        var passwordsJson = JsonSerializer.Serialize(passwords, JsonOptions);
-        var passwordsHandle = Marshal.StringToHGlobalAnsi(passwordsJson);
-        var result = NativeMethods.ExtractMetadataWithPasswords(
-            pdfBytes,
-            passwordsHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        Marshal.FreeHGlobal(passwordsHandle);
         return returnValue;
     }
 
@@ -6109,22 +4962,6 @@ public static class KreuzbergLib
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
         NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
-    public static string ExtractTextFromPdfWithPasswords(byte[] pdfBytes, List<string> passwords)
-    {
-        ArgumentNullException.ThrowIfNull(pdfBytes);
-        var passwordsJson = JsonSerializer.Serialize(passwords, JsonOptions);
-        var passwordsHandle = Marshal.StringToHGlobalAnsi(passwordsJson);
-        var result = NativeMethods.ExtractTextFromPdfWithPasswords(
-            pdfBytes,
-            passwordsHandle
-        );
-        if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        Marshal.FreeHGlobal(passwordsHandle);
         return returnValue;
     }
 
@@ -7763,17 +6600,6 @@ public static class KreuzbergLib
         return returnValue;
     }
 
-    public static string BBoxFmt(string f)
-    {
-        ArgumentNullException.ThrowIfNull(f);
-        var result = NativeMethods.BBoxFmt(
-            f
-        );
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
     /// <summary>
     /// Sort detections by confidence in descending order.
     /// </summary>
@@ -7789,17 +6615,6 @@ public static class KreuzbergLib
         NativeMethods.FreeString(result);
         var returnValue = JsonSerializer.Deserialize<List<LayoutDetection>>(json ?? "null", JsonOptions)!;
         Marshal.FreeHGlobal(detectionsHandle);
-        return returnValue;
-    }
-
-    public static string LayoutDetectionFmt(string f)
-    {
-        ArgumentNullException.ThrowIfNull(f);
-        var result = NativeMethods.LayoutDetectionFmt(
-            f
-        );
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
         return returnValue;
     }
 

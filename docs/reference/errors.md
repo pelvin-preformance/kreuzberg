@@ -48,14 +48,3 @@ and provides context for debugging.
 
 ---
 
-### LayoutError
-
-| Variant | Message | Description |
-|---------|---------|-------------|
-| `Ort` | ORT error: {0} | Ort errors |
-| `Image` | Image error: {0} | Image errors |
-| `SessionNotInitialized` | Session not initialized | Session not initialized errors |
-| `InvalidOutput` | Invalid model output: {0} | Invalid output errors |
-| `ModelDownload` | Model download failed: {0} | Model download errors |
-
----

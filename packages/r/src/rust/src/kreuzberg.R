@@ -9,12 +9,6 @@ is_cache_valid <- function(cache_path, max_age_days) {
   .Call("kreuzberg_is_cache_valid", cache_path, max_age_days)
 }
 
-#' Function
-#' @export
-batch_cleanup_caches <- function(cache_dirs, max_age_days, max_size_mb, min_free_space_mb) {
-  .Call("kreuzberg_batch_cleanup_caches", cache_dirs, max_age_days, max_size_mb, min_free_space_mb)
-}
-
 #' Generate a deterministic cache key from configuration parameters.
 #' @export
 generate_cache_key <- function(parts) {
@@ -55,12 +49,6 @@ validate_cache_key <- function(key) {
 #' @export
 filter_old_cache_entries <- function(cache_times, current_time, max_age_seconds) {
   .Call("kreuzberg_filter_old_cache_entries", cache_times, current_time, max_age_seconds)
-}
-
-#' Function
-#' @export
-sort_cache_by_access_time <- function(entries) {
-  .Call("kreuzberg_sort_cache_by_access_time", entries)
 }
 
 #' Validate and sanitize a cache namespace string.
@@ -171,12 +159,6 @@ validate_llm_config_model <- function(model) {
   .Call("kreuzberg_validate_llm_config_model", model)
 }
 
-#' Validate that a VLM OCR backend has the required `vlm_config`.
-#' @export
-validate_vlm_backend_config <- function(backend, vlm_config = NULL) {
-  .Call("kreuzberg_validate_vlm_backend_config", backend, vlm_config)
-}
-
 #' Extract content from a byte array.
 #' @export
 extract_bytes <- function(content, mime_type, config) {
@@ -267,12 +249,6 @@ clear_processor_cache <- function() {
   .Call("kreuzberg_clear_processor_cache")
 }
 
-#' Apply output format conversion to the extraction result.
-#' @export
-apply_output_format <- function(result, output_format) {
-  .Call("kreuzberg_apply_output_format", result, output_format)
-}
-
 #' Determine if a page's text content indicates a blank page.
 #' @export
 is_page_text_blank <- function(text) {
@@ -321,12 +297,6 @@ extract_hwp_text <- function(bytes) {
   .Call("kreuzberg_extract_hwp_text", bytes)
 }
 
-#' Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
-#' @export
-extract_text_from_image_with_ocr <- function(bytes, mime_type, ocr_result, page_config = NULL) {
-  .Call("kreuzberg_extract_text_from_image_with_ocr", bytes, mime_type, ocr_result, page_config)
-}
-
 #' Estimate the capacity needed for content extracted from a file.
 #' @export
 estimate_content_capacity <- function(file_size, format) {
@@ -373,12 +343,6 @@ parse_msg_content <- function(data, fallback_codepage = NULL) {
 #' @export
 extract_email_content <- function(data, mime_type, fallback_codepage = NULL) {
   .Call("kreuzberg_extract_email_content", data, mime_type, fallback_codepage)
-}
-
-#' Build text output from email extraction result
-#' @export
-build_email_text_output <- function(result) {
-  .Call("kreuzberg_build_email_text_output", result)
 }
 
 #' Function
@@ -435,12 +399,6 @@ detect_image_format <- function(data) {
   .Call("kreuzberg_detect_image_format", data)
 }
 
-#' Process extracted images with OCR if configured.
-#' @export
-process_images_with_ocr <- function(images, config) {
-  .Call("kreuzberg_process_images_with_ocr", images, config)
-}
-
 #' Parse XML with optional SVG mode.
 #' @export
 parse_xml_svg <- function(xml_bytes, preserve_whitespace) {
@@ -465,34 +423,10 @@ cells_to_markdown <- function(cells) {
   .Call("kreuzberg_cells_to_markdown", cells)
 }
 
-#' Parse jotdown attributes into our Attributes representation.
-#' @export
-parse_jotdown_attributes <- function(attrs) {
-  .Call("kreuzberg_parse_jotdown_attributes", attrs)
-}
-
-#' Convert DjotContent back to djot markup.
-#' @export
-djot_content_to_djot <- function(content) {
-  .Call("kreuzberg_djot_content_to_djot", content)
-}
-
 #' Render djot content to HTML.
 #' @export
 djot_to_html <- function(djot_source) {
   .Call("kreuzberg_djot_to_html", djot_source)
-}
-
-#' Render a single block to djot markup.
-#' @export
-render_block_to_djot <- function(block, indent_level) {
-  .Call("kreuzberg_render_block_to_djot", block, indent_level)
-}
-
-#' Render a list item with the given marker.
-#' @export
-render_list_item <- function(item, indent, marker) {
-  .Call("kreuzberg_render_list_item", item, indent, marker)
 }
 
 #' Render inline content to djot markup.
@@ -529,12 +463,6 @@ decode_iwa_stream <- function(data) {
 #' @export
 extract_text_from_proto <- function(data) {
   .Call("kreuzberg_extract_text_from_proto", data)
-}
-
-#' Extract all text from an iWork ZIP archive by reading specified IWA entries.
-#' @export
-extract_text_from_iwa_files <- function(content, iwa_paths) {
-  .Call("kreuzberg_extract_text_from_iwa_files", content, iwa_paths)
 }
 
 #' Extract metadata from an iWork ZIP archive.
@@ -735,12 +663,6 @@ sanitize_filename <- function(path) {
   .Call("kreuzberg_sanitize_filename", path)
 }
 
-#' Record an error on the current span using semantic conventions.
-#' @export
-record_error_on_current_span <- function(error) {
-  .Call("kreuzberg_record_error_on_current_span", error)
-}
-
 #' Record extraction success on the current span.
 #' @export
 record_success_on_current_span <- function() {
@@ -769,12 +691,6 @@ string_from_utf8 <- function(bytes) {
 #' @export
 is_valid_utf8 <- function(bytes) {
   .Call("kreuzberg_is_valid_utf8", bytes)
-}
-
-#' Function
-#' @export
-calculate_quality_score <- function(text, metadata = NULL) {
-  .Call("kreuzberg_calculate_quality_score", text, metadata)
 }
 
 #' Function
@@ -933,12 +849,6 @@ escape_html_entities <- function(text) {
   .Call("kreuzberg_escape_html_entities", text)
 }
 
-#' Reconstruct a table grid from words with bounding box positions.
-#' @export
-reconstruct_table <- function(words, column_threshold, row_threshold_ratio) {
-  .Call("kreuzberg_reconstruct_table", words, column_threshold, row_threshold_ratio)
-}
-
 #' Convert a table grid to markdown format.
 #' @export
 table_to_markdown <- function(table) {
@@ -955,24 +865,6 @@ load_server_config <- function(config_path = NULL) {
 #' @export
 openapi_json <- function() {
   .Call("kreuzberg_openapi_json")
-}
-
-#' Create the API router with all routes configured.
-#' @export
-create_router <- function(config) {
-  .Call("kreuzberg_create_router", config)
-}
-
-#' Create the API router with custom size limits.
-#' @export
-create_router_with_limits <- function(config, limits) {
-  .Call("kreuzberg_create_router_with_limits", config, limits)
-}
-
-#' Create the API router with custom size limits and server configuration.
-#' @export
-create_router_with_limits_and_server_config <- function(config, limits, server_config) {
-  .Call("kreuzberg_create_router_with_limits_and_server_config", config, limits, server_config)
 }
 
 #' Start the API server with explicit extraction config and server config.
@@ -1027,12 +919,6 @@ chunk_text_with_type <- function(text, max_characters, overlap, trim, chunker_ty
 #' @export
 chunk_texts_batch <- function(texts, config) {
   .Call("kreuzberg_chunk_texts_batch", texts, config)
-}
-
-#' Merge segments into chunks guided by topic boundaries.
-#' @export
-merge_segments <- function(source_text, segments, boundaries, max_characters, overlap) {
-  .Call("kreuzberg_merge_segments", source_text, segments, boundaries, max_characters, overlap)
 }
 
 #' Split text into semantically coherent chunks.
@@ -1107,30 +993,6 @@ extract_keywords <- function(text, config) {
   .Call("kreuzberg_extract_keywords", text, config)
 }
 
-#' Convert an OcrElement to an HocrWord for table reconstruction.
-#' @export
-element_to_hocr_word <- function(element) {
-  .Call("kreuzberg_element_to_hocr_word", element)
-}
-
-#' Convert a vector of OcrElements to HocrWords for batch table processing.
-#' @export
-elements_to_hocr_words <- function(elements, min_confidence) {
-  .Call("kreuzberg_elements_to_hocr_words", elements, min_confidence)
-}
-
-#' Assemble structured markdown from OCR elements using layout detection results.
-#' @export
-assemble_ocr_markdown <- function(elements, detection = NULL, img_width, img_height, recognized_tables) {
-  .Call("kreuzberg_assemble_ocr_markdown", elements, detection, img_width, img_height, recognized_tables)
-}
-
-#' Run TATR table recognition for all Table regions in a page.
-#' @export
-recognize_page_tables <- function(page_image, detection, elements, tatr_model) {
-  .Call("kreuzberg_recognize_page_tables", page_image, detection, elements, tatr_model)
-}
-
 #' Compute a blake3 hash string from input data.
 #' @export
 compute_hash <- function(data) {
@@ -1147,12 +1009,6 @@ validate_tesseract_version <- function(version) {
 #' @export
 ensure_ort_available <- function() {
   .Call("kreuzberg_ensure_ort_available")
-}
-
-#' Apply execution providers to an ORT session builder based on [`AccelerationConfig`].
-#' @export
-apply_execution_providers <- function(builder, accel = NULL) {
-  .Call("kreuzberg_apply_execution_providers", builder, accel)
 }
 
 #' Check if a language code is supported by PaddleOCR.
@@ -1173,12 +1029,6 @@ map_language_code <- function(kreuzberg_code) {
   .Call("kreuzberg_map_language_code", kreuzberg_code)
 }
 
-#' Build a 2D cell grid from TATR detections.
-#' @export
-build_cell_grid <- function(result, table_bbox = NULL) {
-  .Call("kreuzberg_build_cell_grid", result, table_bbox)
-}
-
 #' Apply Docling-style postprocessing heuristics to raw detections.
 #' @export
 apply_heuristics <- function(detections, page_width, page_height) {
@@ -1191,30 +1041,6 @@ greedy_nms <- function(detections, iou_threshold) {
   .Call("kreuzberg_greedy_nms", detections, iou_threshold)
 }
 
-#' Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
-#' @export
-config_from_extraction <- function(layout_config) {
-  .Call("kreuzberg_config_from_extraction", layout_config)
-}
-
-#' Take the cached TATR model, or create a new one if the cache is empty.
-#' @export
-take_or_create_tatr <- function(accel = NULL) {
-  .Call("kreuzberg_take_or_create_tatr", accel)
-}
-
-#' Take a cached SLANeXT model for the given variant, or create a new one.
-#' @export
-take_or_create_slanet <- function(variant, accel = NULL) {
-  .Call("kreuzberg_take_or_create_slanet", variant, accel)
-}
-
-#' Take a cached table classifier, or create a new one.
-#' @export
-take_or_create_table_classifier <- function(accel = NULL) {
-  .Call("kreuzberg_take_or_create_table_classifier", accel)
-}
-
 #' Initialize the global font cache.
 #' @export
 initialize_font_cache <- function() {
@@ -1225,36 +1051,6 @@ initialize_font_cache <- function() {
 #' @export
 cached_font_count <- function() {
   .Call("kreuzberg_cached_font_count")
-}
-
-#' Cluster text blocks by font size using k-means algorithm.
-#' @export
-cluster_font_sizes <- function(blocks, k) {
-  .Call("kreuzberg_cluster_font_sizes", blocks, k)
-}
-
-#' Assign heading levels using the "most frequent cluster = Body" rule.
-#' @export
-assign_heading_levels_smart <- function(clusters, min_heading_ratio, min_heading_gap) {
-  .Call("kreuzberg_assign_heading_levels_smart", clusters, min_heading_ratio, min_heading_gap)
-}
-
-#' Assign hierarchy levels to text blocks based on font size clusters.
-#' @export
-assign_hierarchy_levels_from_clusters <- function(blocks, clusters) {
-  .Call("kreuzberg_assign_hierarchy_levels_from_clusters", blocks, clusters)
-}
-
-#' Merge characters into text blocks using a greedy clustering algorithm.
-#' @export
-merge_chars_into_blocks <- function(chars) {
-  .Call("kreuzberg_merge_chars_into_blocks", chars)
-}
-
-#' Determine whether OCR should be triggered based on text block coverage.
-#' @export
-should_trigger_ocr <- function(page, blocks, config) {
-  .Call("kreuzberg_should_trigger_ocr", page, blocks, config)
 }
 
 #' Function
@@ -1273,18 +1069,6 @@ extract_images_from_pdf_with_password <- function(pdf_bytes, password) {
 #' @export
 reextract_raw_images_via_pdfium <- function(pdf_bytes, images) {
   .Call("kreuzberg_reextract_raw_images_via_pdfium", pdf_bytes, images)
-}
-
-#' Run layout detection on pre-rendered images.
-#' @export
-detect_layout_for_images <- function(images, engine) {
-  .Call("kreuzberg_detect_layout_for_images", images, engine)
-}
-
-#' Function
-#' @export
-extract_metadata_with_passwords <- function(pdf_bytes, passwords) {
-  .Call("kreuzberg_extract_metadata_with_passwords", pdf_bytes, passwords)
 }
 
 #' Render a single PDF page to a PNG-encoded byte buffer.
@@ -1315,12 +1099,6 @@ extract_text_from_pdf <- function(pdf_bytes) {
 #' @export
 extract_text_from_pdf_with_password <- function(pdf_bytes, password) {
   .Call("kreuzberg_extract_text_from_pdf_with_password", pdf_bytes, password)
-}
-
-#' Function
-#' @export
-extract_text_from_pdf_with_passwords <- function(pdf_bytes, passwords) {
-  .Call("kreuzberg_extract_text_from_pdf_with_passwords", pdf_bytes, passwords)
 }
 
 #' Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation).

@@ -5990,11 +5990,6 @@ impl PooledString {
     pub fn drop(&self) -> () {
         self.inner.lock().unwrap().drop()
     }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: PooledString.fmt]")
-    }
 }
 
 #[derive(Clone)]
@@ -7325,11 +7320,6 @@ impl BBox {
         };
         core_self.page_coverage(page_width, page_height)
     }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: BBox.fmt]")
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -7344,11 +7334,6 @@ impl LayoutDetection {
     
     pub fn new(class: LayoutClass, confidence: f64, bbox: BBox) -> Self {
         Self { class, confidence, bbox }
-    }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: LayoutDetection.fmt]")
     }
 
     pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection> {
@@ -8051,13 +8036,6 @@ pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn batch_cleanup_caches(cache_dirs: Vec<String>, max_age_days: f64, max_size_mb: f64, min_free_space_mb: f64) -> Result<Vec<String>> {
-    let cache_dirs_refs: Vec<&str> = cache_dirs.iter().map(|s| s.as_str()).collect();
-    kreuzberg::cache::batch_cleanup_caches(&cache_dirs_refs, max_age_days, max_size_mb, min_free_space_mb).map_err(|e| e.to_string())
-}
-
 #[extendr]
 pub fn generate_cache_key(parts: Vec<String>) -> String {
     let parts_refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
@@ -8095,12 +8073,6 @@ pub fn validate_cache_key(key: String) -> bool {
 #[extendr]
 pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<f64> {
     kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-#[extendr]
-pub fn sort_cache_by_access_time(entries: Vec<String>) -> Vec<String> {
-    let _ = entries;
-        Vec::new()
 }
 
 #[extendr]
@@ -8210,17 +8182,6 @@ pub fn validate_llm_config_model(model: String) -> Result<()> {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn validate_vlm_backend_config(backend: String, vlm_config: Option<LlmConfig>) -> Result<()> {
-    let vlm_config_core: Option<kreuzberg::LlmConfig> = vlm_config.map(|v| {
-        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
-        serde_json::from_str(&json).map_err(|e| e.to_string())
-    }).transpose()?;
-    kreuzberg::core::config_validation::validate_vlm_backend_config(&backend, vlm_config_core).map_err(|e| e.to_string())?;
-    Ok(())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub async fn extract_bytes(content: Vec<u8>, mime_type: String, config: ExtractionConfig) -> Result<ExtractionResult> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
@@ -8324,12 +8285,6 @@ pub fn clear_processor_cache() -> Result<()> {
 }
 
 #[extendr]
-pub fn apply_output_format(result: ExtractionResult, output_format: String) -> ExtractionResult {
-    let _ = (result, output_format);
-        Default::default()
-}
-
-#[extendr]
 pub fn is_page_text_blank(text: String) -> bool {
     kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
 }
@@ -8376,16 +8331,6 @@ pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_from_image_with_ocr(bytes: Vec<u8>, mime_type: String, ocr_result: String, page_config: Option<PageConfig>) -> Result<ImageOcrResult> {
-    let page_config_core: Option<kreuzberg::PageConfig> = page_config.map(|v| {
-        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
-        serde_json::from_str(&json).map_err(|e| e.to_string())
-    }).transpose()?;
-    kreuzberg::extraction::image::extract_text_from_image_with_ocr(&bytes, &mime_type, ocr_result, page_config_core).map(|val| ImageOcrResult::from(val)).map_err(|e| e.to_string())
-}
-
 #[extendr]
 pub fn estimate_content_capacity(file_size: f64, format: String) -> f64 {
     kreuzberg::extraction::estimate_content_capacity(file_size, &format)
@@ -8427,12 +8372,6 @@ pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<i32>) -> Resul
 #[extendr]
 pub fn extract_email_content(data: Vec<u8>, mime_type: String, fallback_codepage: Option<i32>) -> Result<EmailExtractionResult> {
     kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn build_email_text_output(result: EmailExtractionResult) -> String {
-    let _ = result;
-        String::from("[unimplemented: build_email_text_output]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8491,16 +8430,6 @@ pub fn detect_image_format(data: Vec<u8>) -> String {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub async fn process_images_with_ocr(images: Vec<ExtractedImage>, config: ExtractionConfig) -> Result<Vec<ExtractedImage>> {
-    let images_json = serde_json::to_string(&images).map_err(|e| e.to_string())?;
-    let images_core: Vec<kreuzberg::ExtractedImage> = serde_json::from_str(&images_json).map_err(|e| e.to_string())?;
-    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
-    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult> {
     kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace).map(|val| val.into()).map_err(|e| e.to_string())
 }
@@ -8521,34 +8450,10 @@ pub fn cells_to_markdown(cells: Vec<Vec<String>>) -> String {
     kreuzberg::extraction::cells_to_markdown(&cells).into()
 }
 
-#[extendr]
-pub fn parse_jotdown_attributes(attrs: String) -> String {
-    let _ = attrs;
-        String::from("[unimplemented: parse_jotdown_attributes]")
-}
-
-#[extendr]
-pub fn djot_content_to_djot(content: DjotContent) -> String {
-    let _ = content;
-        String::from("[unimplemented: djot_content_to_djot]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn djot_to_html(djot_source: String) -> Result<String> {
     kreuzberg::extractors::djot_format::djot_to_html(&djot_source).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn render_block_to_djot(block: FormattedBlock, indent_level: f64) -> String {
-    let _ = (block, indent_level);
-        String::from("[unimplemented: render_block_to_djot]")
-}
-
-#[extendr]
-pub fn render_list_item(item: FormattedBlock, indent: String, marker: String) -> String {
-    let _ = (item, indent, marker);
-        String::from("[unimplemented: render_list_item]")
 }
 
 #[extendr]
@@ -8583,13 +8488,6 @@ pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>> {
 #[extendr]
 pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
     kreuzberg::extractors::iwork::extract_text_from_proto(&data).into_iter().map(Into::into).collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_from_iwa_files(content: Vec<u8>, iwa_paths: Vec<String>) -> Result<String> {
-    let iwa_paths_refs: Vec<&str> = iwa_paths.iter().map(|s| s.as_str()).collect();
-    kreuzberg::extractors::iwork::extract_text_from_iwa_files(&content, &iwa_paths_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8783,12 +8681,6 @@ pub fn sanitize_filename(path: String) -> String {
 }
 
 #[extendr]
-pub fn record_error_on_current_span(error: String) -> () {
-    let _ = error;
-        ()
-}
-
-#[extendr]
 pub fn record_success_on_current_span() -> () {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
@@ -8813,12 +8705,6 @@ pub fn string_from_utf8(bytes: Vec<u8>) -> Result<String> {
 #[extendr]
 pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
     kreuzberg::text::utf8_validation::is_valid_utf8(&bytes)
-}
-
-#[extendr]
-pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
-    let _ = (text, metadata);
-        0.0f64
 }
 
 #[extendr]
@@ -8963,13 +8849,6 @@ pub fn escape_html_entities(text: String) -> String {
 }
 
 #[extendr]
-pub fn reconstruct_table(words: Vec<String>, column_threshold: i32, row_threshold_ratio: f64) -> Vec<Vec<String>> {
-    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-    let _ = (words, column_threshold, row_threshold_ratio);
-        Vec::new()
-}
-
-#[extendr]
 pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
     kreuzberg::table_core::table_to_markdown(&table).into()
 }
@@ -8983,24 +8862,6 @@ pub fn load_server_config(config_path: Option<String>) -> Result<ServerConfig> {
 #[extendr]
 pub fn openapi_json() -> String {
     kreuzberg::api::openapi::openapi_json().into()
-}
-
-#[extendr]
-pub fn create_router(config: ExtractionConfig) -> String {
-    let _ = config;
-        String::from("[unimplemented: create_router]")
-}
-
-#[extendr]
-pub fn create_router_with_limits(config: ExtractionConfig, limits: String) -> String {
-    let _ = (config, limits);
-        String::from("[unimplemented: create_router_with_limits]")
-}
-
-#[extendr]
-pub fn create_router_with_limits_and_server_config(config: ExtractionConfig, limits: String, server_config: ServerConfig) -> String {
-    let _ = (config, limits, server_config);
-        String::from("[unimplemented: create_router_with_limits_and_server_config]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9078,13 +8939,6 @@ pub fn chunk_texts_batch(texts: Vec<String>, config: ChunkingConfig) -> Result<V
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::chunking::chunk_texts_batch(&texts_refs, &config_core).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn merge_segments(source_text: String, segments: Vec<String>, boundaries: Vec<bool>, max_characters: f64, overlap: f64) -> Vec<MergedChunk> {
-    let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
-    let _ = (source_text, segments, boundaries, max_characters, overlap);
-        Vec::new()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9173,36 +9027,6 @@ pub fn extract_keywords(text: String, config: KeywordConfig) -> Result<Vec<Keywo
 }
 
 #[extendr]
-pub fn element_to_hocr_word(element: OcrElement) -> String {
-    let _ = element;
-        String::from("[unimplemented: element_to_hocr_word]")
-}
-
-#[extendr]
-pub fn elements_to_hocr_words(elements: Vec<OcrElement>, min_confidence: f64) -> Vec<String> {
-    let _ = (elements, min_confidence);
-        Vec::new()
-}
-
-#[extendr]
-pub fn assemble_ocr_markdown(
-    elements: Vec<OcrElement>,
-    detection: Option<DetectionResult>,
-    img_width: Option<i32>,
-    img_height: Option<i32>,
-    recognized_tables: Option<Vec<RecognizedTable>>
-) -> String {
-    let _ = (elements, detection, img_width, img_height, recognized_tables);
-        String::from("[unimplemented: assemble_ocr_markdown]")
-}
-
-#[extendr]
-pub fn recognize_page_tables(page_image: String, detection: DetectionResult, elements: Vec<OcrElement>, tatr_model: String) -> Vec<RecognizedTable> {
-    let _ = (page_image, detection, elements, tatr_model);
-        Vec::new()
-}
-
-#[extendr]
 pub fn compute_hash(data: String) -> String {
     kreuzberg::ocr::compute_hash(&data).into()
 }
@@ -9216,16 +9040,6 @@ pub fn validate_tesseract_version(version: i32) -> Result<()> {
 #[extendr]
 pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn apply_execution_providers(builder: String, accel: Option<AccelerationConfig>) -> Result<String> {
-    let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| {
-        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
-        serde_json::from_str(&json).map_err(|e| e.to_string())
-    }).transpose()?;
-    kreuzberg::ort_discovery::apply_execution_providers(builder, accel_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -9244,12 +9058,6 @@ pub fn map_language_code(kreuzberg_code: String) -> Option<String> {
 }
 
 #[extendr]
-pub fn build_cell_grid(result: String, table_bbox: Option<String>) -> Vec<Vec<String>> {
-    let _ = (result, table_bbox);
-        Vec::new()
-}
-
-#[extendr]
 pub fn apply_heuristics(detections: Vec<LayoutDetection>, page_width: f64, page_height: f64) -> Vec<LayoutDetection> {
     let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
     kreuzberg::layout::postprocessing::heuristics::apply_heuristics(detections_core, page_width, page_height).into_iter().map(Into::into).collect()
@@ -9261,30 +9069,6 @@ pub fn greedy_nms(detections: Vec<LayoutDetection>, iou_threshold: f64) -> Vec<L
     kreuzberg::layout::postprocessing::nms::greedy_nms(detections_core, iou_threshold).into_iter().map(Into::into).collect()
 }
 
-#[extendr]
-pub fn config_from_extraction(layout_config: LayoutDetectionConfig) -> String {
-    let _ = layout_config;
-        String::from("[unimplemented: config_from_extraction]")
-}
-
-#[extendr]
-pub fn take_or_create_tatr(accel: Option<AccelerationConfig>) -> Option<String> {
-    let _ = accel;
-        None
-}
-
-#[extendr]
-pub fn take_or_create_slanet(variant: String, accel: Option<AccelerationConfig>) -> Option<String> {
-    let _ = (variant, accel);
-        None
-}
-
-#[extendr]
-pub fn take_or_create_table_classifier(accel: Option<AccelerationConfig>) -> Option<String> {
-    let _ = accel;
-        None
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn initialize_font_cache() -> Result<()> {
@@ -9294,39 +9078,6 @@ pub fn initialize_font_cache() -> Result<()> {
 #[extendr]
 pub fn cached_font_count() -> f64 {
     kreuzberg::pdf::cached_font_count()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn cluster_font_sizes(blocks: Vec<String>, k: f64) -> Result<Vec<FontSizeCluster>> {
-    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-    kreuzberg::pdf::cluster_font_sizes(&blocks_refs, k).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn assign_heading_levels_smart(clusters: Vec<FontSizeCluster>, min_heading_ratio: f64, min_heading_gap: f64) -> Vec<String> {
-    let _ = (clusters, min_heading_ratio, min_heading_gap);
-        Vec::new()
-}
-
-#[extendr]
-pub fn assign_hierarchy_levels_from_clusters(blocks: Vec<String>, clusters: Vec<FontSizeCluster>) -> Vec<String> {
-    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-    let _ = (blocks, clusters);
-        Vec::new()
-}
-
-#[extendr]
-pub fn merge_chars_into_blocks(chars: Vec<CharData>) -> Vec<String> {
-    let _ = chars;
-        Vec::new()
-}
-
-#[extendr]
-pub fn should_trigger_ocr(page: String, blocks: Vec<String>, config: ExtractionConfig) -> bool {
-    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-    let _ = (page, blocks, config);
-        false
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9346,20 +9097,6 @@ pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: Strin
 pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>) -> Result<i32> {
     let images_core: Vec<_> = images.into_iter().map(Into::into).collect();
     kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images_core).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn detect_layout_for_images(images: Vec<String>, engine: String) -> Result<Vec<DetectionResult>> {
-    let images_refs: Vec<&str> = images.iter().map(|s| s.as_str()).collect();
-    kreuzberg::pdf::layout_runner::detect_layout_for_images(&images_refs, &engine).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
-    kreuzberg::pdf::metadata::extract_metadata_with_passwords(&pdf_bytes, &passwords_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9388,13 +9125,6 @@ pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String> {
 #[extendr]
 pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String> {
     kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_from_pdf_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> Result<String> {
-    let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
-    kreuzberg::pdf::text::extract_text_from_pdf_with_passwords(&pdf_bytes, &passwords_refs).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9604,7 +9334,6 @@ extendr_module! {
     impl CommonPdfMetadata;
     impl PdfUnifiedExtractionResult;
     fn is_cache_valid;
-    fn batch_cleanup_caches;
     fn generate_cache_key;
     fn blake3_hash_bytes;
     fn blake3_hash_file;
@@ -9612,7 +9341,6 @@ extendr_module! {
     fn fast_hash;
     fn validate_cache_key;
     fn filter_old_cache_entries;
-    fn sort_cache_by_access_time;
     fn sanitize_namespace;
     fn is_batch_mode;
     fn init_thread_pools;
@@ -9631,7 +9359,6 @@ extendr_module! {
     fn validate_dpi;
     fn validate_chunking_params;
     fn validate_llm_config_model;
-    fn validate_vlm_backend_config;
     fn extract_bytes;
     fn extract_file;
     fn extract_file_sync;
@@ -9647,7 +9374,6 @@ extendr_module! {
     fn get_extensions_for_mime;
     fn list_supported_formats;
     fn clear_processor_cache;
-    fn apply_output_format;
     fn is_page_text_blank;
     fn parse_yaml;
     fn parse_toml;
@@ -9656,7 +9382,6 @@ extendr_module! {
     fn transform_extraction_result_to_elements;
     fn decompress_stream;
     fn extract_hwp_text;
-    fn extract_text_from_image_with_ocr;
     fn estimate_content_capacity;
     fn estimate_html_markdown_capacity;
     fn estimate_spreadsheet_capacity;
@@ -9665,7 +9390,6 @@ extendr_module! {
     fn parse_eml_content;
     fn parse_msg_content;
     fn extract_email_content;
-    fn build_email_text_output;
     fn read_excel_file;
     fn read_excel_bytes;
     fn excel_to_text;
@@ -9675,23 +9399,17 @@ extendr_module! {
     fn detect_page_breaks_from_docx;
     fn detect_table_page_numbers;
     fn detect_image_format;
-    fn process_images_with_ocr;
     fn parse_xml_svg;
     fn parse_xml;
     fn cells_to_text;
     fn cells_to_markdown;
-    fn parse_jotdown_attributes;
-    fn djot_content_to_djot;
     fn djot_to_html;
-    fn render_block_to_djot;
-    fn render_list_item;
     fn render_inline_content;
     fn extract_title_from_content;
     fn collect_iwa_paths;
     fn read_iwa_file;
     fn decode_iwa_stream;
     fn extract_text_from_proto;
-    fn extract_text_from_iwa_files;
     fn extract_metadata_from_zip;
     fn dedup_text;
     fn evaluate_native_text_for_ocr;
@@ -9725,13 +9443,11 @@ extendr_module! {
     fn render_markdown;
     fn render_plain;
     fn sanitize_filename;
-    fn record_error_on_current_span;
     fn record_success_on_current_span;
     fn sanitize_path;
     fn from_utf8;
     fn string_from_utf8;
     fn is_valid_utf8;
-    fn calculate_quality_score;
     fn clean_extracted_text;
     fn normalize_spaces;
     fn reduce_tokens;
@@ -9758,13 +9474,9 @@ extendr_module! {
     fn create_byte_buffer_pool;
     fn acquire_string_buffer;
     fn escape_html_entities;
-    fn reconstruct_table;
     fn table_to_markdown;
     fn load_server_config;
     fn openapi_json;
-    fn create_router;
-    fn create_router_with_limits;
-    fn create_router_with_limits_and_server_config;
     fn serve_with_server_config;
     fn serve_default;
     fn validate_page_boundaries;
@@ -9774,7 +9486,6 @@ extendr_module! {
     fn chunk_text_with_heading_source;
     fn chunk_text_with_type;
     fn chunk_texts_batch;
-    fn merge_segments;
     fn chunk_semantic;
     fn validate_utf8_boundaries;
     fn normalize;
@@ -9787,42 +9498,24 @@ extendr_module! {
     fn detect_languages;
     fn register_language_detection_processor;
     fn extract_keywords;
-    fn element_to_hocr_word;
-    fn elements_to_hocr_words;
-    fn assemble_ocr_markdown;
-    fn recognize_page_tables;
     fn compute_hash;
     fn validate_tesseract_version;
     fn ensure_ort_available;
-    fn apply_execution_providers;
     fn is_language_supported;
     fn language_to_script_family;
     fn map_language_code;
-    fn build_cell_grid;
     fn apply_heuristics;
     fn greedy_nms;
-    fn config_from_extraction;
-    fn take_or_create_tatr;
-    fn take_or_create_slanet;
-    fn take_or_create_table_classifier;
     fn initialize_font_cache;
     fn cached_font_count;
-    fn cluster_font_sizes;
-    fn assign_heading_levels_smart;
-    fn assign_hierarchy_levels_from_clusters;
-    fn merge_chars_into_blocks;
-    fn should_trigger_ocr;
     fn extract_images_from_pdf;
     fn extract_images_from_pdf_with_password;
     fn reextract_raw_images_via_pdfium;
-    fn detect_layout_for_images;
-    fn extract_metadata_with_passwords;
     fn render_pdf_page_to_png;
     fn post_process_table;
     fn is_well_formed_table;
     fn extract_text_from_pdf;
     fn extract_text_from_pdf_with_password;
-    fn extract_text_from_pdf_with_passwords;
     fn serialize_to_toon;
     fn serialize_to_json;
 }

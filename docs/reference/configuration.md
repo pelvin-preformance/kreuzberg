@@ -6,20 +6,6 @@ title: "Configuration Reference"
 
 This page documents all configuration types and their defaults across all languages.
 
-### BatchProcessorConfig
-
-Configuration for batch processing with pooling optimizations.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `string_pool_size` | `int` | `10` | Maximum number of string buffers to maintain in the pool |
-| `string_buffer_capacity` | `int` | `8192` | Initial capacity for pooled string buffers in bytes |
-| `byte_pool_size` | `int` | `10` | Maximum number of byte buffers to maintain in the pool |
-| `byte_buffer_capacity` | `int` | `65536` | Initial capacity for pooled byte buffers in bytes |
-| `max_concurrent` | `int | None` | `None` | Maximum concurrent extractions (for concurrency control) |
-
----
-
 ### AccelerationConfig
 
 Hardware acceleration configuration for ONNX Runtime models.
@@ -31,19 +17,6 @@ for inference in layout detection and embedding generation.
 |-------|------|---------|-------------|
 | `provider` | `ExecutionProviderType` | `ExecutionProviderType.AUTO` | Execution provider to use for ONNX inference. |
 | `device_id` | `int` | — | GPU device ID (for CUDA/TensorRT). Ignored for CPU/CoreML/Auto. |
-
----
-
-### ConcurrencyConfig
-
-Controls thread usage for constrained environments.
-
-Set `max_threads` to cap all internal thread pools (Rayon, ONNX Runtime
-intra-op) and batch concurrency to a single limit.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `max_threads` | `int | None` | `None` | Maximum number of threads for all internal thread pools. Caps Rayon global pool size, ONNX Runtime intra-op threads, and (when `max_concurrent_extractions` is unset) the batch concurrency semaphore. When `None`, system defaults are used. |
 
 ---
 
@@ -101,24 +74,24 @@ It can be loaded from TOML, YAML, or JSON files, or created programmatically.
 | `language_detection` | `LanguageDetectionConfig | None` | `None` | Language detection configuration (None = no language detection) |
 | `pages` | `PageConfig | None` | `None` | Page extraction configuration (None = no page tracking) |
 | `postprocessor` | `PostProcessorConfig | None` | `None` | Post-processor configuration (None = use defaults) |
-| `html_options` | `ConversionOptions | None` | `None` | HTML to Markdown conversion options (None = use defaults) Configure how HTML documents are converted to Markdown, including heading styles, list formatting, code block styles, and preprocessing options. |
+| `html_options` | `str | None` | `None` | HTML to Markdown conversion options (None = use defaults) Configure how HTML documents are converted to Markdown, including heading styles, list formatting, code block styles, and preprocessing options. |
 | `html_output` | `HtmlOutputConfig | None` | `None` | Styled HTML output configuration. When set alongside `output_format = OutputFormat.Html`, the extraction pipeline uses `StyledHtmlRenderer` which emits stable `kb-*` CSS class hooks on every structural element and optionally embeds theme CSS or user-supplied CSS in a `<style>` block. When `None`, the existing plain comrak-based HTML renderer is used. |
 | `extraction_timeout_secs` | `int | None` | `None` | Default per-file timeout in seconds for batch extraction. When set, each file in a batch will be canceled after this duration unless overridden by `FileExtractionConfig.timeout_secs`. `None` means no timeout (unbounded extraction time). |
 | `max_concurrent_extractions` | `int | None` | `None` | Maximum concurrent extractions in batch operations (None = (num_cpus × 1.5).ceil()). Limits parallelism to prevent resource exhaustion when processing large batches. Defaults to (num_cpus × 1.5).ceil() when not set. |
-| `result_format` | `OutputFormat` | `OutputFormat.PLAIN` | Result structure format Controls whether results are returned in unified format (default) with all content in the `content` field, or element-based format with semantic elements (for Unstructured-compatible output). |
-| `security_limits` | `SecurityLimits | None` | `None` | Security limits for archive extraction. Controls maximum archive size, compression ratio, file count, and other security thresholds to prevent decompression bomb attacks. When `None`, default limits are used (500MB archive, 100:1 ratio, 10K files). |
-| `output_format` | `OutputFormat` | `OutputFormat.PLAIN` | Content text format (default: Plain). Controls the format of the extracted content: - `Plain`: Raw extracted text (default) - `Markdown`: Markdown formatted output - `Djot`: Djot markup format (requires djot feature) - `Html`: HTML formatted output When set to a structured format, extraction results will include formatted output. The `formatted_content` field may be populated when format conversion is applied. |
+| `result_format` | `str` | — | Result structure format Controls whether results are returned in unified format (default) with all content in the `content` field, or element-based format with semantic elements (for Unstructured-compatible output). |
+| `security_limits` | `str | None` | `None` | Security limits for archive extraction. Controls maximum archive size, compression ratio, file count, and other security thresholds to prevent decompression bomb attacks. When `None`, default limits are used (500MB archive, 100:1 ratio, 10K files). |
+| `output_format` | `str` | `Plain` | Content text format (default: Plain). Controls the format of the extracted content: - `Plain`: Raw extracted text (default) - `Markdown`: Markdown formatted output - `Djot`: Djot markup format (requires djot feature) - `Html`: HTML formatted output When set to a structured format, extraction results will include formatted output. The `formatted_content` field may be populated when format conversion is applied. |
 | `layout` | `LayoutDetectionConfig | None` | `None` | Layout detection configuration (None = layout detection disabled). When set, PDF pages and images are analyzed for document structure (headings, code, formulas, tables, figures, etc.) using RT-DETR models via ONNX Runtime. For PDFs, layout hints override paragraph classification in the markdown pipeline. For images, per-region OCR is performed with markdown formatting based on detected layout classes. Requires the `layout-detection` feature. |
 | `include_document_structure` | `bool` | `False` | Enable structured document tree output. When true, populates the `document` field on `ExtractionResult` with a hierarchical `DocumentStructure` containing heading-driven section nesting, table grids, content layer classification, and inline annotations. Independent of `result_format` — can be combined with Unified or ElementBased. |
 | `acceleration` | `AccelerationConfig | None` | `None` | Hardware acceleration configuration for ONNX Runtime models. Controls execution provider selection for layout detection and embedding models. When `None`, uses platform defaults (CoreML on macOS, CUDA on Linux, CPU on Windows). |
 | `cache_namespace` | `str | None` | `None` | Cache namespace for tenant isolation. When set, cache entries are stored under `{cache_dir}/{namespace}/`. Must be alphanumeric, hyphens, or underscores only (max 64 chars). Different namespaces have isolated cache spaces on the same filesystem. |
 | `cache_ttl_secs` | `int | None` | `None` | Per-request cache TTL in seconds. Overrides the global `max_age_days` for this specific extraction. When `0`, caching is completely skipped (no read or write). When `None`, the global TTL applies. |
 | `email` | `EmailConfig | None` | `None` | Email extraction configuration (None = use defaults). Currently supports configuring the fallback codepage for MSG files that do not specify one. See `crate.core.config.EmailConfig` for details. |
-| `concurrency` | `ConcurrencyConfig | None` | `None` | Concurrency limits for constrained environments (None = use defaults). Controls Rayon thread pool size, ONNX Runtime intra-op threads, and (when `max_concurrent_extractions` is unset) the batch concurrency semaphore. See `crate.core.config.ConcurrencyConfig` for details. |
+| `concurrency` | `str | None` | `None` | Concurrency limits for constrained environments (None = use defaults). Controls Rayon thread pool size, ONNX Runtime intra-op threads, and (when `max_concurrent_extractions` is unset) the batch concurrency semaphore. See `crate.core.config.ConcurrencyConfig` for details. |
 | `max_archive_depth` | `int` | — | Maximum recursion depth for archive extraction (default: 3). Set to 0 to disable recursive extraction (legacy behavior). |
 | `tree_sitter` | `TreeSitterConfig | None` | `None` | Tree-sitter language pack configuration (None = tree-sitter disabled). When set, enables code file extraction using tree-sitter parsers. Controls grammar download behavior and code analysis options. |
 | `structured_extraction` | `StructuredExtractionConfig | None` | `None` | Structured extraction via LLM (None = disabled). When set, the extracted document content is sent to an LLM with the provided JSON schema. The structured response is stored in `ExtractionResult.structured_output`. |
-| `cancel_token` | `CancellationToken | None` | `None` | Cancellation token for this extraction (None = no external cancellation). Pass a `CancellationToken` clone here and call `CancellationToken.cancel` from another thread / task to abort the extraction in progress. The extractor checks the token at safe checkpoints (before lock acquisition, between pages, between batch items) and returns `KreuzbergError.Cancelled` when set. The field is excluded from serialization because `CancellationToken` is a runtime handle, not a configuration value. |
+| `cancel_token` | `str | None` | `None` | Cancellation token for this extraction (None = no external cancellation). Pass a `CancellationToken` clone here and call `CancellationToken.cancel` from another thread / task to abort the extraction in progress. The extractor checks the token at safe checkpoints (before lock acquisition, between pages, between batch items) and returns `KreuzbergError.Cancelled` when set. The field is excluded from serialization because `CancellationToken` is a runtime handle, not a configuration value. |
 
 ---
 
@@ -155,9 +128,9 @@ cannot be overridden per file:
 | `language_detection` | `LanguageDetectionConfig | None` | `None` | Override language detection for this file. |
 | `pages` | `PageConfig | None` | `None` | Override page extraction for this file. |
 | `postprocessor` | `PostProcessorConfig | None` | `None` | Override post-processor for this file. |
-| `html_options` | `ConversionOptions | None` | `None` | Override HTML conversion options for this file. |
-| `result_format` | `OutputFormat | None` | `None` | Override result format for this file. |
-| `output_format` | `OutputFormat | None` | `None` | Override output content format for this file. |
+| `html_options` | `str | None` | `None` | Override HTML conversion options for this file. |
+| `result_format` | `str | None` | `None` | Override result format for this file. |
+| `output_format` | `str | None` | `None` | Override output content format for this file. |
 | `include_document_structure` | `bool | None` | `None` | Override document structure output for this file. |
 | `layout` | `LayoutDetectionConfig | None` | `None` | Override layout detection for this file. |
 | `timeout_secs` | `int | None` | `None` | Override per-file extraction timeout in seconds. When set, the extraction for this file will be canceled after the specified duration. A timed-out file produces an error result without affecting other files in the batch. |
@@ -269,7 +242,7 @@ returning structured data that conforms to the schema.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `schema` | `Any` | — | JSON Schema defining the desired output structure. |
+| `schema` | `dict[str, Any]` | — | JSON Schema defining the desired output structure. |
 | `schema_name` | `str` | — | Schema name passed to the LLM's structured output mode. |
 | `schema_description` | `str | None` | `None` | Optional schema description for the LLM. |
 | `strict` | `bool` | — | Enable strict mode — output must exactly match the schema. |
@@ -331,8 +304,8 @@ OCR configuration.
 | `backend` | `str` | — | OCR backend: tesseract, easyocr, paddleocr |
 | `language` | `str` | — | Language code (e.g., "eng", "deu") |
 | `tesseract_config` | `TesseractConfig | None` | `None` | Tesseract-specific configuration (optional) |
-| `output_format` | `OutputFormat | None` | `None` | Output format for OCR results (optional, for format conversion) |
-| `paddle_ocr_config` | `Any | None` | `None` | PaddleOCR-specific configuration (optional, JSON passthrough) |
+| `output_format` | `str | None` | `None` | Output format for OCR results (optional, for format conversion) |
+| `paddle_ocr_config` | `dict[str, Any] | None` | `None` | PaddleOCR-specific configuration (optional, JSON passthrough) |
 | `element_config` | `OcrElementConfig | None` | `None` | OCR element extraction configuration |
 | `quality_thresholds` | `OcrQualityThresholds | None` | `None` | Quality thresholds for the native-text-to-OCR fallback decision. When None, uses compiled defaults (matching previous hardcoded behavior). |
 | `pipeline` | `OcrPipelineConfig | None` | `None` | Multi-backend OCR pipeline configuration. When set, enables weighted fallback across multiple OCR backends based on output quality. When None, uses the single `backend` field (same as today). |
@@ -408,8 +381,8 @@ Post-processor configuration.
 | `enabled` | `bool` | `True` | Enable post-processors |
 | `enabled_processors` | `list[str] | None` | `None` | Whitelist of processor names to run (None = all enabled) |
 | `disabled_processors` | `list[str] | None` | `None` | Blacklist of processor names to skip (None = none disabled) |
-| `enabled_set` | `AHashSet | None` | `None` | Pre-computed AHashSet for O(1) enabled processor lookup |
-| `disabled_set` | `AHashSet | None` | `None` | Pre-computed AHashSet for O(1) disabled processor lookup |
+| `enabled_set` | `str | None` | `None` | Pre-computed AHashSet for O(1) enabled processor lookup |
+| `disabled_set` | `str | None` | `None` | Pre-computed AHashSet for O(1) disabled processor lookup |
 
 ---
 
@@ -528,98 +501,16 @@ including host/port settings, CORS configuration, and upload limits.
 
 ---
 
-### JsonExtractionConfig
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `extract_schema` | `bool` | `False` | Extract schema |
-| `max_depth` | `int` | `20` | Maximum depth |
-| `array_item_limit` | `int` | `500` | Array item limit |
-| `include_type_info` | `bool` | `False` | Include type info |
-| `flatten_nested_objects` | `bool` | `True` | Flatten nested objects |
-| `custom_text_field_patterns` | `list[str]` | `[]` | Custom text field patterns |
-
----
-
-### HwpDocument
-
-An extracted HWP document, consisting of one or more body-text sections.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `sections` | `list[Section]` | `[]` | All sections from all BodyText/SectionN streams. |
-
----
-
-### Section
-
-A body-text section containing a flat list of paragraphs.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `paragraphs` | `list[Paragraph]` | `[]` | Paragraphs |
-
----
-
-### Paragraph
-
-A single paragraph; may or may not carry a text payload.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `text` | `ParaText | None` | `None` | Text (para text) |
-
----
-
-### DocMetadata
-
-Metadata extracted from DOC files.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `title` | `str | None` | `None` | Title |
-| `subject` | `str | None` | `None` | Subject |
-| `author` | `str | None` | `None` | Author |
-| `last_author` | `str | None` | `None` | Last author |
-| `created` | `str | None` | `None` | Created |
-| `modified` | `str | None` | `None` | Modified |
-| `revision_number` | `str | None` | `None` | Revision number |
-
----
-
 ### Drawing
 
 A drawing object extracted from `<w:drawing>`.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `drawing_type` | `DrawingType` | `DrawingType.INLINE` | Drawing type (drawing type) |
-| `extent` | `Extent | None` | `None` | Extent (extent) |
-| `doc_properties` | `DocProperties | None` | `None` | Doc properties (doc properties) |
+| `drawing_type` | `str` | — | Drawing type |
+| `extent` | `str | None` | `None` | Extent |
+| `doc_properties` | `str | None` | `None` | Doc properties |
 | `image_ref` | `str | None` | `None` | Image ref |
-
----
-
-### Extent
-
-Size in EMUs (English Metric Units, 1 inch = 914400 EMU).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `cx` | `int` | — | Cx |
-| `cy` | `int` | — | Cy |
-
----
-
-### DocProperties
-
-Document properties from `<wp:docPr>`.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `id` | `str | None` | `None` | Unique identifier |
-| `name` | `str | None` | `None` | The name |
-| `description` | `str | None` | `None` | Human-readable description |
 
 ---
 
@@ -632,68 +523,9 @@ Properties for anchored drawings.
 | `behind_doc` | `bool` | — | Behind doc |
 | `layout_in_cell` | `bool` | — | Layout in cell |
 | `relative_height` | `int | None` | `None` | Relative height |
-| `position_h` | `Position | None` | `None` | Position h (position) |
-| `position_v` | `Position | None` | `None` | Position v (position) |
-| `wrap_type` | `WrapType` | `WrapType.NONE` | Wrap type (wrap type) |
-
----
-
-### Position
-
-Horizontal or vertical position.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `relative_from` | `str` | — | Relative from |
-| `offset` | `int | None` | `None` | Offset |
-
----
-
-### Document
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `paragraphs` | `list[Paragraph]` | `[]` | Paragraphs |
-| `tables` | `list[Table]` | `[]` | Tables extracted from the document |
-| `headers` | `list[HeaderFooter]` | `[]` | Headers |
-| `footers` | `list[HeaderFooter]` | `[]` | Footers |
-| `footnotes` | `list[Note]` | `[]` | Footnotes |
-| `endnotes` | `list[Note]` | `[]` | Endnotes |
-| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
-| `elements` | `list[DocumentElement]` | `[]` | Document elements in their original order. |
-| `style_catalog` | `StyleCatalog | None` | `None` | Parsed style catalog from `word/styles.xml`, if available. |
-| `theme` | `Theme | None` | `None` | Parsed theme from `word/theme/theme1.xml`, if available. |
-| `sections` | `list[SectionProperties]` | `[]` | Section properties parsed from `w:sectPr` elements. |
-| `drawings` | `list[Drawing]` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
-
----
-
-### Run
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `text` | `str` | — | Text |
-| `bold` | `bool` | — | Bold |
-| `italic` | `bool` | — | Italic |
-| `underline` | `bool` | — | Underline |
-| `strikethrough` | `bool` | — | Strikethrough |
-| `subscript` | `bool` | — | Subscript |
-| `superscript` | `bool` | — | Superscript |
-| `font_size` | `int | None` | `None` | Font size in half-points (from `w:sz`). |
-| `font_color` | `str | None` | `None` | Font color as "RRGGBB" hex (from `w:color`). |
-| `highlight` | `str | None` | `None` | Highlight color name (from `w:highlight`). |
-| `hyperlink_url` | `str | None` | `None` | Hyperlink url |
-| `math_latex` | `tuple[str, Bool] | None` | `None` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
-
----
-
-### TableRow
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `cells` | `list[TableCell]` | `[]` | Cells |
-| `properties` | `RowProperties | None` | `None` | Properties (row properties) |
+| `position_h` | `str | None` | `None` | Position h |
+| `position_v` | `str | None` | `None` | Position v |
+| `wrap_type` | `str` | — | Wrap type |
 
 ---
 
@@ -701,25 +533,9 @@ Horizontal or vertical position.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `paragraphs` | `list[Paragraph]` | `[]` | Paragraphs |
-| `tables` | `list[Table]` | `[]` | Tables extracted from the document |
-| `header_type` | `HeaderFooterType` | `HeaderFooterType.DEFAULT` | Header type (header footer type) |
-
----
-
-### PageMargins
-
-Page margins in twips (twentieths of a point).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `top` | `int | None` | `None` | Top margin in twips. |
-| `right` | `int | None` | `None` | Right margin in twips. |
-| `bottom` | `int | None` | `None` | Bottom margin in twips. |
-| `left` | `int | None` | `None` | Left margin in twips. |
-| `header` | `int | None` | `None` | Header offset in twips. |
-| `footer` | `int | None` | `None` | Footer offset in twips. |
-| `gutter` | `int | None` | `None` | Gutter margin in twips. |
+| `paragraphs` | `list[str]` | `[]` | Paragraphs |
+| `tables` | `list[str]` | `[]` | Tables extracted from the document |
+| `header_type` | `str` | — | Header type |
 
 ---
 
@@ -739,121 +555,14 @@ Page margins converted to points (1/72 inch).
 
 ---
 
-### ColumnLayout
-
-Column layout configuration.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `count` | `int | None` | `None` | Number of columns. |
-| `space_twips` | `int | None` | `None` | Space between columns in twips. |
-| `equal_width` | `bool | None` | `None` | Whether columns have equal width. |
-
----
-
-### SectionProperties
-
-DOCX section properties parsed from `w:sectPr` element.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `page_width_twips` | `int | None` | `None` | Page width in twips (from `w:pgSz w:w`). |
-| `page_height_twips` | `int | None` | `None` | Page height in twips (from `w:pgSz w:h`). |
-| `orientation` | `Orientation | None` | `None` | Page orientation (from `w:pgSz w:orient`). |
-| `margins` | `PageMargins` | — | Page margins (from `w:pgMar`). |
-| `columns` | `ColumnLayout` | — | Column layout (from `w:cols`). |
-| `doc_grid_line_pitch` | `int | None` | `None` | Document grid line pitch in twips (from `w:docGrid w:linePitch`). |
-
----
-
-### RunProperties
-
-Run-level formatting properties (bold, italic, font, size, color, etc.).
-
-All fields are `Option` so that inheritance resolution can distinguish
-"not set" (`None`) from "explicitly set" (`Some`).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `bold` | `bool | None` | `None` | Bold |
-| `italic` | `bool | None` | `None` | Italic |
-| `underline` | `bool | None` | `None` | Underline |
-| `strikethrough` | `bool | None` | `None` | Strikethrough |
-| `color` | `str | None` | `None` | Hex RGB color, e.g. `"2F5496"`. |
-| `font_size_half_points` | `int | None` | `None` | Font size in half-points (`w:sz` val). Divide by 2 to get points. |
-| `font_ascii` | `str | None` | `None` | ASCII font family (`w:rFonts w:ascii`). |
-| `font_ascii_theme` | `str | None` | `None` | ASCII theme font (`w:rFonts w:asciiTheme`). |
-| `vert_align` | `str | None` | `None` | Vertical alignment: "superscript", "subscript", or "baseline". |
-| `font_h_ansi` | `str | None` | `None` | High ANSI font family (w:rFonts w:hAnsi). |
-| `font_cs` | `str | None` | `None` | Complex script font family (w:rFonts w:cs). |
-| `font_east_asia` | `str | None` | `None` | East Asian font family (w:rFonts w:eastAsia). |
-| `highlight` | `str | None` | `None` | Highlight color name (e.g., "yellow", "green", "cyan"). |
-| `caps` | `bool | None` | `None` | All caps text transformation. |
-| `small_caps` | `bool | None` | `None` | Small caps text transformation. |
-| `shadow` | `bool | None` | `None` | Text shadow effect. |
-| `outline` | `bool | None` | `None` | Text outline effect. |
-| `emboss` | `bool | None` | `None` | Text emboss effect. |
-| `imprint` | `bool | None` | `None` | Text imprint (engrave) effect. |
-| `char_spacing` | `int | None` | `None` | Character spacing in twips (from w:spacing w:val). |
-| `position` | `int | None` | `None` | Vertical position offset in half-points (from w:position w:val). |
-| `kern` | `int | None` | `None` | Kerning threshold in half-points (from w:kern w:val). |
-| `theme_color` | `str | None` | `None` | Theme color reference (e.g., "accent1", "dk1"). |
-| `theme_tint` | `str | None` | `None` | Theme color tint modification (hex value). |
-| `theme_shade` | `str | None` | `None` | Theme color shade modification (hex value). |
-
----
-
-### ParagraphProperties
-
-Paragraph-level formatting properties (alignment, spacing, indentation, etc.).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `alignment` | `str | None` | `None` | `"left"`, `"center"`, `"right"`, `"both"` (justified). |
-| `spacing_before` | `int | None` | `None` | Spacing before paragraph in twips. |
-| `spacing_after` | `int | None` | `None` | Spacing after paragraph in twips. |
-| `spacing_line` | `int | None` | `None` | Line spacing in twips or 240ths of a line. |
-| `spacing_line_rule` | `str | None` | `None` | Line spacing rule: "auto", "exact", or "atLeast". |
-| `indent_left` | `int | None` | `None` | Left indentation in twips. |
-| `indent_right` | `int | None` | `None` | Right indentation in twips. |
-| `indent_first_line` | `int | None` | `None` | First-line indentation in twips. |
-| `indent_hanging` | `int | None` | `None` | Hanging indentation in twips. |
-| `outline_level` | `int | None` | `None` | Outline level 0-8 for heading levels. |
-| `keep_next` | `bool | None` | `None` | Keep with next paragraph on same page. |
-| `keep_lines` | `bool | None` | `None` | Keep all lines of paragraph on same page. |
-| `page_break_before` | `bool | None` | `None` | Force page break before paragraph. |
-| `widow_control` | `bool | None` | `None` | Prevent widow/orphan lines. |
-| `suppress_auto_hyphens` | `bool | None` | `None` | Suppress automatic hyphenation. |
-| `bidi` | `bool | None` | `None` | Right-to-left paragraph direction. |
-| `shading_fill` | `str | None` | `None` | Background color hex value (from w:shd w:fill). |
-| `shading_val` | `str | None` | `None` | Shading pattern value (from w:shd w:val). |
-| `border_top` | `str | None` | `None` | Top border style (from w:pBdr/w:top w:val). |
-| `border_bottom` | `str | None` | `None` | Bottom border style (from w:pBdr/w:bottom w:val). |
-| `border_left` | `str | None` | `None` | Left border style (from w:pBdr/w:left w:val). |
-| `border_right` | `str | None` | `None` | Right border style (from w:pBdr/w:right w:val). |
-
----
-
 ### ResolvedStyle
 
 Fully resolved (flattened) style after walking the inheritance chain.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `paragraph_properties` | `ParagraphProperties` | — | Paragraph properties (paragraph properties) |
-| `run_properties` | `RunProperties` | — | Run properties (run properties) |
-
----
-
-### StyleCatalog
-
-Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `styles` | `AHashMap` | — | Styles (a hash map) |
-| `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
-| `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
+| `paragraph_properties` | `str` | — | Paragraph properties |
+| `run_properties` | `str` | — | Run properties |
 
 ---
 
@@ -864,190 +573,14 @@ Table-level properties from `<w:tblPr>`.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `style_id` | `str | None` | `None` | Style id |
-| `width` | `TableWidth | None` | `None` | Width (table width) |
+| `width` | `str | None` | `None` | Width |
 | `alignment` | `str | None` | `None` | Alignment |
 | `layout` | `str | None` | `None` | Layout |
-| `look` | `TableLook | None` | `None` | Look (table look) |
-| `borders` | `TableBorders | None` | `None` | Borders (table borders) |
-| `cell_margins` | `CellMargins | None` | `None` | Cell margins (cell margins) |
-| `indent` | `TableWidth | None` | `None` | Indent (table width) |
+| `look` | `str | None` | `None` | Look |
+| `borders` | `str | None` | `None` | Borders |
+| `cell_margins` | `str | None` | `None` | Cell margins |
+| `indent` | `str | None` | `None` | Indent |
 | `caption` | `str | None` | `None` | Caption |
-
----
-
-### TableLook
-
-Table look bitmask/flags controlling conditional formatting bands.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `first_row` | `bool` | — | First row |
-| `last_row` | `bool` | — | Last row |
-| `first_column` | `bool` | — | First column |
-| `last_column` | `bool` | — | Last column |
-| `no_h_band` | `bool` | — | No h band |
-| `no_v_band` | `bool` | — | No v band |
-
----
-
-### TableBorders
-
-Borders for a table (6 borders: top, bottom, left, right, insideH, insideV).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `top` | `BorderStyle | None` | `None` | Top (border style) |
-| `bottom` | `BorderStyle | None` | `None` | Bottom (border style) |
-| `left` | `BorderStyle | None` | `None` | Left (border style) |
-| `right` | `BorderStyle | None` | `None` | Right (border style) |
-| `inside_h` | `BorderStyle | None` | `None` | Inside h (border style) |
-| `inside_v` | `BorderStyle | None` | `None` | Inside v (border style) |
-
----
-
-### CellMargins
-
-Cell margins (used for both table-level defaults and per-cell overrides).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `top` | `int | None` | `None` | Top |
-| `bottom` | `int | None` | `None` | Bottom |
-| `left` | `int | None` | `None` | Left |
-| `right` | `int | None` | `None` | Right |
-
----
-
-### RowProperties
-
-Row-level properties from `<w:trPr>`.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `height` | `int | None` | `None` | Height |
-| `height_rule` | `str | None` | `None` | Height rule |
-| `is_header` | `bool` | — | Whether header |
-| `cant_split` | `bool` | — | Cant split |
-
----
-
-### CellProperties
-
-Cell-level properties from `<w:tcPr>`.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `width` | `TableWidth | None` | `None` | Width (table width) |
-| `grid_span` | `int | None` | `None` | Grid span |
-| `v_merge` | `VerticalMerge | None` | `None` | V merge (vertical merge) |
-| `borders` | `CellBorders | None` | `None` | Borders (cell borders) |
-| `shading` | `CellShading | None` | `None` | Shading (cell shading) |
-| `margins` | `CellMargins | None` | `None` | Margins (cell margins) |
-| `vertical_align` | `str | None` | `None` | Vertical align |
-| `text_direction` | `str | None` | `None` | Text direction |
-| `no_wrap` | `bool` | — | No wrap |
-
----
-
-### CellBorders
-
-Per-cell borders (4 sides).
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `top` | `BorderStyle | None` | `None` | Top (border style) |
-| `bottom` | `BorderStyle | None` | `None` | Bottom (border style) |
-| `left` | `BorderStyle | None` | `None` | Left (border style) |
-| `right` | `BorderStyle | None` | `None` | Right (border style) |
-
----
-
-### CellShading
-
-Cell shading/background.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `fill` | `str | None` | `None` | Fill |
-| `color` | `str | None` | `None` | Color |
-| `val` | `str | None` | `None` | Val |
-
----
-
-### ColorScheme
-
-Color scheme containing all 12 standard Office theme colors.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `name` | `str` | — | Color scheme name. |
-| `dk1` | `ThemeColor | None` | `None` | Dark 1 (dark background) color. |
-| `lt1` | `ThemeColor | None` | `None` | Light 1 (light background) color. |
-| `dk2` | `ThemeColor | None` | `None` | Dark 2 color. |
-| `lt2` | `ThemeColor | None` | `None` | Light 2 color. |
-| `accent1` | `ThemeColor | None` | `None` | Accent color 1. |
-| `accent2` | `ThemeColor | None` | `None` | Accent color 2. |
-| `accent3` | `ThemeColor | None` | `None` | Accent color 3. |
-| `accent4` | `ThemeColor | None` | `None` | Accent color 4. |
-| `accent5` | `ThemeColor | None` | `None` | Accent color 5. |
-| `accent6` | `ThemeColor | None` | `None` | Accent color 6. |
-| `hlink` | `ThemeColor | None` | `None` | Hyperlink color. |
-| `fol_hlink` | `ThemeColor | None` | `None` | Followed hyperlink color. |
-
----
-
-### FontScheme
-
-Font scheme containing major (heading) and minor (body) fonts.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `name` | `str` | — | Font scheme name. |
-| `major_latin` | `str | None` | `None` | Major (heading) font - Latin script. |
-| `major_east_asian` | `str | None` | `None` | Major (heading) font - East Asian script. |
-| `major_complex_script` | `str | None` | `None` | Major (heading) font - Complex script. |
-| `minor_latin` | `str | None` | `None` | Minor (body) font - Latin script. |
-| `minor_east_asian` | `str | None` | `None` | Minor (body) font - East Asian script. |
-| `minor_complex_script` | `str | None` | `None` | Minor (body) font - Complex script. |
-
----
-
-### Theme
-
-Complete theme with color scheme and font scheme.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `name` | `str` | — | Theme name (e.g., "Office Theme"). |
-| `color_scheme` | `ColorScheme | None` | `None` | Color scheme (12 standard colors). |
-| `font_scheme` | `FontScheme | None` | `None` | Font scheme (major and minor fonts). |
-
----
-
-### DocxAppProperties
-
-Application properties from docProps/app.xml for DOCX
-
-Contains Word-specific document statistics and metadata.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `application` | `str | None` | `None` | Application name (e.g., "Microsoft Office Word") |
-| `app_version` | `str | None` | `None` | Application version |
-| `template` | `str | None` | `None` | Template filename |
-| `total_time` | `int | None` | `None` | Total editing time in minutes |
-| `pages` | `int | None` | `None` | Number of pages |
-| `words` | `int | None` | `None` | Number of words |
-| `characters` | `int | None` | `None` | Number of characters (excluding spaces) |
-| `characters_with_spaces` | `int | None` | `None` | Number of characters (including spaces) |
-| `lines` | `int | None` | `None` | Number of lines |
-| `paragraphs` | `int | None` | `None` | Number of paragraphs |
-| `company` | `str | None` | `None` | Company name |
-| `doc_security` | `int | None` | `None` | Document security level |
-| `scale_crop` | `bool | None` | `None` | Scale crop flag |
-| `links_up_to_date` | `bool | None` | `None` | Links up to date flag |
-| `shared_doc` | `bool | None` | `None` | Shared document flag |
-| `hyperlinks_changed` | `bool | None` | `None` | Hyperlinks changed flag |
 
 ---
 
@@ -1097,33 +630,6 @@ Contains PowerPoint-specific document metadata.
 
 ---
 
-### CoreProperties
-
-Dublin Core metadata from docProps/core.xml
-
-Contains standard metadata fields defined by the Dublin Core standard
-and Office-specific extensions.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `title` | `str | None` | `None` | Document title |
-| `subject` | `str | None` | `None` | Document subject/topic |
-| `creator` | `str | None` | `None` | Document creator/author |
-| `keywords` | `str | None` | `None` | Keywords or tags |
-| `description` | `str | None` | `None` | Document description/abstract |
-| `last_modified_by` | `str | None` | `None` | User who last modified the document |
-| `revision` | `str | None` | `None` | Revision number |
-| `created` | `str | None` | `None` | Creation timestamp (ISO 8601) |
-| `modified` | `str | None` | `None` | Last modification timestamp (ISO 8601) |
-| `category` | `str | None` | `None` | Document category |
-| `content_status` | `str | None` | `None` | Content status (Draft, Final, etc.) |
-| `language` | `str | None` | `None` | Document language |
-| `identifier` | `str | None` | `None` | Unique identifier |
-| `version` | `str | None` | `None` | Document version |
-| `last_printed` | `str | None` | `None` | Last print timestamp (ISO 8601) |
-
----
-
 ### OdtProperties
 
 OpenDocument metadata from meta.xml
@@ -1154,84 +660,6 @@ Uses Dublin Core elements (dc:) and OpenDocument meta elements (meta:).
 
 ---
 
-### PptMetadata
-
-Metadata extracted from PPT files.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `title` | `str | None` | `None` | Title |
-| `subject` | `str | None` | `None` | Subject |
-| `author` | `str | None` | `None` | Author |
-| `last_author` | `str | None` | `None` | Last author |
-
----
-
-### PptxExtractionOptions
-
-Options for PPTX content extraction.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `extract_images` | `bool` | `True` | Whether to extract embedded images. |
-| `page_config` | `PageConfig | None` | `None` | Optional page configuration for boundary tracking. |
-| `plain` | `bool` | `False` | Whether to output plain text (no markdown). |
-| `include_structure` | `bool` | `False` | Whether to build the `DocumentStructure` tree. |
-| `inject_placeholders` | `bool` | `True` | Whether to emit `![alt](target)` references in markdown output. |
-
----
-
-### SecurityLimits
-
-Configuration for security limits across extractors.
-
-All limits are intentionally conservative to prevent DoS attacks
-while still supporting legitimate documents.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `max_archive_size` | `int` | — | Maximum uncompressed size for archives (500 MB) |
-| `max_compression_ratio` | `int` | `100` | Maximum compression ratio before flagging as potential bomb (100:1) |
-| `max_files_in_archive` | `int` | `10000` | Maximum number of files in archive (10,000) |
-| `max_nesting_depth` | `int` | `100` | Maximum nesting depth for structures (100) |
-| `max_entity_length` | `int` | `32` | Maximum entity/string length (32) |
-| `max_content_size` | `int` | — | Maximum string growth per document (100 MB) |
-| `max_iterations` | `int` | `10000000` | Maximum iterations per operation |
-| `max_xml_depth` | `int` | `100` | Maximum XML depth (100 levels) |
-| `max_table_cells` | `int` | `100000` | Maximum cells per table (100,000) |
-
----
-
-### NativeTextStats
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `non_whitespace` | `int` | — | Non whitespace |
-| `alnum` | `int` | — | Alnum |
-| `meaningful_words` | `int` | — | Meaningful words |
-| `alnum_ratio` | `float` | — | Alnum ratio |
-| `garbage_char_count` | `int` | — | Count of Unicode replacement characters (U+FFFD) indicating encoding failures. |
-| `fragmented_word_ratio` | `float` | — | Fraction of whitespace-delimited words that are 1-2 characters (0.0-1.0). High values indicate fragmented/garbled text extraction. |
-| `consecutive_repeat_ratio` | `float` | — | Fraction of consecutive word pairs that are identical (0.0-1.0). High values indicate column scrambling where text is duplicated. |
-| `avg_word_length` | `float` | — | Average word length (by chars). Very low values indicate garbled extraction. |
-| `word_count` | `int` | — | Total word count (whitespace-delimited). |
-
----
-
-### ParagraphMeta
-
-Metadata for a single paragraph extracted from RTF.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `heading_level` | `int` | — | Heading level (1-based): 1 = H1, 2 = H2, etc. 0 = not a heading. |
-| `list_level` | `int | None` | `None` | List nesting level (0-based). `None` means not a list item. |
-| `list_id` | `int | None` | `None` | List override ID (\lsN). Used to detect list boundaries. |
-| `is_table` | `bool` | — | Whether this paragraph is a table placeholder (text is in tables vec). |
-| `ordered` | `bool` | — | Whether this list item is ordered (numbered/lettered). Detected from `\listtext` or `\pntext` content. `False` = unordered (bullet). |
-
----
-
 ### TokenReductionConfig
 
 | Field | Type | Default | Description |
@@ -1247,20 +675,6 @@ Metadata for a single paragraph extracted from RTF.
 | `preserve_patterns` | `list[str]` | `[]` | Preserve patterns |
 | `target_reduction` | `float | None` | `None` | Target reduction |
 | `enable_semantic_clustering` | `bool` | `False` | Enable semantic clustering |
-
----
-
-### Attributes
-
-Element attributes in Djot.
-
-Represents the attributes attached to elements using {.class #id key="value"} syntax.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `id` | `str | None` | `None` | Element ID (#identifier) |
-| `classes` | `list[str]` | `[]` | CSS classes (.class1 .class2) |
-| `key_values` | `list[tuple[str, str]]` | `[]` | Key-value pairs (key="value") |
 
 ---
 
@@ -1285,20 +699,6 @@ and parent-child relationships are bidirectionally consistent.
 
 ---
 
-### TableGrid
-
-Structured table grid with cell-level metadata.
-
-Stores row/column dimensions and a flat list of cells with position info.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `rows` | `int` | — | Number of rows in the table. |
-| `cols` | `int` | — | Number of columns in the table. |
-| `cells` | `list[GridCell]` | `[]` | All cells in row-major order. |
-
----
-
 ### ExtractionResult
 
 General extraction result used by the core extraction API.
@@ -1308,9 +708,9 @@ This is the main result type returned by all extraction functions.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `content` | `str` | — | The extracted text content |
-| `mime_type` | `Str` | — | The detected MIME type |
+| `mime_type` | `str` | — | The detected MIME type |
 | `metadata` | `Metadata` | — | Document metadata |
-| `tables` | `list[Table]` | `[]` | Tables extracted from the document |
+| `tables` | `list[str]` | `[]` | Tables extracted from the document |
 | `detected_languages` | `list[str] | None` | `[]` | Detected languages |
 | `chunks` | `list[Chunk] | None` | `[]` | Text chunks when chunking is enabled. When chunking configuration is provided, the content is split into overlapping chunks for efficient processing. Each chunk contains the text, optional embeddings (if enabled), and metadata about its position. |
 | `images` | `list[ExtractedImage] | None` | `[]` | Extracted images from the document. When image extraction is enabled via `ImageExtractionConfig`, this field contains all images found in the document with their raw data and metadata. Each image may optionally contain a nested `ocr_result` if OCR was performed. |
@@ -1324,11 +724,11 @@ This is the main result type returned by all extraction functions.
 | `annotations` | `list[PdfAnnotation] | None` | `[]` | PDF annotations extracted from the document. When annotation extraction is enabled via `PdfConfig.extract_annotations`, this field contains text notes, highlights, links, stamps, and other annotations found in PDF documents. |
 | `children` | `list[ArchiveEntry] | None` | `[]` | Nested extraction results from archive contents. When extracting archives, each processable file inside produces its own full extraction result. Set to `None` for non-archive formats. Use `max_archive_depth` in config to control recursion depth. |
 | `uris` | `list[Uri] | None` | `[]` | URIs/links discovered during document extraction. Contains hyperlinks, image references, citations, email addresses, and other URI-like references found in the document. Always extracted when present in the source document. |
-| `structured_output` | `Any | None` | `None` | Structured extraction output from LLM-based JSON schema extraction. When `structured_extraction` is configured in `ExtractionConfig`, the extracted document content is sent to a VLM with the provided JSON schema. The response is parsed and stored here as a JSON value matching the schema. |
-| `code_intelligence` | `ProcessResult | None` | `None` | Code intelligence results from tree-sitter analysis. Populated when extracting source code files with the `tree-sitter` feature. Contains metrics, structural analysis, imports/exports, comments, docstrings, symbols, diagnostics, and optionally chunked code segments. |
+| `structured_output` | `dict[str, Any] | None` | `None` | Structured extraction output from LLM-based JSON schema extraction. When `structured_extraction` is configured in `ExtractionConfig`, the extracted document content is sent to a VLM with the provided JSON schema. The response is parsed and stored here as a JSON value matching the schema. |
+| `code_intelligence` | `str | None` | `None` | Code intelligence results from tree-sitter analysis. Populated when extracting source code files with the `tree-sitter` feature. Contains metrics, structural analysis, imports/exports, comments, docstrings, symbols, diagnostics, and optionally chunked code segments. |
 | `llm_usage` | `list[LlmUsage] | None` | `[]` | LLM token usage and cost data for all LLM calls made during this extraction. Contains one entry per LLM call. Multiple entries are produced when VLM OCR, structured extraction, and/or LLM embeddings all run during the same extraction. `None` when no LLM was used. |
 | `formatted_content` | `str | None` | `None` | Pre-rendered content in the requested output format. Populated during `derive_extraction_result` before tree derivation consumes element data. `apply_output_format` swaps this into `content` at the end of the pipeline, after post-processors have operated on plain text. |
-| `ocr_internal_document` | `InternalDocument | None` | `None` | Structured hOCR document for the OCR+layout pipeline. When tesseract produces hOCR output, the parsed `InternalDocument` carries paragraph structure with bounding boxes and confidence scores. The layout classification step enriches these elements before final rendering. |
+| `ocr_internal_document` | `str | None` | `None` | Structured hOCR document for the OCR+layout pipeline. When tesseract produces hOCR output, the parsed `InternalDocument` carries paragraph structure with bounding boxes and confidence scores. The layout classification step enriches these elements before final rendering. |
 
 ---
 
@@ -1349,19 +749,6 @@ within one extraction (e.g. VLM OCR + structured extraction).
 | `total_tokens` | `int | None` | `None` | Total tokens (input + output). |
 | `estimated_cost` | `float | None` | `None` | Estimated cost in USD based on the provider's published pricing. |
 | `finish_reason` | `str | None` | `None` | Why the model stopped generating (e.g. "stop", "length", "content_filter"). |
-
----
-
-### BoundingBox
-
-Bounding box coordinates for element positioning.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `x0` | `float` | — | Left x-coordinate |
-| `y0` | `float` | — | Bottom y-coordinate |
-| `x1` | `float` | — | Right x-coordinate |
-| `y1` | `float` | — | Top y-coordinate |
 
 ---
 
@@ -1419,23 +806,6 @@ for specific document types (invoices, handwriting, etc.).
 
 ---
 
-### ImageDpiConfig
-
-Image extraction DPI configuration (internal use).
-
-**Note:** This is an internal type used for image preprocessing.
-For the main extraction configuration, see `crate.core.config.ExtractionConfig`.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `target_dpi` | `int` | `300` | Target DPI for image normalization |
-| `max_image_dimension` | `int` | `4096` | Maximum image dimension (width or height) |
-| `auto_adjust_dpi` | `bool` | `True` | Whether to auto-adjust DPI based on content |
-| `min_dpi` | `int` | `72` | Minimum DPI threshold |
-| `max_dpi` | `int` | `600` | Maximum DPI threshold |
-
----
-
 ### Metadata
 
 Extraction result metadata.
@@ -1457,7 +827,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `pages` | `PageStructure | None` | `None` | Page/slide/sheet structure with boundaries |
 | `format` | `FormatMetadata | None` | `None` | Format-specific metadata (discriminated union) Contains detailed metadata specific to the document format. Serializes with a `format_type` discriminator field. |
 | `image_preprocessing` | `ImagePreprocessingMetadata | None` | `None` | Image preprocessing metadata (when OCR preprocessing was applied) |
-| `json_schema` | `Any | None` | `None` | JSON schema (for structured data extraction) |
+| `json_schema` | `dict[str, Any] | None` | `None` | JSON schema (for structured data extraction) |
 | `error` | `ErrorMetadata | None` | `None` | Error metadata (for batch operations) |
 | `extraction_duration_ms` | `int | None` | `None` | Extraction duration in milliseconds (for benchmarking). This field is populated by batch extraction to provide per-file timing information. It's `None` for single-file extraction (which uses external timing). |
 | `category` | `str | None` | `None` | Document category (from frontmatter or classification). |
@@ -1465,7 +835,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `str | None` | `None` | Document version string (from frontmatter). |
 | `abstract_text` | `str | None` | `None` | Abstract or summary text (from frontmatter). |
 | `output_format` | `str | None` | `None` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `str` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 ---
 
@@ -1509,26 +879,11 @@ Extracted from compressed archive files containing file lists and size informati
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `format` | `Str` | — | Archive format ("ZIP", "TAR", "7Z", etc.) |
+| `format` | `str` | — | Archive format ("ZIP", "TAR", "7Z", etc.) |
 | `file_count` | `int` | — | Total number of files in the archive |
 | `file_list` | `list[str]` | `[]` | List of file paths within the archive |
 | `total_size` | `int` | — | Total uncompressed size in bytes |
 | `compressed_size` | `int | None` | `None` | Compressed size in bytes (if available) |
-
----
-
-### ImageMetadata
-
-Image metadata extracted from image files.
-
-Includes dimensions, format, and EXIF data.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `width` | `int` | — | Image width in pixels |
-| `height` | `int` | — | Image height in pixels |
-| `format` | `str` | — | Image format (e.g., "PNG", "JPEG", "TIFF") |
-| `exif` | `dict[str, str]` | `{}` | EXIF metadata tags |
 
 ---
 
@@ -1558,8 +913,8 @@ for Markdown, structural elements like headers and links.
 | `word_count` | `int` | — | Number of words |
 | `character_count` | `int` | — | Number of characters |
 | `headers` | `list[str] | None` | `[]` | Markdown headers (headings text only, for Markdown files) |
-| `links` | `list[tuple[str, str]] | None` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
-| `code_blocks` | `list[tuple[str, str]] | None` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
+| `links` | `list[str] | None` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
+| `code_blocks` | `list[str] | None` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
 
 ---
 
@@ -1631,9 +986,9 @@ Integrates with `office_metadata` module for core/app/custom properties.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `core_properties` | `CoreProperties | None` | `None` | Core properties from docProps/core.xml (Dublin Core metadata) Contains title, creator, subject, keywords, dates, etc. Shared format across DOCX/PPTX/XLSX documents. |
-| `app_properties` | `DocxAppProperties | None` | `None` | Application properties from docProps/app.xml (Word-specific statistics) Contains word count, page count, paragraph count, editing time, etc. DOCX-specific variant of Office application properties. |
-| `custom_properties` | `dict[str, Any] | None` | `{}` | Custom properties from docProps/custom.xml (user-defined properties) Contains key-value pairs defined by users or applications. Values can be strings, numbers, booleans, or dates. |
+| `core_properties` | `str | None` | `None` | Core properties from docProps/core.xml (Dublin Core metadata) Contains title, creator, subject, keywords, dates, etc. Shared format across DOCX/PPTX/XLSX documents. |
+| `app_properties` | `str | None` | `None` | Application properties from docProps/app.xml (Word-specific statistics) Contains word count, page count, paragraph count, editing time, etc. DOCX-specific variant of Office application properties. |
+| `custom_properties` | `dict[str, dict[str, Any]] | None` | `{}` | Custom properties from docProps/custom.xml (user-defined properties) Contains key-value pairs defined by users or applications. Values can be strings, numbers, booleans, or dates. |
 
 ---
 
@@ -1643,8 +998,8 @@ CSV/TSV file metadata.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `row_count` | `int` | — | Number of row |
-| `column_count` | `int` | — | Number of column |
+| `row_count` | `int` | — | Number of rows |
+| `column_count` | `int` | — | Number of columns |
 | `delimiter` | `str | None` | `None` | Delimiter |
 | `has_header` | `bool` | — | Whether header |
 | `column_types` | `list[str] | None` | `[]` | Column types |
@@ -1657,7 +1012,7 @@ BibTeX bibliography metadata.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `entry_count` | `int` | — | Number of entry |
+| `entry_count` | `int` | — | Number of entrys |
 | `citation_keys` | `list[str]` | `[]` | Citation keys |
 | `authors` | `list[str]` | `[]` | Authors |
 | `year_range` | `YearRange | None` | `None` | Year range (year range) |
@@ -1671,7 +1026,7 @@ Citation file metadata (RIS, PubMed, EndNote).
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `citation_count` | `int` | — | Number of citation |
+| `citation_count` | `int` | — | Number of citations |
 | `format` | `str | None` | `None` | Format |
 | `authors` | `list[str]` | `[]` | Authors |
 | `year_range` | `YearRange | None` | `None` | Year range (year range) |
@@ -1698,8 +1053,8 @@ dBASE (DBF) file metadata.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `record_count` | `int` | — | Number of record |
-| `field_count` | `int` | — | Number of field |
+| `record_count` | `int` | — | Number of records |
+| `field_count` | `int` | — | Number of fields |
 | `fields` | `list[DbfFieldInfo]` | `[]` | Fields |
 
 ---
@@ -1738,7 +1093,7 @@ Outlook PST archive metadata.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `message_count` | `int` | — | Number of message |
+| `message_count` | `int` | — | Number of messages |
 
 ---
 
@@ -1772,7 +1127,7 @@ from both Tesseract and PaddleOCR backends.
 | `rotation` | `OcrRotation | None` | `None` | Rotation information (if detected). |
 | `page_number` | `int` | — | Page number (1-indexed). |
 | `parent_id` | `str | None` | `None` | Parent element ID for hierarchical relationships. Only used for Tesseract output which has word -> line -> block hierarchy. |
-| `backend_metadata` | `dict[str, Any]` | `{}` | Backend-specific metadata that doesn't fit the unified schema. |
+| `backend_metadata` | `dict[str, dict[str, Any]]` | `{}` | Backend-specific metadata that doesn't fit the unified schema. |
 
 ---
 
@@ -1803,109 +1158,8 @@ with confidence scores and spatial positions.
 |-------|------|---------|-------------|
 | `class` | `str` | — | Layout class name (e.g. "picture", "table", "text", "section_header"). |
 | `confidence` | `float` | — | Confidence score from the layout detection model (0.0 to 1.0). |
-| `bounding_box` | `BoundingBox` | — | Bounding box in document coordinate space. |
+| `bounding_box` | `str` | — | Bounding box in document coordinate space. |
 | `area_fraction` | `float` | — | Fraction of the page area covered by this region (0.0 to 1.0). |
-
----
-
-### Table
-
-Extracted table structure.
-
-Represents a table detected and extracted from a document (PDF, image, etc.).
-Tables are converted to both structured cell data and Markdown format.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `cells` | `list[list[str]]` | `[]` | Table cells as a 2D vector (rows × columns) |
-| `markdown` | `str` | — | Markdown representation of the table |
-| `page_number` | `int` | — | Page number where the table was found (1-indexed) |
-| `bounding_box` | `BoundingBox | None` | `None` | Bounding box of the table on the page (PDF coordinates: x0=left, y0=bottom, x1=right, y1=top). Only populated for PDF-extracted tables when position data is available. |
-
----
-
-### TableCell
-
-Individual table cell with content and optional styling.
-
-Future extension point for rich table support with cell-level metadata.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `content` | `str` | — | Cell content as text |
-| `row_span` | `int` | — | Row span (number of rows this cell spans) |
-| `col_span` | `int` | — | Column span (number of columns this cell spans) |
-| `is_header` | `bool` | — | Whether this is a header cell |
-
----
-
-### PoolMetrics
-
-Metrics tracking for pool allocations and reuse patterns.
-
-These metrics help identify pool efficiency and allocation patterns.
-Only available when the `pool-metrics` feature is enabled.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `total_acquires` | `AtomicUsize` | — | Total number of acquire calls on this pool |
-| `total_cache_hits` | `AtomicUsize` | — | Total number of cache hits (reused objects from pool) |
-| `peak_items_stored` | `AtomicUsize` | — | Peak number of objects stored simultaneously in this pool |
-| `total_creations` | `AtomicUsize` | — | Total number of objects created by the factory function |
-
----
-
-### PoolConfig
-
-Configuration for the string buffer pool.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `max_buffers_per_size` | `int` | `4` | Maximum buffers per size bucket |
-| `initial_capacity` | `int` | `4096` | Initial capacity for new buffers |
-| `max_capacity_before_discard` | `int` | `65536` | Maximum capacity before discarding |
-
----
-
-### ApiSizeLimits
-
-API server size limit configuration.
-
-Controls maximum sizes for request bodies and multipart uploads.
-Default limits are set to 100 MB to accommodate typical document processing workloads.
-
-# Default Values
-
-- `max_request_body_bytes`: 100 MB (104,857,600 bytes)
-- `max_multipart_field_bytes`: 100 MB (104,857,600 bytes)
-
-# Configuration via Environment Variables
-
-You can override the defaults using these environment variables:
-
-```bash
-# Modern approach (in bytes):
-export KREUZBERG_MAX_REQUEST_BODY_BYTES=104857600     # 100 MB
-export KREUZBERG_MAX_MULTIPART_FIELD_BYTES=104857600  # 100 MB
-```
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `max_request_body_bytes` | `int` | — | Maximum size of the entire request body in bytes. This applies to the total size of all uploaded files and form data in a single request. Default: 100 MB (104,857,600 bytes). |
-| `max_multipart_field_bytes` | `int` | — | Maximum size of a single multipart field in bytes. This applies to individual files in a multipart upload. Default: 100 MB (104,857,600 bytes). |
-
----
-
-### ErrorResponse
-
-Error response.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `error_type` | `str` | — | Error type name |
-| `message` | `str` | — | Error message |
-| `traceback` | `str | None` | `None` | Stack trace (if available) |
-| `status_code` | `int` | — | HTTP status code |
 
 ---
 
@@ -1950,7 +1204,7 @@ Keyword extraction configuration.
 | `algorithm` | `KeywordAlgorithm` | `KeywordAlgorithm.YAKE` | Algorithm to use for extraction. |
 | `max_keywords` | `int` | `10` | Maximum number of keywords to extract (default: 10). |
 | `min_score` | `float` | `0` | Minimum score threshold (0.0-1.0, default: 0.0). Keywords with scores below this threshold are filtered out. Note: Score ranges differ between algorithms. |
-| `ngram_range` | `tuple[int, int]` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
+| `ngram_range` | `str` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
 | `language` | `str | None` | `None` | Language code for stopword filtering (e.g., "en", "de", "fr"). If None, no stopword filtering is applied. |
 | `yake_params` | `YakeParams | None` | `None` | YAKE-specific tuning parameters. |
 | `rake_params` | `RakeParams | None` | `None` | RAKE-specific tuning parameters. |
@@ -1990,63 +1244,3 @@ Uses a builder pattern for convenient configuration.
 
 ---
 
-### LayoutEngineConfig
-
-Full configuration for the layout engine.
-
-Provides fine-grained control over model selection, thresholds, and
-postprocessing.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `backend` | `ModelBackend` | `ModelBackend.RT_DETR` | Which model backend to use. |
-| `confidence_threshold` | `float | None` | `None` | Confidence threshold override (None = use model default). |
-| `apply_heuristics` | `bool` | `True` | Whether to apply postprocessing heuristics. |
-| `cache_dir` | `str | None` | `None` | Custom cache directory for model files (None = default). |
-| `acceleration` | `AccelerationConfig | None` | `None` | Hardware acceleration for ONNX inference. |
-
----
-
-### DetectTimings
-
-Granular timing breakdown for a single `detect()` call.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `preprocess_ms` | `float` | — | Time spent in image preprocessing (resize, letterbox, normalize, tensor allocation). |
-| `onnx_ms` | `float` | — | Time for the ONNX `session.run()` call (actual neural network computation). |
-| `model_total_ms` | `float` | — | Total time from start of model call to end of raw output decoding. |
-| `postprocess_ms` | `float` | — | Time spent in postprocessing heuristics (confidence filtering, overlap resolution). |
-
----
-
-### PdfMetadata
-
-PDF-specific metadata.
-
-Contains metadata fields specific to PDF documents that are not in the common
-`Metadata` structure. Common fields like title, authors, keywords, and dates
-are now at the `Metadata` level.
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `pdf_version` | `str | None` | `None` | PDF version (e.g., "1.7", "2.0") |
-| `producer` | `str | None` | `None` | PDF producer (application that created the PDF) |
-| `is_encrypted` | `bool | None` | `None` | Whether the PDF is encrypted/password-protected |
-| `width` | `int | None` | `None` | First page width in points (1/72 inch) |
-| `height` | `int | None` | `None` | First page height in points (1/72 inch) |
-| `page_count` | `int | None` | `None` | Total number of pages in the PDF document |
-
----
-
-### PageRenderOptions
-
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `target_dpi` | `int` | `300` | Target dpi |
-| `max_image_dimension` | `int` | `65536` | Maximum image dimension |
-| `auto_adjust_dpi` | `bool` | `True` | Auto adjust dpi |
-| `min_dpi` | `int` | `72` | Minimum dpi |
-| `max_dpi` | `int` | `600` | Maximum dpi |
-
----
