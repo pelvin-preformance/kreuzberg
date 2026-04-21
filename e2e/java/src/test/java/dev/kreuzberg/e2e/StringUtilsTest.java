@@ -43,6 +43,18 @@ class StringUtilsTest {
     }
 
     @Test
+    void testSanitizePathSpaces() throws Exception {
+        // Sanitize path with spaces
+        var result = Kreuzberg.extractFile("my folder/file.txt");
+    }
+
+    @Test
+    void testSanitizePathTraversal() throws Exception {
+        // Sanitize path traversal
+        var result = Kreuzberg.extractFile("../../../etc/passwd");
+    }
+
+    @Test
     void testSnakeToCamelBasic() throws Exception {
         // Convert snake_case to camelCase
         var result = Kreuzberg.extractFile("");

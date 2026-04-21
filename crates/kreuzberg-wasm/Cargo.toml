@@ -16,6 +16,7 @@ ignored = ["wasm-bindgen-futures"]
 crate-type = ["cdylib"]
 
 [dependencies]
+js-sys = "0.3"
 kreuzberg = { path = "../kreuzberg", features = [
     "pdf",
     "excel-wasm",

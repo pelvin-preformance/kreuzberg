@@ -14,7 +14,7 @@ final class ContractTest extends TestCase
     /** Tests async batch bytes extraction API (batch_extract_bytes) */
     public function test_api_batch_bytes_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::batch_extract_bytes_async(null);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -26,7 +26,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch bytes extraction API (batch_extract_bytes_sync) */
     public function test_api_batch_bytes_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::batch_extract_bytes_sync(null);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $found = false;
@@ -38,7 +38,7 @@ final class ContractTest extends TestCase
     /** Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter) */
     public function test_api_batch_bytes_with_configs_async(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::batch_extract_bytes_async(null);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);
@@ -47,7 +47,7 @@ final class ContractTest extends TestCase
     /** Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter) */
     public function test_api_batch_bytes_with_configs_sync(): void
     {
-        $result = Kreuzberg\Kreuzberg::extractFile_async("pdf/fake_memo.pdf");
+        $result = Kreuzberg\Kreuzberg::batch_extract_bytes_sync(null);
         $this->assertEquals("application/pdf", $result->mime_type);
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
         $this->assertEquals("markdown", $result->output_format);

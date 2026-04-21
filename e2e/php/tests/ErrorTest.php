@@ -25,6 +25,13 @@ final class ErrorTest extends TestCase
         Kreuzberg\Kreuzberg::extract_bytes_sync("text/plain.txt", "");
     }
 
+    /** extract_bytes force+disable OCR */
+    public function test_error_extract_bytes_conflicting_ocr(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::extract_bytes_sync("SGVsbG8=", "text/plain", ["disable_ocr" => true, "force_ocr" => true]);
+    }
+
     /** Error when file does not exist (sync) */
     public function test_error_file_not_found(): void
     {

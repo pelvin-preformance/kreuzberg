@@ -18,6 +18,20 @@ final class RenderingTest extends TestCase
         $this->assertStringContainsString("Title", $result->content);
     }
 
+    /** Convert complex HTML to markdown */
+    public function test_convert_html_complex(): void
+    {
+        $result = Kreuzberg\Kreuzberg::convert_html_to_markdown("<h1>Title</h1><p>Text with <strong>bold</strong> and <a href=\"https://example.com\">link</a>.</p>");
+        $this->assertGreaterThanOrEqual(20, strlen($result->content));
+    }
+
+    /** Convert empty HTML to markdown */
+    public function test_convert_html_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::convert_html_to_markdown("");
+    }
+
     /** Convert HTML table to Markdown table format */
     public function test_convert_html_table(): void
     {
@@ -32,11 +46,32 @@ final class RenderingTest extends TestCase
         $this->assertGreaterThanOrEqual(10, strlen($result->content));
     }
 
+    /** Complex djot to HTML */
+    public function test_djot_to_html_complex(): void
+    {
+        $result = Kreuzberg\Kreuzberg::djot_to_html("# Heading\n\nParagraph.\n\n- Item one\n- Item two");
+        $this->assertGreaterThanOrEqual(10, strlen($result->content));
+    }
+
+    /** Convert empty djot to HTML */
+    public function test_djot_to_html_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::djot_to_html("");
+    }
+
     /** Render HTML document to Djot format */
     public function test_render_djot_basic(): void
     {
         $result = Kreuzberg\Kreuzberg::render_djot("<h1>Test Title</h1><p>This is a test document in Djot format.</p><ul><li>Item 1</li><li>Item 2</li></ul>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
+    }
+
+    /** Render HTML to djot */
+    public function test_render_djot_formatted(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::render_djot("<h2>Section</h2><p>Text with <code>code</code>.</p>");
     }
 
     /** Render a simple HTML document to formatted output */
@@ -46,10 +81,24 @@ final class RenderingTest extends TestCase
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
+    /** Render HTML preserving structure */
+    public function test_render_html_styled(): void
+    {
+        $result = Kreuzberg\Kreuzberg::render_html("<h1>Heading</h1><p><strong>bold</strong></p>");
+        $this->assertStringContainsString("Heading", $result->content);
+    }
+
     /** Render HTML document to JSON format */
     public function test_render_json_basic(): void
     {
         $result = Kreuzberg\Kreuzberg::render_json("<h1>Structured Data</h1><p>Content for JSON rendering.</p>");
+        $this->assertGreaterThanOrEqual(5, strlen($result->content));
+    }
+
+    /** Render HTML to JSON */
+    public function test_render_json_complex(): void
+    {
+        $result = Kreuzberg\Kreuzberg::render_json("<h1>Title</h1><p>Text.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
@@ -60,10 +109,24 @@ final class RenderingTest extends TestCase
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
     }
 
+    /** Render complex HTML to markdown */
+    public function test_render_markdown_complex(): void
+    {
+        $result = Kreuzberg\Kreuzberg::render_markdown("<h1>Title</h1><ul><li>A</li><li>B</li></ul>");
+        $this->assertGreaterThanOrEqual(10, strlen($result->content));
+    }
+
     /** Render HTML document to plain text format */
     public function test_render_plain_basic(): void
     {
         $result = Kreuzberg\Kreuzberg::render_plain("<h1>Title</h1><p>Plain text rendering removes HTML tags.</p>");
         $this->assertGreaterThanOrEqual(5, strlen($result->content));
+    }
+
+    /** Render empty HTML */
+    public function test_render_plain_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::render_plain("");
     }
 }

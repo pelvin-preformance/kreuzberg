@@ -69,6 +69,21 @@ public class TextUtilsTests
     }
 
     [Fact]
+    public async Task Test_FixMojibakeClean()
+    {
+        // Clean text passes through
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.Contains("normal ascii text", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
+    public async Task Test_FixMojibakeUtf8()
+    {
+        // Fix mojibake encoding
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_IsUtf8Ascii()
     {
         // Validate ASCII text as valid UTF-8

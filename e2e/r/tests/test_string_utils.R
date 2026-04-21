@@ -26,6 +26,14 @@ test_that("sanitize_path_basic: Sanitize path traversal in file path", {
   expect_true(nchar(result$result) >= 1)
 })
 
+test_that("sanitize_path_spaces: Sanitize path with spaces", {
+  result <- extract_file(path = "my folder/file.txt")
+})
+
+test_that("sanitize_path_traversal: Sanitize path traversal", {
+  result <- extract_file(path = "../../../etc/passwd")
+})
+
 test_that("snake_to_camel_basic: Convert snake_case to camelCase", {
   result <- extract_file()
   expect_equal(trimws(result$result), "myVariableName")

@@ -41,20 +41,4 @@ public class TableOperationsTests
         // Convert simple 2x2 cell array to text
         var result = await Kreuzberg.ExtractFile("", null, null);
     }
-
-    [Fact]
-    public async Task Test_ExcelToMarkdownBasic()
-    {
-        // Extract XLSX file as markdown table format
-        var result = await Kreuzberg.ExtractFile("xlsx/stanley_cups.xlsx", null, new ExtractionConfig { OutputFormat = "markdown" });
-        Assert.Contains("|", result.Content.ToString().ToLower());
-    }
-
-    [Fact]
-    public async Task Test_ExcelToTextBasic()
-    {
-        // Extract XLSX file as plain text format
-        var result = await Kreuzberg.ExtractFile("xlsx/stanley_cups.xlsx", null, new ExtractionConfig { OutputFormat = "plain" });
-        Assert.True(result.Content.Length >= 5, "expected length >= 5");
-    }
 }

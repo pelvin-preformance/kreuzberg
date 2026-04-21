@@ -19,6 +19,25 @@ fn test_convert_html_basic() {
 }
 
 #[test]
+fn test_convert_html_complex() {
+    // Convert complex HTML to markdown
+    let html = r#"<h1>Title</h1><p>Text with <strong>bold</strong> and <a href="https://example.com">link</a>.</p>"#;
+    let result = convert_html_to_markdown(&html).expect("should succeed");
+    assert!(
+        result.content.len() >= 20,
+        "expected length >= 20, got {}",
+        result.content.len()
+    );
+}
+
+#[test]
+fn test_convert_html_empty() {
+    // Convert empty HTML to markdown
+    let html = r#""#;
+    let _ = convert_html_to_markdown(&html).expect("should succeed");
+}
+
+#[test]
 fn test_convert_html_table() {
     // Convert HTML table to Markdown table format
     let html = r#"<table><tr><th>Column A</th><th>Column B</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>"#;
@@ -49,6 +68,30 @@ Paragraph text with **bold** and *italic*.
 }
 
 #[test]
+fn test_djot_to_html_complex() {
+    // Complex djot to HTML
+    let djot = r#"# Heading
+
+Paragraph.
+
+- Item one
+- Item two"#;
+    let result = djot_to_html(&djot).expect("should succeed");
+    assert!(
+        result.content.len() >= 10,
+        "expected length >= 10, got {}",
+        result.content.len()
+    );
+}
+
+#[test]
+fn test_djot_to_html_empty() {
+    // Convert empty djot to HTML
+    let djot = r#""#;
+    let _ = djot_to_html(&djot).expect("should succeed");
+}
+
+#[test]
 fn test_render_djot_basic() {
     // Render HTML document to Djot format
     let doc =
@@ -59,6 +102,13 @@ fn test_render_djot_basic() {
         "expected length >= 5, got {}",
         result.content.len()
     );
+}
+
+#[test]
+fn test_render_djot_formatted() {
+    // Render HTML to djot
+    let doc = r#"<h2>Section</h2><p>Text with <code>code</code>.</p>"#;
+    let _ = render_djot(&doc).expect("should succeed");
 }
 
 #[test]
@@ -74,9 +124,34 @@ fn test_render_html_basic() {
 }
 
 #[test]
+fn test_render_html_styled() {
+    // Render HTML preserving structure
+    let doc = r#"<h1>Heading</h1><p><strong>bold</strong></p>"#;
+    let result = render_html(&doc).expect("should succeed");
+    let content = result.content.as_deref().unwrap_or("");
+    assert!(
+        format!("{:?}", content).contains(r#"Heading"#),
+        "expected to contain: {}",
+        r#"Heading"#
+    );
+}
+
+#[test]
 fn test_render_json_basic() {
     // Render HTML document to JSON format
     let doc = r#"<h1>Structured Data</h1><p>Content for JSON rendering.</p>"#;
+    let result = render_json(&doc).expect("should succeed");
+    assert!(
+        result.content.len() >= 5,
+        "expected length >= 5, got {}",
+        result.content.len()
+    );
+}
+
+#[test]
+fn test_render_json_complex() {
+    // Render HTML to JSON
+    let doc = r#"<h1>Title</h1><p>Text.</p>"#;
     let result = render_json(&doc).expect("should succeed");
     assert!(
         result.content.len() >= 5,
@@ -98,6 +173,18 @@ fn test_render_markdown_basic() {
 }
 
 #[test]
+fn test_render_markdown_complex() {
+    // Render complex HTML to markdown
+    let doc = r#"<h1>Title</h1><ul><li>A</li><li>B</li></ul>"#;
+    let result = render_markdown(&doc).expect("should succeed");
+    assert!(
+        result.content.len() >= 10,
+        "expected length >= 10, got {}",
+        result.content.len()
+    );
+}
+
+#[test]
 fn test_render_plain_basic() {
     // Render HTML document to plain text format
     let doc = r#"<h1>Title</h1><p>Plain text rendering removes HTML tags.</p>"#;
@@ -107,4 +194,11 @@ fn test_render_plain_basic() {
         "expected length >= 5, got {}",
         result.content.len()
     );
+}
+
+#[test]
+fn test_render_plain_empty() {
+    // Render empty HTML
+    let doc = r#""#;
+    let _ = render_plain(&doc).expect("should succeed");
 }

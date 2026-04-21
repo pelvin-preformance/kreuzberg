@@ -4,24 +4,24 @@ defmodule Kreuzberg.FormatMetadata do
 
   @type t :: term()
 
-  @type pdf :: %{type: :pdf, 0: term()}
-  @type docx :: %{type: :docx, 0: term()}
-  @type excel :: %{type: :excel, 0: term()}
-  @type email :: %{type: :email, 0: term()}
-  @type pptx :: %{type: :pptx, 0: term()}
-  @type archive :: %{type: :archive, 0: term()}
-  @type image :: %{type: :image, 0: term()}
-  @type xml :: %{type: :xml, 0: term()}
-  @type text :: %{type: :text, 0: term()}
-  @type html :: %{type: :html, 0: term()}
-  @type ocr :: %{type: :ocr, 0: term()}
-  @type csv :: %{type: :csv, 0: term()}
-  @type bibtex :: %{type: :bibtex, 0: term()}
-  @type citation :: %{type: :citation, 0: term()}
-  @type fiction_book :: %{type: :fiction_book, 0: term()}
-  @type dbf :: %{type: :dbf, 0: term()}
-  @type jats :: %{type: :jats, 0: term()}
-  @type epub :: %{type: :epub, 0: term()}
-  @type pst :: %{type: :pst, 0: term()}
-  @type code :: %{type: :code, 0: term()}
+  @type pdf :: %{type: :pdf, value_0: term()}
+  @type docx :: %{type: :docx, value_0: term()}
+  @type excel :: %{type: :excel, value_0: term()}
+  @type email :: %{type: :email, value_0: term()}
+  @type pptx :: %{type: :pptx, value_0: term()}
+  @type archive :: %{type: :archive, value_0: term()}
+  @type image :: %{type: :image, value_0: term()}
+  @type xml :: %{type: :xml, value_0: term()}
+  @type text :: %{type: :text, value_0: term()}
+  @type html :: %{type: :html, value_0: term()}
+  @type ocr :: %{type: :ocr, value_0: term()}
+  @type csv :: %{type: :csv, value_0: term()}
+  @type bibtex :: %{type: :bibtex, value_0: term()}
+  @type citation :: %{type: :citation, value_0: term()}
+  @type fiction_book :: %{type: :fiction_book, value_0: term()}
+  @type dbf :: %{type: :dbf, value_0: term()}
+  @type jats :: %{type: :jats, value_0: term()}
+  @type epub :: %{type: :epub, value_0: term()}
+  @type pst :: %{type: :pst, value_0: term()}
+  @type code :: %{type: :code, value_0: term()}
 end

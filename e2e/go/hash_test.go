@@ -27,6 +27,14 @@ func Test_Blake3BytesText(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_Blake3FileNotFound(t *testing.T) {
+	// blake3_hash_file nonexistent file
+	_, err := kreuzberg.ExtractFile(`nonexistent/file.pdf`)
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
 func Test_Blake3FilePdf(t *testing.T) {
 	// Hash PDF file using BLAKE3
 	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`)
@@ -53,8 +61,24 @@ func Test_ComputeHashBasic(t *testing.T) {
 	}
 }
 
+func Test_ComputeHashDifferent(t *testing.T) {
+	// Hash different content
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_FastHashBasic(t *testing.T) {
 	// Hash PDF file using fast hash
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_FastHashEmpty(t *testing.T) {
+	// Hash empty bytes
 	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)

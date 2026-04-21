@@ -25,6 +25,23 @@ func Test_ConvertHtmlBasic(t *testing.T) {
 	}
 }
 
+func Test_ConvertHtmlComplex(t *testing.T) {
+	// Convert complex HTML to markdown
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	// TODO: unsupported assertion type: min_length
+}
+
+func Test_ConvertHtmlEmpty(t *testing.T) {
+	// Convert empty HTML to markdown
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_ConvertHtmlTable(t *testing.T) {
 	// Convert HTML table to Markdown table format
 	result, err := kreuzberg.ExtractFile("")
@@ -49,6 +66,23 @@ func Test_DjotToHtmlBasic(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_DjotToHtmlComplex(t *testing.T) {
+	// Complex djot to HTML
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	// TODO: unsupported assertion type: min_length
+}
+
+func Test_DjotToHtmlEmpty(t *testing.T) {
+	// Convert empty djot to HTML
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_RenderDjotBasic(t *testing.T) {
 	// Render HTML document to Djot format
 	result, err := kreuzberg.ExtractFile("")
@@ -56,6 +90,14 @@ func Test_RenderDjotBasic(t *testing.T) {
 		t.Fatalf("call failed: %v", err)
 	}
 	// TODO: unsupported assertion type: min_length
+}
+
+func Test_RenderDjotFormatted(t *testing.T) {
+	// Render HTML to djot
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
 }
 
 func Test_RenderHtmlBasic(t *testing.T) {
@@ -67,8 +109,32 @@ func Test_RenderHtmlBasic(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_RenderHtmlStyled(t *testing.T) {
+	// Render HTML preserving structure
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	var content string
+	if result.Content != nil {
+		content = *result.Content
+	}
+	if !strings.Contains(string(content), `Heading`) {
+		t.Errorf("expected to contain %s, got %v", `Heading`, content)
+	}
+}
+
 func Test_RenderJsonBasic(t *testing.T) {
 	// Render HTML document to JSON format
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	// TODO: unsupported assertion type: min_length
+}
+
+func Test_RenderJsonComplex(t *testing.T) {
+	// Render HTML to JSON
 	result, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
@@ -85,6 +151,15 @@ func Test_RenderMarkdownBasic(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_RenderMarkdownComplex(t *testing.T) {
+	// Render complex HTML to markdown
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	// TODO: unsupported assertion type: min_length
+}
+
 func Test_RenderPlainBasic(t *testing.T) {
 	// Render HTML document to plain text format
 	result, err := kreuzberg.ExtractFile("")
@@ -92,4 +167,12 @@ func Test_RenderPlainBasic(t *testing.T) {
 		t.Fatalf("call failed: %v", err)
 	}
 	// TODO: unsupported assertion type: min_length
+}
+
+func Test_RenderPlainEmpty(t *testing.T) {
+	// Render empty HTML
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
 }

@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import extract_file, list_validators
 
 
 @pytest.mark.asyncio
@@ -14,8 +14,6 @@ async def test_validators_clear() -> None:
     assert not result.result
 
 
-@pytest.mark.asyncio
-async def test_validators_list() -> None:
+def test_validators_list() -> None:
     """List all registered validators."""
-    path = ""
-    _ = await extract_file(path=path)
+    _ = list_validators()

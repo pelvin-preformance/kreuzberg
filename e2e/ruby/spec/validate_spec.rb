@@ -5,8 +5,26 @@ require 'kreuzberg'
 require 'json'
 
 RSpec.describe 'validate' do
+  it 'validate_binarization_invalid: Invalid binarization' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_binarization_valid: Valid binarization' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'validate_chunking_overlap_exceeds: Reject chunking config where overlap exceeds max_characters' do
     expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(chunking: { 'max_characters' => 10, 'max_overlap' => 100 })) }.to raise_error
+  end
+
+  it 'validate_chunking_params_invalid: Chunking overlap >= max' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_chunking_params_valid: Valid chunking params' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 
   it 'validate_chunking_valid: Accept valid chunking config' do
@@ -14,12 +32,26 @@ RSpec.describe 'validate' do
     expect(result.content.length).to be >= 10
   end
 
-  it 'validate_confidence_over: Reject confidence threshold over 1.0' do
-    expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'confidence_threshold' => 2.0 })) }.to raise_error
+  it 'validate_confidence_boundary: Confidence at 1.0' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
+  it 'validate_confidence_negative: Negative confidence' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_confidence_over: Confidence > 1' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
   end
 
   it 'validate_confidence_valid: Accept valid confidence threshold' do
     result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(ocr: { 'confidence_threshold' => 0.8 }))
+    expect(result).not_to be_nil
+  end
+
+  it 'validate_confidence_zero: Confidence at 0.0' do
+    result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end
 
@@ -32,12 +64,47 @@ RSpec.describe 'validate' do
     expect(result).not_to be_nil
   end
 
+  it 'validate_host_empty: Empty host rejected' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_ocr_backend_invalid: Invalid OCR backend' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_ocr_backend_valid: Valid OCR backend' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'validate_output_format_invalid: Reject invalid output format' do
     expect { Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'nonexistent_format')) }.to raise_error
   end
 
   it 'validate_output_format_valid: Accept valid output format' do
     result = Kreuzberg.extract_file('pdf/fake_memo.pdf', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
+    expect(result).not_to be_nil
+  end
+
+  it 'validate_port_max: Port 65535 accepted' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
+  it 'validate_port_over: Port over 65535' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_port_zero: Port 0 rejected' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_reduction_level_invalid: Invalid reduction level' do
+    expect { Kreuzberg.extract_file('') }.to raise_error
+  end
+
+  it 'validate_reduction_level_valid: Valid reduction level' do
+    result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end
 end

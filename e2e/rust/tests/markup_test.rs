@@ -16,6 +16,25 @@ fn test_bold_basic() {
 }
 
 #[test]
+fn test_bold_empty() {
+    // Bold empty string
+    let text = r#""#;
+    let _ = bold(&text).expect("should succeed");
+}
+
+#[test]
+fn test_bold_special_chars() {
+    // Bold special chars
+    let text = r#"hello **world** & <tag>"#;
+    let result = bold(&text).expect("should succeed");
+    assert!(
+        format!("{:?}", result.result).contains(r#"hello"#),
+        "expected to contain: {}",
+        r#"hello"#
+    );
+}
+
+#[test]
 fn test_code_basic() {
     // Create inline code formatting
     let text = r#"variable"#;
@@ -28,6 +47,14 @@ fn test_code_basic() {
 }
 
 #[test]
+fn test_code_multiline() {
+    // Code multiline
+    let text = r#"line1
+line2"#;
+    let _ = code(&text).expect("should succeed");
+}
+
+#[test]
 fn test_italic_basic() {
     // Create italic markdown formatting
     let text = r#"emphasis"#;
@@ -37,6 +64,20 @@ fn test_italic_basic() {
         "expected to contain: {}",
         r#"emphasis"#
     );
+}
+
+#[test]
+fn test_italic_empty() {
+    // Italic empty string
+    let text = r#""#;
+    let _ = italic(&text).expect("should succeed");
+}
+
+#[test]
+fn test_italic_special_chars() {
+    // Italic special chars
+    let text = r#"emphasized *text*"#;
+    let _ = italic(&text).expect("should succeed");
 }
 
 #[test]
@@ -71,6 +112,14 @@ fn test_link_empty_text() {
 }
 
 #[test]
+fn test_link_special_url() {
+    // Link with query params
+    let text = r#"click"#;
+    let url = r#"https://example.com?q=1&b=2"#;
+    let _ = link(&text, &url).expect("should succeed");
+}
+
+#[test]
 fn test_strikethrough_basic() {
     // Create strikethrough formatting
     let text = r#"deleted"#;
@@ -83,6 +132,13 @@ fn test_strikethrough_basic() {
 }
 
 #[test]
+fn test_strikethrough_empty() {
+    // Strikethrough empty
+    let text = r#""#;
+    let _ = strikethrough(&text).expect("should succeed");
+}
+
+#[test]
 fn test_underline_basic() {
     // Create underline formatting
     let text = r#"underlined"#;
@@ -92,4 +148,11 @@ fn test_underline_basic() {
         "expected to contain: {}",
         r#"underlined"#
     );
+}
+
+#[test]
+fn test_underline_empty() {
+    // Underline empty
+    let text = r#""#;
+    let _ = underline(&text).expect("should succeed");
 }

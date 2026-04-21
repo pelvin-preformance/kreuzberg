@@ -7,6 +7,14 @@ test_that("async_extract_bytes: Async extract_bytes call on PDF document", {
   expect_true(nchar(result$content) >= 50)
 })
 
+test_that("async_extract_bytes_empty_mime: extract_bytes empty MIME async", {
+  expect_error(extract_file(mime_type = "", config = list()))
+})
+
+test_that("async_extract_bytes_invalid_mime: extract_bytes unsupported MIME async", {
+  expect_error(extract_file(mime_type = "application/x-nonexistent", config = list()))
+})
+
 test_that("async_extract_file: Async extract_file call on PDF document", {
   result <- extract_file(path = "pdf/fake_memo.pdf", mime_type = "application/pdf")
   expect_equal(trimws(result$mime_type), "application/pdf")

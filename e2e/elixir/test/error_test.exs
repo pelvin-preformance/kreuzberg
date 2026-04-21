@@ -15,6 +15,12 @@ defmodule E2e.ErrorTest do
     end
   end
 
+  describe "error_extract_bytes_conflicting_ocr" do
+    test "extract_bytes force+disable OCR" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", "text/plain", %{"disable_ocr" => true, "force_ocr" => true})
+    end
+  end
+
   describe "error_file_not_found" do
     test "Error when file does not exist (sync)" do
       assert {:error, _} = Kreuzberg.extract_file_async("nonexistent/file.pdf")

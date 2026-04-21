@@ -9,6 +9,16 @@ describe('async', () => {
     // TODO: unsupported assertion type: min_length
   });
 
+  it('async_extract_bytes_empty_mime: extract_bytes empty MIME async', async () => {
+    const options = new JsExtractionConfig();
+    await expect(async () => await extract_file('', "", options)).rejects.toThrow();
+  });
+
+  it('async_extract_bytes_invalid_mime: extract_bytes unsupported MIME async', async () => {
+    const options = new JsExtractionConfig();
+    await expect(async () => await extract_file('', "application/x-nonexistent", options)).rejects.toThrow();
+  });
+
   it('async_extract_file: Async extract_file call on PDF document', async () => {
     const result = await extract_file("pdf/fake_memo.pdf", "application/pdf");
     expect(result.mimeType.trim()).toBe("application/pdf");

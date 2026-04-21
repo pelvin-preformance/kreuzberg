@@ -30,4 +30,30 @@ describe('chunking', () => {
     options.maxOverlap = 0;
     const result = await extract_file('', options);
   });
+
+  it('chunk_text_overlap_exceeds: chunk_text overlap >= max', async () => {
+    const options = new JsExtractionConfig();
+    options.maxCharacters = 50;
+    options.overlap = 60;
+    await expect(async () => await extract_file('', options)).rejects.toThrow();
+  });
+
+  it('chunk_text_yaml: Chunk with YAML chunker', async () => {
+    const options = new JsExtractionConfig();
+    options.chunkerType = "yaml";
+    options.maxCharacters = 50;
+    const result = await extract_file('', options);
+  });
+
+  it('chunk_text_zero_max: chunk_text max_characters zero', async () => {
+    const options = new JsExtractionConfig();
+    options.maxCharacters = 0;
+    await expect(async () => await extract_file('', options)).rejects.toThrow();
+  });
+
+  it('chunk_texts_batch_multiple: Batch chunk multiple texts', async () => {
+    const options = new JsExtractionConfig();
+    options.maxCharacters = 100;
+    const result = await extract_file('', options);
+  });
 });

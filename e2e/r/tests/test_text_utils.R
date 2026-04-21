@@ -36,6 +36,15 @@ test_that("fix_mojibake_basic: Fix mojibake encoding issues", {
   expect_true(nchar(result$result) >= 1)
 })
 
+test_that("fix_mojibake_clean: Clean text passes through", {
+  result <- extract_file()
+  expect_true(grepl("Normal ASCII text", result$result, fixed = TRUE))
+})
+
+test_that("fix_mojibake_utf8: Fix mojibake encoding", {
+  result <- extract_file()
+})
+
 test_that("is_utf8_ascii: Validate ASCII text as valid UTF-8", {
   result <- extract_file()
   expect_true(result$result)

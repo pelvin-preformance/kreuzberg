@@ -22,7 +22,7 @@ final class OcrBackendManagementTest extends TestCase
     public function test_ocr_backends_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::list_ocr_backends();
     }
 
     /** Unregister nonexistent OCR backend gracefully */

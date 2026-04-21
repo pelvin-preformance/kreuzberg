@@ -39,3 +39,45 @@ fn test_chunk_text_no_overlap() {
     let config = serde_json::from_value(config_json).unwrap();
     let _ = chunk_text(&text, &config).expect("should succeed");
 }
+
+#[test]
+fn test_chunk_text_overlap_exceeds() {
+    // chunk_text overlap >= max
+    let text = r#"Some text."#;
+    let config_json = serde_json::json!({"max_characters": 50, "overlap": 60});
+    let config = serde_json::from_value(config_json).unwrap();
+    let result = chunk_text(&text, &config);
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[test]
+fn test_chunk_text_yaml() {
+    // Chunk with YAML chunker
+    let text = r#"key1: value1
+key2: value2
+---
+key3: value3"#;
+    let config_json = serde_json::json!({"chunker_type": "yaml", "max_characters": 50});
+    let config = serde_json::from_value(config_json).unwrap();
+    let _ = chunk_text(&text, &config).expect("should succeed");
+}
+
+#[test]
+fn test_chunk_text_zero_max() {
+    // chunk_text max_characters zero
+    let text = r#"Some text."#;
+    let config_json = serde_json::json!({"max_characters": 0});
+    let config = serde_json::from_value(config_json).unwrap();
+    let result = chunk_text(&text, &config);
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[test]
+fn test_chunk_texts_batch_multiple() {
+    // Batch chunk multiple texts
+    let texts_json = serde_json::json!(["First doc text.", "Second doc text."]);
+    let texts = serde_json::from_value(texts_json).unwrap();
+    let config_json = serde_json::json!({"max_characters": 100});
+    let config = serde_json::from_value(config_json).unwrap();
+    let _ = chunk_texts_batch(&texts, &config).expect("should succeed");
+}

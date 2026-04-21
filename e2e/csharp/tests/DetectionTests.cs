@@ -13,6 +13,13 @@ public class DetectionTests
     private static readonly JsonSerializerOptions ConfigOptions = new() { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
 
     [Fact]
+    public async Task Test_DetectImageJpeg()
+    {
+        // Detect JPEG from bytes
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_DetectImagePng()
     {
         // Detect PNG image format
@@ -37,6 +44,13 @@ public class DetectionTests
     public async Task Test_DetectLangMixed()
     {
         // Detect mixed languages in text
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_DetectMimeBytesHtml()
+    {
+        // Detect HTML MIME from bytes
         var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
@@ -69,9 +83,79 @@ public class DetectionTests
     }
 
     [Fact]
+    public async Task Test_DetectMimeNotFound()
+    {
+        // detect_mime_type file not found
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("/nonexistent/path/file.pdf", null, null));
+    }
+
+    [Fact]
     public async Task Test_DetectMimePdf()
     {
         // Detect PDF MIME type from extension
         var result = await Kreuzberg.ExtractFile("test.pdf", null, null);
+    }
+
+    [Fact]
+    public async Task Test_DetectMimeUnknownExt()
+    {
+        // detect_mime_type unknown extension
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("file.zzz_unknown", null, null));
+    }
+
+    [Fact]
+    public async Task Test_DetectOrValidateBoth()
+    {
+        // detect_or_validate with both
+        var result = await Kreuzberg.ExtractFile("file.pdf", "application/pdf", null);
+    }
+
+    [Fact]
+    public async Task Test_DetectOrValidateInvalidMime()
+    {
+        // detect_or_validate unsupported MIME
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "application/x-nonexistent", null));
+    }
+
+    [Fact]
+    public async Task Test_DetectOrValidateMime()
+    {
+        // Validate known MIME
+        var result = await Kreuzberg.ExtractFile("", "application/pdf", null);
+    }
+
+    [Fact]
+    public async Task Test_DetectOrValidateNeither()
+    {
+        // detect_or_validate errors with no args
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_DetectOrValidatePath()
+    {
+        // Detect MIME from path
+        var result = await Kreuzberg.ExtractFile("document.pdf", null, null);
+    }
+
+    [Fact]
+    public async Task Test_GetExtensionsUnknownMime()
+    {
+        // get_extensions unknown MIME
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "application/x-totally-unknown", null));
+    }
+
+    [Fact]
+    public async Task Test_IsValidFormatFieldFalse()
+    {
+        // Invalid format field
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_IsValidFormatFieldTrue()
+    {
+        // Valid format field
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

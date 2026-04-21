@@ -22,6 +22,6 @@ final class ValidatorManagementTest extends TestCase
     public function test_validators_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::list_validators();
     }
 }

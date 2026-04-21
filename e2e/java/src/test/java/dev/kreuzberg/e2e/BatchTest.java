@@ -8,8 +8,32 @@ import dev.kreuzberg.Kreuzberg;
 /** E2e tests for category: batch. */
 class BatchTest {
     @Test
+    void testBatchBytesInvalidMime() throws Exception {
+        // batch_extract_bytes_sync invalid MIME
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testBatchFileAsyncBasic() throws Exception {
         // Extract text from multiple files asynchronously
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testBatchFileAsyncNotFound() throws Exception {
+        // batch_extract_file async nonexistent
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testBatchFileNotFound() throws Exception {
+        // batch_extract_file_sync nonexistent
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testBatchFilePartial() throws Exception {
+        // batch_extract_file_sync mixed
         var result = Kreuzberg.extractFile("");
     }
 

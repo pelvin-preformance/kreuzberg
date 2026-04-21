@@ -10,14 +10,39 @@ RSpec.describe 'markup' do
     expect(result.result.to_s).to include('important')
   end
 
+  it 'bold_empty: Bold empty string' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
+  it 'bold_special_chars: Bold special chars' do
+    result = Kreuzberg.extract_file('')
+    expect(result.result.to_s).to include('hello')
+  end
+
   it 'code_basic: Create inline code formatting' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('variable')
   end
 
+  it 'code_multiline: Code multiline' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'italic_basic: Create italic markdown formatting' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('emphasis')
+  end
+
+  it 'italic_empty: Italic empty string' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
+  it 'italic_special_chars: Italic special chars' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 
   it 'link_basic: Create markdown link with text and URL' do
@@ -31,13 +56,28 @@ RSpec.describe 'markup' do
     expect(result.result.to_s).to include('example.com')
   end
 
+  it 'link_special_url: Link with query params' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'strikethrough_basic: Create strikethrough formatting' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('deleted')
   end
 
+  it 'strikethrough_empty: Strikethrough empty' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'underline_basic: Create underline formatting' do
     result = Kreuzberg.extract_file('')
     expect(result.result.to_s).to include('underlined')
+  end
+
+  it 'underline_empty: Underline empty' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 end

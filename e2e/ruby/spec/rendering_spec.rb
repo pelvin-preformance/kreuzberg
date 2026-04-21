@@ -10,6 +10,16 @@ RSpec.describe 'rendering' do
     expect(result.content.to_s).to include('Title')
   end
 
+  it 'convert_html_complex: Convert complex HTML to markdown' do
+    result = Kreuzberg.extract_file('')
+    expect(result.content.length).to be >= 20
+  end
+
+  it 'convert_html_empty: Convert empty HTML to markdown' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'convert_html_table: Convert HTML table to Markdown table format' do
     result = Kreuzberg.extract_file('')
     expect(result.content.to_s).to include('|')
@@ -20,9 +30,24 @@ RSpec.describe 'rendering' do
     expect(result.content.length).to be >= 10
   end
 
+  it 'djot_to_html_complex: Complex djot to HTML' do
+    result = Kreuzberg.extract_file('')
+    expect(result.content.length).to be >= 10
+  end
+
+  it 'djot_to_html_empty: Convert empty djot to HTML' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'render_djot_basic: Render HTML document to Djot format' do
     result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
+  end
+
+  it 'render_djot_formatted: Render HTML to djot' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 
   it 'render_html_basic: Render a simple HTML document to formatted output' do
@@ -30,7 +55,17 @@ RSpec.describe 'rendering' do
     expect(result.content.length).to be >= 5
   end
 
+  it 'render_html_styled: Render HTML preserving structure' do
+    result = Kreuzberg.extract_file('')
+    expect(result.content.to_s).to include('Heading')
+  end
+
   it 'render_json_basic: Render HTML document to JSON format' do
+    result = Kreuzberg.extract_file('')
+    expect(result.content.length).to be >= 5
+  end
+
+  it 'render_json_complex: Render HTML to JSON' do
     result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
   end
@@ -40,8 +75,18 @@ RSpec.describe 'rendering' do
     expect(result.content.length).to be >= 5
   end
 
+  it 'render_markdown_complex: Render complex HTML to markdown' do
+    result = Kreuzberg.extract_file('')
+    expect(result.content.length).to be >= 10
+  end
+
   it 'render_plain_basic: Render HTML document to plain text format' do
     result = Kreuzberg.extract_file('')
     expect(result.content.length).to be >= 5
+  end
+
+  it 'render_plain_empty: Render empty HTML' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
   end
 end

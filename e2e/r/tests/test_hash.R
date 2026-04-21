@@ -11,6 +11,10 @@ test_that("blake3_bytes_text: Hash text file bytes using BLAKE3", {
   expect_true(nchar(result) >= 64)
 })
 
+test_that("blake3_file_not_found: blake3_hash_file nonexistent file", {
+  expect_error(extract_file(path = "nonexistent/file.pdf"))
+})
+
 test_that("blake3_file_pdf: Hash PDF file using BLAKE3", {
   result <- extract_file(path = "pdf/fake_memo.pdf")
   expect_true(nchar(result) >= 64)
@@ -25,6 +29,14 @@ test_that("compute_hash_basic: Compute hash for PDF file", {
   result <- extract_file()
 })
 
+test_that("compute_hash_different: Hash different content", {
+  result <- extract_file()
+})
+
 test_that("fast_hash_basic: Hash PDF file using fast hash", {
+  result <- extract_file()
+})
+
+test_that("fast_hash_empty: Hash empty bytes", {
   result <- extract_file()
 })

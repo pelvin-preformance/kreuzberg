@@ -38,4 +38,32 @@ final class ChunkingTest extends TestCase
         $this->expectNotToPerformAssertions();
         $result = Kreuzberg\Kreuzberg::chunk_text("The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text.", ["max_characters" => 50, "max_overlap" => 0]);
     }
+
+    /** chunk_text overlap >= max */
+    public function test_chunk_text_overlap_exceeds(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::chunk_text("Some text.", ["max_characters" => 50, "overlap" => 60]);
+    }
+
+    /** Chunk with YAML chunker */
+    public function test_chunk_text_yaml(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::chunk_text("key1: value1\nkey2: value2\n---\nkey3: value3", ["chunker_type" => "yaml", "max_characters" => 50]);
+    }
+
+    /** chunk_text max_characters zero */
+    public function test_chunk_text_zero_max(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::chunk_text("Some text.", ["max_characters" => 0]);
+    }
+
+    /** Batch chunk multiple texts */
+    public function test_chunk_texts_batch_multiple(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::chunk_texts_batch(["First doc text.", "Second doc text."], ["max_characters" => 100]);
+    }
 }

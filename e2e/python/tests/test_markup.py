@@ -11,6 +11,19 @@ def test_bold_basic() -> None:
     assert "important" in result.result
 
 
+def test_bold_empty() -> None:
+    """Bold empty string."""
+    text = ""
+    _ = bold(text=text)
+
+
+def test_bold_special_chars() -> None:
+    """Bold special chars."""
+    text = "hello **world** & <tag>"
+    result = bold(text=text)
+    assert "hello" in result.result
+
+
 def test_code_basic() -> None:
     """Create inline code formatting."""
     text = "variable"
@@ -18,11 +31,29 @@ def test_code_basic() -> None:
     assert "variable" in result.result
 
 
+def test_code_multiline() -> None:
+    """Code multiline."""
+    text = "line1\nline2"
+    _ = code(text=text)
+
+
 def test_italic_basic() -> None:
     """Create italic markdown formatting."""
     text = "emphasis"
     result = italic(text=text)
     assert "emphasis" in result.result
+
+
+def test_italic_empty() -> None:
+    """Italic empty string."""
+    text = ""
+    _ = italic(text=text)
+
+
+def test_italic_special_chars() -> None:
+    """Italic special chars."""
+    text = "emphasized *text*"
+    _ = italic(text=text)
 
 
 def test_link_basic() -> None:
@@ -42,6 +73,13 @@ def test_link_empty_text() -> None:
     assert "example.com" in result.result
 
 
+def test_link_special_url() -> None:
+    """Link with query params."""
+    text = "click"
+    url = "https://example.com?q=1&b=2"
+    _ = link(text=text, url=url)
+
+
 def test_strikethrough_basic() -> None:
     """Create strikethrough formatting."""
     text = "deleted"
@@ -49,8 +87,20 @@ def test_strikethrough_basic() -> None:
     assert "deleted" in result.result
 
 
+def test_strikethrough_empty() -> None:
+    """Strikethrough empty."""
+    text = ""
+    _ = strikethrough(text=text)
+
+
 def test_underline_basic() -> None:
     """Create underline formatting."""
     text = "underlined"
     result = underline(text=text)
     assert "underlined" in result.result
+
+
+def test_underline_empty() -> None:
+    """Underline empty."""
+    text = ""
+    _ = underline(text=text)

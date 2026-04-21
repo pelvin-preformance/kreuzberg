@@ -21,6 +21,21 @@ public class RenderingTests
     }
 
     [Fact]
+    public async Task Test_ConvertHtmlComplex()
+    {
+        // Convert complex HTML to markdown
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.True(result.Content.Length >= 20, "expected length >= 20");
+    }
+
+    [Fact]
+    public async Task Test_ConvertHtmlEmpty()
+    {
+        // Convert empty HTML to markdown
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_ConvertHtmlTable()
     {
         // Convert HTML table to Markdown table format
@@ -37,11 +52,33 @@ public class RenderingTests
     }
 
     [Fact]
+    public async Task Test_DjotToHtmlComplex()
+    {
+        // Complex djot to HTML
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.True(result.Content.Length >= 10, "expected length >= 10");
+    }
+
+    [Fact]
+    public async Task Test_DjotToHtmlEmpty()
+    {
+        // Convert empty djot to HTML
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_RenderDjotBasic()
     {
         // Render HTML document to Djot format
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
+    }
+
+    [Fact]
+    public async Task Test_RenderDjotFormatted()
+    {
+        // Render HTML to djot
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
@@ -53,9 +90,25 @@ public class RenderingTests
     }
 
     [Fact]
+    public async Task Test_RenderHtmlStyled()
+    {
+        // Render HTML preserving structure
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.Contains("heading", result.Content.ToString().ToLower());
+    }
+
+    [Fact]
     public async Task Test_RenderJsonBasic()
     {
         // Render HTML document to JSON format
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.True(result.Content.Length >= 5, "expected length >= 5");
+    }
+
+    [Fact]
+    public async Task Test_RenderJsonComplex()
+    {
+        // Render HTML to JSON
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
     }
@@ -69,10 +122,25 @@ public class RenderingTests
     }
 
     [Fact]
+    public async Task Test_RenderMarkdownComplex()
+    {
+        // Render complex HTML to markdown
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.True(result.Content.Length >= 10, "expected length >= 10");
+    }
+
+    [Fact]
     public async Task Test_RenderPlainBasic()
     {
         // Render HTML document to plain text format
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.True(result.Content.Length >= 5, "expected length >= 5");
+    }
+
+    [Fact]
+    public async Task Test_RenderPlainEmpty()
+    {
+        // Render empty HTML
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

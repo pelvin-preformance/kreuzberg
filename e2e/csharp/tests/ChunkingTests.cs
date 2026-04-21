@@ -39,4 +39,32 @@ public class ChunkingTests
         // Text chunking with no overlap between chunks
         var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 50, MaxOverlap = 0 });
     }
+
+    [Fact]
+    public async Task Test_ChunkTextOverlapExceeds()
+    {
+        // chunk_text overlap >= max
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 50, Overlap = 60 }));
+    }
+
+    [Fact]
+    public async Task Test_ChunkTextYaml()
+    {
+        // Chunk with YAML chunker
+        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { ChunkerType = "yaml", MaxCharacters = 50 });
+    }
+
+    [Fact]
+    public async Task Test_ChunkTextZeroMax()
+    {
+        // chunk_text max_characters zero
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 0 }));
+    }
+
+    [Fact]
+    public async Task Test_ChunkTextsBatchMultiple()
+    {
+        // Batch chunk multiple texts
+        var result = await Kreuzberg.ExtractFile("", null, new ExtractionConfig { MaxCharacters = 100 });
+    }
 }

@@ -21,6 +21,15 @@ def test_error_empty_mime() -> None:
         extract_bytes_sync(data=data, mime_type=mime_type)
 
 
+def test_error_extract_bytes_conflicting_ocr() -> None:
+    """extract_bytes force+disable OCR."""
+    data = "SGVsbG8="
+    mime_type = "text/plain"
+    config = ExtractionConfig(disable_ocr=True, force_ocr=True)
+    with pytest.raises(Exception):
+        extract_bytes_sync(data=data, mime_type=mime_type, config=config)
+
+
 def test_error_file_not_found() -> None:
     """Error when file does not exist (sync)."""
     path = "nonexistent/file.pdf"

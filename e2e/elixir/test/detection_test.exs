@@ -3,6 +3,12 @@
 defmodule E2e.DetectionTest do
   use ExUnit.Case, async: true
 
+  describe "detect_image_jpeg" do
+    test "Detect JPEG from bytes" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "detect_image_png" do
     test "Detect PNG image format" do
       {:ok, result} = Kreuzberg.extract_file_async("")
@@ -23,6 +29,12 @@ defmodule E2e.DetectionTest do
 
   describe "detect_lang_mixed" do
     test "Detect mixed languages in text" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "detect_mime_bytes_html" do
+    test "Detect HTML MIME from bytes" do
       {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
@@ -51,9 +63,69 @@ defmodule E2e.DetectionTest do
     end
   end
 
+  describe "detect_mime_not_found" do
+    test "detect_mime_type file not found" do
+      assert {:error, _} = Kreuzberg.extract_file_async("/nonexistent/path/file.pdf")
+    end
+  end
+
   describe "detect_mime_pdf" do
     test "Detect PDF MIME type from extension" do
       {:ok, result} = Kreuzberg.extract_file_async("test.pdf")
+    end
+  end
+
+  describe "detect_mime_unknown_ext" do
+    test "detect_mime_type unknown extension" do
+      assert {:error, _} = Kreuzberg.extract_file_async("file.zzz_unknown")
+    end
+  end
+
+  describe "detect_or_validate_both" do
+    test "detect_or_validate with both" do
+      {:ok, result} = Kreuzberg.extract_file_async("file.pdf", "application/pdf")
+    end
+  end
+
+  describe "detect_or_validate_invalid_mime" do
+    test "detect_or_validate unsupported MIME" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", "application/x-nonexistent")
+    end
+  end
+
+  describe "detect_or_validate_mime" do
+    test "Validate known MIME" do
+      {:ok, result} = Kreuzberg.extract_file_async("", "application/pdf")
+    end
+  end
+
+  describe "detect_or_validate_neither" do
+    test "detect_or_validate errors with no args" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "detect_or_validate_path" do
+    test "Detect MIME from path" do
+      {:ok, result} = Kreuzberg.extract_file_async("document.pdf")
+    end
+  end
+
+  describe "get_extensions_unknown_mime" do
+    test "get_extensions unknown MIME" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", "application/x-totally-unknown")
+    end
+  end
+
+  describe "is_valid_format_field_false" do
+    test "Invalid format field" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "is_valid_format_field_true" do
+    test "Valid format field" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 end

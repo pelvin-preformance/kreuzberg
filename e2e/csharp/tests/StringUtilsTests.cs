@@ -53,6 +53,20 @@ public class StringUtilsTests
     }
 
     [Fact]
+    public async Task Test_SanitizePathSpaces()
+    {
+        // Sanitize path with spaces
+        var result = await Kreuzberg.ExtractFile("my folder/file.txt", null, null);
+    }
+
+    [Fact]
+    public async Task Test_SanitizePathTraversal()
+    {
+        // Sanitize path traversal
+        var result = await Kreuzberg.ExtractFile("../../../etc/passwd", null, null);
+    }
+
+    [Fact]
     public async Task Test_SnakeToCamelBasic()
     {
         // Convert snake_case to camelCase

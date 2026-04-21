@@ -684,7 +684,7 @@ Horizontal or vertical position.
 | `font_color` | `str | None` | `None` | Font color as "RRGGBB" hex (from `w:color`). |
 | `highlight` | `str | None` | `None` | Highlight color name (from `w:highlight`). |
 | `hyperlink_url` | `str | None` | `None` | Hyperlink url |
-| `math_latex` | `StringBool | None` | `None` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
+| `math_latex` | `tuple[str, Bool] | None` | `None` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
 
 ---
 
@@ -1260,7 +1260,7 @@ Represents the attributes attached to elements using {.class #id key="value"} sy
 |-------|------|---------|-------------|
 | `id` | `str | None` | `None` | Element ID (#identifier) |
 | `classes` | `list[str]` | `[]` | CSS classes (.class1 .class2) |
-| `key_values` | `list[StringString]` | `[]` | Key-value pairs (key="value") |
+| `key_values` | `list[tuple[str, str]]` | `[]` | Key-value pairs (key="value") |
 
 ---
 
@@ -1558,8 +1558,8 @@ for Markdown, structural elements like headers and links.
 | `word_count` | `int` | — | Number of words |
 | `character_count` | `int` | — | Number of characters |
 | `headers` | `list[str] | None` | `[]` | Markdown headers (headings text only, for Markdown files) |
-| `links` | `list[StringString] | None` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
-| `code_blocks` | `list[StringString] | None` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
+| `links` | `list[tuple[str, str]] | None` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
+| `code_blocks` | `list[tuple[str, str]] | None` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
 
 ---
 
@@ -1950,7 +1950,7 @@ Keyword extraction configuration.
 | `algorithm` | `KeywordAlgorithm` | `KeywordAlgorithm.YAKE` | Algorithm to use for extraction. |
 | `max_keywords` | `int` | `10` | Maximum number of keywords to extract (default: 10). |
 | `min_score` | `float` | `0` | Minimum score threshold (0.0-1.0, default: 0.0). Keywords with scores below this threshold are filtered out. Note: Score ranges differ between algorithms. |
-| `ngram_range` | `UsizeUsize` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
+| `ngram_range` | `tuple[int, int]` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
 | `language` | `str | None` | `None` | Language code for stopword filtering (e.g., "en", "de", "fr"). If None, no stopword filtering is applied. |
 | `yake_params` | `YakeParams | None` | `None` | YAKE-specific tuning parameters. |
 | `rake_params` | `RakeParams | None` | `None` | RAKE-specific tuning parameters. |
@@ -2050,3 +2050,4 @@ are now at the `Metadata` level.
 | `max_dpi` | `int` | `600` | Maximum dpi |
 
 ---
+

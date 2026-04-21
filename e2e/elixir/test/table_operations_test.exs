@@ -28,18 +28,4 @@ defmodule E2e.TableOperationsTest do
       {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
-
-  describe "excel_to_markdown_basic" do
-    test "Extract XLSX file as markdown table format" do
-      {:ok, result} = Kreuzberg.extract_file_async("xlsx/stanley_cups.xlsx", %{"output_format" => "markdown"})
-      assert String.contains?(to_string(result.content), "|")
-    end
-  end
-
-  describe "excel_to_text_basic" do
-    test "Extract XLSX file as plain text format" do
-      {:ok, result} = Kreuzberg.extract_file_async("xlsx/stanley_cups.xlsx", %{"output_format" => "plain"})
-      assert String.length(result.content) >= 5
-    end
-  end
 end

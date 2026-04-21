@@ -22,6 +22,20 @@ public class AsyncTests
     }
 
     [Fact]
+    public async Task Test_AsyncExtractBytesEmptyMime()
+    {
+        // extract_bytes empty MIME async
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "", new ExtractionConfig {  }));
+    }
+
+    [Fact]
+    public async Task Test_AsyncExtractBytesInvalidMime()
+    {
+        // extract_bytes unsupported MIME async
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "application/x-nonexistent", new ExtractionConfig {  }));
+    }
+
+    [Fact]
     public async Task Test_AsyncExtractFile()
     {
         // Async extract_file call on PDF document

@@ -48,6 +48,15 @@ def test_embed_empty_input() -> None:
     assert result.embeddings_finite is True
 
 
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_embed_empty_string() -> None:
+    """embed_texts empty string error."""
+    texts = [""]
+    config = ExtractionConfig()
+    with pytest.raises(Exception):
+        embed_texts(texts=texts, config=config)
+
+
 @pytest.mark.skip(
     reason="Requires features: embeddings; Skip on platforms: x86_64-pc-windows-msvc; Embeddings not supported on Windows MSVC"
 )
@@ -77,3 +86,12 @@ def test_embed_single_text() -> None:
     assert result.embeddings_finite is True
     assert result.embeddings_non_zero is True
     assert result.embeddings_normalized is True
+
+
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_embed_unknown_preset() -> None:
+    """embed_texts unknown preset."""
+    texts = ["Hello"]
+    config = ExtractionConfig(model="nonexistent-model")
+    with pytest.raises(Exception):
+        embed_texts(texts=texts, config=config)

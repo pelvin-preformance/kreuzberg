@@ -2240,4 +2240,20 @@ final class NativeLib {
         LIB.find("kreuzberg_pdf_unified_extraction_result_free").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
     );
+
+    // Visitor FFI handles
+    static final MethodHandle KREUZBERG_VISITOR_CREATE = LINKER.downcallHandle(
+        LIB.find("kreuzberg_visitor_create").orElseThrow(),
+        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
+    );
+
+    static final MethodHandle KREUZBERG_VISITOR_FREE = LINKER.downcallHandle(
+        LIB.find("kreuzberg_visitor_free").orElseThrow(),
+        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
+    );
+
+    static final MethodHandle KREUZBERG_CONVERT_WITH_VISITOR = LINKER.downcallHandle(
+        LIB.find("kreuzberg_convert_with_visitor").orElseThrow(),
+        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
+    );
 }

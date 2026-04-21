@@ -40,6 +40,16 @@ RSpec.describe 'text_utils' do
     expect(result.result.length).to be >= 1
   end
 
+  it 'fix_mojibake_clean: Clean text passes through' do
+    result = Kreuzberg.extract_file('')
+    expect(result.result.to_s).to include('Normal ASCII text')
+  end
+
+  it 'fix_mojibake_utf8: Fix mojibake encoding' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'is_utf8_ascii: Validate ASCII text as valid UTF-8' do
     result = Kreuzberg.extract_file('')
     expect(result.result).to be true

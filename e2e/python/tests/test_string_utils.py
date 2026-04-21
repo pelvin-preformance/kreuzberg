@@ -39,6 +39,18 @@ def test_sanitize_path_basic() -> None:
     assert len(result.result) >= 1
 
 
+def test_sanitize_path_spaces() -> None:
+    """Sanitize path with spaces."""
+    path = "my folder/file.txt"
+    _ = sanitize_path(path=path)
+
+
+def test_sanitize_path_traversal() -> None:
+    """Sanitize path traversal."""
+    path = "../../../etc/passwd"
+    _ = sanitize_path(path=path)
+
+
 def test_snake_to_camel_basic() -> None:
     """Convert snake_case to camelCase."""
     text = "my_variable_name"

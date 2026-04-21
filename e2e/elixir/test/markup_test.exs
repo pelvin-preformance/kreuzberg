@@ -10,6 +10,19 @@ defmodule E2e.MarkupTest do
     end
   end
 
+  describe "bold_empty" do
+    test "Bold empty string" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "bold_special_chars" do
+    test "Bold special chars" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.contains?(to_string(result.result), "hello")
+    end
+  end
+
   describe "code_basic" do
     test "Create inline code formatting" do
       {:ok, result} = Kreuzberg.extract_file_async("")
@@ -17,10 +30,28 @@ defmodule E2e.MarkupTest do
     end
   end
 
+  describe "code_multiline" do
+    test "Code multiline" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "italic_basic" do
     test "Create italic markdown formatting" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.contains?(to_string(result.result), "emphasis")
+    end
+  end
+
+  describe "italic_empty" do
+    test "Italic empty string" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "italic_special_chars" do
+    test "Italic special chars" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -39,6 +70,12 @@ defmodule E2e.MarkupTest do
     end
   end
 
+  describe "link_special_url" do
+    test "Link with query params" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "strikethrough_basic" do
     test "Create strikethrough formatting" do
       {:ok, result} = Kreuzberg.extract_file_async("")
@@ -46,10 +83,22 @@ defmodule E2e.MarkupTest do
     end
   end
 
+  describe "strikethrough_empty" do
+    test "Strikethrough empty" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "underline_basic" do
     test "Create underline formatting" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.contains?(to_string(result.result), "underlined")
+    end
+  end
+
+  describe "underline_empty" do
+    test "Underline empty" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 end

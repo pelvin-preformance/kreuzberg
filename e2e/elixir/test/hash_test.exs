@@ -17,6 +17,12 @@ defmodule E2e.HashTest do
     end
   end
 
+  describe "blake3_file_not_found" do
+    test "blake3_hash_file nonexistent file" do
+      assert {:error, _} = Kreuzberg.extract_file_async("nonexistent/file.pdf")
+    end
+  end
+
   describe "blake3_file_pdf" do
     test "Hash PDF file using BLAKE3" do
       {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf")
@@ -37,8 +43,20 @@ defmodule E2e.HashTest do
     end
   end
 
+  describe "compute_hash_different" do
+    test "Hash different content" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "fast_hash_basic" do
     test "Hash PDF file using fast hash" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "fast_hash_empty" do
+    test "Hash empty bytes" do
       {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end

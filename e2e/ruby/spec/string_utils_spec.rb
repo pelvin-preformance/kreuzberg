@@ -30,6 +30,16 @@ RSpec.describe 'string_utils' do
     expect(result.result.length).to be >= 1
   end
 
+  it 'sanitize_path_spaces: Sanitize path with spaces' do
+    result = Kreuzberg.extract_file('my folder/file.txt')
+    expect(result).not_to be_nil
+  end
+
+  it 'sanitize_path_traversal: Sanitize path traversal' do
+    result = Kreuzberg.extract_file('../../../etc/passwd')
+    expect(result).not_to be_nil
+  end
+
   it 'snake_to_camel_basic: Convert snake_case to camelCase' do
     result = Kreuzberg.extract_file('')
     expect(result.result).to eq('myVariableName')

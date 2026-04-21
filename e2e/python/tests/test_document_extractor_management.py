@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import extract_file, list_document_extractors
 
 
 @pytest.mark.asyncio
@@ -14,11 +14,9 @@ async def test_extractors_clear() -> None:
     assert not result.result
 
 
-@pytest.mark.asyncio
-async def test_extractors_list() -> None:
+def test_extractors_list() -> None:
     """List all registered document extractors."""
-    path = ""
-    _ = await extract_file(path=path)
+    _ = list_document_extractors()
 
 
 @pytest.mark.asyncio

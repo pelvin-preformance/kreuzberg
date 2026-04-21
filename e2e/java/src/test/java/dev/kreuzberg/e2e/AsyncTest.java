@@ -21,6 +21,18 @@ class AsyncTest {
     }
 
     @Test
+    void testAsyncExtractBytesEmptyMime() throws Exception {
+        // extract_bytes empty MIME async
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "", config));
+    }
+
+    @Test
+    void testAsyncExtractBytesInvalidMime() throws Exception {
+        // extract_bytes unsupported MIME async
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "application/x-nonexistent", config));
+    }
+
+    @Test
     void testAsyncExtractFile() throws Exception {
         // Async extract_file call on PDF document
         var result = Kreuzberg.extractFile("pdf/fake_memo.pdf", "application/pdf");

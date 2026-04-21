@@ -22,6 +22,22 @@ func Test_AsyncExtractBytes(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_AsyncExtractBytesEmptyMime(t *testing.T) {
+	// extract_bytes empty MIME async
+	_, err := kreuzberg.ExtractFile("", ``, htmd.NewExtractionConfig())
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_AsyncExtractBytesInvalidMime(t *testing.T) {
+	// extract_bytes unsupported MIME async
+	_, err := kreuzberg.ExtractFile("", `application/x-nonexistent`, htmd.NewExtractionConfig())
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
 func Test_AsyncExtractFile(t *testing.T) {
 	// Async extract_file call on PDF document
 	result, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, `application/pdf`)

@@ -36,4 +36,28 @@ class ChunkingTest {
         var result = Kreuzberg.extractFile("", config);
     }
 
+    @Test
+    void testChunkTextOverlapExceeds() throws Exception {
+        // chunk_text overlap >= max
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", config));
+    }
+
+    @Test
+    void testChunkTextYaml() throws Exception {
+        // Chunk with YAML chunker
+        var result = Kreuzberg.extractFile("", config);
+    }
+
+    @Test
+    void testChunkTextZeroMax() throws Exception {
+        // chunk_text max_characters zero
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", config));
+    }
+
+    @Test
+    void testChunkTextsBatchMultiple() throws Exception {
+        // Batch chunk multiple texts
+        var result = Kreuzberg.extractFile("", config);
+    }
+
 }

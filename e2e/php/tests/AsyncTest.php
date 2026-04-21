@@ -19,6 +19,20 @@ final class AsyncTest extends TestCase
         $this->assertGreaterThanOrEqual(50, strlen($result->content));
     }
 
+    /** extract_bytes empty MIME async */
+    public function test_async_extract_bytes_empty_mime(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::extract_bytes_async("SGVsbG8=", "", []);
+    }
+
+    /** extract_bytes unsupported MIME async */
+    public function test_async_extract_bytes_invalid_mime(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::extract_bytes_async("SGVsbG8=", "application/x-nonexistent", []);
+    }
+
     /** Async extract_file call on PDF document */
     public function test_async_extract_file(): void
     {

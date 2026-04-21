@@ -8,31 +8,16 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import AccelerationConfig, ArchiveMetadata, ByteBufferPool, CharData, ChunkingConfig, ChunkingResult, CommonPdfMetadata, ContentFilterConfig, DetectedBoundary, DetectionResult, DjotContent, DocumentStructure, Element, EmailConfig, EmailExtractionResult, EmbeddedFile, EmbeddingConfig, ExcelWorkbook, ExtractedImage, ExtractionConfig, ExtractionResult, FontSizeCluster, FormattedBlock, HeadingContext, HierarchyBlock, HierarchyConfig, HtmlOutputConfig, ImageExtractionConfig, ImageOcrResult, ImagePreprocessingConfig, InlineElement, Keyword, KeywordConfig, LanguageDetectionConfig, LayoutDetection, LayoutDetectionConfig, LlmConfig, MergedChunk, Metadata, OcrConfidence, OcrConfig, OcrElement, OcrElementConfig, OcrFallbackDecision, OcrQualityThresholds, PageBoundary, PageConfig, PdfAnnotation, PdfConfig, PdfImage, PooledString, PostProcessorConfig, PptxExtractionResult, RakeParams, RecognizedTable, ServerConfig, StringBufferPool, StructuredDataResult, SupportedFormat, TesseractConfig, TextAnnotation, TextExtractionResult, TokenReductionConfig, TreeSitterConfig, TreeSitterProcessConfig, Uri, XmlExtractionResult, YakeParams
-    from .options import ChunkType, ChunkerType, ElementType, EmbeddingModelType, UriKind
+    from ._kreuzberg import ByteBufferPool, EmailExtractionResult, SupportedFormat, PageConfig, TreeSitterProcessConfig, ServerConfig, EmbeddingConfig, OcrElement, FormattedBlock, DetectionResult, PageBoundary, LayoutDetectionConfig, XmlExtractionResult, RecognizedTable, TreeSitterConfig, HierarchyBlock, TesseractConfig, PdfConfig, PptxExtractionResult, EmbeddedFile, DjotContent, Element, ExtractionConfig, RakeParams, ImageExtractionConfig, EmailConfig, OcrQualityThresholds, StructuredDataResult, TextExtractionResult, ArchiveMetadata, PdfAnnotation, ExcelWorkbook, AccelerationConfig, Keyword, Uri, HeadingContext, CommonPdfMetadata, PdfImage, LanguageDetectionConfig, DocumentStructure, KeywordConfig, DetectedBoundary, TokenReductionConfig, TextAnnotation, MergedChunk, PooledString, ContentFilterConfig, OcrFallbackDecision, LlmConfig, HierarchyConfig, InlineElement, YakeParams, OcrConfidence, OcrConfig, ExtractionResult, ExtractedImage, Metadata, ChunkingResult, ChunkingConfig, ImagePreprocessingConfig, FontSizeCluster, OcrElementConfig, StringBufferPool, CharData, LayoutDetection, ImageOcrResult, HtmlOutputConfig, PostProcessorConfig
+    from .options import ElementType, UriKind, EmbeddingModelType, ChunkerType, ChunkType
 
 
-_TO_RUST_CHUNKERTYPE_MAP = {
-    "text": _rust.ChunkerType.Text,
-    "markdown": _rust.ChunkerType.Markdown,
-    "yaml": _rust.ChunkerType.Yaml,
-    "semantic": _rust.ChunkerType.Semantic,
-}
-
-
-_TO_RUST_CODECONTENTMODE_MAP = {
-    "chunks": _rust.CodeContentMode.Chunks,
-    "raw": _rust.CodeContentMode.Raw,
-    "structure": _rust.CodeContentMode.Structure,
-}
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+_TO_RUST_REDUCTIONLEVEL_MAP = {
+    "off": _rust.ReductionLevel.Off,
+    "light": _rust.ReductionLevel.Light,
+    "moderate": _rust.ReductionLevel.Moderate,
+    "aggressive": _rust.ReductionLevel.Aggressive,
+    "maximum": _rust.ReductionLevel.Maximum,
 }
 
 
@@ -51,27 +36,10 @@ _TO_RUST_KEYWORDALGORITHM_MAP = {
 }
 
 
-_TO_RUST_OCRELEMENTLEVEL_MAP = {
-    "word": _rust.OcrElementLevel.Word,
-    "line": _rust.OcrElementLevel.Line,
-    "block": _rust.OcrElementLevel.Block,
-    "page": _rust.OcrElementLevel.Page,
-}
-
-
 _TO_RUST_PDFBACKEND_MAP = {
     "pdfium": _rust.PdfBackend.Pdfium,
     "pdf_oxide": _rust.PdfBackend.PdfOxide,
     "auto": _rust.PdfBackend.Auto,
-}
-
-
-_TO_RUST_REDUCTIONLEVEL_MAP = {
-    "off": _rust.ReductionLevel.Off,
-    "light": _rust.ReductionLevel.Light,
-    "moderate": _rust.ReductionLevel.Moderate,
-    "aggressive": _rust.ReductionLevel.Aggressive,
-    "maximum": _rust.ReductionLevel.Maximum,
 }
 
 
@@ -82,6 +50,38 @@ _TO_RUST_TABLEMODEL_MAP = {
     "slanet_plus": _rust.TableModel.SlanetPlus,
     "slanet_auto": _rust.TableModel.SlanetAuto,
     "disabled": _rust.TableModel.Disabled,
+}
+
+
+_TO_RUST_OCRELEMENTLEVEL_MAP = {
+    "word": _rust.OcrElementLevel.Word,
+    "line": _rust.OcrElementLevel.Line,
+    "block": _rust.OcrElementLevel.Block,
+    "page": _rust.OcrElementLevel.Page,
+}
+
+
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+}
+
+
+_TO_RUST_CODECONTENTMODE_MAP = {
+    "chunks": _rust.CodeContentMode.Chunks,
+    "raw": _rust.CodeContentMode.Raw,
+    "structure": _rust.CodeContentMode.Structure,
+}
+
+
+_TO_RUST_CHUNKERTYPE_MAP = {
+    "text": _rust.ChunkerType.Text,
+    "markdown": _rust.ChunkerType.Markdown,
+    "yaml": _rust.ChunkerType.Yaml,
+    "semantic": _rust.ChunkerType.Semantic,
 }
 
 

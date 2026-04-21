@@ -59,6 +59,22 @@ func Test_SanitizePathBasic(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_SanitizePathSpaces(t *testing.T) {
+	// Sanitize path with spaces
+	_, err := kreuzberg.ExtractFile(`my folder/file.txt`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_SanitizePathTraversal(t *testing.T) {
+	// Sanitize path traversal
+	_, err := kreuzberg.ExtractFile(`../../../etc/passwd`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_SnakeToCamelBasic(t *testing.T) {
 	// Convert snake_case to camelCase
 	result, err := kreuzberg.ExtractFile("")

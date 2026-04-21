@@ -22,6 +22,6 @@ final class PostProcessorManagementTest extends TestCase
     public function test_post_processors_list(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::extractFile_async("");
+        $result = Kreuzberg\Kreuzberg::list_post_processors();
     }
 }

@@ -10,6 +10,19 @@ defmodule E2e.RenderingTest do
     end
   end
 
+  describe "convert_html_complex" do
+    test "Convert complex HTML to markdown" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.length(result.content) >= 20
+    end
+  end
+
+  describe "convert_html_empty" do
+    test "Convert empty HTML to markdown" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "convert_html_table" do
     test "Convert HTML table to Markdown table format" do
       {:ok, result} = Kreuzberg.extract_file_async("")
@@ -24,10 +37,29 @@ defmodule E2e.RenderingTest do
     end
   end
 
+  describe "djot_to_html_complex" do
+    test "Complex djot to HTML" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.length(result.content) >= 10
+    end
+  end
+
+  describe "djot_to_html_empty" do
+    test "Convert empty djot to HTML" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "render_djot_basic" do
     test "Render HTML document to Djot format" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result.content) >= 5
+    end
+  end
+
+  describe "render_djot_formatted" do
+    test "Render HTML to djot" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -38,8 +70,22 @@ defmodule E2e.RenderingTest do
     end
   end
 
+  describe "render_html_styled" do
+    test "Render HTML preserving structure" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.contains?(to_string(result.content), "Heading")
+    end
+  end
+
   describe "render_json_basic" do
     test "Render HTML document to JSON format" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.length(result.content) >= 5
+    end
+  end
+
+  describe "render_json_complex" do
+    test "Render HTML to JSON" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result.content) >= 5
     end
@@ -52,10 +98,23 @@ defmodule E2e.RenderingTest do
     end
   end
 
+  describe "render_markdown_complex" do
+    test "Render complex HTML to markdown" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.length(result.content) >= 10
+    end
+  end
+
   describe "render_plain_basic" do
     test "Render HTML document to plain text format" do
       {:ok, result} = Kreuzberg.extract_file_async("")
       assert String.length(result.content) >= 5
+    end
+  end
+
+  describe "render_plain_empty" do
+    test "Render empty HTML" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 end

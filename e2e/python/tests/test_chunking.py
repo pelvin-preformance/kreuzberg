@@ -21,6 +21,14 @@ def test_chunk_semantic_basic() -> None:
     _ = chunk_semantic(text=text, config=config)
 
 
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_chunk_semantic_short() -> None:
+    """Semantic chunk short text."""
+    text = "Short."
+    config = ExtractionConfig(max_characters=1000)
+    _ = chunk_semantic(text=text, config=config)
+
+
 def test_chunk_text_basic() -> None:
     """Basic text chunking with small chunk size and overlap."""
     text = "The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text."
@@ -40,3 +48,33 @@ def test_chunk_text_no_overlap() -> None:
     text = "The quick brown fox jumps over the lazy dog. This is a long paragraph that should be split into multiple chunks when the chunk size is small enough. Each chunk should contain coherent text."
     config = ExtractionConfig(max_characters=50, max_overlap=0)
     _ = chunk_text(text=text, config=config)
+
+
+def test_chunk_text_overlap_exceeds() -> None:
+    """chunk_text overlap >= max."""
+    text = "Some text."
+    config = ExtractionConfig(max_characters=50, overlap=60)
+    with pytest.raises(Exception):
+        chunk_text(text=text, config=config)
+
+
+def test_chunk_text_yaml() -> None:
+    """Chunk with YAML chunker."""
+    text = "key1: value1\nkey2: value2\n---\nkey3: value3"
+    config = ExtractionConfig(chunker_type="yaml", max_characters=50)
+    _ = chunk_text(text=text, config=config)
+
+
+def test_chunk_text_zero_max() -> None:
+    """chunk_text max_characters zero."""
+    text = "Some text."
+    config = ExtractionConfig(max_characters=0)
+    with pytest.raises(Exception):
+        chunk_text(text=text, config=config)
+
+
+def test_chunk_texts_batch_multiple() -> None:
+    """Batch chunk multiple texts."""
+    texts = ["First doc text.", "Second doc text."]
+    config = ExtractionConfig(max_characters=100)
+    _ = chunk_texts_batch(texts=texts, config=config)

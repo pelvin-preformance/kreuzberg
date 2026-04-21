@@ -16,3 +16,19 @@ test_that("chunk_text_large: Text chunking with large chunk size to test handlin
 test_that("chunk_text_no_overlap: Text chunking with no overlap between chunks", {
   result <- extract_file(config = list("max_characters" = 50, "max_overlap" = 0))
 })
+
+test_that("chunk_text_overlap_exceeds: chunk_text overlap >= max", {
+  expect_error(extract_file(config = list("max_characters" = 50, "overlap" = 60)))
+})
+
+test_that("chunk_text_yaml: Chunk with YAML chunker", {
+  result <- extract_file(config = list("chunker_type" = "yaml", "max_characters" = 50))
+})
+
+test_that("chunk_text_zero_max: chunk_text max_characters zero", {
+  expect_error(extract_file(config = list("max_characters" = 0)))
+})
+
+test_that("chunk_texts_batch_multiple: Batch chunk multiple texts", {
+  result <- extract_file(config = list("max_characters" = 100))
+})

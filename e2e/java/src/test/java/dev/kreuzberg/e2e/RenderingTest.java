@@ -15,6 +15,19 @@ class RenderingTest {
     }
 
     @Test
+    void testConvertHtmlComplex() throws Exception {
+        // Convert complex HTML to markdown
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.content().orElse("").length() >= 20, "expected length >= 20");
+    }
+
+    @Test
+    void testConvertHtmlEmpty() throws Exception {
+        // Convert empty HTML to markdown
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testConvertHtmlTable() throws Exception {
         // Convert HTML table to Markdown table format
         var result = Kreuzberg.extractFile("");
@@ -29,10 +42,29 @@ class RenderingTest {
     }
 
     @Test
+    void testDjotToHtmlComplex() throws Exception {
+        // Complex djot to HTML
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
+    }
+
+    @Test
+    void testDjotToHtmlEmpty() throws Exception {
+        // Convert empty djot to HTML
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testRenderDjotBasic() throws Exception {
         // Render HTML document to Djot format
         var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
+    }
+
+    @Test
+    void testRenderDjotFormatted() throws Exception {
+        // Render HTML to djot
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
@@ -43,8 +75,22 @@ class RenderingTest {
     }
 
     @Test
+    void testRenderHtmlStyled() throws Exception {
+        // Render HTML preserving structure
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.content().orElse("").contains("Heading"), "expected to contain: " + "Heading");
+    }
+
+    @Test
     void testRenderJsonBasic() throws Exception {
         // Render HTML document to JSON format
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
+    }
+
+    @Test
+    void testRenderJsonComplex() throws Exception {
+        // Render HTML to JSON
         var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
@@ -57,10 +103,23 @@ class RenderingTest {
     }
 
     @Test
+    void testRenderMarkdownComplex() throws Exception {
+        // Render complex HTML to markdown
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.content().orElse("").length() >= 10, "expected length >= 10");
+    }
+
+    @Test
     void testRenderPlainBasic() throws Exception {
         // Render HTML document to plain text format
         var result = Kreuzberg.extractFile("");
         assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
+    }
+
+    @Test
+    void testRenderPlainEmpty() throws Exception {
+        // Render empty HTML
+        var result = Kreuzberg.extractFile("");
     }
 
 }

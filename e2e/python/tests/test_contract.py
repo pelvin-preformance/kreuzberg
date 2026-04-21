@@ -5,6 +5,8 @@ import pytest
 
 from kreuzberg import (
     ExtractionConfig,
+    batch_extract_bytes,
+    batch_extract_bytes_sync,
     batch_extract_file,
     batch_extract_file_sync,
     extract_bytes,
@@ -17,19 +19,18 @@ from kreuzberg import (
 @pytest.mark.asyncio
 async def test_api_batch_bytes_async() -> None:
     """Tests async batch bytes extraction API (batch_extract_bytes)."""
-    path = "pdf/fake_memo.pdf"
-    result = await extract_file(path=path)
+    items = None
+    result = await batch_extract_bytes(items=items)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content is not None
     assert any(v in result.content for v in ["May 5, 2023", "Mallori"])
 
 
-@pytest.mark.asyncio
-async def test_api_batch_bytes_sync() -> None:
+def test_api_batch_bytes_sync() -> None:
     """Tests sync batch bytes extraction API (batch_extract_bytes_sync)."""
-    path = "pdf/fake_memo.pdf"
-    result = await extract_file(path=path)
+    items = None
+    result = batch_extract_bytes_sync(items=items)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.content is not None
@@ -39,18 +40,17 @@ async def test_api_batch_bytes_sync() -> None:
 @pytest.mark.asyncio
 async def test_api_batch_bytes_with_configs_async() -> None:
     """Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)."""
-    path = "pdf/fake_memo.pdf"
-    result = await extract_file(path=path)
+    items = None
+    result = await batch_extract_bytes(items=items)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "markdown"
 
 
-@pytest.mark.asyncio
-async def test_api_batch_bytes_with_configs_sync() -> None:
+def test_api_batch_bytes_with_configs_sync() -> None:
     """Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)."""
-    path = "pdf/fake_memo.pdf"
-    result = await extract_file(path=path)
+    items = None
+    result = batch_extract_bytes_sync(items=items)
     assert result.mime_type.strip() == "application/pdf"
     assert len(result.content) >= 10
     assert result.output_format.strip() == "markdown"

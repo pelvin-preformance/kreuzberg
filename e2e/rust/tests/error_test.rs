@@ -23,6 +23,17 @@ fn test_error_empty_mime() {
 }
 
 #[test]
+fn test_error_extract_bytes_conflicting_ocr() {
+    // extract_bytes force+disable OCR
+    let data = r#"SGVsbG8="#;
+    let mime_type = r#"text/plain"#;
+    let config_json = serde_json::json!({"disable_ocr": true, "force_ocr": true});
+    let config = Some(serde_json::from_value(config_json).unwrap());
+    let result = extract_bytes_sync(data.as_bytes(), &mime_type, &config);
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[test]
 fn test_error_file_not_found() {
     // Error when file does not exist (sync)
     let path = r#"nonexistent/file.pdf"#;

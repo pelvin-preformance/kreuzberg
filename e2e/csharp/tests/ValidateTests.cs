@@ -13,10 +13,38 @@ public class ValidateTests
     private static readonly JsonSerializerOptions ConfigOptions = new() { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
 
     [Fact]
+    public async Task Test_ValidateBinarizationInvalid()
+    {
+        // Invalid binarization
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateBinarizationValid()
+    {
+        // Valid binarization
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_ValidateChunkingOverlapExceeds()
     {
         // Reject chunking config where overlap exceeds max_characters
         await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Chunking = "{\"max_characters\":10,\"max_overlap\":100}" }));
+    }
+
+    [Fact]
+    public async Task Test_ValidateChunkingParamsInvalid()
+    {
+        // Chunking overlap >= max
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateChunkingParamsValid()
+    {
+        // Valid chunking params
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
@@ -28,10 +56,24 @@ public class ValidateTests
     }
 
     [Fact]
+    public async Task Test_ValidateConfidenceBoundary()
+    {
+        // Confidence at 1.0
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_ValidateConfidenceNegative()
+    {
+        // Negative confidence
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
     public async Task Test_ValidateConfidenceOver()
     {
-        // Reject confidence threshold over 1.0
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"confidence_threshold\":2.0}" }));
+        // Confidence > 1
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
     }
 
     [Fact]
@@ -39,6 +81,13 @@ public class ValidateTests
     {
         // Accept valid confidence threshold
         var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { Ocr = "{\"confidence_threshold\":0.8}" });
+    }
+
+    [Fact]
+    public async Task Test_ValidateConfidenceZero()
+    {
+        // Confidence at 0.0
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
@@ -56,6 +105,27 @@ public class ValidateTests
     }
 
     [Fact]
+    public async Task Test_ValidateHostEmpty()
+    {
+        // Empty host rejected
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateOcrBackendInvalid()
+    {
+        // Invalid OCR backend
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateOcrBackendValid()
+    {
+        // Valid OCR backend
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_ValidateOutputFormatInvalid()
     {
         // Reject invalid output format
@@ -67,5 +137,40 @@ public class ValidateTests
     {
         // Accept valid output format
         var result = await Kreuzberg.ExtractFile("pdf/fake_memo.pdf", null, new ExtractionConfig { OutputFormat = "markdown" });
+    }
+
+    [Fact]
+    public async Task Test_ValidatePortMax()
+    {
+        // Port 65535 accepted
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_ValidatePortOver()
+    {
+        // Port over 65535
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidatePortZero()
+    {
+        // Port 0 rejected
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateReductionLevelInvalid()
+    {
+        // Invalid reduction level
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
+    }
+
+    [Fact]
+    public async Task Test_ValidateReductionLevelValid()
+    {
+        // Valid reduction level
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

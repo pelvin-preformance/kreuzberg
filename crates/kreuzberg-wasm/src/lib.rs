@@ -6,7 +6,8 @@
     clippy::let_unit_value,
     clippy::needless_borrow,
     clippy::map_identity,
-    clippy::just_underscores_and_digits
+    clippy::just_underscores_and_digits,
+    clippy::unused_unit
 )]
 
 use std::ops::Deref;
@@ -9729,7 +9730,7 @@ impl WasmHtmlMetadata {
     #[wasm_bindgen]
     pub fn from(metadata: WasmHtmlMetadata) -> WasmHtmlMetadata {
         let metadata_core: kreuzberg::HtmlMetadata = metadata.into();
-        kreuzberg::HtmlMetadata::from(metadata_core).into()
+        metadata_core.into()
     }
 }
 
@@ -15692,218 +15693,6 @@ pub fn extract_bytes_sync(
     Err(JsValue::from_str("Not implemented: extract_bytes_sync"))
 }
 
-/// Synchronous wrapper for `batch_extract_file`.
-///
-/// Uses the global Tokio runtime for optimal performance.
-/// Only available with `tokio-runtime` (WASM has no filesystem).
-///
-/// # Example
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_file_sync;
-/// use kreuzberg::core::config::ExtractionConfig;
-/// use kreuzberg::FileExtractionConfig;
-/// use std::path::PathBuf;
-///
-/// let config = ExtractionConfig::default();
-/// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
-///     ("doc1.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
-///     ("doc2.pdf".into(), None),
-/// ];
-/// let results = batch_extract_file_sync(items, &config)?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "batchExtractFileSync")]
-pub fn batch_extract_file_sync(
-    _items: Vec<String>,
-    _config: WasmExtractionConfig,
-) -> Result<Vec<WasmExtractionResult>, JsValue> {
-    Err(JsValue::from_str("Not implemented: batch_extract_file_sync"))
-}
-
-/// Synchronous wrapper for `batch_extract_bytes`.
-///
-/// Uses the global Tokio runtime for optimal performance.
-/// With the `tokio-runtime` feature, this blocks the current thread using the global
-/// Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
-/// that iterates through items and calls `extract_bytes_sync()`.
-///
-/// # Example
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_bytes_sync;
-/// use kreuzberg::core::config::ExtractionConfig;
-/// use kreuzberg::FileExtractionConfig;
-///
-/// let config = ExtractionConfig::default();
-/// let items = vec![
-///     (b"content".to_vec(), "text/plain".to_string(), None),
-///     (b"other".to_vec(), "text/plain".to_string(),
-///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
-/// ];
-/// let results = batch_extract_bytes_sync(items, &config)?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "batchExtractBytesSync")]
-pub fn batch_extract_bytes_sync(
-    _items: Vec<String>,
-    _config: WasmExtractionConfig,
-) -> Result<Vec<WasmExtractionResult>, JsValue> {
-    Err(JsValue::from_str("Not implemented: batch_extract_bytes_sync"))
-}
-
-/// Extract content from multiple files concurrently.
-///
-/// This function processes multiple files in parallel, automatically managing
-/// concurrency to prevent resource exhaustion. The concurrency limit can be
-/// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
-/// to `(num_cpus * 1.5).ceil()`.
-///
-/// Each file can optionally specify a [`FileExtractionConfig`] that overrides specific
-/// fields from the batch-level `config`. Pass `None` for a file to use the batch defaults.
-/// Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
-/// taken from the batch-level `config`.
-///
-/// # Arguments
-///
-/// * `items` - Vector of `(path, optional_file_config)` tuples. Pass `None` as the
-///   config to use the batch-level defaults for that file.
-/// * `config` - Batch-level extraction configuration (provides defaults and batch settings)
-///
-/// # Returns
-///
-/// A vector of `ExtractionResult` in the same order as the input items.
-///
-/// # Errors
-///
-/// Individual file errors are captured in the result metadata. System errors
-/// (IO, RuntimeError equivalents) will bubble up and fail the entire batch.
-///
-/// # Examples
-///
-/// Simple usage with no per-file overrides:
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_file;
-/// use kreuzberg::core::config::ExtractionConfig;
-/// use std::path::PathBuf;
-///
-/// # async fn example() -> kreuzberg::Result<()> {
-/// let config = ExtractionConfig::default();
-/// let items: Vec<(PathBuf, Option<kreuzberg::FileExtractionConfig>)> = vec![
-///     ("doc1.pdf".into(), None),
-///     ("doc2.pdf".into(), None),
-/// ];
-/// let results = batch_extract_file(items, &config).await?;
-/// println!("Processed {} files", results.len());
-/// # Ok(())
-/// # }
-/// ```
-///
-/// Per-file configuration overrides:
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_file;
-/// use kreuzberg::core::config::ExtractionConfig;
-/// use kreuzberg::FileExtractionConfig;
-/// use std::path::PathBuf;
-///
-/// # async fn example() -> kreuzberg::Result<()> {
-/// let config = ExtractionConfig::default();
-/// let items: Vec<(PathBuf, Option<FileExtractionConfig>)> = vec![
-///     ("scan.pdf".into(), Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
-///     ("notes.txt".into(), None),
-/// ];
-/// let results = batch_extract_file(items, &config).await?;
-/// # Ok(())
-/// # }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "batchExtractFile")]
-pub async fn batch_extract_file(
-    items: Vec<String>,
-    config: WasmExtractionConfig,
-) -> Result<Vec<WasmExtractionResult>, JsValue> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::batch_extract_file(items, &config_core)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(WasmExtractionResult::from).collect::<Vec<_>>())
-}
-
-/// Extract content from multiple byte arrays concurrently.
-///
-/// This function processes multiple byte arrays in parallel, automatically managing
-/// concurrency to prevent resource exhaustion. The concurrency limit can be
-/// configured via `ExtractionConfig::max_concurrent_extractions` or defaults
-/// to `(num_cpus * 1.5).ceil()`.
-///
-/// Each item can optionally specify a [`FileExtractionConfig`] that overrides specific
-/// fields from the batch-level `config`. Pass `None` as the config to use
-/// the batch-level defaults for that item.
-///
-/// # Arguments
-///
-/// * `items` - Vector of `(bytes, mime_type, optional_file_config)` tuples
-/// * `config` - Batch-level extraction configuration
-///
-/// # Returns
-///
-/// A vector of `ExtractionResult` in the same order as the input items.
-///
-/// # Examples
-///
-/// Simple usage with no per-item overrides:
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_bytes;
-/// use kreuzberg::core::config::ExtractionConfig;
-///
-/// # async fn example() -> kreuzberg::Result<()> {
-/// let config = ExtractionConfig::default();
-/// let items = vec![
-///     (b"content 1".to_vec(), "text/plain".to_string(), None),
-///     (b"content 2".to_vec(), "text/plain".to_string(), None),
-/// ];
-/// let results = batch_extract_bytes(items, &config).await?;
-/// println!("Processed {} items", results.len());
-/// # Ok(())
-/// # }
-/// ```
-///
-/// Per-item configuration overrides:
-///
-/// ```rust,no_run
-/// use kreuzberg::core::extractor::batch_extract_bytes;
-/// use kreuzberg::core::config::ExtractionConfig;
-/// use kreuzberg::FileExtractionConfig;
-///
-/// # async fn example() -> kreuzberg::Result<()> {
-/// let config = ExtractionConfig::default();
-/// let items = vec![
-///     (b"content".to_vec(), "text/plain".to_string(), None),
-///     (b"<html>test</html>".to_vec(), "text/html".to_string(),
-///      Some(FileExtractionConfig { force_ocr: Some(true), ..Default::default() })),
-/// ];
-/// let results = batch_extract_bytes(items, &config).await?;
-/// # Ok(())
-/// # }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "batchExtractBytes")]
-pub async fn batch_extract_bytes(
-    items: Vec<String>,
-    config: WasmExtractionConfig,
-) -> Result<Vec<WasmExtractionResult>, JsValue> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::batch_extract_bytes(items, &config_core)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(WasmExtractionResult::from).collect::<Vec<_>>())
-}
-
 /// Validates whether a field name is in the known formats registry.
 ///
 /// This uses a pre-built hash set for O(1) lookups instead of linear search,
@@ -17201,39 +16990,6 @@ pub fn detect_image_format(_data: Vec<u8>) -> String {
     String::from("[unimplemented: detect_image_format]")
 }
 
-/// Process extracted images with OCR if configured.
-///
-/// For each image, spawns a blocking OCR task and stores the result
-/// in `image.ocr_result`. If OCR is not configured or fails for an
-/// individual image, that image's `ocr_result` remains `None`.
-///
-/// This function is the single shared implementation used by all
-/// document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
-///
-/// # Recursion Safety
-///
-/// The produced `ExtractionResult` for each image explicitly sets
-/// `images: None`, preventing further image extraction cycles when
-/// OCR results are consumed by archive or recursive extraction paths.
-///
-/// # Concurrency
-///
-/// Concurrency is bounded by the configured thread budget
-/// using a semaphore to prevent resource exhaustion.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "processImagesWithOcr")]
-pub async fn process_images_with_ocr(
-    images: Vec<WasmExtractedImage>,
-    config: WasmExtractionConfig,
-) -> Result<Vec<WasmExtractedImage>, JsValue> {
-    let images_core: Vec<_> = images.into_iter().map(Into::into).collect();
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::extraction::image_ocr::process_images_with_ocr(images_core, &config_core)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(WasmExtractedImage::from).collect::<Vec<_>>())
-}
-
 /// Extract text from PPT bytes.
 ///
 /// Parses the OLE/CFB compound document, reads the "PowerPoint Document" stream,
@@ -17572,28 +17328,6 @@ pub fn extract_metadata_from_zip(content: Vec<u8>) -> WasmMetadata {
 #[wasm_bindgen(js_name = "dedupText")]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
-}
-
-/// Evaluates native PDF text quality to determine if OCR fallback is needed.
-///
-/// Uses the provided quality thresholds (or defaults) to make the decision.
-#[wasm_bindgen(js_name = "evaluateNativeTextForOcr")]
-pub fn evaluate_native_text_for_ocr(
-    _native_text: String,
-    _page_count: Option<usize>,
-    _thresholds: WasmOcrQualityThresholds,
-) -> WasmOcrFallbackDecision {
-    panic!("alef: evaluate_native_text_for_ocr not auto-delegatable")
-}
-
-#[wasm_bindgen(js_name = "evaluatePerPageOcr")]
-pub fn evaluate_per_page_ocr(
-    _native_text: String,
-    _boundaries: Option<Vec<WasmPageBoundary>>,
-    _page_count: Option<usize>,
-    _thresholds: WasmOcrQualityThresholds,
-) -> WasmOcrFallbackDecision {
-    panic!("alef: evaluate_per_page_ocr not auto-delegatable")
 }
 
 /// Convert a hex digit character to its numeric value.
@@ -19247,73 +18981,6 @@ pub async fn start_mcp_server_with_config(config: WasmExtractionConfig) -> Resul
     Ok(result)
 }
 
-/// Start MCP server with HTTP Stream transport.
-///
-/// Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
-///
-/// # Arguments
-///
-/// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-/// * `port` - Port number (e.g., 8001)
-///
-/// # Example
-///
-/// ```no_run
-/// use kreuzberg::mcp::start_mcp_server_http;
-///
-/// #[tokio::main]
-/// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-///     start_mcp_server_http("127.0.0.1", 8001).await?;
-///     Ok(())
-/// }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "startMcpServerHttp")]
-pub async fn start_mcp_server_http(host: String, port: u16) -> Result<(), JsValue> {
-    let result = kreuzberg::mcp::start_mcp_server_http(host, port)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Start MCP HTTP server with custom extraction config.
-///
-/// This variant allows specifying a custom extraction configuration
-/// while using HTTP Stream transport.
-///
-/// # Arguments
-///
-/// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-/// * `port` - Port number (e.g., 8001)
-/// * `config` - Custom extraction configuration
-///
-/// # Example
-///
-/// ```no_run
-/// use kreuzberg::mcp::start_mcp_server_http_with_config;
-/// use kreuzberg::ExtractionConfig;
-///
-/// #[tokio::main]
-/// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-///     let config = ExtractionConfig::default();
-///     start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
-///     Ok(())
-/// }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "startMcpServerHttpWithConfig")]
-pub async fn start_mcp_server_http_with_config(
-    host: String,
-    port: u16,
-    config: WasmExtractionConfig,
-) -> Result<(), JsValue> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::mcp::start_mcp_server_http_with_config(host, port, config_core)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
 /// Validates the consistency and correctness of page boundaries.
 ///
 /// # Validation Rules
@@ -20445,20 +20112,6 @@ pub fn extract_images_from_pdf_with_password(
     Ok(result.into_iter().map(Into::into).collect())
 }
 
-/// Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
-/// rendering them through pdfium's bitmap pipeline, which handles all PDF filter
-/// chains internally.
-///
-/// Returns the number of images successfully re-extracted.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "reextractRawImagesViaPdfium")]
-pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<WasmPdfImage>) -> Result<u32, JsValue> {
-    let images_core: Vec<_> = images.into_iter().map(Into::into).collect();
-    let result = kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
 /// Run layout detection on all pages of a PDF document.
 ///
 /// Under the hood, this uses batched layout detection to prevent holding too many
@@ -21417,7 +21070,7 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for WasmExtractedIn
             filename: val.filename,
             description: val.description,
             dimensions: val.dimensions.as_ref().map(|v| format!("{v:?}")),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -21449,8 +21102,8 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for WasmAnchor
 impl From<kreuzberg::extraction::docx::parser::HeaderFooter> for WasmHeaderFooter {
     fn from(val: kreuzberg::extraction::docx::parser::HeaderFooter) -> Self {
         Self {
-            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             header_type: format!("{:?}", val.header_type),
         }
     }
@@ -21461,7 +21114,7 @@ impl From<kreuzberg::extraction::docx::parser::Note> for WasmNote {
         Self {
             id: val.id,
             note_type: format!("{:?}", val.note_type),
-            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
+            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -21668,11 +21321,11 @@ impl From<kreuzberg::DjotContent> for WasmDjotContent {
             plain_text: val.plain_text,
             blocks: val.blocks.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             images: val.images.into_iter().map(Into::into).collect(),
             links: val.links.into_iter().map(Into::into).collect(),
             footnotes: val.footnotes.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -21945,7 +21598,7 @@ impl From<kreuzberg::ExtractionResult> for WasmExtractionResult {
             content: val.content,
             mime_type: format!("{:?}", val.mime_type),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             detected_languages: val.detected_languages,
             chunks: val.chunks.map(|v| v.into_iter().map(Into::into).collect()),
             images: val.images.map(|v| v.into_iter().map(Into::into).collect()),
@@ -22282,11 +21935,14 @@ impl From<kreuzberg::TextExtractionResult> for WasmTextExtractionResult {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
+            links: val
+                .links
+                .as_ref()
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| i.to_string()).collect()),
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
         }
     }
 }
@@ -22321,7 +21977,7 @@ impl From<kreuzberg::PptxExtractionResult> for WasmPptxExtractionResult {
             page_structure: val.page_structure.map(Into::into),
             page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
             document: val.document.map(Into::into),
-            hyperlinks: val.hyperlinks.iter().map(|i| i.to_string()).collect(),
+            hyperlinks: val.hyperlinks.iter().map(|i| format!("{:?}", i)).collect(),
             office_metadata: serde_wasm_bindgen::to_value(&val.office_metadata).unwrap_or(JsValue::NULL),
         }
     }
@@ -22662,11 +22318,14 @@ impl From<kreuzberg::TextMetadata> for WasmTextMetadata {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
+            links: val
+                .links
+                .as_ref()
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| i.to_string()).collect()),
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
         }
     }
 }
@@ -22716,7 +22375,7 @@ impl From<kreuzberg::LinkMetadata> for WasmLinkMetadata {
             title: val.title,
             link_type: val.link_type.into(),
             rel: val.rel,
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -22742,7 +22401,7 @@ impl From<kreuzberg::ImageMetadataType> for WasmImageMetadataType {
             title: val.title,
             dimensions: val.dimensions.as_ref().map(|v| format!("{v:?}")),
             image_type: val.image_type.into(),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -23320,7 +22979,7 @@ impl From<kreuzberg::PageContent> for WasmPageContent {
         Self {
             page_number: val.page_number,
             content: val.content,
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             images: val.images.into_iter().map(|v| (*v).clone().into()).collect(),
             hierarchy: val.hierarchy.map(Into::into),
             is_blank: val.is_blank,
@@ -23494,7 +23153,7 @@ impl From<kreuzberg::api::ChunkRequest> for WasmChunkRequest {
 impl From<kreuzberg::api::ChunkResponse> for WasmChunkResponse {
     fn from(val: kreuzberg::api::ChunkResponse) -> Self {
         Self {
-            chunks: val.chunks.iter().map(|i| i.to_string()).collect(),
+            chunks: val.chunks.iter().map(|i| format!("{:?}", i)).collect(),
             chunk_count: val.chunk_count,
             config: format!("{:?}", val.config),
             input_size_bytes: val.input_size_bytes,
@@ -23842,7 +23501,7 @@ impl From<kreuzberg::pdf::FontSizeCluster> for WasmFontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
-            members: val.members.iter().map(|i| i.to_string()).collect(),
+            members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }

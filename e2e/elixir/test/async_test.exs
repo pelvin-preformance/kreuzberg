@@ -11,6 +11,18 @@ defmodule E2e.AsyncTest do
     end
   end
 
+  describe "async_extract_bytes_empty_mime" do
+    test "extract_bytes empty MIME async" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", "", %{})
+    end
+  end
+
+  describe "async_extract_bytes_invalid_mime" do
+    test "extract_bytes unsupported MIME async" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", "application/x-nonexistent", %{})
+    end
+  end
+
   describe "async_extract_file" do
     test "Async extract_file call on PDF document" do
       {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", "application/pdf")

@@ -28,6 +28,14 @@ describe('string_utils', () => {
     // TODO: unsupported assertion type: min_length
   });
 
+  it('sanitize_path_spaces: Sanitize path with spaces', async () => {
+    const result = await extract_file("my folder/file.txt");
+  });
+
+  it('sanitize_path_traversal: Sanitize path traversal', async () => {
+    const result = await extract_file("../../../etc/passwd");
+  });
+
   it('snake_to_camel_basic: Convert snake_case to camelCase', async () => {
     const result = await extract_file('');
     expect(result.result.trim()).toBe("myVariableName");

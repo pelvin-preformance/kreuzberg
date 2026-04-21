@@ -15,6 +15,10 @@ RSpec.describe 'hash' do
     expect(result.length).to be >= 64
   end
 
+  it 'blake3_file_not_found: blake3_hash_file nonexistent file' do
+    expect { Kreuzberg.extract_file('nonexistent/file.pdf') }.to raise_error
+  end
+
   it 'blake3_file_pdf: Hash PDF file using BLAKE3' do
     result = Kreuzberg.extract_file('pdf/fake_memo.pdf')
     expect(result.length).to be >= 64
@@ -30,7 +34,17 @@ RSpec.describe 'hash' do
     expect(result).not_to be_nil
   end
 
+  it 'compute_hash_different: Hash different content' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
   it 'fast_hash_basic: Hash PDF file using fast hash' do
+    result = Kreuzberg.extract_file('')
+    expect(result).not_to be_nil
+  end
+
+  it 'fast_hash_empty: Hash empty bytes' do
     result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end

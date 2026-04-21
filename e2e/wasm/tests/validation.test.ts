@@ -19,10 +19,6 @@ describe('validation', () => {
     const result = await extract_file('');
   });
 
-  it('validate_host_empty: Reject empty host', async () => {
-    await expect(async () => await extract_file('')).rejects.toThrow();
-  });
-
   it('validate_host_valid: Accept valid host address', async () => {
     const result = await extract_file('');
   });

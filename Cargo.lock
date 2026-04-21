@@ -3640,6 +3640,7 @@ dependencies = [
 name = "kreuzberg-wasm"
 version = "4.9.2"
 dependencies = [
+ "js-sys",
  "kreuzberg",
  "serde",
  "serde-wasm-bindgen",

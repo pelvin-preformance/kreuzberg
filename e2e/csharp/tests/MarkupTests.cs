@@ -21,6 +21,21 @@ public class MarkupTests
     }
 
     [Fact]
+    public async Task Test_BoldEmpty()
+    {
+        // Bold empty string
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_BoldSpecialChars()
+    {
+        // Bold special chars
+        var result = await Kreuzberg.ExtractFile("", null, null);
+        Assert.Contains("hello", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
     public async Task Test_CodeBasic()
     {
         // Create inline code formatting
@@ -29,11 +44,32 @@ public class MarkupTests
     }
 
     [Fact]
+    public async Task Test_CodeMultiline()
+    {
+        // Code multiline
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_ItalicBasic()
     {
         // Create italic markdown formatting
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Contains("emphasis", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
+    public async Task Test_ItalicEmpty()
+    {
+        // Italic empty string
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_ItalicSpecialChars()
+    {
+        // Italic special chars
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 
     [Fact]
@@ -54,6 +90,13 @@ public class MarkupTests
     }
 
     [Fact]
+    public async Task Test_LinkSpecialUrl()
+    {
+        // Link with query params
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_StrikethroughBasic()
     {
         // Create strikethrough formatting
@@ -62,10 +105,24 @@ public class MarkupTests
     }
 
     [Fact]
+    public async Task Test_StrikethroughEmpty()
+    {
+        // Strikethrough empty
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_UnderlineBasic()
     {
         // Create underline formatting
         var result = await Kreuzberg.ExtractFile("", null, null);
         Assert.Contains("underlined", result.Result.ToString().ToLower());
+    }
+
+    [Fact]
+    public async Task Test_UnderlineEmpty()
+    {
+        // Underline empty
+        var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

@@ -26,4 +26,28 @@ defmodule E2e.ChunkingTest do
       {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 50, "max_overlap" => 0})
     end
   end
+
+  describe "chunk_text_overlap_exceeds" do
+    test "chunk_text overlap >= max" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", %{"max_characters" => 50, "overlap" => 60})
+    end
+  end
+
+  describe "chunk_text_yaml" do
+    test "Chunk with YAML chunker" do
+      {:ok, result} = Kreuzberg.extract_file_async("", %{"chunker_type" => "yaml", "max_characters" => 50})
+    end
+  end
+
+  describe "chunk_text_zero_max" do
+    test "chunk_text max_characters zero" do
+      assert {:error, _} = Kreuzberg.extract_file_async("", %{"max_characters" => 0})
+    end
+  end
+
+  describe "chunk_texts_batch_multiple" do
+    test "Batch chunk multiple texts" do
+      {:ok, result} = Kreuzberg.extract_file_async("", %{"max_characters" => 100})
+    end
+  end
 end

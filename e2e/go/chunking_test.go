@@ -40,3 +40,35 @@ func Test_ChunkTextNoOverlap(t *testing.T) {
 		t.Fatalf("call failed: %v", err)
 	}
 }
+
+func Test_ChunkTextOverlapExceeds(t *testing.T) {
+	// chunk_text overlap >= max
+	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(50), htmd.WithExtractionConfigOverlap(60)))
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ChunkTextYaml(t *testing.T) {
+	// Chunk with YAML chunker
+	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigChunkerType(`yaml`), htmd.WithExtractionConfigMaxCharacters(50)))
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ChunkTextZeroMax(t *testing.T) {
+	// chunk_text max_characters zero
+	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(0)))
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ChunkTextsBatchMultiple(t *testing.T) {
+	// Batch chunk multiple texts
+	_, err := kreuzberg.ExtractFile("", htmd.NewExtractionConfig(htmd.WithExtractionConfigMaxCharacters(100)))
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}

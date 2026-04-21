@@ -83,6 +83,25 @@ func Test_FixMojibakeBasic(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_FixMojibakeClean(t *testing.T) {
+	// Clean text passes through
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	if !strings.Contains(string(result.Result), `Normal ASCII text`) {
+		t.Errorf("expected to contain %s, got %v", `Normal ASCII text`, result.Result)
+	}
+}
+
+func Test_FixMojibakeUtf8(t *testing.T) {
+	// Fix mojibake encoding
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_IsUtf8Ascii(t *testing.T) {
 	// Validate ASCII text as valid UTF-8
 	result, err := kreuzberg.ExtractFile("")

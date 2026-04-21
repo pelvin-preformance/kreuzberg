@@ -3,8 +3,32 @@
 defmodule E2e.BatchTest do
   use ExUnit.Case, async: true
 
+  describe "batch_bytes_invalid_mime" do
+    test "batch_extract_bytes_sync invalid MIME" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "batch_file_async_basic" do
     test "Extract text from multiple files asynchronously" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "batch_file_async_not_found" do
+    test "batch_extract_file async nonexistent" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "batch_file_not_found" do
+    test "batch_extract_file_sync nonexistent" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "batch_file_partial" do
+    test "batch_extract_file_sync mixed" do
       {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end

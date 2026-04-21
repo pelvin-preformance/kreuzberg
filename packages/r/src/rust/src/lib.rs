@@ -9027,6 +9027,8 @@ pub fn detect_image_format(data: Vec<u8>) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub async fn process_images_with_ocr(images: Vec<ExtractedImage>, config: ExtractionConfig) -> Result<Vec<ExtractedImage>> {
+    let images_json = serde_json::to_string(&images).map_err(|e| e.to_string())?;
+    let images_core: Vec<kreuzberg::ExtractedImage> = serde_json::from_str(&images_json).map_err(|e| e.to_string())?;
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
@@ -9825,6 +9827,10 @@ pub fn classify_chunk(content: String, heading_context: Option<HeadingContext>) 
 pub fn chunk_text(text: String, config: ChunkingConfig, page_boundaries: Option<Vec<PageBoundary>>) -> Result<ChunkingResult> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
     kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
@@ -9838,6 +9844,10 @@ pub fn chunk_text_with_heading_source(
 ) -> Result<ChunkingResult> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
     kreuzberg::chunking::chunk_text_with_heading_source(&text, &config_core, page_boundaries_core.as_deref(), heading_source.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
@@ -9869,6 +9879,10 @@ pub fn merge_segments(source_text: String, segments: Vec<String>, boundaries: Ve
 pub fn chunk_semantic(text: String, config: ChunkingConfig, page_boundaries: Option<Vec<PageBoundary>>) -> Result<ChunkingResult> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ChunkingConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries.map(|v| {
+        let json = serde_json::to_string(&v).map_err(|e| e.to_string())?;
+        serde_json::from_str(&json).map_err(|e| e.to_string())
+    }).transpose()?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 

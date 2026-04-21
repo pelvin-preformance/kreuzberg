@@ -25,6 +25,14 @@ func Test_ErrorEmptyMime(t *testing.T) {
 	}
 }
 
+func Test_ErrorExtractBytesConflictingOcr(t *testing.T) {
+	// extract_bytes force+disable OCR
+	_, err := kreuzberg.ExtractFile("", `text/plain`, htmd.NewExtractionConfig(htmd.WithExtractionConfigDisableOcr(true), htmd.WithExtractionConfigForceOcr(true)))
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
 func Test_ErrorFileNotFound(t *testing.T) {
 	// Error when file does not exist (sync)
 	_, err := kreuzberg.ExtractFile(`nonexistent/file.pdf`)

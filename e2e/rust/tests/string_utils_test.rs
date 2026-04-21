@@ -56,6 +56,20 @@ fn test_sanitize_path_basic() {
 }
 
 #[test]
+fn test_sanitize_path_spaces() {
+    // Sanitize path with spaces
+    let path = r#"my folder/file.txt"#;
+    let _ = sanitize_path(&path).expect("should succeed");
+}
+
+#[test]
+fn test_sanitize_path_traversal() {
+    // Sanitize path traversal
+    let path = r#"../../../etc/passwd"#;
+    let _ = sanitize_path(&path).expect("should succeed");
+}
+
+#[test]
 fn test_snake_to_camel_basic() {
     // Convert snake_case to camelCase
     let text = r#"my_variable_name"#;

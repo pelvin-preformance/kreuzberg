@@ -41,14 +41,6 @@ func Test_ValidateFormatValid(t *testing.T) {
 	}
 }
 
-func Test_ValidateHostEmpty(t *testing.T) {
-	// Reject empty host
-	_, err := kreuzberg.ExtractFile("")
-	if err == nil {
-		t.Errorf("expected an error, but call succeeded")
-	}
-}
-
 func Test_ValidateHostValid(t *testing.T) {
 	// Accept valid host address
 	_, err := kreuzberg.ExtractFile("")

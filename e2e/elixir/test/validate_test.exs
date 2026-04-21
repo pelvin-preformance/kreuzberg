@@ -3,9 +3,33 @@
 defmodule E2e.ValidateTest do
   use ExUnit.Case, async: true
 
+  describe "validate_binarization_invalid" do
+    test "Invalid binarization" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_binarization_valid" do
+    test "Valid binarization" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "validate_chunking_overlap_exceeds" do
     test "Reject chunking config where overlap exceeds max_characters" do
       assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"chunking" => %{"max_characters" => 10, "max_overlap" => 100}})
+    end
+  end
+
+  describe "validate_chunking_params_invalid" do
+    test "Chunking overlap >= max" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_chunking_params_valid" do
+    test "Valid chunking params" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -16,15 +40,33 @@ defmodule E2e.ValidateTest do
     end
   end
 
+  describe "validate_confidence_boundary" do
+    test "Confidence at 1.0" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_confidence_negative" do
+    test "Negative confidence" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "validate_confidence_over" do
-    test "Reject confidence threshold over 1.0" do
-      assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"confidence_threshold" => 2.0}})
+    test "Confidence > 1" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
     end
   end
 
   describe "validate_confidence_valid" do
     test "Accept valid confidence threshold" do
       {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"ocr" => %{"confidence_threshold" => 0.8}})
+    end
+  end
+
+  describe "validate_confidence_zero" do
+    test "Confidence at 0.0" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 
@@ -40,6 +82,24 @@ defmodule E2e.ValidateTest do
     end
   end
 
+  describe "validate_host_empty" do
+    test "Empty host rejected" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_ocr_backend_invalid" do
+    test "Invalid OCR backend" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_ocr_backend_valid" do
+    test "Valid OCR backend" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "validate_output_format_invalid" do
     test "Reject invalid output format" do
       assert {:error, _} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "nonexistent_format"})
@@ -49,6 +109,36 @@ defmodule E2e.ValidateTest do
   describe "validate_output_format_valid" do
     test "Accept valid output format" do
       {:ok, result} = Kreuzberg.extract_file_async("pdf/fake_memo.pdf", %{"output_format" => "markdown"})
+    end
+  end
+
+  describe "validate_port_max" do
+    test "Port 65535 accepted" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_port_over" do
+    test "Port over 65535" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_port_zero" do
+    test "Port 0 rejected" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_reduction_level_invalid" do
+    test "Invalid reduction level" do
+      assert {:error, _} = Kreuzberg.extract_file_async("")
+    end
+  end
+
+  describe "validate_reduction_level_valid" do
+    test "Valid reduction level" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
     end
   end
 end

@@ -11,6 +11,14 @@ RSpec.describe 'async' do
     expect(result.content.length).to be >= 50
   end
 
+  it 'async_extract_bytes_empty_mime: extract_bytes empty MIME async' do
+    expect { Kreuzberg.extract_file('', '', Kreuzberg::ExtractionConfig.new()) }.to raise_error
+  end
+
+  it 'async_extract_bytes_invalid_mime: extract_bytes unsupported MIME async' do
+    expect { Kreuzberg.extract_file('', 'application/x-nonexistent', Kreuzberg::ExtractionConfig.new()) }.to raise_error
+  end
+
   it 'async_extract_file: Async extract_file call on PDF document' do
     result = Kreuzberg.extract_file('pdf/fake_memo.pdf', 'application/pdf')
     expect(result.mime_type).to eq('application/pdf')

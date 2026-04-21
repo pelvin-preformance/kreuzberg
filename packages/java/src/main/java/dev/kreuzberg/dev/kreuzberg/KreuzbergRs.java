@@ -5884,6 +5884,46 @@ public final class KreuzbergRs {
         }
     }
 
+    public static ConversionResult convertWithVisitor(String html, ConversionOptions options, Visitor visitor) throws KreuzbergRsException {
+        try (var arena = Arena.ofConfined();
+             var bridge = new VisitorBridge(visitor)) {
+            var cHtml = arena.allocateFrom(html);
+
+            MemorySegment optionsPtr = MemorySegment.NULL;
+            if (options != null) {
+                var optJson = arena.allocateFrom(createObjectMapper().writeValueAsString(options));
+                optionsPtr = (MemorySegment) NativeLib.KREUZBERG_CONVERSION_OPTIONS_FROM_JSON.invoke(optJson);
+            }
+
+            var visitorHandle = (MemorySegment) NativeLib.KREUZBERG_VISITOR_CREATE.invoke(bridge.callbacksStruct());
+            if (visitorHandle.equals(MemorySegment.NULL)) {
+                throw new KreuzbergRsException("Failed to create visitor handle", null);
+            }
+
+            try {
+                var resultPtr = (MemorySegment) NativeLib.KREUZBERG_CONVERT_WITH_VISITOR.invoke(cHtml, optionsPtr, visitorHandle);
+                if (!optionsPtr.equals(MemorySegment.NULL)) {
+                    NativeLib.KREUZBERG_CONVERSION_OPTIONS_FREE.invoke(optionsPtr);
+                }
+                if (resultPtr.equals(MemorySegment.NULL)) {
+                    checkLastError();
+                    return null;
+                }
+                var json = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
+                NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
+                return createObjectMapper().readValue(json, ConversionResult.class);
+            } catch (Throwable e) {
+                throw new KreuzbergRsException("FFI call failed", e);
+            } finally {
+                NativeLib.KREUZBERG_VISITOR_FREE.invoke(visitorHandle);
+            }
+        } catch (KreuzbergRsException e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new KreuzbergRsException("FFI call failed", e);
+        }
+    }
+
     // Helper methods for FFI marshalling
 
     private static void checkLastError() throws Throwable {

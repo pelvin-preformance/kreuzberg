@@ -8,6 +8,12 @@ import dev.kreuzberg.Kreuzberg;
 /** E2e tests for category: detection. */
 class DetectionTest {
     @Test
+    void testDetectImageJpeg() throws Exception {
+        // Detect JPEG from bytes
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testDetectImagePng() throws Exception {
         // Detect PNG image format
         var result = Kreuzberg.extractFile("");
@@ -28,6 +34,12 @@ class DetectionTest {
     @Test
     void testDetectLangMixed() throws Exception {
         // Detect mixed languages in text
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testDetectMimeBytesHtml() throws Exception {
+        // Detect HTML MIME from bytes
         var result = Kreuzberg.extractFile("");
     }
 
@@ -56,9 +68,69 @@ class DetectionTest {
     }
 
     @Test
+    void testDetectMimeNotFound() throws Exception {
+        // detect_mime_type file not found
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("/nonexistent/path/file.pdf"));
+    }
+
+    @Test
     void testDetectMimePdf() throws Exception {
         // Detect PDF MIME type from extension
         var result = Kreuzberg.extractFile("test.pdf");
+    }
+
+    @Test
+    void testDetectMimeUnknownExt() throws Exception {
+        // detect_mime_type unknown extension
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("file.zzz_unknown"));
+    }
+
+    @Test
+    void testDetectOrValidateBoth() throws Exception {
+        // detect_or_validate with both
+        var result = Kreuzberg.extractFile("file.pdf", "application/pdf");
+    }
+
+    @Test
+    void testDetectOrValidateInvalidMime() throws Exception {
+        // detect_or_validate unsupported MIME
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "application/x-nonexistent"));
+    }
+
+    @Test
+    void testDetectOrValidateMime() throws Exception {
+        // Validate known MIME
+        var result = Kreuzberg.extractFile("", "application/pdf");
+    }
+
+    @Test
+    void testDetectOrValidateNeither() throws Exception {
+        // detect_or_validate errors with no args
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
+    }
+
+    @Test
+    void testDetectOrValidatePath() throws Exception {
+        // Detect MIME from path
+        var result = Kreuzberg.extractFile("document.pdf");
+    }
+
+    @Test
+    void testGetExtensionsUnknownMime() throws Exception {
+        // get_extensions unknown MIME
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "application/x-totally-unknown"));
+    }
+
+    @Test
+    void testIsValidFormatFieldFalse() throws Exception {
+        // Invalid format field
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testIsValidFormatFieldTrue() throws Exception {
+        // Valid format field
+        var result = Kreuzberg.extractFile("");
     }
 
 }

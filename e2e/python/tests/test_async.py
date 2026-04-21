@@ -17,6 +17,26 @@ async def test_async_extract_bytes() -> None:
 
 
 @pytest.mark.asyncio
+async def test_async_extract_bytes_empty_mime() -> None:
+    """extract_bytes empty MIME async."""
+    data = "SGVsbG8="
+    mime_type = ""
+    config = ExtractionConfig()
+    with pytest.raises(Exception):
+        await extract_bytes(data=data, mime_type=mime_type, config=config)
+
+
+@pytest.mark.asyncio
+async def test_async_extract_bytes_invalid_mime() -> None:
+    """extract_bytes unsupported MIME async."""
+    data = "SGVsbG8="
+    mime_type = "application/x-nonexistent"
+    config = ExtractionConfig()
+    with pytest.raises(Exception):
+        await extract_bytes(data=data, mime_type=mime_type, config=config)
+
+
+@pytest.mark.asyncio
 async def test_async_extract_file() -> None:
     """Async extract_file call on PDF document."""
     path = "pdf/fake_memo.pdf"

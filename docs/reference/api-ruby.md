@@ -2,7 +2,7 @@
 title: "Ruby API Reference"
 ---
 
-## Ruby API Reference <span class="version-badge">v4.9.1</span>
+## Ruby API Reference <span class="version-badge">v4.9.2</span>
 
 ### Functions
 
@@ -44,7 +44,7 @@ def self.cleanup_cache(cache_dir, max_age_days, max_size_mb, target_size_ratio)
 | `max_size_mb` | `Float` | Yes | The max size mb |
 | `target_size_ratio` | `Float` | Yes | The target size ratio |
 
-**Returns:** `UsizeF64`
+**Returns:** `[Integer, F64]`
 
 **Errors:** Raises `Error`.
 
@@ -68,7 +68,7 @@ def self.smart_cleanup_cache(cache_dir, max_age_days, max_size_mb, min_free_spac
 | `max_size_mb` | `Float` | Yes | The max size mb |
 | `min_free_space_mb` | `Float` | Yes | The min free space mb |
 
-**Returns:** `UsizeF64`
+**Returns:** `[Integer, F64]`
 
 **Errors:** Raises `Error`.
 
@@ -109,7 +109,7 @@ def self.clear_cache_directory(cache_dir)
 |------|------|----------|-------------|
 | `cache_dir` | `String` | Yes | The cache dir |
 
-**Returns:** `UsizeF64`
+**Returns:** `[Integer, F64]`
 
 **Errors:** Raises `Error`.
 
@@ -133,7 +133,7 @@ def self.batch_cleanup_caches(cache_dirs, max_age_days, max_size_mb, min_free_sp
 | `max_size_mb` | `Float` | Yes | The max size mb |
 | `min_free_space_mb` | `Float` | Yes | The min free space mb |
 
-**Returns:** `Array<UsizeF64>`
+**Returns:** `Array<[Integer, F64]>`
 
 **Errors:** Raises `Error`.
 
@@ -162,7 +162,7 @@ def self.generate_cache_key(parts)
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `parts` | `Array<StrStr>` | Yes | The parts |
+| `parts` | `Array<[String, String]>` | Yes | The parts |
 
 **Returns:** `String`
 
@@ -307,7 +307,7 @@ def self.sort_cache_by_access_time(entries)
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entries` | `Array<StringF64>` | Yes | The entries |
+| `entries` | `Array<[String, F64]>` | Yes | The entries |
 
 **Returns:** `Array<String>`
 
@@ -1065,6 +1065,220 @@ def self.get_pool_sizing_hint(file_size, mime_type)
 
 ---
 
+#### extract_file_sync()
+
+Synchronous wrapper for `extract_file`.
+
+This is a convenience function that blocks the current thread until extraction completes.
+For async code, use `extract_file` directly.
+
+Uses the global Tokio runtime for 100x+ performance improvement over creating
+a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+
+This function is only available with the `tokio-runtime` feature. For WASM targets,
+use a truly synchronous extraction approach instead.
+
+**Signature:**
+
+```ruby
+def self.extract_file_sync(path, mime_type: nil, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `Path` | Yes | Path to the file |
+| `mime_type` | `String?` | No | The mime type |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### extract_bytes_sync()
+
+Synchronous wrapper for `extract_bytes`.
+
+Uses the global Tokio runtime for 100x+ performance improvement over creating
+a new runtime per call.
+
+With the `tokio-runtime` feature, this blocks the current thread using the global
+Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+
+**Signature:**
+
+```ruby
+def self.extract_bytes_sync(content, mime_type, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `String` | Yes | The content to process |
+| `mime_type` | `String` | Yes | The mime type |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### batch_extract_file_sync()
+
+Synchronous wrapper for `batch_extract_file`.
+
+Uses the global Tokio runtime for optimal performance.
+Only available with `tokio-runtime` (WASM has no filesystem).
+
+**Signature:**
+
+```ruby
+def self.batch_extract_file_sync(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Array<[PathBuf, OptionFileExtractionConfig]>` | Yes | The items |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `Array<ExtractionResult>`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### batch_extract_bytes_sync()
+
+Synchronous wrapper for `batch_extract_bytes`.
+
+Uses the global Tokio runtime for optimal performance.
+With the `tokio-runtime` feature, this blocks the current thread using the global
+Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+that iterates through items and calls `extract_bytes_sync()`.
+
+**Signature:**
+
+```ruby
+def self.batch_extract_bytes_sync(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Array<[VecU8, String, OptionFileExtractionConfig]>` | Yes | The items |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `Array<ExtractionResult>`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### batch_extract_file()
+
+Extract content from multiple files concurrently.
+
+This function processes multiple files in parallel, automatically managing
+concurrency to prevent resource exhaustion. The concurrency limit can be
+configured via `ExtractionConfig.max_concurrent_extractions` or defaults
+to `(num_cpus * 1.5).ceil()`.
+
+Each file can optionally specify a `FileExtractionConfig` that overrides specific
+fields from the batch-level `config`. Pass `nil` for a file to use the batch defaults.
+Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+taken from the batch-level `config`.
+
+  config to use the batch-level defaults for that file.
+* `config` - Batch-level extraction configuration (provides defaults and batch settings)
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as the input items.
+
+**Errors:**
+
+Individual file errors are captured in the result metadata. System errors
+(IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+
+Simple usage with no per-file overrides:
+
+
+Per-file configuration overrides:
+
+**Signature:**
+
+```ruby
+def self.batch_extract_file(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Array<[PathBuf, OptionFileExtractionConfig]>` | Yes | Vector of `(path, optional_file_config)` tuples. Pass `None` as the |
+| `config` | `ExtractionConfig` | Yes | Batch-level extraction configuration (provides defaults and batch settings) |
+
+**Returns:** `Array<ExtractionResult>`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### batch_extract_bytes()
+
+Extract content from multiple byte arrays concurrently.
+
+This function processes multiple byte arrays in parallel, automatically managing
+concurrency to prevent resource exhaustion. The concurrency limit can be
+configured via `ExtractionConfig.max_concurrent_extractions` or defaults
+to `(num_cpus * 1.5).ceil()`.
+
+Each item can optionally specify a `FileExtractionConfig` that overrides specific
+fields from the batch-level `config`. Pass `nil` as the config to use
+the batch-level defaults for that item.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as the input items.
+
+Simple usage with no per-item overrides:
+
+
+Per-item configuration overrides:
+
+**Signature:**
+
+```ruby
+def self.batch_extract_bytes(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Array<[VecU8, String, OptionFileExtractionConfig]>` | Yes | Vector of `(bytes, mime_type, optional_file_config)` tuples |
+| `config` | `ExtractionConfig` | Yes | Batch-level extraction configuration |
+
+**Returns:** `Array<ExtractionResult>`
+
+**Errors:** Raises `Error`.
+
+
+---
+
 #### is_valid_format_field()
 
 Validates whether a field name is in the known formats registry.
@@ -1121,6 +1335,37 @@ def self.open_file_bytes(path)
 | `path` | `String` | Yes | Path to the file |
 
 **Returns:** `FileBytes`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### read_file_async()
+
+Read a file asynchronously.
+
+**Returns:**
+
+The file contents as bytes.
+
+**Errors:**
+
+Returns `KreuzbergError.Io` for I/O errors (these always bubble up).
+
+**Signature:**
+
+```ruby
+def self.read_file_async(path)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `Path` | Yes | Path to the file to read |
+
+**Returns:** `String`
 
 **Errors:** Raises `Error`.
 
@@ -1496,6 +1741,50 @@ The processed extraction result.
 
 ```ruby
 def self.run_pipeline(doc, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `InternalDocument` | Yes | The internal document produced by the extractor |
+| `config` | `ExtractionConfig` | Yes | Extraction configuration |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### run_pipeline_sync()
+
+Run the post-processing pipeline synchronously (WASM-compatible version).
+
+This is a synchronous implementation for WASM and non-async contexts.
+It performs a subset of the full async pipeline, excluding async post-processors
+and validators.
+
+**Returns:**
+
+The processed extraction result.
+
+**Notes:**
+
+This function is only available when the `tokio-runtime` feature is disabled.
+It handles:
+- Quality processing (if enabled)
+- Chunking (if enabled)
+- Language detection (if enabled)
+
+It does NOT handle:
+- Async post-processors
+- Async validators
+
+**Signature:**
+
+```ruby
+def self.run_pipeline_sync(doc, config)
 ```
 
 **Parameters:**
@@ -1964,6 +2253,34 @@ def self.extract_hwp_text(bytes)
 
 ---
 
+#### load_image_for_ocr()
+
+Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+
+The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+/ `hayro-jbig2` for decoding, falling back to the standard `image` crate
+for all other formats.
+
+**Signature:**
+
+```ruby
+def self.load_image_for_ocr(image_bytes)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_bytes` | `String` | Yes | The image bytes |
+
+**Returns:** `DynamicImage`
+
+**Errors:** Raises `Error`.
+
+
+---
+
 #### extract_image_metadata()
 
 Extract metadata from image bytes.
@@ -1985,6 +2302,41 @@ def self.extract_image_metadata(bytes)
 | `bytes` | `String` | Yes | The bytes |
 
 **Returns:** `ImageMetadata`
+
+**Errors:** Raises `Error`.
+
+
+---
+
+#### extract_text_from_image_with_ocr()
+
+Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+
+This function:
+- Detects if the image is a multi-frame TIFF
+- For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+- For single-frame images or when page tracking is disabled, runs OCR on the whole image
+- Returns (content, boundaries, page_contents) tuple
+
+**Returns:**
+ImageOcrResult with content and optional boundaries for pagination
+
+**Signature:**
+
+```ruby
+def self.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config: nil)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bytes` | `String` | Yes | Image file bytes |
+| `mime_type` | `String` | Yes | MIME type (e.g., "image/tiff") |
+| `ocr_result` | `String` | Yes | OCR backend result containing the text |
+| `page_config` | `PageConfig?` | No | Optional page configuration for boundary tracking |
+
+**Returns:** `ImageOcrResult`
 
 **Errors:** Raises `Error`.
 
@@ -2187,7 +2539,7 @@ def self.extract_gzip(bytes, limits)
 | `bytes` | `String` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `ArchiveMetadataAHashMapStringString`
+**Returns:** `[ArchiveMetadata, AHashMapString, String]`
 
 **Errors:** Raises `Error`.
 
@@ -2691,6 +3043,41 @@ def self.build_email_text_output(result)
 
 ---
 
+#### extract_pst_messages()
+
+Extract all email messages from a PST file.
+
+Opens the PST file and traverses the full folder hierarchy, extracting
+every message including subject, sender, recipients, and body text.
+
+**Returns:**
+
+A vector of `EmailExtractionResult`, one per message found.
+
+**Errors:**
+
+Returns an error if the PST data cannot be written to a temporary file,
+or if the PST format is invalid.
+
+**Signature:**
+
+```ruby
+def self.extract_pst_messages(pst_data)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pst_data` | `String` | Yes | Raw bytes of the PST file |
+
+**Returns:** `[VecEmailExtractionResult, VecProcessingWarning]`
+
+**Errors:** Raises `Error`.
+
+
+---
+
 #### read_excel_file()
 
 **Signature:**
@@ -2853,7 +3240,7 @@ def self.convert_html_to_markdown_with_metadata(html, options: nil, output_forma
 | `options` | `ConversionOptions?` | No | Optional conversion options; defaults will be used if None |
 | `output_format` | `KreuzbergOutputFormat?` | No | Optional output format; defaults to Markdown if None |
 
-**Returns:** `StringOptionHtmlMetadata`
+**Returns:** `[String, OptionHtmlMetadata]`
 
 **Errors:** Raises `Error`.
 
@@ -2884,7 +3271,7 @@ def self.convert_html_to_markdown_with_tables(html, options: nil, output_format:
 | `options` | `ConversionOptions?` | No | The options to use |
 | `output_format` | `KreuzbergOutputFormat?` | No | The kreuzberg output format |
 
-**Returns:** `DocumentStructure`
+**Returns:** `[String, OptionHtmlMetadata, VecTableData, DocumentStructure]`
 
 **Errors:** Raises `Error`.
 
@@ -3312,7 +3699,7 @@ def self.extract_text_with_page_breaks(bytes)
 |------|------|----------|-------------|
 | `bytes` | `String` | Yes | The DOCX file contents as bytes |
 
-**Returns:** `StringOptionVecPageBoundary`
+**Returns:** `[String, OptionVecPageBoundary]`
 
 **Errors:** Raises `Error`.
 
@@ -3414,7 +3801,7 @@ def self.extract_ooxml_embedded_objects(zip_bytes, embeddings_prefix, source_lab
 | `source_label` | `String` | Yes | The source label |
 | `config` | `ExtractionConfig` | Yes | The configuration options |
 
-**Returns:** `VecArchiveEntryVecProcessingWarning`
+**Returns:** `[VecArchiveEntry, VecProcessingWarning]`
 
 
 ---
@@ -3438,6 +3825,48 @@ def self.detect_image_format(data)
 | `data` | `String` | Yes | The data |
 
 **Returns:** `Str`
+
+
+---
+
+#### process_images_with_ocr()
+
+Process extracted images with OCR if configured.
+
+For each image, spawns a blocking OCR task and stores the result
+in `image.ocr_result`. If OCR is not configured or fails for an
+individual image, that image's `ocr_result` remains `nil`.
+
+This function is the single shared implementation used by all
+document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+
+# Recursion Safety
+
+The produced `ExtractionResult` for each image explicitly sets
+`images: None`, preventing further image extraction cycles when
+OCR results are consumed by archive or recursive extraction paths.
+
+# Concurrency
+
+Concurrency is bounded by the configured thread budget
+using a semaphore to prevent resource exhaustion.
+
+**Signature:**
+
+```ruby
+def self.process_images_with_ocr(images, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `Array<ExtractedImage>` | Yes | The images |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `Array<ExtractedImage>`
+
+**Errors:** Raises `Error`.
 
 
 ---
@@ -3987,7 +4416,7 @@ def self.extract_frontmatter(content)
 |------|------|----------|-------------|
 | `content` | `String` | Yes | The content to process |
 
-**Returns:** `OptionYamlValueString`
+**Returns:** `[OptionYamlValue, String]`
 
 
 ---
@@ -4239,6 +4668,53 @@ def self.dedup_text(texts)
 
 ---
 
+#### evaluate_native_text_for_ocr()
+
+Evaluates native PDF text quality to determine if OCR fallback is needed.
+
+Uses the provided quality thresholds (or defaults) to make the decision.
+
+**Signature:**
+
+```ruby
+def self.evaluate_native_text_for_ocr(native_text, page_count: nil, thresholds)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `native_text` | `String` | Yes | The native text |
+| `page_count` | `Integer?` | No | The page count |
+| `thresholds` | `OcrQualityThresholds` | Yes | The ocr quality thresholds |
+
+**Returns:** `OcrFallbackDecision`
+
+
+---
+
+#### evaluate_per_page_ocr()
+
+**Signature:**
+
+```ruby
+def self.evaluate_per_page_ocr(native_text, boundaries: nil, page_count: nil, thresholds)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `native_text` | `String` | Yes | The native text |
+| `boundaries` | `Array<PageBoundary>?` | No | The boundaries |
+| `page_count` | `Integer?` | No | The page count |
+| `thresholds` | `OcrQualityThresholds` | Yes | The ocr quality thresholds |
+
+**Returns:** `OcrFallbackDecision`
+
+
+---
+
 #### hex_digit_to_u8()
 
 Convert a hex digit character to its numeric value.
@@ -4304,7 +4780,7 @@ def self.parse_rtf_control_word(chars)
 |------|------|----------|-------------|
 | `chars` | `Peekable` | Yes | The peekable |
 
-**Returns:** `StringOptionI32`
+**Returns:** `[String, OptionI32]`
 
 
 ---
@@ -4356,7 +4832,7 @@ def self.extract_pict_image(chars)
 |------|------|----------|-------------|
 | `chars` | `Peekable` | Yes | The peekable |
 
-**Returns:** `StringOptionRtfImage`
+**Returns:** `[String, OptionRtfImage]`
 
 
 ---
@@ -4483,7 +4959,7 @@ def self.extract_text_from_rtf(content, plain)
 | `content` | `String` | Yes | The content to process |
 | `plain` | `Boolean` | Yes | The plain |
 
-**Returns:** `StringVecTableVecRtfImageVecParagraphMetaRtfFormattingData`
+**Returns:** `[String, VecTable, VecRtfImage, VecParagraphMeta, RtfFormattingData]`
 
 
 ---
@@ -5724,7 +6200,7 @@ def self.get_reduction_statistics(original, reduced)
 | `original` | `String` | Yes | The original text before reduction |
 | `reduced` | `String` | Yes | The reduced text after applying token reduction |
 
-**Returns:** `F64F64UsizeUsizeUsizeUsize`
+**Returns:** `[F64, F64, Integer, Integer, Integer, Integer]`
 
 
 ---
@@ -6493,6 +6969,23 @@ def self.load_server_config(config_path: nil)
 
 ---
 
+#### openapi_json()
+
+Generate OpenAPI JSON schema.
+
+Returns the complete OpenAPI 3.1 specification as a JSON string.
+
+**Signature:**
+
+```ruby
+def self.openapi_json()
+```
+
+**Returns:** `String`
+
+
+---
+
 #### create_router()
 
 Create the API router with all routes configured.
@@ -6797,6 +7290,60 @@ def self.start_mcp_server_with_config(config)
 
 ---
 
+#### start_mcp_server_http()
+
+Start MCP server with HTTP Stream transport.
+
+Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+
+**Signature:**
+
+```ruby
+def self.start_mcp_server_http(host, port)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `Str` | Yes | Host to bind to (e.g., "127.0.0.1" or "0.0.0.0") |
+| `port` | `Integer` | Yes | Port number (e.g., 8001) |
+
+**Returns:** `nil`
+
+**Errors:** Raises `ErrorSendSync`.
+
+
+---
+
+#### start_mcp_server_http_with_config()
+
+Start MCP HTTP server with custom extraction config.
+
+This variant allows specifying a custom extraction configuration
+while using HTTP Stream transport.
+
+**Signature:**
+
+```ruby
+def self.start_mcp_server_http_with_config(host, port, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `Str` | Yes | Host to bind to (e.g., "127.0.0.1" or "0.0.0.0") |
+| `port` | `Integer` | Yes | Port number (e.g., 8001) |
+| `config` | `ExtractionConfig` | Yes | Custom extraction configuration |
+
+**Returns:** `nil`
+
+**Errors:** Raises `ErrorSendSync`.
+
+
+---
+
 #### validate_page_boundaries()
 
 Validates the consistency and correctness of page boundaries.
@@ -6858,7 +7405,7 @@ def self.calculate_page_range(byte_start, byte_end, boundaries)
 | `byte_end` | `Integer` | Yes | Ending byte offset of the chunk |
 | `boundaries` | `Array<PageBoundary>` | Yes | Page boundary markers from the document |
 
-**Returns:** `OptionUsizeOptionUsize`
+**Returns:** `[OptionUsize, OptionUsize]`
 
 **Errors:** Raises `Error`.
 
@@ -7365,7 +7912,7 @@ def self.extract_structured(content, config)
 | `content` | `String` | Yes | The extracted document text to send to the LLM. |
 | `config` | `StructuredExtractionConfig` | Yes | Structured extraction configuration including schema and LLM settings. |
 
-**Returns:** `LlmUsage`
+**Returns:** `[Value, LlmUsage]`
 
 **Errors:** Raises `Error`.
 
@@ -7407,7 +7954,7 @@ def self.vlm_ocr(image_bytes, image_mime_type, language, config)
 | `language` | `String` | Yes | ISO 639 language code or Tesseract language name |
 | `config` | `LlmConfig` | Yes | LLM provider/model configuration |
 
-**Returns:** `LlmUsage`
+**Returns:** `[String, LlmUsage]`
 
 **Errors:** Raises `Error`.
 
@@ -7902,6 +8449,47 @@ def self.register_keyword_processor()
 
 ---
 
+#### text_block_to_element()
+
+Convert a PaddleOCR TextBlock to a unified OcrElement.
+
+Preserves all spatial information including:
+- 4-point quadrilateral bounding box
+- Detection and recognition confidence scores
+- Rotation angle and confidence
+
+**Returns:**
+
+A fully populated `OcrElement` with all available metadata.
+
+**Errors:**
+
+Returns an error if:
+- `box_points` has fewer than 4 points (malformed detection)
+- `angle_index` is outside the valid range (0-3)
+
+Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+
+**Signature:**
+
+```ruby
+def self.text_block_to_element(block, page_number)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block` | `TextBlock` | Yes | PaddleOCR TextBlock containing OCR results |
+| `page_number` | `Integer` | Yes | 1-indexed page number |
+
+**Returns:** `OcrElement?`
+
+**Errors:** Raises `Error`.
+
+
+---
+
 #### tsv_row_to_element()
 
 Convert a Tesseract TSV row to a unified OcrElement.
@@ -7926,6 +8514,38 @@ def self.tsv_row_to_element(row)
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `row` | `TsvRow` | Yes | Parsed TSV row from Tesseract output |
+
+**Returns:** `OcrElement`
+
+
+---
+
+#### iterator_word_to_element()
+
+Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+
+Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+this populates font attributes (bold, italic, monospace, pointsize) and
+block/paragraph context from the Tesseract layout analysis.
+
+**Returns:**
+
+An `OcrElement` at `Word` level with all available font and layout metadata.
+
+**Signature:**
+
+```ruby
+def self.iterator_word_to_element(word, block_type: nil, para_info: nil, page_number)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `word` | `WordData` | Yes | WordData from the Tesseract result iterator |
+| `block_type` | `TessPolyBlockType?` | No | Optional block type from Tesseract layout analysis |
+| `para_info` | `ParaInfo?` | No | Optional paragraph metadata (justification, list item flag) |
+| `page_number` | `Integer` | Yes | 1-indexed page number |
 
 **Returns:** `OcrElement`
 
@@ -8169,6 +8789,35 @@ def self.ensure_ort_available()
 ```
 
 **Returns:** `nil`
+
+
+---
+
+#### apply_execution_providers()
+
+Apply execution providers to an ORT session builder based on `AccelerationConfig`.
+
+Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+
+`AccelerationConfig`: crate.core.config.acceleration.AccelerationConfig
+
+**Signature:**
+
+```ruby
+def self.apply_execution_providers(builder, accel: nil)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builder` | `SessionBuilder` | Yes | The session builder |
+| `accel` | `AccelerationConfig?` | No | The acceleration config |
+
+**Returns:** `SessionBuilder`
+
+**Errors:** Raises `Error`.
 
 
 ---
@@ -8442,7 +9091,7 @@ def self.preprocess_imagenet_letterbox(img, target_size)
 | `img` | `RgbImage` | Yes | The rgb image |
 | `target_size` | `Integer` | Yes | The target size |
 
-**Returns:** `Array4F32F32U32U32`
+**Returns:** `[Array4F32, F32, Integer, Integer]`
 
 
 ---
@@ -8495,7 +9144,7 @@ def self.preprocess_letterbox(img, target_width, target_height)
 | `target_width` | `Integer` | Yes | The target width |
 | `target_height` | `Integer` | Yes | The target height |
 
-**Returns:** `Array4F32F32`
+**Returns:** `[Array4F32, F32]`
 
 
 ---
@@ -8913,7 +9562,7 @@ def self.extract_and_process_embedded_files(pdf_bytes, config)
 | `pdf_bytes` | `String` | Yes | The pdf bytes |
 | `config` | `ExtractionConfig` | Yes | The configuration options |
 
-**Returns:** `VecArchiveEntryVecProcessingWarning`
+**Returns:** `[VecArchiveEntry, VecProcessingWarning]`
 
 
 ---
@@ -8997,6 +9646,26 @@ def self.cached_font_count()
 
 ---
 
+#### clear_font_cache()
+
+Clear the font cache (for testing purposes).
+
+**Panics:**
+
+Panics if the cache lock is poisoned, which should only happen in test scenarios
+with deliberate panic injection.
+
+**Signature:**
+
+```ruby
+def self.clear_font_cache()
+```
+
+**Returns:** `nil`
+
+
+---
+
 #### cluster_font_sizes()
 
 Cluster text blocks by font size using k-means algorithm.
@@ -9060,7 +9729,7 @@ def self.assign_heading_levels_smart(clusters, min_heading_ratio, min_heading_ga
 | `min_heading_ratio` | `Float` | Yes | Minimum ratio of heading centroid to body centroid (e.g. 1.15) |
 | `min_heading_gap` | `Float` | Yes | Minimum absolute font-size difference in points (e.g. 1.5) |
 
-**Returns:** `Array<F32OptionU8>`
+**Returns:** `Array<[F32, OptionU8]>`
 
 
 ---
@@ -9126,7 +9795,7 @@ def self.assign_hierarchy_levels_from_clusters(blocks, clusters)
 | `blocks` | `Array<TextBlock>` | Yes | Vector of TextBlock objects to assign levels to |
 | `clusters` | `Array<FontSizeCluster>` | Yes | Vector of FontSizeCluster objects from clustering |
 
-**Returns:** `Array<TextBlockHierarchyLevel>`
+**Returns:** `Array<[TextBlock, HierarchyLevel]>`
 
 
 ---
@@ -9307,6 +9976,34 @@ def self.extract_images_from_pdf_with_password(pdf_bytes, password)
 
 ---
 
+#### reextract_raw_images_via_pdfium()
+
+Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+chains internally.
+
+Returns the number of images successfully re-extracted.
+
+**Signature:**
+
+```ruby
+def self.reextract_raw_images_via_pdfium(pdf_bytes, images)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_bytes` | `String` | Yes | The pdf bytes |
+| `images` | `Array<PdfImage>` | Yes | The images |
+
+**Returns:** `Integer`
+
+**Errors:** Raises `Error`.
+
+
+---
+
 #### detect_layout_for_document()
 
 Run layout detection on all pages of a PDF document.
@@ -9327,7 +10024,7 @@ def self.detect_layout_for_document(pdf_bytes, engine)
 | `pdf_bytes` | `String` | Yes | The pdf bytes |
 | `engine` | `LayoutEngine` | Yes | The layout engine |
 
-**Returns:** `DynamicImage`
+**Returns:** `[VecPageLayoutResult, LayoutTimingReport, DynamicImage]`
 
 **Errors:** Raises `Error`.
 
@@ -10159,7 +10856,7 @@ Represents the attributes attached to elements using {.class #id key="value"} sy
 |-------|------|---------|-------------|
 | `id` | `String?` | `nil` | Element ID (#identifier) |
 | `classes` | `Array<String>` | `[]` | CSS classes (.class1 .class2) |
-| `key_values` | `Array<StringString>` | `[]` | Key-value pairs (key="value") |
+| `key_values` | `Array<[String, String]>` | `[]` | Key-value pairs (key="value") |
 
 
 ---
@@ -10373,6 +11070,48 @@ Get the current configuration.
 
 ```ruby
 def config()
+```
+
+###### process_image_files()
+
+Process multiple files with optimized pooling.
+
+This is a convenience method that combines file extraction with
+automatic pool management.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as input paths.
+
+**Errors:**
+
+Returns `KreuzbergError` if any file operation fails.
+
+**Signature:**
+
+```ruby
+def process_image_files(paths, extraction_config)
+```
+
+###### process_bytes()
+
+Process multiple byte arrays with optimized pooling.
+
+This is a convenience method that combines bytes extraction with
+automatic pool management.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as input contents.
+
+**Errors:**
+
+Returns `KreuzbergError` if extraction fails.
+
+**Signature:**
+
+```ruby
+def process_bytes(contents, extraction_config)
 ```
 
 ###### string_pool_size()
@@ -10940,6 +11679,26 @@ Panics if `threshold` is outside `[0.0, 1.0]`.
 
 ```ruby
 def with_topic_threshold(threshold)
+```
+
+###### resolve_preset()
+
+Resolve a preset name into concrete chunking and embedding configuration.
+
+When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+`overlap` from the preset definition, and configures the embedding model if
+no embedding config was explicitly provided.
+
+If the preset name is not recognized, a warning is logged and the config
+is returned unchanged.
+
+Requires the `embeddings` feature. Without it, this is a no-op that returns
+the config unchanged.
+
+**Signature:**
+
+```ruby
+def resolve_preset()
 ```
 
 ###### default()
@@ -11772,7 +12531,7 @@ Available when the `djot` feature is enabled.
 | `images` | `Array<DjotImage>` | — | Extracted images with metadata |
 | `links` | `Array<DjotLink>` | — | Extracted links with URLs |
 | `footnotes` | `Array<Footnote>` | — | Footnote definitions |
-| `attributes` | `Array<StringAttributes>` | — | Attributes mapped by element identifier (if present) |
+| `attributes` | `Array<[String, Attributes]>` | — | Attributes mapped by element identifier (if present) |
 
 
 ---
@@ -12141,6 +12900,14 @@ def shutdown()
 
 ```ruby
 def extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -13209,6 +13976,14 @@ def extract_sync(content, mime_type, config)
 def extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -13806,8 +14581,8 @@ Extracted inline image with metadata.
 | `format` | `String` | — | Format |
 | `filename` | `String?` | `nil` | Filename |
 | `description` | `String?` | `nil` | Human-readable description |
-| `dimensions` | `U32U32?` | `nil` | Dimensions ((u32, u32)) |
-| `attributes` | `Array<StringString>` | — | Attributes |
+| `dimensions` | `[Integer, Integer]?` | `nil` | Dimensions ((u32, u32)) |
+| `attributes` | `Array<[String, String]>` | — | Attributes |
 
 
 ---
@@ -14792,7 +15567,7 @@ font size clustering and hierarchical analysis.
 | `text` | `String` | — | The text content of this block |
 | `font_size` | `Float` | — | The font size of the text in this block |
 | `level` | `String` | — | The hierarchy level of this block (H1-H6 or Body) Levels correspond to HTML heading tags: - "h1": Top-level heading - "h2": Secondary heading - "h3": Tertiary heading - "h4": Quaternary heading - "h5": Quinary heading - "h6": Senary heading - "body": Body text (no heading level) |
-| `bbox` | `F32F32F32F32?` | `nil` | Bounding box information for the block Contains coordinates as (left, top, right, bottom) in PDF units. |
+| `bbox` | `[F32, F32, F32, F32]?` | `nil` | Bounding box information for the block Contains coordinates as (left, top, right, bottom) in PDF units. |
 
 
 ---
@@ -14970,6 +15745,14 @@ def extract_sync(content, mime_type, config)
 
 ```ruby
 def extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -15357,9 +16140,9 @@ Image element metadata.
 | `src` | `String` | — | Image source (URL, data URI, or SVG content) |
 | `alt` | `String?` | `nil` | Alternative text from alt attribute |
 | `title` | `String?` | `nil` | Title attribute |
-| `dimensions` | `U32U32?` | `nil` | Image dimensions as (width, height) if available |
+| `dimensions` | `[Integer, Integer]?` | `nil` | Image dimensions as (width, height) if available |
 | `image_type` | `ImageType` | — | Image type classification |
-| `attributes` | `Array<StringString>` | — | Additional attributes as key-value pairs |
+| `attributes` | `Array<[String, String]>` | — | Additional attributes as key-value pairs |
 
 
 ---
@@ -15417,13 +16200,13 @@ including DPI normalization, resizing, and resampling.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `original_dimensions` | `UsizeUsize` | — | Original image dimensions (width, height) in pixels |
-| `original_dpi` | `F64F64` | — | Original image DPI (horizontal, vertical) |
+| `original_dimensions` | `[Integer, Integer]` | — | Original image dimensions (width, height) in pixels |
+| `original_dpi` | `[F64, F64]` | — | Original image DPI (horizontal, vertical) |
 | `target_dpi` | `Integer` | — | Target DPI from configuration |
 | `scale_factor` | `Float` | — | Scaling factor applied to the image |
 | `auto_adjusted` | `Boolean` | — | Whether DPI was auto-adjusted based on content |
 | `final_dpi` | `Integer` | — | Final DPI after processing |
-| `new_dimensions` | `UsizeUsize?` | `nil` | New dimensions after resizing (if resized) |
+| `new_dimensions` | `[Integer, Integer]?` | `nil` | New dimensions after resizing (if resized) |
 | `resample_method` | `String` | — | Resampling algorithm used ("LANCZOS3", "CATMULLROM", etc.) |
 | `dimension_clamped` | `Boolean` | — | Whether dimensions were clamped to max_image_dimension |
 | `calculated_dpi` | `Integer?` | `nil` | Calculated optimal DPI (if auto_adjust_dpi enabled) |
@@ -16335,6 +17118,14 @@ def shutdown()
 def extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -16630,7 +17421,7 @@ Keyword extraction configuration.
 | `algorithm` | `KeywordAlgorithm` | `:yake` | Algorithm to use for extraction. |
 | `max_keywords` | `Integer` | `10` | Maximum number of keywords to extract (default: 10). |
 | `min_score` | `Float` | `0` | Minimum score threshold (0.0-1.0, default: 0.0). Keywords with scores below this threshold are filtered out. Note: Score ranges differ between algorithms. |
-| `ngram_range` | `UsizeUsize` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
+| `ngram_range` | `[Integer, Integer]` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
 | `language` | `String?` | `nil` | Language code for stopword filtering (e.g., "en", "de", "fr"). If None, no stopword filtering is applied. |
 | `yake_params` | `YakeParams?` | `nil` | YAKE-specific tuning parameters. |
 | `rake_params` | `RakeParams?` | `nil` | RAKE-specific tuning parameters. |
@@ -16643,6 +17434,26 @@ Keyword extraction configuration.
 
 ```ruby
 def self.default()
+```
+
+###### yake()
+
+Create a new configuration with YAKE algorithm.
+
+**Signature:**
+
+```ruby
+def self.yake()
+```
+
+###### rake()
+
+Create a new configuration with RAKE algorithm.
+
+**Signature:**
+
+```ruby
+def self.rake()
 ```
 
 ###### with_max_keywords()
@@ -16683,6 +17494,26 @@ Set language for stopword filtering.
 
 ```ruby
 def with_language(lang)
+```
+
+###### with_yake_params()
+
+Set YAKE-specific parameters.
+
+**Signature:**
+
+```ruby
+def with_yake_params(params)
+```
+
+###### with_rake_params()
+
+Set RAKE-specific parameters.
+
+**Signature:**
+
+```ruby
+def with_rake_params(params)
 ```
 
 
@@ -17598,7 +18429,7 @@ Link element metadata.
 | `title` | `String?` | `nil` | Optional title attribute |
 | `link_type` | `LinkType` | — | Link type classification |
 | `rel` | `Array<String>` | — | Rel attribute values |
-| `attributes` | `Array<StringString>` | — | Additional attributes as key-value pairs |
+| `attributes` | `Array<[String, String]>` | — | Additional attributes as key-value pairs |
 
 
 ---
@@ -18333,7 +19164,7 @@ Result of image normalization
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `rgb_data` | `String` | — | Processed RGB image data (height * width * 3 bytes) |
-| `dimensions` | `UsizeUsize` | — | Image dimensions (width, height) |
+| `dimensions` | `[Integer, Integer]` | — | Image dimensions (width, height) |
 | `metadata` | `ImagePreprocessingMetadata` | — | Preprocessing metadata |
 
 
@@ -18860,9 +19691,12 @@ def effective_thresholds()
 Returns the effective pipeline config.
 
 - If `pipeline` is explicitly set, returns it.
-- If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
-  auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
-- Otherwise returns `nil` (single-backend mode, same as today).
+- If `paddle-ocr` is compiled in and the backend is the default
+  (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+- Otherwise returns `nil` (single-backend mode).
+
+Explicit non-default backend selections are honored as-is — a silent
+paddleocr fallback would mask errors from the chosen backend.
 
 **Signature:**
 
@@ -20001,7 +20835,7 @@ and visibility state (for presentations).
 |-------|------|---------|-------------|
 | `number` | `Integer` | — | Page number (1-indexed) |
 | `title` | `String?` | `nil` | Page title (usually for presentations) |
-| `dimensions` | `F64F64?` | `nil` | Dimensions in points (PDF) or pixels (images): (width, height) |
+| `dimensions` | `[F64, F64]?` | `nil` | Dimensions in points (PDF) or pixels (images): (width, height) |
 | `image_count` | `Integer?` | `nil` | Number of images on this page |
 | `table_count` | `Integer?` | `nil` | Number of tables on this page |
 | `hidden` | `Boolean?` | `nil` | Whether this page is hidden (e.g., in presentations) |
@@ -20471,6 +21305,14 @@ def shutdown()
 
 ```ruby
 def extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -21012,6 +21854,16 @@ Clear the pool, discarding all pooled objects.
 def clear()
 ```
 
+###### metrics()
+
+Get a reference to the pool metrics (only available with `pool-metrics` feature).
+
+**Signature:**
+
+```ruby
+def metrics()
+```
+
 
 ---
 
@@ -21539,7 +22391,7 @@ Contains extracted slide content, metadata, and embedded images/tables.
 | `page_structure` | `PageStructure?` | `nil` | Slide structure with boundaries (when page tracking is enabled) |
 | `page_contents` | `Array<PageContent>?` | `nil` | Per-slide content (when page tracking is enabled) |
 | `document` | `DocumentStructure?` | `nil` | Structured document representation |
-| `hyperlinks` | `Array<StringOptionString>` | — | Hyperlinks discovered in slides as (url, optional_label) pairs. |
+| `hyperlinks` | `Array<[String, OptionString]>` | — | Hyperlinks discovered in slides as (url, optional_label) pairs. |
 | `office_metadata` | `Hash{String=>String}` | — | Office metadata extracted from docProps/core.xml and docProps/app.xml. Contains keys like "title", "author", "created_by", "subject", "keywords", "modified_by", "created_at", "modified_at", etc. |
 
 
@@ -21721,6 +22573,14 @@ def extract_sync(content, mime_type, config)
 
 ```ruby
 def extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -22436,7 +23296,7 @@ def priority()
 | `font_color` | `String?` | `nil` | Font color as "RRGGBB" hex (from `w:color`). |
 | `highlight` | `String?` | `nil` | Highlight color name (from `w:highlight`). |
 | `hyperlink_url` | `String?` | `nil` | Hyperlink url |
-| `math_latex` | `StringBool?` | `nil` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
+| `math_latex` | `[String, Bool]?` | `nil` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
 
 ##### Methods
 
@@ -23189,6 +24049,14 @@ def shutdown()
 def extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```ruby
+def extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -23733,6 +24601,32 @@ Check if a specific language traineddata file is cached.
 def is_language_cached(lang)
 ```
 
+###### manifest()
+
+Returns the manifest of all tessdata files.
+
+Paths are relative to the cache root (prefixed with "tessdata/").
+
+**Signature:**
+
+```ruby
+def self.manifest()
+```
+
+###### ensure_all_languages()
+
+Downloads all tessdata_fast traineddata files to the cache directory.
+
+Skips files that already exist. Returns the count of newly downloaded files.
+
+Requires the `paddle-ocr` feature for HTTP download support (ureq).
+
+**Signature:**
+
+```ruby
+def ensure_all_languages()
+```
+
 
 ---
 
@@ -23948,8 +24842,8 @@ for Markdown files, structural elements like headers and links.
 | `word_count` | `Integer` | — | Number of words |
 | `character_count` | `Integer` | — | Number of characters |
 | `headers` | `Array<String>?` | `nil` | Markdown headers (text only, Markdown files only) |
-| `links` | `Array<StringString>?` | `nil` | Markdown links as (text, URL) tuples (Markdown files only) |
-| `code_blocks` | `Array<StringString>?` | `nil` | Code blocks as (language, code) tuples (Markdown files only) |
+| `links` | `Array<[String, String]>?` | `nil` | Markdown links as (text, URL) tuples (Markdown files only) |
+| `code_blocks` | `Array<[String, String]>?` | `nil` | Code blocks as (language, code) tuples (Markdown files only) |
 
 
 ---
@@ -23967,8 +24861,8 @@ for Markdown, structural elements like headers and links.
 | `word_count` | `Integer` | — | Number of words |
 | `character_count` | `Integer` | — | Number of characters |
 | `headers` | `Array<String>?` | `[]` | Markdown headers (headings text only, for Markdown files) |
-| `links` | `Array<StringString>?` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
-| `code_blocks` | `Array<StringString>?` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
+| `links` | `Array<[String, String]>?` | `[]` | Markdown links as (text, url) tuples (for Markdown files) |
+| `code_blocks` | `Array<[String, String]>?` | `[]` | Code blocks as (language, code) tuples (for Markdown files) |
 
 
 ---
@@ -25002,11 +25896,13 @@ Type of text chunker to use.
 * `Text` - Generic text splitter, splits on whitespace and punctuation
 * `Markdown` - Markdown-aware splitter, preserves formatting and structure
 * `Yaml` - YAML-aware splitter, creates one chunk per top-level key
-* `Semantic` - Topic-aware chunker that splits at natural document boundaries
-  (headers, paragraph breaks, topic shifts). Works out of the box with no extra
-  configuration. Optionally add an `EmbeddingConfig` for embedding-based topic
-  detection; `topic_threshold` (default 0.75) and `max_characters` (default 1000)
-  are automatically applied when not specified.
+* `Semantic` - Topic-aware chunker. With an `EmbeddingConfig`, splits at
+  embedding-based topic shifts tuned by `topic_threshold` (default 0.75,
+  lower = more splits). Without an embedding, falls back to a
+  structural-boundary heuristic (ALL-CAPS headers, numbered sections,
+  blank-line paragraphs) and merges groups into chunks capped at
+  `max_characters` (default 1000). `topic_threshold` has no effect in the
+  fallback path. For best results, pair with an embedding model.
 
 | Value | Description |
 |-------|-------------|
@@ -25424,7 +26320,7 @@ Go/Java/TypeScript bindings.
 | `citation` | Citation or bibliographic reference. — Fields: `key`: `String`, `text`: `String` |
 | `admonition` | Admonition / callout container (note, warning, tip, etc.). Children carry the admonition body content. — Fields: `kind`: `String`, `title`: `String` |
 | `raw_block` | Raw block preserved verbatim from the source format. Used for content that cannot be mapped to a semantic node type (e.g. JSX in MDX, raw LaTeX in markdown, embedded HTML). — Fields: `format`: `String`, `content`: `String` |
-| `metadata_block` | Structured metadata block (email headers, YAML frontmatter, etc.). — Fields: `entries`: `Array<StringString>` |
+| `metadata_block` | Structured metadata block (email headers, YAML frontmatter, etc.). — Fields: `entries`: `Array<[String, String]>` |
 
 
 ---

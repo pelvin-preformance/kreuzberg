@@ -25,6 +25,13 @@ final class HashTest extends TestCase
         $this->assertGreaterThanOrEqual(64, strlen($result));
     }
 
+    /** blake3_hash_file nonexistent file */
+    public function test_blake3_file_not_found(): void
+    {
+        $this->expectException(\Exception::class);
+        Kreuzberg\Kreuzberg::blake3_hash_file("nonexistent/file.pdf");
+    }
+
     /** Hash PDF file using BLAKE3 */
     public function test_blake3_file_pdf(): void
     {
@@ -46,10 +53,24 @@ final class HashTest extends TestCase
         $result = Kreuzberg\Kreuzberg::compute_hash("pdf/fake_memo.pdf");
     }
 
+    /** Hash different content */
+    public function test_compute_hash_different(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::compute_hash("different content");
+    }
+
     /** Hash PDF file using fast hash */
     public function test_fast_hash_basic(): void
     {
         $this->expectNotToPerformAssertions();
         $result = Kreuzberg\Kreuzberg::fast_hash("pdf/fake_memo.pdf");
+    }
+
+    /** Hash empty bytes */
+    public function test_fast_hash_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::fast_hash("");
     }
 }

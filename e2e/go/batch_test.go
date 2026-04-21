@@ -9,8 +9,40 @@ import (
 	kreuzberg "github.com/kreuzberg-dev/kreuzberg/v4"
 )
 
+func Test_BatchBytesInvalidMime(t *testing.T) {
+	// batch_extract_bytes_sync invalid MIME
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_BatchFileAsyncBasic(t *testing.T) {
 	// Extract text from multiple files asynchronously
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_BatchFileAsyncNotFound(t *testing.T) {
+	// batch_extract_file async nonexistent
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_BatchFileNotFound(t *testing.T) {
+	// batch_extract_file_sync nonexistent
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_BatchFilePartial(t *testing.T) {
+	// batch_extract_file_sync mixed
 	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)

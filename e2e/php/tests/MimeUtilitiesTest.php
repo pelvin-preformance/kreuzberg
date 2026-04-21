@@ -43,6 +43,6 @@ final class MimeUtilitiesTest extends TestCase
     public function test_mime_list_supported(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::list_supported_formats(null);
+        $result = Kreuzberg\Kreuzberg::list_supported_formats();
     }
 }

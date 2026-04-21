@@ -21,6 +21,25 @@ func Test_BoldBasic(t *testing.T) {
 	}
 }
 
+func Test_BoldEmpty(t *testing.T) {
+	// Bold empty string
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_BoldSpecialChars(t *testing.T) {
+	// Bold special chars
+	result, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+	if !strings.Contains(string(result.Result), `hello`) {
+		t.Errorf("expected to contain %s, got %v", `hello`, result.Result)
+	}
+}
+
 func Test_CodeBasic(t *testing.T) {
 	// Create inline code formatting
 	result, err := kreuzberg.ExtractFile("")
@@ -32,6 +51,14 @@ func Test_CodeBasic(t *testing.T) {
 	}
 }
 
+func Test_CodeMultiline(t *testing.T) {
+	// Code multiline
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_ItalicBasic(t *testing.T) {
 	// Create italic markdown formatting
 	result, err := kreuzberg.ExtractFile("")
@@ -40,6 +67,22 @@ func Test_ItalicBasic(t *testing.T) {
 	}
 	if !strings.Contains(string(result.Result), `emphasis`) {
 		t.Errorf("expected to contain %s, got %v", `emphasis`, result.Result)
+	}
+}
+
+func Test_ItalicEmpty(t *testing.T) {
+	// Italic empty string
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ItalicSpecialChars(t *testing.T) {
+	// Italic special chars
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
 	}
 }
 
@@ -68,6 +111,14 @@ func Test_LinkEmptyText(t *testing.T) {
 	}
 }
 
+func Test_LinkSpecialUrl(t *testing.T) {
+	// Link with query params
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_StrikethroughBasic(t *testing.T) {
 	// Create strikethrough formatting
 	result, err := kreuzberg.ExtractFile("")
@@ -79,6 +130,14 @@ func Test_StrikethroughBasic(t *testing.T) {
 	}
 }
 
+func Test_StrikethroughEmpty(t *testing.T) {
+	// Strikethrough empty
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_UnderlineBasic(t *testing.T) {
 	// Create underline formatting
 	result, err := kreuzberg.ExtractFile("")
@@ -87,5 +146,13 @@ func Test_UnderlineBasic(t *testing.T) {
 	}
 	if !strings.Contains(string(result.Result), `underlined`) {
 		t.Errorf("expected to contain %s, got %v", `underlined`, result.Result)
+	}
+}
+
+func Test_UnderlineEmpty(t *testing.T) {
+	// Underline empty
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
 	}
 }

@@ -27,6 +27,13 @@ public class ErrorTests
     }
 
     [Fact]
+    public async Task Test_ErrorExtractBytesConflictingOcr()
+    {
+        // extract_bytes force+disable OCR
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", "text/plain", new ExtractionConfig { DisableOcr = true, ForceOcr = true }));
+    }
+
+    [Fact]
     public async Task Test_ErrorFileNotFound()
     {
         // Error when file does not exist (sync)

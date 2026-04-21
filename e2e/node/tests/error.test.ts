@@ -13,6 +13,12 @@ describe('error', () => {
     }).rejects.toThrow();
   });
 
+  it('error_extract_bytes_conflicting_ocr: extract_bytes force+disable OCR', async () => {
+    await expect(async () => {
+      await extractFile("", "text/plain", { disable_ocr: true, force_ocr: true } as ExtractionConfig);
+    }).rejects.toThrow();
+  });
+
   it('error_file_not_found: Error when file does not exist (sync)', async () => {
     await expect(async () => {
       await extractFile("nonexistent/file.pdf");

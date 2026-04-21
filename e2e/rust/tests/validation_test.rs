@@ -37,14 +37,6 @@ fn test_validate_format_valid() {
 }
 
 #[test]
-fn test_validate_host_empty() {
-    // Reject empty host
-    let host = r#""#;
-    let result = validate_host(&host);
-    assert!(result.is_err(), "expected call to fail");
-}
-
-#[test]
 fn test_validate_host_valid() {
     // Accept valid host address
     let host = r#"127.0.0.1"#;

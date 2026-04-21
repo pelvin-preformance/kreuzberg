@@ -22,6 +22,12 @@ class HashTest {
     }
 
     @Test
+    void testBlake3FileNotFound() throws Exception {
+        // blake3_hash_file nonexistent file
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("nonexistent/file.pdf"));
+    }
+
+    @Test
     void testBlake3FilePdf() throws Exception {
         // Hash PDF file using BLAKE3
         var result = Kreuzberg.extractFile("pdf/fake_memo.pdf");
@@ -42,8 +48,20 @@ class HashTest {
     }
 
     @Test
+    void testComputeHashDifferent() throws Exception {
+        // Hash different content
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testFastHashBasic() throws Exception {
         // Hash PDF file using fast hash
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testFastHashEmpty() throws Exception {
+        // Hash empty bytes
         var result = Kreuzberg.extractFile("");
     }
 

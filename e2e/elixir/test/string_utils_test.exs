@@ -38,6 +38,18 @@ defmodule E2e.StringUtilsTest do
     end
   end
 
+  describe "sanitize_path_spaces" do
+    test "Sanitize path with spaces" do
+      {:ok, result} = Kreuzberg.extract_file_async("my folder/file.txt")
+    end
+  end
+
+  describe "sanitize_path_traversal" do
+    test "Sanitize path traversal" do
+      {:ok, result} = Kreuzberg.extract_file_async("../../../etc/passwd")
+    end
+  end
+
   describe "snake_to_camel_basic" do
     test "Convert snake_case to camelCase" do
       {:ok, result} = Kreuzberg.extract_file_async("")

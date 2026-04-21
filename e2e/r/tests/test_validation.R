@@ -17,10 +17,6 @@ test_that("validate_format_valid: Accept valid output format", {
   result <- extract_file()
 })
 
-test_that("validate_host_empty: Reject empty host", {
-  expect_error(extract_file())
-})
-
 test_that("validate_host_valid: Accept valid host address", {
   result <- extract_file()
 })

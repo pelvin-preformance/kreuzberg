@@ -23,10 +23,6 @@ RSpec.describe 'validation' do
     expect(result).not_to be_nil
   end
 
-  it 'validate_host_empty: Reject empty host' do
-    expect { Kreuzberg.extract_file('') }.to raise_error
-  end
-
   it 'validate_host_valid: Accept valid host address' do
     result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil

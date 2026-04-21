@@ -10877,6 +10877,10 @@ pub fn process_images_with_ocr<'py>(
     config: ExtractionConfig,
 ) -> PyResult<Bound<'py, PyAny>> {
     pyo3_async_runtimes::tokio::future_into_py(py, async move {
+        let images_json =
+            serde_json::to_string(&images).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+        let images_core: Vec<kreuzberg::ExtractedImage> =
+            serde_json::from_str(&images_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
         let config_json =
             serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
         let config_core: kreuzberg::ExtractionConfig =
@@ -11961,6 +11965,13 @@ pub fn chunk_text(
         serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
     let config_core: kreuzberg::ChunkingConfig =
         serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+        .map(|v| {
+            let json =
+                serde_json::to_string(&v).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+            serde_json::from_str(&json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+        })
+        .transpose()?;
     kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| ChunkingResult::from(val))
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
@@ -11979,6 +11990,13 @@ pub fn chunk_text_with_heading_source(
         serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
     let config_core: kreuzberg::ChunkingConfig =
         serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+        .map(|v| {
+            let json =
+                serde_json::to_string(&v).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+            serde_json::from_str(&json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+        })
+        .transpose()?;
     kreuzberg::chunking::chunk_text_with_heading_source(
         &text,
         &config_core,
@@ -12044,6 +12062,13 @@ pub fn chunk_semantic(
         serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
     let config_core: kreuzberg::ChunkingConfig =
         serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+        .map(|v| {
+            let json =
+                serde_json::to_string(&v).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+            serde_json::from_str(&json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+        })
+        .transpose()?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| ChunkingResult::from(val))
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
@@ -13866,7 +13891,7 @@ impl From<kreuzberg::extraction::html::ExtractedInlineImage> for ExtractedInline
             filename: val.filename,
             description: val.description,
             dimensions: val.dimensions.as_ref().map(|v| format!("{v:?}")),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -13898,8 +13923,8 @@ impl From<kreuzberg::extraction::docx::drawing::AnchorProperties> for AnchorProp
 impl From<kreuzberg::extraction::docx::parser::HeaderFooter> for HeaderFooter {
     fn from(val: kreuzberg::extraction::docx::parser::HeaderFooter) -> Self {
         Self {
-            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             header_type: format!("{:?}", val.header_type),
         }
     }
@@ -13910,7 +13935,7 @@ impl From<kreuzberg::extraction::docx::parser::Note> for Note {
         Self {
             id: val.id,
             note_type: format!("{:?}", val.note_type),
-            paragraphs: val.paragraphs.iter().map(|i| i.to_string()).collect(),
+            paragraphs: val.paragraphs.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -14133,11 +14158,11 @@ impl From<kreuzberg::DjotContent> for DjotContent {
             plain_text: val.plain_text,
             blocks: val.blocks.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             images: val.images.into_iter().map(Into::into).collect(),
             links: val.links.into_iter().map(Into::into).collect(),
             footnotes: val.footnotes.into_iter().map(Into::into).collect(),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -14402,7 +14427,7 @@ impl From<kreuzberg::ExtractionResult> for ExtractionResult {
             content: val.content,
             mime_type: format!("{:?}", val.mime_type),
             metadata: val.metadata.into(),
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             detected_languages: val.detected_languages,
             chunks: val.chunks.map(|v| v.into_iter().map(Into::into).collect()),
             images: val.images.map(|v| v.into_iter().map(Into::into).collect()),
@@ -14749,11 +14774,14 @@ impl From<kreuzberg::TextExtractionResult> for TextExtractionResult {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
+            links: val
+                .links
+                .as_ref()
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| i.to_string()).collect()),
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
         }
     }
 }
@@ -14788,7 +14816,7 @@ impl From<kreuzberg::PptxExtractionResult> for PptxExtractionResult {
             page_structure: val.page_structure.map(Into::into),
             page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
             document: val.document.map(Into::into),
-            hyperlinks: val.hyperlinks.iter().map(|i| i.to_string()).collect(),
+            hyperlinks: val.hyperlinks.iter().map(|i| format!("{:?}", i)).collect(),
             office_metadata: val.office_metadata.into_iter().collect(),
         }
     }
@@ -15179,11 +15207,14 @@ impl From<kreuzberg::TextMetadata> for TextMetadata {
             word_count: val.word_count,
             character_count: val.character_count,
             headers: val.headers,
-            links: val.links.as_ref().map(|v| v.iter().map(|i| i.to_string()).collect()),
+            links: val
+                .links
+                .as_ref()
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
             code_blocks: val
                 .code_blocks
                 .as_ref()
-                .map(|v| v.iter().map(|i| i.to_string()).collect()),
+                .map(|v| v.iter().map(|i| format!("{:?}", i)).collect()),
         }
     }
 }
@@ -15233,7 +15264,7 @@ impl From<kreuzberg::LinkMetadata> for LinkMetadata {
             title: val.title,
             link_type: val.link_type.into(),
             rel: val.rel,
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -15259,7 +15290,7 @@ impl From<kreuzberg::ImageMetadataType> for ImageMetadataType {
             title: val.title,
             dimensions: val.dimensions.as_ref().map(|v| format!("{v:?}")),
             image_type: val.image_type.into(),
-            attributes: val.attributes.iter().map(|i| i.to_string()).collect(),
+            attributes: val.attributes.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -15839,7 +15870,7 @@ impl From<kreuzberg::PageContent> for PageContent {
         Self {
             page_number: val.page_number,
             content: val.content,
-            tables: val.tables.iter().map(|i| i.to_string()).collect(),
+            tables: val.tables.iter().map(|i| format!("{:?}", i)).collect(),
             images: val.images.into_iter().map(|v| (*v).clone().into()).collect(),
             hierarchy: val.hierarchy.map(Into::into),
             is_blank: val.is_blank,
@@ -16016,7 +16047,7 @@ impl From<kreuzberg::api::ChunkRequest> for ChunkRequest {
 impl From<kreuzberg::api::ChunkResponse> for ChunkResponse {
     fn from(val: kreuzberg::api::ChunkResponse) -> Self {
         Self {
-            chunks: val.chunks.iter().map(|i| i.to_string()).collect(),
+            chunks: val.chunks.iter().map(|i| format!("{:?}", i)).collect(),
             chunk_count: val.chunk_count,
             config: format!("{:?}", val.config),
             input_size_bytes: val.input_size_bytes,
@@ -16528,7 +16559,7 @@ impl From<kreuzberg::pdf::FontSizeCluster> for FontSizeCluster {
     fn from(val: kreuzberg::pdf::FontSizeCluster) -> Self {
         Self {
             centroid: val.centroid,
-            members: val.members.iter().map(|i| i.to_string()).collect(),
+            members: val.members.iter().map(|i| format!("{:?}", i)).collect(),
         }
     }
 }
@@ -16623,7 +16654,7 @@ impl From<kreuzberg::pdf::layout_runner::PageLayoutResult> for PageLayoutResult 
     fn from(val: kreuzberg::pdf::layout_runner::PageLayoutResult) -> Self {
         Self {
             page_index: val.page_index,
-            regions: val.regions.iter().map(|i| i.to_string()).collect(),
+            regions: val.regions.iter().map(|i| format!("{:?}", i)).collect(),
             page_width_pts: val.page_width_pts,
             page_height_pts: val.page_height_pts,
             render_width_px: val.render_width_px,

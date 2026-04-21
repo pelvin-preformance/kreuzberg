@@ -4,14 +4,9 @@ package dev.kreuzberg.e2e;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import dev.kreuzberg.Kreuzberg;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import dev.kreuzberg.ExtractionConfig;
 
 /** E2e tests for category: table_operations. */
 class TableOperationsTest {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new Jdk8Module());
     @Test
     void testCellsMarkdownBasic() throws Exception {
         // Convert basic 2D cell array to markdown table format
@@ -36,20 +31,6 @@ class TableOperationsTest {
     void testCellsTextSingle() throws Exception {
         // Convert simple 2x2 cell array to text
         var result = Kreuzberg.extractFile("");
-    }
-
-    @Test
-    void testExcelToMarkdownBasic() throws Exception {
-        // Extract XLSX file as markdown table format
-        var result = Kreuzberg.extractFile("xlsx/stanley_cups.xlsx", config);
-        assertTrue(result.content().orElse("").contains("|"), "expected to contain: " + "|");
-    }
-
-    @Test
-    void testExcelToTextBasic() throws Exception {
-        // Extract XLSX file as plain text format
-        var result = Kreuzberg.extractFile("xlsx/stanley_cups.xlsx", config);
-        assertTrue(result.content().orElse("").length() >= 5, "expected length >= 5");
     }
 
 }

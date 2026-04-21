@@ -27,12 +27,6 @@ defmodule E2e.ValidationTest do
     end
   end
 
-  describe "validate_host_empty" do
-    test "Reject empty host" do
-      assert {:error, _} = Kreuzberg.extract_file_async("")
-    end
-  end
-
   describe "validate_host_valid" do
     test "Accept valid host address" do
       {:ok, result} = Kreuzberg.extract_file_async("")

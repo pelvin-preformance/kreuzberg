@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import extract_file, list_ocr_backends
 
 
 @pytest.mark.asyncio
@@ -14,11 +14,9 @@ async def test_ocr_backends_clear() -> None:
     assert not result.result
 
 
-@pytest.mark.asyncio
-async def test_ocr_backends_list() -> None:
+def test_ocr_backends_list() -> None:
     """List all registered OCR backends."""
-    path = ""
-    _ = await extract_file(path=path)
+    _ = list_ocr_backends()
 
 
 @pytest.mark.asyncio

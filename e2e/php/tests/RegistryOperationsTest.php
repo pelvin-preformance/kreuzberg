@@ -36,6 +36,6 @@ final class RegistryOperationsTest extends TestCase
     public function test_list_formats_all(): void
     {
         $this->expectNotToPerformAssertions();
-        $result = Kreuzberg\Kreuzberg::list_supported_formats(null);
+        $result = Kreuzberg\Kreuzberg::list_supported_formats();
     }
 }

@@ -6,6 +6,15 @@ test_that("convert_html_basic: Convert basic HTML to Markdown format", {
   expect_true(grepl("Title", result$content, fixed = TRUE))
 })
 
+test_that("convert_html_complex: Convert complex HTML to markdown", {
+  result <- extract_file()
+  expect_true(nchar(result$content) >= 20)
+})
+
+test_that("convert_html_empty: Convert empty HTML to markdown", {
+  result <- extract_file()
+})
+
 test_that("convert_html_table: Convert HTML table to Markdown table format", {
   result <- extract_file()
   expect_true(grepl("|", result$content, fixed = TRUE))
@@ -16,9 +25,22 @@ test_that("djot_to_html_basic: Convert Djot format to HTML", {
   expect_true(nchar(result$content) >= 10)
 })
 
+test_that("djot_to_html_complex: Complex djot to HTML", {
+  result <- extract_file()
+  expect_true(nchar(result$content) >= 10)
+})
+
+test_that("djot_to_html_empty: Convert empty djot to HTML", {
+  result <- extract_file()
+})
+
 test_that("render_djot_basic: Render HTML document to Djot format", {
   result <- extract_file()
   expect_true(nchar(result$content) >= 5)
+})
+
+test_that("render_djot_formatted: Render HTML to djot", {
+  result <- extract_file()
 })
 
 test_that("render_html_basic: Render a simple HTML document to formatted output", {
@@ -26,7 +48,17 @@ test_that("render_html_basic: Render a simple HTML document to formatted output"
   expect_true(nchar(result$content) >= 5)
 })
 
+test_that("render_html_styled: Render HTML preserving structure", {
+  result <- extract_file()
+  expect_true(grepl("Heading", result$content, fixed = TRUE))
+})
+
 test_that("render_json_basic: Render HTML document to JSON format", {
+  result <- extract_file()
+  expect_true(nchar(result$content) >= 5)
+})
+
+test_that("render_json_complex: Render HTML to JSON", {
   result <- extract_file()
   expect_true(nchar(result$content) >= 5)
 })
@@ -36,7 +68,16 @@ test_that("render_markdown_basic: Render HTML document to Markdown format", {
   expect_true(nchar(result$content) >= 5)
 })
 
+test_that("render_markdown_complex: Render complex HTML to markdown", {
+  result <- extract_file()
+  expect_true(nchar(result$content) >= 10)
+})
+
 test_that("render_plain_basic: Render HTML document to plain text format", {
   result <- extract_file()
   expect_true(nchar(result$content) >= 5)
+})
+
+test_that("render_plain_empty: Render empty HTML", {
+  result <- extract_file()
 })

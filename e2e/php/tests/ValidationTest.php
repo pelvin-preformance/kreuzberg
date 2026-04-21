@@ -39,13 +39,6 @@ final class ValidationTest extends TestCase
         $result = Kreuzberg\Kreuzberg::validate_output_format("markdown");
     }
 
-    /** Reject empty host */
-    public function test_validate_host_empty(): void
-    {
-        $this->expectException(\Exception::class);
-        Kreuzberg\Kreuzberg::validate_host("");
-    }
-
     /** Accept valid host address */
     public function test_validate_host_valid(): void
     {

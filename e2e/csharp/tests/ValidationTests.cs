@@ -41,13 +41,6 @@ public class ValidationTests
     }
 
     [Fact]
-    public async Task Test_ValidateHostEmpty()
-    {
-        // Reject empty host
-        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("", null, null));
-    }
-
-    [Fact]
     public async Task Test_ValidateHostValid()
     {
         // Accept valid host address

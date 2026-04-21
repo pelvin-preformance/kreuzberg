@@ -18,6 +18,20 @@ final class MarkupTest extends TestCase
         $this->assertStringContainsString("important", $result->result);
     }
 
+    /** Bold empty string */
+    public function test_bold_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::bold("");
+    }
+
+    /** Bold special chars */
+    public function test_bold_special_chars(): void
+    {
+        $result = Kreuzberg\Kreuzberg::bold("hello **world** & <tag>");
+        $this->assertStringContainsString("hello", $result->result);
+    }
+
     /** Create inline code formatting */
     public function test_code_basic(): void
     {
@@ -25,11 +39,32 @@ final class MarkupTest extends TestCase
         $this->assertStringContainsString("variable", $result->result);
     }
 
+    /** Code multiline */
+    public function test_code_multiline(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::code("line1\nline2");
+    }
+
     /** Create italic markdown formatting */
     public function test_italic_basic(): void
     {
         $result = Kreuzberg\Kreuzberg::italic("emphasis");
         $this->assertStringContainsString("emphasis", $result->result);
+    }
+
+    /** Italic empty string */
+    public function test_italic_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::italic("");
+    }
+
+    /** Italic special chars */
+    public function test_italic_special_chars(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::italic("emphasized *text*");
     }
 
     /** Create markdown link with text and URL */
@@ -47,6 +82,13 @@ final class MarkupTest extends TestCase
         $this->assertStringContainsString("example.com", $result->result);
     }
 
+    /** Link with query params */
+    public function test_link_special_url(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::link("click", "https://example.com?q=1&b=2");
+    }
+
     /** Create strikethrough formatting */
     public function test_strikethrough_basic(): void
     {
@@ -54,10 +96,24 @@ final class MarkupTest extends TestCase
         $this->assertStringContainsString("deleted", $result->result);
     }
 
+    /** Strikethrough empty */
+    public function test_strikethrough_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::strikethrough("");
+    }
+
     /** Create underline formatting */
     public function test_underline_basic(): void
     {
         $result = Kreuzberg\Kreuzberg::underline("underlined");
         $this->assertStringContainsString("underlined", $result->result);
+    }
+
+    /** Underline empty */
+    public function test_underline_empty(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::underline("");
     }
 }

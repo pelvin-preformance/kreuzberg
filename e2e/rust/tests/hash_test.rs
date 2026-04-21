@@ -20,6 +20,14 @@ fn test_blake3_bytes_text() {
 }
 
 #[test]
+fn test_blake3_file_not_found() {
+    // blake3_hash_file nonexistent file
+    let path = r#"nonexistent/file.pdf"#;
+    let result = blake3_hash_file(&path);
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[test]
 fn test_blake3_file_pdf() {
     // Hash PDF file using BLAKE3
     let path = r#"pdf/fake_memo.pdf"#;
@@ -43,8 +51,22 @@ fn test_compute_hash_basic() {
 }
 
 #[test]
+fn test_compute_hash_different() {
+    // Hash different content
+    let data = r#"different content"#;
+    let _ = compute_hash(data.as_bytes()).expect("should succeed");
+}
+
+#[test]
 fn test_fast_hash_basic() {
     // Hash PDF file using fast hash
     let data = r#"pdf/fake_memo.pdf"#;
+    let _ = fast_hash(data.as_bytes()).expect("should succeed");
+}
+
+#[test]
+fn test_fast_hash_empty() {
+    // Hash empty bytes
+    let data = r#""#;
     let _ = fast_hash(data.as_bytes()).expect("should succeed");
 }

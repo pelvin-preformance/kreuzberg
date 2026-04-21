@@ -24,14 +24,4 @@ RSpec.describe 'table_operations' do
     result = Kreuzberg.extract_file('')
     expect(result).not_to be_nil
   end
-
-  it 'excel_to_markdown_basic: Extract XLSX file as markdown table format' do
-    result = Kreuzberg.extract_file('xlsx/stanley_cups.xlsx', Kreuzberg::ExtractionConfig.new(output_format: 'markdown'))
-    expect(result.content.to_s).to include('|')
-  end
-
-  it 'excel_to_text_basic: Extract XLSX file as plain text format' do
-    result = Kreuzberg.extract_file('xlsx/stanley_cups.xlsx', Kreuzberg::ExtractionConfig.new(output_format: 'plain'))
-    expect(result.content.length).to be >= 5
-  end
 end

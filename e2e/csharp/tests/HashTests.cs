@@ -29,6 +29,13 @@ public class HashTests
     }
 
     [Fact]
+    public async Task Test_Blake3FileNotFound()
+    {
+        // blake3_hash_file nonexistent file
+        await Assert.ThrowsAsync<KreuzbergException>(() => Kreuzberg.ExtractFile("nonexistent/file.pdf", null, null));
+    }
+
+    [Fact]
     public async Task Test_Blake3FilePdf()
     {
         // Hash PDF file using BLAKE3
@@ -52,9 +59,23 @@ public class HashTests
     }
 
     [Fact]
+    public async Task Test_ComputeHashDifferent()
+    {
+        // Hash different content
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_FastHashBasic()
     {
         // Hash PDF file using fast hash
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_FastHashEmpty()
+    {
+        // Hash empty bytes
         var result = await Kreuzberg.ExtractFile("", null, null);
     }
 }

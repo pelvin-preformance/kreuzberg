@@ -52,6 +52,19 @@ defmodule E2e.TextUtilsTest do
     end
   end
 
+  describe "fix_mojibake_clean" do
+    test "Clean text passes through" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+      assert String.contains?(to_string(result.result), "Normal ASCII text")
+    end
+  end
+
+  describe "fix_mojibake_utf8" do
+    test "Fix mojibake encoding" do
+      {:ok, result} = Kreuzberg.extract_file_async("")
+    end
+  end
+
   describe "is_utf8_ascii" do
     test "Validate ASCII text as valid UTF-8" do
       {:ok, result} = Kreuzberg.extract_file_async("")

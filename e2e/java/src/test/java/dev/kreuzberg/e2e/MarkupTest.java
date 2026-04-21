@@ -15,6 +15,19 @@ class MarkupTest {
     }
 
     @Test
+    void testBoldEmpty() throws Exception {
+        // Bold empty string
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testBoldSpecialChars() throws Exception {
+        // Bold special chars
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.result().contains("hello"), "expected to contain: " + "hello");
+    }
+
+    @Test
     void testCodeBasic() throws Exception {
         // Create inline code formatting
         var result = Kreuzberg.extractFile("");
@@ -22,10 +35,28 @@ class MarkupTest {
     }
 
     @Test
+    void testCodeMultiline() throws Exception {
+        // Code multiline
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testItalicBasic() throws Exception {
         // Create italic markdown formatting
         var result = Kreuzberg.extractFile("");
         assertTrue(result.result().contains("emphasis"), "expected to contain: " + "emphasis");
+    }
+
+    @Test
+    void testItalicEmpty() throws Exception {
+        // Italic empty string
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
+    void testItalicSpecialChars() throws Exception {
+        // Italic special chars
+        var result = Kreuzberg.extractFile("");
     }
 
     @Test
@@ -44,6 +75,12 @@ class MarkupTest {
     }
 
     @Test
+    void testLinkSpecialUrl() throws Exception {
+        // Link with query params
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testStrikethroughBasic() throws Exception {
         // Create strikethrough formatting
         var result = Kreuzberg.extractFile("");
@@ -51,10 +88,22 @@ class MarkupTest {
     }
 
     @Test
+    void testStrikethroughEmpty() throws Exception {
+        // Strikethrough empty
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testUnderlineBasic() throws Exception {
         // Create underline formatting
         var result = Kreuzberg.extractFile("");
         assertTrue(result.result().contains("underlined"), "expected to contain: " + "underlined");
+    }
+
+    @Test
+    void testUnderlineEmpty() throws Exception {
+        // Underline empty
+        var result = Kreuzberg.extractFile("");
     }
 
 }

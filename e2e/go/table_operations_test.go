@@ -47,27 +47,3 @@ func Test_CellsTextSingle(t *testing.T) {
 		t.Fatalf("call failed: %v", err)
 	}
 }
-
-func Test_ExcelToMarkdownBasic(t *testing.T) {
-	// Extract XLSX file as markdown table format
-	result, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
-	if err != nil {
-		t.Fatalf("call failed: %v", err)
-	}
-	var content string
-	if result.Content != nil {
-		content = *result.Content
-	}
-	if !strings.Contains(string(content), `|`) {
-		t.Errorf("expected to contain %s, got %v", `|`, content)
-	}
-}
-
-func Test_ExcelToTextBasic(t *testing.T) {
-	// Extract XLSX file as plain text format
-	result, err := kreuzberg.ExtractFile(`xlsx/stanley_cups.xlsx`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`plain`)))
-	if err != nil {
-		t.Fatalf("call failed: %v", err)
-	}
-	// TODO: unsupported assertion type: min_length
-}

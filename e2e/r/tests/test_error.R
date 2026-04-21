@@ -9,6 +9,10 @@ test_that("error_empty_mime: Error when extracting with empty MIME type", {
   expect_error(extract_file(mime_type = ""))
 })
 
+test_that("error_extract_bytes_conflicting_ocr: extract_bytes force+disable OCR", {
+  expect_error(extract_file(mime_type = "text/plain", config = list("disable_ocr" = TRUE, "force_ocr" = TRUE)))
+})
+
 test_that("error_file_not_found: Error when file does not exist (sync)", {
   expect_error(extract_file(path = "nonexistent/file.pdf"))
 })

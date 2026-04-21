@@ -32,12 +32,6 @@ class ValidationTest {
     }
 
     @Test
-    void testValidateHostEmpty() throws Exception {
-        // Reject empty host
-        assertThrows(Exception.class, () -> Kreuzberg.extractFile(""));
-    }
-
-    @Test
     void testValidateHostValid() throws Exception {
         // Accept valid host address
         var result = Kreuzberg.extractFile("");

@@ -6,14 +6,35 @@ test_that("bold_basic: Create bold markdown formatting", {
   expect_true(grepl("important", result$result, fixed = TRUE))
 })
 
+test_that("bold_empty: Bold empty string", {
+  result <- extract_file()
+})
+
+test_that("bold_special_chars: Bold special chars", {
+  result <- extract_file()
+  expect_true(grepl("hello", result$result, fixed = TRUE))
+})
+
 test_that("code_basic: Create inline code formatting", {
   result <- extract_file()
   expect_true(grepl("variable", result$result, fixed = TRUE))
 })
 
+test_that("code_multiline: Code multiline", {
+  result <- extract_file()
+})
+
 test_that("italic_basic: Create italic markdown formatting", {
   result <- extract_file()
   expect_true(grepl("emphasis", result$result, fixed = TRUE))
+})
+
+test_that("italic_empty: Italic empty string", {
+  result <- extract_file()
+})
+
+test_that("italic_special_chars: Italic special chars", {
+  result <- extract_file()
 })
 
 test_that("link_basic: Create markdown link with text and URL", {
@@ -27,12 +48,24 @@ test_that("link_empty_text: Create markdown link with empty text", {
   expect_true(grepl("example.com", result$result, fixed = TRUE))
 })
 
+test_that("link_special_url: Link with query params", {
+  result <- extract_file()
+})
+
 test_that("strikethrough_basic: Create strikethrough formatting", {
   result <- extract_file()
   expect_true(grepl("deleted", result$result, fixed = TRUE))
 })
 
+test_that("strikethrough_empty: Strikethrough empty", {
+  result <- extract_file()
+})
+
 test_that("underline_basic: Create underline formatting", {
   result <- extract_file()
   expect_true(grepl("underlined", result$result, fixed = TRUE))
+})
+
+test_that("underline_empty: Underline empty", {
+  result <- extract_file()
 })

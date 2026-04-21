@@ -38,6 +38,15 @@ describe('text_utils', () => {
     // TODO: unsupported assertion type: min_length
   });
 
+  it('fix_mojibake_clean: Clean text passes through', async () => {
+    const result = await extractFile("");
+    expect(result.result).toContain("Normal ASCII text");
+  });
+
+  it('fix_mojibake_utf8: Fix mojibake encoding', async () => {
+    await extractFile("");
+  });
+
   it('is_utf8_ascii: Validate ASCII text as valid UTF-8', async () => {
     const result = await extractFile("");
     expect(result.result).toBe(true);

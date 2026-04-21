@@ -19,6 +19,28 @@ async fn test_async_extract_bytes() {
 }
 
 #[tokio::test]
+async fn test_async_extract_bytes_empty_mime() {
+    // extract_bytes empty MIME async
+    let data = r#"SGVsbG8="#;
+    let mime_type = r#""#;
+    let config_json = serde_json::json!({});
+    let config = Some(serde_json::from_value(config_json).unwrap());
+    let result = extract_bytes(data.as_bytes(), &mime_type, &config).await;
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[tokio::test]
+async fn test_async_extract_bytes_invalid_mime() {
+    // extract_bytes unsupported MIME async
+    let data = r#"SGVsbG8="#;
+    let mime_type = r#"application/x-nonexistent"#;
+    let config_json = serde_json::json!({});
+    let config = Some(serde_json::from_value(config_json).unwrap());
+    let result = extract_bytes(data.as_bytes(), &mime_type, &config).await;
+    assert!(result.is_err(), "expected call to fail");
+}
+
+#[tokio::test]
 async fn test_async_extract_file() {
     // Async extract_file call on PDF document
     let path = r#"pdf/fake_memo.pdf"#;

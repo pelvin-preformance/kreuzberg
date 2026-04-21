@@ -6768,4 +6768,12 @@ public final class Kreuzberg {
         return KreuzbergRs.serializeToJson(result);
     }
 
+    /**
+     * Convert HTML to Markdown, invoking visitor callbacks during processing.
+     */
+    public static ConversionResult convertWithVisitor(String html, ConversionOptions options, Visitor visitor)
+            throws KreuzbergRsException {
+        return KreuzbergRs.convertWithVisitor(html, options, visitor);
+    }
+
 }

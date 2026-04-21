@@ -2,7 +2,7 @@
 title: "R API Reference"
 ---
 
-## R API Reference <span class="version-badge">v4.9.1</span>
+## R API Reference <span class="version-badge">v4.9.2</span>
 
 ### Functions
 
@@ -44,7 +44,7 @@ cleanup_cache(cache_dir, max_age_days, max_size_mb, target_size_ratio)
 | `max_size_mb` | `numeric` | Yes | The max size mb |
 | `target_size_ratio` | `numeric` | Yes | The target size ratio |
 
-**Returns:** `UsizeF64`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -68,7 +68,7 @@ smart_cleanup_cache(cache_dir, max_age_days, max_size_mb, min_free_space_mb)
 | `max_size_mb` | `numeric` | Yes | The max size mb |
 | `min_free_space_mb` | `numeric` | Yes | The min free space mb |
 
-**Returns:** `UsizeF64`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -109,7 +109,7 @@ clear_cache_directory(cache_dir)
 |------|------|----------|-------------|
 | `cache_dir` | `character` | Yes | The cache dir |
 
-**Returns:** `UsizeF64`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -1065,6 +1065,220 @@ get_pool_sizing_hint(file_size, mime_type)
 
 ---
 
+#### extract_file_sync()
+
+Synchronous wrapper for `extract_file`.
+
+This is a convenience function that blocks the current thread until extraction completes.
+For async code, use `extract_file` directly.
+
+Uses the global Tokio runtime for 100x+ performance improvement over creating
+a new runtime per call. Always uses the global runtime to avoid nested runtime issues.
+
+This function is only available with the `tokio-runtime` feature. For WASM targets,
+use a truly synchronous extraction approach instead.
+
+**Signature:**
+
+```r
+extract_file_sync(path, mime_type = NULL, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `Path` | Yes | Path to the file |
+| `mime_type` | `character or NULL` | No | The mime type |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### extract_bytes_sync()
+
+Synchronous wrapper for `extract_bytes`.
+
+Uses the global Tokio runtime for 100x+ performance improvement over creating
+a new runtime per call.
+
+With the `tokio-runtime` feature, this blocks the current thread using the global
+Tokio runtime. Without it (WASM), this calls a truly synchronous implementation.
+
+**Signature:**
+
+```r
+extract_bytes_sync(content, mime_type, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `raw` | Yes | The content to process |
+| `mime_type` | `character` | Yes | The mime type |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### batch_extract_file_sync()
+
+Synchronous wrapper for `batch_extract_file`.
+
+Uses the global Tokio runtime for optimal performance.
+Only available with `tokio-runtime` (WASM has no filesystem).
+
+**Signature:**
+
+```r
+batch_extract_file_sync(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `list` | Yes | The items |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### batch_extract_bytes_sync()
+
+Synchronous wrapper for `batch_extract_bytes`.
+
+Uses the global Tokio runtime for optimal performance.
+With the `tokio-runtime` feature, this blocks the current thread using the global
+Tokio runtime. Without it (WASM), this calls a truly synchronous implementation
+that iterates through items and calls `extract_bytes_sync()`.
+
+**Signature:**
+
+```r
+batch_extract_bytes_sync(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `list` | Yes | The items |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### batch_extract_file()
+
+Extract content from multiple files concurrently.
+
+This function processes multiple files in parallel, automatically managing
+concurrency to prevent resource exhaustion. The concurrency limit can be
+configured via `ExtractionConfig.max_concurrent_extractions` or defaults
+to `(num_cpus * 1.5).ceil()`.
+
+Each file can optionally specify a `FileExtractionConfig` that overrides specific
+fields from the batch-level `config`. Pass `NULL` for a file to use the batch defaults.
+Batch-level settings like `max_concurrent_extractions` and `use_cache` are always
+taken from the batch-level `config`.
+
+  config to use the batch-level defaults for that file.
+* `config` - Batch-level extraction configuration (provides defaults and batch settings)
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as the input items.
+
+**Errors:**
+
+Individual file errors are captured in the result metadata. System errors
+(IO, RuntimeError equivalents) will bubble up and fail the entire batch.
+
+Simple usage with no per-file overrides:
+
+
+Per-file configuration overrides:
+
+**Signature:**
+
+```r
+batch_extract_file(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `list` | Yes | Vector of `(path, optional_file_config)` tuples. Pass `None` as the |
+| `config` | `ExtractionConfig` | Yes | Batch-level extraction configuration (provides defaults and batch settings) |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### batch_extract_bytes()
+
+Extract content from multiple byte arrays concurrently.
+
+This function processes multiple byte arrays in parallel, automatically managing
+concurrency to prevent resource exhaustion. The concurrency limit can be
+configured via `ExtractionConfig.max_concurrent_extractions` or defaults
+to `(num_cpus * 1.5).ceil()`.
+
+Each item can optionally specify a `FileExtractionConfig` that overrides specific
+fields from the batch-level `config`. Pass `NULL` as the config to use
+the batch-level defaults for that item.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as the input items.
+
+Simple usage with no per-item overrides:
+
+
+Per-item configuration overrides:
+
+**Signature:**
+
+```r
+batch_extract_bytes(items, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `list` | Yes | Vector of `(bytes, mime_type, optional_file_config)` tuples |
+| `config` | `ExtractionConfig` | Yes | Batch-level extraction configuration |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### is_valid_format_field()
 
 Validates whether a field name is in the known formats registry.
@@ -1121,6 +1335,37 @@ open_file_bytes(path)
 | `path` | `character` | Yes | Path to the file |
 
 **Returns:** `FileBytes`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### read_file_async()
+
+Read a file asynchronously.
+
+**Returns:**
+
+The file contents as bytes.
+
+**Errors:**
+
+Returns `KreuzbergError.Io` for I/O errors (these always bubble up).
+
+**Signature:**
+
+```r
+read_file_async(path)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `Path` | Yes | Path to the file to read |
+
+**Returns:** `raw`
 
 **Errors:** Stops with error message.
 
@@ -1496,6 +1741,50 @@ The processed extraction result.
 
 ```r
 run_pipeline(doc, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `InternalDocument` | Yes | The internal document produced by the extractor |
+| `config` | `ExtractionConfig` | Yes | Extraction configuration |
+
+**Returns:** `ExtractionResult`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### run_pipeline_sync()
+
+Run the post-processing pipeline synchronously (WASM-compatible version).
+
+This is a synchronous implementation for WASM and non-async contexts.
+It performs a subset of the full async pipeline, excluding async post-processors
+and validators.
+
+**Returns:**
+
+The processed extraction result.
+
+**Notes:**
+
+This function is only available when the `tokio-runtime` feature is disabled.
+It handles:
+- Quality processing (if enabled)
+- Chunking (if enabled)
+- Language detection (if enabled)
+
+It does NOT handle:
+- Async post-processors
+- Async validators
+
+**Signature:**
+
+```r
+run_pipeline_sync(doc, config)
 ```
 
 **Parameters:**
@@ -1964,6 +2253,34 @@ extract_hwp_text(bytes)
 
 ---
 
+#### load_image_for_ocr()
+
+Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
+
+The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
+This function detects these formats by magic bytes and uses `hayro-jpeg2000`
+/ `hayro-jbig2` for decoding, falling back to the standard `image` crate
+for all other formats.
+
+**Signature:**
+
+```r
+load_image_for_ocr(image_bytes)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_bytes` | `raw` | Yes | The image bytes |
+
+**Returns:** `DynamicImage`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### extract_image_metadata()
 
 Extract metadata from image bytes.
@@ -1985,6 +2302,41 @@ extract_image_metadata(bytes)
 | `bytes` | `raw` | Yes | The bytes |
 
 **Returns:** `ImageMetadata`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### extract_text_from_image_with_ocr()
+
+Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
+
+This function:
+- Detects if the image is a multi-frame TIFF
+- For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
+- For single-frame images or when page tracking is disabled, runs OCR on the whole image
+- Returns (content, boundaries, page_contents) tuple
+
+**Returns:**
+ImageOcrResult with content and optional boundaries for pagination
+
+**Signature:**
+
+```r
+extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config = NULL)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bytes` | `raw` | Yes | Image file bytes |
+| `mime_type` | `character` | Yes | MIME type (e.g., "image/tiff") |
+| `ocr_result` | `character` | Yes | OCR backend result containing the text |
+| `page_config` | `PageConfig or NULL` | No | Optional page configuration for boundary tracking |
+
+**Returns:** `ImageOcrResult`
 
 **Errors:** Stops with error message.
 
@@ -2187,7 +2539,7 @@ extract_gzip(bytes, limits)
 | `bytes` | `raw` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `ArchiveMetadataAHashMapStringString`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2691,6 +3043,41 @@ build_email_text_output(result)
 
 ---
 
+#### extract_pst_messages()
+
+Extract all email messages from a PST file.
+
+Opens the PST file and traverses the full folder hierarchy, extracting
+every message including subject, sender, recipients, and body text.
+
+**Returns:**
+
+A vector of `EmailExtractionResult`, one per message found.
+
+**Errors:**
+
+Returns an error if the PST data cannot be written to a temporary file,
+or if the PST format is invalid.
+
+**Signature:**
+
+```r
+extract_pst_messages(pst_data)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pst_data` | `raw` | Yes | Raw bytes of the PST file |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### read_excel_file()
 
 **Signature:**
@@ -2853,7 +3240,7 @@ convert_html_to_markdown_with_metadata(html, options = NULL, output_format = NUL
 | `options` | `ConversionOptions or NULL` | No | Optional conversion options; defaults will be used if None |
 | `output_format` | `KreuzbergOutputFormat or NULL` | No | Optional output format; defaults to Markdown if None |
 
-**Returns:** `StringOptionHtmlMetadata`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2884,7 +3271,7 @@ convert_html_to_markdown_with_tables(html, options = NULL, output_format = NULL)
 | `options` | `ConversionOptions or NULL` | No | The options to use |
 | `output_format` | `KreuzbergOutputFormat or NULL` | No | The kreuzberg output format |
 
-**Returns:** `DocumentStructure`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -3312,7 +3699,7 @@ extract_text_with_page_breaks(bytes)
 |------|------|----------|-------------|
 | `bytes` | `raw` | Yes | The DOCX file contents as bytes |
 
-**Returns:** `StringOptionVecPageBoundary`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -3414,7 +3801,7 @@ extract_ooxml_embedded_objects(zip_bytes, embeddings_prefix, source_label, confi
 | `source_label` | `character` | Yes | The source label |
 | `config` | `ExtractionConfig` | Yes | The configuration options |
 
-**Returns:** `VecArchiveEntryVecProcessingWarning`
+**Returns:** `list`
 
 
 ---
@@ -3438,6 +3825,48 @@ detect_image_format(data)
 | `data` | `raw` | Yes | The data |
 
 **Returns:** `Str`
+
+
+---
+
+#### process_images_with_ocr()
+
+Process extracted images with OCR if configured.
+
+For each image, spawns a blocking OCR task and stores the result
+in `image.ocr_result`. If OCR is not configured or fails for an
+individual image, that image's `ocr_result` remains `NULL`.
+
+This function is the single shared implementation used by all
+document extractors (DOCX, PPTX, Jupyter, Markdown, etc.).
+
+# Recursion Safety
+
+The produced `ExtractionResult` for each image explicitly sets
+`images: None`, preventing further image extraction cycles when
+OCR results are consumed by archive or recursive extraction paths.
+
+# Concurrency
+
+Concurrency is bounded by the configured thread budget
+using a semaphore to prevent resource exhaustion.
+
+**Signature:**
+
+```r
+process_images_with_ocr(images, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `list` | Yes | The images |
+| `config` | `ExtractionConfig` | Yes | The configuration options |
+
+**Returns:** `list`
+
+**Errors:** Stops with error message.
 
 
 ---
@@ -3987,7 +4416,7 @@ extract_frontmatter(content)
 |------|------|----------|-------------|
 | `content` | `character` | Yes | The content to process |
 
-**Returns:** `OptionYamlValueString`
+**Returns:** `list`
 
 
 ---
@@ -4239,6 +4668,53 @@ dedup_text(texts)
 
 ---
 
+#### evaluate_native_text_for_ocr()
+
+Evaluates native PDF text quality to determine if OCR fallback is needed.
+
+Uses the provided quality thresholds (or defaults) to make the decision.
+
+**Signature:**
+
+```r
+evaluate_native_text_for_ocr(native_text, page_count = NULL, thresholds)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `native_text` | `character` | Yes | The native text |
+| `page_count` | `integer or NULL` | No | The page count |
+| `thresholds` | `OcrQualityThresholds` | Yes | The ocr quality thresholds |
+
+**Returns:** `OcrFallbackDecision`
+
+
+---
+
+#### evaluate_per_page_ocr()
+
+**Signature:**
+
+```r
+evaluate_per_page_ocr(native_text, boundaries = NULL, page_count = NULL, thresholds)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `native_text` | `character` | Yes | The native text |
+| `boundaries` | `list or NULL` | No | The boundaries |
+| `page_count` | `integer or NULL` | No | The page count |
+| `thresholds` | `OcrQualityThresholds` | Yes | The ocr quality thresholds |
+
+**Returns:** `OcrFallbackDecision`
+
+
+---
+
 #### hex_digit_to_u8()
 
 Convert a hex digit character to its numeric value.
@@ -4304,7 +4780,7 @@ parse_rtf_control_word(chars)
 |------|------|----------|-------------|
 | `chars` | `Peekable` | Yes | The peekable |
 
-**Returns:** `StringOptionI32`
+**Returns:** `list`
 
 
 ---
@@ -4356,7 +4832,7 @@ extract_pict_image(chars)
 |------|------|----------|-------------|
 | `chars` | `Peekable` | Yes | The peekable |
 
-**Returns:** `StringOptionRtfImage`
+**Returns:** `list`
 
 
 ---
@@ -4483,7 +4959,7 @@ extract_text_from_rtf(content, plain)
 | `content` | `character` | Yes | The content to process |
 | `plain` | `logical` | Yes | The plain |
 
-**Returns:** `StringVecTableVecRtfImageVecParagraphMetaRtfFormattingData`
+**Returns:** `list`
 
 
 ---
@@ -5724,7 +6200,7 @@ get_reduction_statistics(original, reduced)
 | `original` | `character` | Yes | The original text before reduction |
 | `reduced` | `character` | Yes | The reduced text after applying token reduction |
 
-**Returns:** `F64F64UsizeUsizeUsizeUsize`
+**Returns:** `list`
 
 
 ---
@@ -6493,6 +6969,23 @@ load_server_config(config_path = NULL)
 
 ---
 
+#### openapi_json()
+
+Generate OpenAPI JSON schema.
+
+Returns the complete OpenAPI 3.1 specification as a JSON string.
+
+**Signature:**
+
+```r
+openapi_json()
+```
+
+**Returns:** `character`
+
+
+---
+
 #### create_router()
 
 Create the API router with all routes configured.
@@ -6797,6 +7290,60 @@ start_mcp_server_with_config(config)
 
 ---
 
+#### start_mcp_server_http()
+
+Start MCP server with HTTP Stream transport.
+
+Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
+
+**Signature:**
+
+```r
+start_mcp_server_http(host, port)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `Str` | Yes | Host to bind to (e.g., "127.0.0.1" or "0.0.0.0") |
+| `port` | `integer` | Yes | Port number (e.g., 8001) |
+
+**Returns:** `NULL`
+
+**Errors:** Stops with error message.
+
+
+---
+
+#### start_mcp_server_http_with_config()
+
+Start MCP HTTP server with custom extraction config.
+
+This variant allows specifying a custom extraction configuration
+while using HTTP Stream transport.
+
+**Signature:**
+
+```r
+start_mcp_server_http_with_config(host, port, config)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `Str` | Yes | Host to bind to (e.g., "127.0.0.1" or "0.0.0.0") |
+| `port` | `integer` | Yes | Port number (e.g., 8001) |
+| `config` | `ExtractionConfig` | Yes | Custom extraction configuration |
+
+**Returns:** `NULL`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### validate_page_boundaries()
 
 Validates the consistency and correctness of page boundaries.
@@ -6858,7 +7405,7 @@ calculate_page_range(byte_start, byte_end, boundaries)
 | `byte_end` | `integer` | Yes | Ending byte offset of the chunk |
 | `boundaries` | `list` | Yes | Page boundary markers from the document |
 
-**Returns:** `OptionUsizeOptionUsize`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -7365,7 +7912,7 @@ extract_structured(content, config)
 | `content` | `character` | Yes | The extracted document text to send to the LLM. |
 | `config` | `StructuredExtractionConfig` | Yes | Structured extraction configuration including schema and LLM settings. |
 
-**Returns:** `LlmUsage`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -7407,7 +7954,7 @@ vlm_ocr(image_bytes, image_mime_type, language, config)
 | `language` | `character` | Yes | ISO 639 language code or Tesseract language name |
 | `config` | `LlmConfig` | Yes | LLM provider/model configuration |
 
-**Returns:** `LlmUsage`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -7902,6 +8449,47 @@ register_keyword_processor()
 
 ---
 
+#### text_block_to_element()
+
+Convert a PaddleOCR TextBlock to a unified OcrElement.
+
+Preserves all spatial information including:
+- 4-point quadrilateral bounding box
+- Detection and recognition confidence scores
+- Rotation angle and confidence
+
+**Returns:**
+
+A fully populated `OcrElement` with all available metadata.
+
+**Errors:**
+
+Returns an error if:
+- `box_points` has fewer than 4 points (malformed detection)
+- `angle_index` is outside the valid range (0-3)
+
+Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
+
+**Signature:**
+
+```r
+text_block_to_element(block, page_number)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block` | `TextBlock` | Yes | PaddleOCR TextBlock containing OCR results |
+| `page_number` | `integer` | Yes | 1-indexed page number |
+
+**Returns:** `OcrElement or NULL`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### tsv_row_to_element()
 
 Convert a Tesseract TSV row to a unified OcrElement.
@@ -7926,6 +8514,38 @@ tsv_row_to_element(row)
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `row` | `TsvRow` | Yes | Parsed TSV row from Tesseract output |
+
+**Returns:** `OcrElement`
+
+
+---
+
+#### iterator_word_to_element()
+
+Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
+
+Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
+this populates font attributes (bold, italic, monospace, pointsize) and
+block/paragraph context from the Tesseract layout analysis.
+
+**Returns:**
+
+An `OcrElement` at `Word` level with all available font and layout metadata.
+
+**Signature:**
+
+```r
+iterator_word_to_element(word, block_type = NULL, para_info = NULL, page_number)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `word` | `WordData` | Yes | WordData from the Tesseract result iterator |
+| `block_type` | `TessPolyBlockType or NULL` | No | Optional block type from Tesseract layout analysis |
+| `para_info` | `ParaInfo or NULL` | No | Optional paragraph metadata (justification, list item flag) |
+| `page_number` | `integer` | Yes | 1-indexed page number |
 
 **Returns:** `OcrElement`
 
@@ -8169,6 +8789,35 @@ ensure_ort_available()
 ```
 
 **Returns:** `NULL`
+
+
+---
+
+#### apply_execution_providers()
+
+Apply execution providers to an ORT session builder based on `AccelerationConfig`.
+
+Shared by all ORT consumers (layout detection, embeddings, PaddleOCR, doc orientation).
+ORT silently falls back to CPU if the requested EP is unavailable at runtime.
+
+`AccelerationConfig`: crate.core.config.acceleration.AccelerationConfig
+
+**Signature:**
+
+```r
+apply_execution_providers(builder, accel = NULL)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builder` | `SessionBuilder` | Yes | The session builder |
+| `accel` | `AccelerationConfig or NULL` | No | The acceleration config |
+
+**Returns:** `SessionBuilder`
+
+**Errors:** Stops with error message.
 
 
 ---
@@ -8442,7 +9091,7 @@ preprocess_imagenet_letterbox(img, target_size)
 | `img` | `RgbImage` | Yes | The rgb image |
 | `target_size` | `integer` | Yes | The target size |
 
-**Returns:** `Array4F32F32U32U32`
+**Returns:** `list`
 
 
 ---
@@ -8495,7 +9144,7 @@ preprocess_letterbox(img, target_width, target_height)
 | `target_width` | `integer` | Yes | The target width |
 | `target_height` | `integer` | Yes | The target height |
 
-**Returns:** `Array4F32F32`
+**Returns:** `list`
 
 
 ---
@@ -8913,7 +9562,7 @@ extract_and_process_embedded_files(pdf_bytes, config)
 | `pdf_bytes` | `raw` | Yes | The pdf bytes |
 | `config` | `ExtractionConfig` | Yes | The configuration options |
 
-**Returns:** `VecArchiveEntryVecProcessingWarning`
+**Returns:** `list`
 
 
 ---
@@ -8993,6 +9642,26 @@ cached_font_count()
 ```
 
 **Returns:** `integer`
+
+
+---
+
+#### clear_font_cache()
+
+Clear the font cache (for testing purposes).
+
+**Panics:**
+
+Panics if the cache lock is poisoned, which should only happen in test scenarios
+with deliberate panic injection.
+
+**Signature:**
+
+```r
+clear_font_cache()
+```
+
+**Returns:** `NULL`
 
 
 ---
@@ -9307,6 +9976,34 @@ extract_images_from_pdf_with_password(pdf_bytes, password)
 
 ---
 
+#### reextract_raw_images_via_pdfium()
+
+Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
+rendering them through pdfium's bitmap pipeline, which handles all PDF filter
+chains internally.
+
+Returns the number of images successfully re-extracted.
+
+**Signature:**
+
+```r
+reextract_raw_images_via_pdfium(pdf_bytes, images)
+```
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_bytes` | `raw` | Yes | The pdf bytes |
+| `images` | `list` | Yes | The images |
+
+**Returns:** `integer`
+
+**Errors:** Stops with error message.
+
+
+---
+
 #### detect_layout_for_document()
 
 Run layout detection on all pages of a PDF document.
@@ -9327,7 +10024,7 @@ detect_layout_for_document(pdf_bytes, engine)
 | `pdf_bytes` | `raw` | Yes | The pdf bytes |
 | `engine` | `LayoutEngine` | Yes | The layout engine |
 
-**Returns:** `DynamicImage`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -10375,6 +11072,48 @@ Get the current configuration.
 config()
 ```
 
+###### process_image_files()
+
+Process multiple files with optimized pooling.
+
+This is a convenience method that combines file extraction with
+automatic pool management.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as input paths.
+
+**Errors:**
+
+Returns `KreuzbergError` if any file operation fails.
+
+**Signature:**
+
+```r
+process_image_files(paths, extraction_config)
+```
+
+###### process_bytes()
+
+Process multiple byte arrays with optimized pooling.
+
+This is a convenience method that combines bytes extraction with
+automatic pool management.
+
+**Returns:**
+
+A vector of `ExtractionResult` in the same order as input contents.
+
+**Errors:**
+
+Returns `KreuzbergError` if extraction fails.
+
+**Signature:**
+
+```r
+process_bytes(contents, extraction_config)
+```
+
 ###### string_pool_size()
 
 Get the number of pooled string buffers currently available.
@@ -10940,6 +11679,26 @@ Panics if `threshold` is outside `[0.0, 1.0]`.
 
 ```r
 with_topic_threshold(threshold)
+```
+
+###### resolve_preset()
+
+Resolve a preset name into concrete chunking and embedding configuration.
+
+When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
+`overlap` from the preset definition, and configures the embedding model if
+no embedding config was explicitly provided.
+
+If the preset name is not recognized, a warning is logged and the config
+is returned unchanged.
+
+Requires the `embeddings` feature. Without it, this is a no-op that returns
+the config unchanged.
+
+**Signature:**
+
+```r
+resolve_preset()
 ```
 
 ###### default()
@@ -12143,6 +12902,14 @@ shutdown()
 extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -13209,6 +13976,14 @@ extract_sync(content, mime_type, config)
 extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -13806,7 +14581,7 @@ Extracted inline image with metadata.
 | `format` | `character` | — | Format |
 | `filename` | `character or NULL` | `NULL` | Filename |
 | `description` | `character or NULL` | `NULL` | Human-readable description |
-| `dimensions` | `U32U32 or NULL` | `NULL` | Dimensions ((u32, u32)) |
+| `dimensions` | `list or NULL` | `NULL` | Dimensions ((u32, u32)) |
 | `attributes` | `list` | — | Attributes |
 
 
@@ -14792,7 +15567,7 @@ font size clustering and hierarchical analysis.
 | `text` | `character` | — | The text content of this block |
 | `font_size` | `numeric` | — | The font size of the text in this block |
 | `level` | `character` | — | The hierarchy level of this block (H1-H6 or Body) Levels correspond to HTML heading tags: - "h1": Top-level heading - "h2": Secondary heading - "h3": Tertiary heading - "h4": Quaternary heading - "h5": Quinary heading - "h6": Senary heading - "body": Body text (no heading level) |
-| `bbox` | `F32F32F32F32 or NULL` | `NULL` | Bounding box information for the block Contains coordinates as (left, top, right, bottom) in PDF units. |
+| `bbox` | `list or NULL` | `NULL` | Bounding box information for the block Contains coordinates as (left, top, right, bottom) in PDF units. |
 
 
 ---
@@ -14970,6 +15745,14 @@ extract_sync(content, mime_type, config)
 
 ```r
 extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -15357,7 +16140,7 @@ Image element metadata.
 | `src` | `character` | — | Image source (URL, data URI, or SVG content) |
 | `alt` | `character or NULL` | `NULL` | Alternative text from alt attribute |
 | `title` | `character or NULL` | `NULL` | Title attribute |
-| `dimensions` | `U32U32 or NULL` | `NULL` | Image dimensions as (width, height) if available |
+| `dimensions` | `list or NULL` | `NULL` | Image dimensions as (width, height) if available |
 | `image_type` | `ImageType` | — | Image type classification |
 | `attributes` | `list` | — | Additional attributes as key-value pairs |
 
@@ -15417,13 +16200,13 @@ including DPI normalization, resizing, and resampling.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `original_dimensions` | `UsizeUsize` | — | Original image dimensions (width, height) in pixels |
-| `original_dpi` | `F64F64` | — | Original image DPI (horizontal, vertical) |
+| `original_dimensions` | `list` | — | Original image dimensions (width, height) in pixels |
+| `original_dpi` | `list` | — | Original image DPI (horizontal, vertical) |
 | `target_dpi` | `integer` | — | Target DPI from configuration |
 | `scale_factor` | `numeric` | — | Scaling factor applied to the image |
 | `auto_adjusted` | `logical` | — | Whether DPI was auto-adjusted based on content |
 | `final_dpi` | `integer` | — | Final DPI after processing |
-| `new_dimensions` | `UsizeUsize or NULL` | `NULL` | New dimensions after resizing (if resized) |
+| `new_dimensions` | `list or NULL` | `NULL` | New dimensions after resizing (if resized) |
 | `resample_method` | `character` | — | Resampling algorithm used ("LANCZOS3", "CATMULLROM", etc.) |
 | `dimension_clamped` | `logical` | — | Whether dimensions were clamped to max_image_dimension |
 | `calculated_dpi` | `integer or NULL` | `NULL` | Calculated optimal DPI (if auto_adjust_dpi enabled) |
@@ -16335,6 +17118,14 @@ shutdown()
 extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -16630,7 +17421,7 @@ Keyword extraction configuration.
 | `algorithm` | `KeywordAlgorithm` | `"yake"` | Algorithm to use for extraction. |
 | `max_keywords` | `integer` | `10` | Maximum number of keywords to extract (default: 10). |
 | `min_score` | `numeric` | `0` | Minimum score threshold (0.0-1.0, default: 0.0). Keywords with scores below this threshold are filtered out. Note: Score ranges differ between algorithms. |
-| `ngram_range` | `UsizeUsize` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
+| `ngram_range` | `list` | — | N-gram range for keyword extraction (min, max). (1, 1) = unigrams only (1, 2) = unigrams and bigrams (1, 3) = unigrams, bigrams, and trigrams (default) |
 | `language` | `character or NULL` | `NULL` | Language code for stopword filtering (e.g., "en", "de", "fr"). If None, no stopword filtering is applied. |
 | `yake_params` | `YakeParams or NULL` | `NULL` | YAKE-specific tuning parameters. |
 | `rake_params` | `RakeParams or NULL` | `NULL` | RAKE-specific tuning parameters. |
@@ -16643,6 +17434,26 @@ Keyword extraction configuration.
 
 ```r
 default()
+```
+
+###### yake()
+
+Create a new configuration with YAKE algorithm.
+
+**Signature:**
+
+```r
+yake()
+```
+
+###### rake()
+
+Create a new configuration with RAKE algorithm.
+
+**Signature:**
+
+```r
+rake()
 ```
 
 ###### with_max_keywords()
@@ -16683,6 +17494,26 @@ Set language for stopword filtering.
 
 ```r
 with_language(lang)
+```
+
+###### with_yake_params()
+
+Set YAKE-specific parameters.
+
+**Signature:**
+
+```r
+with_yake_params(params)
+```
+
+###### with_rake_params()
+
+Set RAKE-specific parameters.
+
+**Signature:**
+
+```r
+with_rake_params(params)
 ```
 
 
@@ -18333,7 +19164,7 @@ Result of image normalization
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `rgb_data` | `raw` | — | Processed RGB image data (height * width * 3 bytes) |
-| `dimensions` | `UsizeUsize` | — | Image dimensions (width, height) |
+| `dimensions` | `list` | — | Image dimensions (width, height) |
 | `metadata` | `ImagePreprocessingMetadata` | — | Preprocessing metadata |
 
 
@@ -18860,9 +19691,12 @@ effective_thresholds()
 Returns the effective pipeline config.
 
 - If `pipeline` is explicitly set, returns it.
-- If `paddle-ocr` feature is compiled in and no explicit pipeline is set,
-  auto-constructs a default pipeline: primary backend (priority 100) + paddleocr (priority 50).
-- Otherwise returns `NULL` (single-backend mode, same as today).
+- If `paddle-ocr` is compiled in and the backend is the default
+  (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
+- Otherwise returns `NULL` (single-backend mode).
+
+Explicit non-default backend selections are honored as-is — a silent
+paddleocr fallback would mask errors from the chosen backend.
 
 **Signature:**
 
@@ -20001,7 +20835,7 @@ and visibility state (for presentations).
 |-------|------|---------|-------------|
 | `number` | `integer` | — | Page number (1-indexed) |
 | `title` | `character or NULL` | `NULL` | Page title (usually for presentations) |
-| `dimensions` | `F64F64 or NULL` | `NULL` | Dimensions in points (PDF) or pixels (images): (width, height) |
+| `dimensions` | `list or NULL` | `NULL` | Dimensions in points (PDF) or pixels (images): (width, height) |
 | `image_count` | `integer or NULL` | `NULL` | Number of images on this page |
 | `table_count` | `integer or NULL` | `NULL` | Number of tables on this page |
 | `hidden` | `logical or NULL` | `NULL` | Whether this page is hidden (e.g., in presentations) |
@@ -20471,6 +21305,14 @@ shutdown()
 
 ```r
 extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -21010,6 +21852,16 @@ Clear the pool, discarding all pooled objects.
 
 ```r
 clear()
+```
+
+###### metrics()
+
+Get a reference to the pool metrics (only available with `pool-metrics` feature).
+
+**Signature:**
+
+```r
+metrics()
 ```
 
 
@@ -21721,6 +22573,14 @@ extract_sync(content, mime_type, config)
 
 ```r
 extract_bytes(content, mime_type, config)
+```
+
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
 ```
 
 ###### supported_mime_types()
@@ -22436,7 +23296,7 @@ priority()
 | `font_color` | `character or NULL` | `NULL` | Font color as "RRGGBB" hex (from `w:color`). |
 | `highlight` | `character or NULL` | `NULL` | Highlight color name (from `w:highlight`). |
 | `hyperlink_url` | `character or NULL` | `NULL` | Hyperlink url |
-| `math_latex` | `StringBool or NULL` | `NULL` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
+| `math_latex` | `list or NULL` | `NULL` | LaTeX math content: (latex_source, is_display_math). When set, this run represents an equation and `text` is ignored. |
 
 ##### Methods
 
@@ -23189,6 +24049,14 @@ shutdown()
 extract_bytes(content, mime_type, config)
 ```
 
+###### extract_file()
+
+**Signature:**
+
+```r
+extract_file(path, mime_type, config)
+```
+
 ###### supported_mime_types()
 
 **Signature:**
@@ -23731,6 +24599,32 @@ Check if a specific language traineddata file is cached.
 
 ```r
 is_language_cached(lang)
+```
+
+###### manifest()
+
+Returns the manifest of all tessdata files.
+
+Paths are relative to the cache root (prefixed with "tessdata/").
+
+**Signature:**
+
+```r
+manifest()
+```
+
+###### ensure_all_languages()
+
+Downloads all tessdata_fast traineddata files to the cache directory.
+
+Skips files that already exist. Returns the count of newly downloaded files.
+
+Requires the `paddle-ocr` feature for HTTP download support (ureq).
+
+**Signature:**
+
+```r
+ensure_all_languages()
 ```
 
 
@@ -25002,11 +25896,13 @@ Type of text chunker to use.
 * `Text` - Generic text splitter, splits on whitespace and punctuation
 * `Markdown` - Markdown-aware splitter, preserves formatting and structure
 * `Yaml` - YAML-aware splitter, creates one chunk per top-level key
-* `Semantic` - Topic-aware chunker that splits at natural document boundaries
-  (headers, paragraph breaks, topic shifts). Works out of the box with no extra
-  configuration. Optionally add an `EmbeddingConfig` for embedding-based topic
-  detection; `topic_threshold` (default 0.75) and `max_characters` (default 1000)
-  are automatically applied when not specified.
+* `Semantic` - Topic-aware chunker. With an `EmbeddingConfig`, splits at
+  embedding-based topic shifts tuned by `topic_threshold` (default 0.75,
+  lower = more splits). Without an embedding, falls back to a
+  structural-boundary heuristic (ALL-CAPS headers, numbered sections,
+  blank-line paragraphs) and merges groups into chunks capped at
+  `max_characters` (default 1000). `topic_threshold` has no effect in the
+  fallback path. For best results, pair with an embedding model.
 
 | Value | Description |
 |-------|-------------|

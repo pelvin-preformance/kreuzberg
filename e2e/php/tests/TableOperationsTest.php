@@ -38,18 +38,4 @@ final class TableOperationsTest extends TestCase
         $this->expectNotToPerformAssertions();
         $result = Kreuzberg\Kreuzberg::cells_to_text("[[\"A\",\"B\"],[\"1\",\"2\"]]");
     }
-
-    /** Extract XLSX file as markdown table format */
-    public function test_excel_to_markdown_basic(): void
-    {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("xlsx/stanley_cups.xlsx", ["output_format" => "markdown"]);
-        $this->assertStringContainsString("|", $result->content);
-    }
-
-    /** Extract XLSX file as plain text format */
-    public function test_excel_to_text_basic(): void
-    {
-        $result = Kreuzberg\Kreuzberg::extract_file_sync("xlsx/stanley_cups.xlsx", ["output_format" => "plain"]);
-        $this->assertGreaterThanOrEqual(5, strlen($result->content));
-    }
 }

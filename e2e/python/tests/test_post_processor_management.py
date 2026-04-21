@@ -3,7 +3,7 @@
 
 import pytest
 
-from kreuzberg import extract_file
+from kreuzberg import extract_file, list_post_processors
 
 
 @pytest.mark.asyncio
@@ -13,8 +13,6 @@ async def test_post_processors_clear() -> None:
     _ = await extract_file(path=path)
 
 
-@pytest.mark.asyncio
-async def test_post_processors_list() -> None:
+def test_post_processors_list() -> None:
     """List all registered post-processors."""
-    path = ""
-    _ = await extract_file(path=path)
+    _ = list_post_processors()

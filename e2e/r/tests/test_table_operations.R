@@ -18,13 +18,3 @@ test_that("cells_text_basic: Convert basic 2D cell array to space-separated text
 test_that("cells_text_single: Convert simple 2x2 cell array to text", {
   result <- extract_file()
 })
-
-test_that("excel_to_markdown_basic: Extract XLSX file as markdown table format", {
-  result <- extract_file(path = "xlsx/stanley_cups.xlsx", config = list("output_format" = "markdown"))
-  expect_true(grepl("|", result$content, fixed = TRUE))
-})
-
-test_that("excel_to_text_basic: Extract XLSX file as plain text format", {
-  result <- extract_file(path = "xlsx/stanley_cups.xlsx", config = list("output_format" = "plain"))
-  expect_true(nchar(result$content) >= 5)
-})

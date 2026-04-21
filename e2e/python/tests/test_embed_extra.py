@@ -3,7 +3,21 @@
 
 import pytest
 
-from kreuzberg import embed_text, list_presets, normalize
+from kreuzberg import ExtractionConfig, embed_text, embed_texts, get_preset, list_presets, normalize
+
+
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_embed_get_preset() -> None:
+    """Get preset by name."""
+    name = "all-MiniLM-L6-v2"
+    _ = get_preset(name=name)
+
+
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_embed_get_preset_invalid() -> None:
+    """Get preset invalid name."""
+    name = "nonexistent-model"
+    _ = get_preset(name=name)
 
 
 @pytest.mark.skip(reason="Requires features: embeddings")
@@ -12,10 +26,22 @@ def test_embed_list_presets() -> None:
     _ = list_presets()
 
 
+def test_embed_normalize_unit() -> None:
+    """Normalize unit vector."""
+    data = [1.0, 0.0, 0.0]
+    _ = normalize(data=data)
+
+
 @pytest.mark.skip(reason="Requires features: embeddings")
 def test_embed_normalize_vec() -> None:
     """Normalizes a vector of embedding values."""
     data = [1.0, 2.0, 3.0, 4.0]
+    _ = normalize(data=data)
+
+
+def test_embed_normalize_zero() -> None:
+    """Normalize zero vector."""
+    data = [0.0, 0.0, 0.0]
     _ = normalize(data=data)
 
 
@@ -31,3 +57,11 @@ def test_embed_text_long() -> None:
     """Embedding of longer text content."""
     text = "This is a longer sentence to test embedding generation with more content that might produce different vector representations."
     _ = embed_text(text=text)
+
+
+@pytest.mark.skip(reason="Requires features: embeddings")
+def test_embed_texts_batch() -> None:
+    """Batch embed texts."""
+    texts = ["Hello", "World"]
+    config = ExtractionConfig()
+    _ = embed_texts(texts=texts, config=config)

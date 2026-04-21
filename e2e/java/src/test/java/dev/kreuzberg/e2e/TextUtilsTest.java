@@ -57,6 +57,19 @@ class TextUtilsTest {
     }
 
     @Test
+    void testFixMojibakeClean() throws Exception {
+        // Clean text passes through
+        var result = Kreuzberg.extractFile("");
+        assertTrue(result.result().contains("Normal ASCII text"), "expected to contain: " + "Normal ASCII text");
+    }
+
+    @Test
+    void testFixMojibakeUtf8() throws Exception {
+        // Fix mojibake encoding
+        var result = Kreuzberg.extractFile("");
+    }
+
+    @Test
     void testIsUtf8Ascii() throws Exception {
         // Validate ASCII text as valid UTF-8
         var result = Kreuzberg.extractFile("");

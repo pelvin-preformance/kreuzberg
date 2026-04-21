@@ -25,6 +25,12 @@ class ErrorTest {
     }
 
     @Test
+    void testErrorExtractBytesConflictingOcr() throws Exception {
+        // extract_bytes force+disable OCR
+        assertThrows(Exception.class, () -> Kreuzberg.extractFile("", "text/plain", config));
+    }
+
+    @Test
     void testErrorFileNotFound() throws Exception {
         // Error when file does not exist (sync)
         assertThrows(Exception.class, () -> Kreuzberg.extractFile("nonexistent/file.pdf"));

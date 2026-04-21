@@ -13,9 +13,37 @@ public class BatchTests
     private static readonly JsonSerializerOptions ConfigOptions = new() { Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
 
     [Fact]
+    public async Task Test_BatchBytesInvalidMime()
+    {
+        // batch_extract_bytes_sync invalid MIME
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
     public async Task Test_BatchFileAsyncBasic()
     {
         // Extract text from multiple files asynchronously
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_BatchFileAsyncNotFound()
+    {
+        // batch_extract_file async nonexistent
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_BatchFileNotFound()
+    {
+        // batch_extract_file_sync nonexistent
+        var result = await Kreuzberg.ExtractFile("", null, null);
+    }
+
+    [Fact]
+    public async Task Test_BatchFilePartial()
+    {
+        // batch_extract_file_sync mixed
         var result = await Kreuzberg.ExtractFile("", null, null);
     }
 

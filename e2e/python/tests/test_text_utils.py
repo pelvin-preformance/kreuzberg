@@ -60,6 +60,19 @@ def test_fix_mojibake_basic() -> None:
     assert len(result.result) >= 1
 
 
+def test_fix_mojibake_clean() -> None:
+    """Clean text passes through."""
+    text = "Normal ASCII text"
+    result = fix_mojibake(text=text)
+    assert "Normal ASCII text" in result.result
+
+
+def test_fix_mojibake_utf8() -> None:
+    """Fix mojibake encoding."""
+    text = "cafÃ©"
+    _ = fix_mojibake(text=text)
+
+
 def test_is_utf8_ascii() -> None:
     """Validate ASCII text as valid UTF-8."""
     bytes = "text/plain.txt"

@@ -13,6 +13,10 @@ describe('hash', () => {
     // TODO: unsupported assertion type: min_length
   });
 
+  it('blake3_file_not_found: blake3_hash_file nonexistent file', async () => {
+    await expect(async () => await extract_file("nonexistent/file.pdf")).rejects.toThrow();
+  });
+
   it('blake3_file_pdf: Hash PDF file using BLAKE3', async () => {
     const result = await extract_file("pdf/fake_memo.pdf");
     // TODO: unsupported assertion type: min_length
@@ -27,7 +31,15 @@ describe('hash', () => {
     const result = await extract_file('');
   });
 
+  it('compute_hash_different: Hash different content', async () => {
+    const result = await extract_file('');
+  });
+
   it('fast_hash_basic: Hash PDF file using fast hash', async () => {
+    const result = await extract_file('');
+  });
+
+  it('fast_hash_empty: Hash empty bytes', async () => {
     const result = await extract_file('');
   });
 });

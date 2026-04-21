@@ -41,13 +41,6 @@ def test_validate_format_valid() -> None:
     _ = validate_output_format(format=format)
 
 
-def test_validate_host_empty() -> None:
-    """Reject empty host."""
-    host = ""
-    with pytest.raises(Exception):
-        validate_host(host=host)
-
-
 def test_validate_host_valid() -> None:
     """Accept valid host address."""
     host = "127.0.0.1"

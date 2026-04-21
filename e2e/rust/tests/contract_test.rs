@@ -2,16 +2,17 @@
 //! E2e tests for category: contract
 
 use kreuzberg::{
-    batch_extract_file, batch_extract_file_sync, extract_bytes, extract_bytes_sync, extract_file, extract_file_sync,
+    batch_extract_bytes, batch_extract_bytes_sync, batch_extract_file, batch_extract_file_sync, extract_bytes,
+    extract_bytes_sync, extract_file, extract_file_sync,
 };
 
 #[tokio::test]
 async fn test_api_batch_bytes_async() {
     // Tests async batch bytes extraction API (batch_extract_bytes)
-    let path = r#"pdf/fake_memo.pdf"#;
-    let mime_type = None;
+    let items_json = serde_json::json!(null);
+    let items = serde_json::from_value(items_json).unwrap();
     let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let result = batch_extract_bytes(&items, &config).await.expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -21,13 +22,13 @@ async fn test_api_batch_bytes_async() {
     );
 }
 
-#[tokio::test]
-async fn test_api_batch_bytes_sync() {
+#[test]
+fn test_api_batch_bytes_sync() {
     // Tests sync batch bytes extraction API (batch_extract_bytes_sync)
-    let path = r#"pdf/fake_memo.pdf"#;
-    let mime_type = None;
+    let items_json = serde_json::json!(null);
+    let items = serde_json::from_value(items_json).unwrap();
     let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let result = batch_extract_bytes_sync(&items, &config).expect("should succeed");
     let content = result.content.as_deref().unwrap_or("");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(content.len() >= 10, "expected length >= 10, got {}", content.len());
@@ -40,10 +41,10 @@ async fn test_api_batch_bytes_sync() {
 #[tokio::test]
 async fn test_api_batch_bytes_with_configs_async() {
     // Tests async batch bytes extraction with per-file configs (batch_extract_bytes with file_configs parameter)
-    let path = r#"pdf/fake_memo.pdf"#;
-    let mime_type = None;
+    let items_json = serde_json::json!(null);
+    let items = serde_json::from_value(items_json).unwrap();
     let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let result = batch_extract_bytes(&items, &config).await.expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,
@@ -53,13 +54,13 @@ async fn test_api_batch_bytes_with_configs_async() {
     assert_eq!(result.output_format.trim(), r#"markdown"#, "equals assertion failed");
 }
 
-#[tokio::test]
-async fn test_api_batch_bytes_with_configs_sync() {
+#[test]
+fn test_api_batch_bytes_with_configs_sync() {
     // Tests sync batch bytes extraction with per-file configs (batch_extract_bytes_sync with file_configs parameter)
-    let path = r#"pdf/fake_memo.pdf"#;
-    let mime_type = None;
+    let items_json = serde_json::json!(null);
+    let items = serde_json::from_value(items_json).unwrap();
     let config = Default::default();
-    let result = extract_file(&path, &mime_type, &config).await.expect("should succeed");
+    let result = batch_extract_bytes_sync(&items, &config).expect("should succeed");
     assert_eq!(result.mime_type.trim(), r#"application/pdf"#, "equals assertion failed");
     assert!(
         result.content.len() >= 10,

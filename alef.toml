@@ -514,6 +514,43 @@ output = "packages/python/kreuzberg/"
 
 [node]
 package_name = "kreuzberg"
+exclude_functions = [
+    # cfg-gated behind #[cfg(not(feature = "tokio-runtime"))] — node always enables tokio-runtime
+    "run_pipeline_sync",
+    # MCP server with config not available in node feature set
+    "start_mcp_server_http_with_config",
+    # Returns excluded type PooledString
+    "acquire_string_buffer",
+    # Tuple params (Vec<(PathBuf, Option<...>)>) — codegen can't convert
+    "batch_extract_file",
+    "batch_extract_file_sync",
+    "batch_extract_bytes",
+    "batch_extract_bytes_sync",
+    # Returns Vec<CacheMetadata> — codegen maps to Vec<String> incorrectly
+    "batch_cleanup_caches",
+    # Option<&LlmConfig> vs Option<LlmConfig> ref mismatch
+    "validate_vlm_backend_config",
+    # Type conversion mismatches (tuple params, Vec<&str> vs &[String], ref mismatches)
+    "extract_text_from_image_with_ocr",
+    "extract_text_from_iwa_files",
+    "batch_reduce_tokens",
+    "chunk_texts_batch",
+    "apply_execution_providers",
+    "cluster_font_sizes",
+    "reextract_raw_images_via_pdfium",
+    "detect_layout_for_images",
+    "extract_metadata_with_passwords",
+    "extract_text_from_pdf_with_passwords",
+]
+exclude_types = [
+    # Opaque Arc<Mutex<T>> types — codegen doesn't generate .lock() calls for methods
+    "StreamReader",
+    "StringGrowthValidator",
+    "IterationValidator",
+    "DepthValidator",
+    "TableValidator",
+    "PooledString",
+]
 
 [ffi]
 prefix = "kreuzberg"
@@ -750,6 +787,18 @@ exclude_functions = [
     "parse_jotdown_inline",
     # Vec<bool> params not supported by wasm-bindgen
     "merge_segments",
+    # image_ocr module not available in WASM feature set
+    "process_images_with_ocr",
+    # MCP server functions (not available in WASM)
+    "start_mcp_server_http",
+    "start_mcp_server_http_with_config",
+    # Batch functions with tuple params (Vec<(PathBuf, Option<...>)>) — codegen doesn't handle
+    "batch_extract_file",
+    "batch_extract_file_sync",
+    "batch_extract_bytes",
+    "batch_extract_bytes_sync",
+    # Vec<&mut PdfImage> mutability mismatch
+    "reextract_raw_images_via_pdfium",
 ]
 # Everything except ort-dependent features (paddle-ocr, layout-detection, embeddings, auto-rotate)
 features = [
@@ -1420,6 +1469,33 @@ module = "kreuzberg"
 async = false
 args = [{ name = "confidence", field = "input.confidence", type = "float" }]
 
+[e2e.calls.validate_ocr_backend]
+function = "validate_ocr_backend"
+module = "kreuzberg"
+async = false
+args = [{ name = "backend", field = "input.backend", type = "string" }]
+
+[e2e.calls.validate_binarization_method]
+function = "validate_binarization_method"
+module = "kreuzberg"
+async = false
+args = [{ name = "method", field = "input.method", type = "string" }]
+
+[e2e.calls.validate_token_reduction_level]
+function = "validate_token_reduction_level"
+module = "kreuzberg"
+async = false
+args = [{ name = "level", field = "input.level", type = "string" }]
+
+[e2e.calls.validate_chunking_params]
+function = "validate_chunking_params"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "max_characters", field = "input.max_characters", type = "int" },
+    { name = "overlap", field = "input.overlap", type = "int" },
+]
+
 # --- Text processing ---
 
 [e2e.calls.normalize_whitespace]
@@ -1656,6 +1732,114 @@ args = [
     { name = "level", field = "input.level", type = "string" },
     { name = "config", field = "input.config", type = "json_object", optional = true },
 ]
+
+# --- Serialization ---
+
+[e2e.calls.serialize_to_toon]
+function = "serialize_to_toon"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "path", field = "input.path", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.serialize_to_json]
+function = "serialize_to_json"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "path", field = "input.path", type = "string" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+# --- MIME detection extras ---
+
+[e2e.calls.detect_or_validate]
+function = "detect_or_validate"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "path", field = "input.path", type = "string", optional = true },
+    { name = "mime_type", field = "input.mime_type", type = "string", optional = true },
+]
+
+[e2e.calls.is_valid_format_field]
+function = "is_valid_format_field"
+module = "kreuzberg"
+async = false
+args = [{ name = "field", field = "input.field", type = "string" }]
+
+# --- URI ---
+
+[e2e.calls.classify_uri]
+function = "classify_uri"
+module = "kreuzberg"
+async = false
+args = [{ name = "url", field = "input.url", type = "string" }]
+
+# --- Embedding management ---
+
+[e2e.calls.embed_texts]
+function = "embed_texts"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "texts", field = "input.texts", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.get_preset]
+function = "get_preset"
+module = "kreuzberg"
+async = false
+args = [{ name = "name", field = "input.name", type = "string" }]
+
+# --- Batch bytes ---
+
+[e2e.calls.batch_extract_bytes]
+function = "batch_extract_bytes"
+module = "kreuzberg"
+async = true
+args = [
+    { name = "items", field = "input.items", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+[e2e.calls.batch_extract_bytes_sync]
+function = "batch_extract_bytes_sync"
+module = "kreuzberg"
+async = false
+args = [
+    { name = "items", field = "input.items", type = "json_object" },
+    { name = "config", field = "input.config", type = "json_object", optional = true },
+]
+
+# --- Registry operations ---
+
+[e2e.calls.list_document_extractors]
+function = "list_document_extractors"
+module = "kreuzberg"
+async = false
+args = []
+
+[e2e.calls.list_ocr_backends]
+function = "list_ocr_backends"
+module = "kreuzberg"
+async = false
+args = []
+
+[e2e.calls.list_post_processors]
+function = "list_post_processors"
+module = "kreuzberg"
+async = false
+args = []
+
+[e2e.calls.list_validators]
+function = "list_validators"
+module = "kreuzberg"
+async = false
+args = []
 
 # Package references for e2e tests
 

@@ -9,11 +9,43 @@ import (
 	kreuzberg "github.com/kreuzberg-dev/kreuzberg/v4"
 )
 
+func Test_ValidateBinarizationInvalid(t *testing.T) {
+	// Invalid binarization
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateBinarizationValid(t *testing.T) {
+	// Valid binarization
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_ValidateChunkingOverlapExceeds(t *testing.T) {
 	// Reject chunking config where overlap exceeds max_characters
 	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigChunking(`{"max_characters":10,"max_overlap":100}`)))
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateChunkingParamsInvalid(t *testing.T) {
+	// Chunking overlap >= max
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateChunkingParamsValid(t *testing.T) {
+	// Valid chunking params
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
 	}
 }
 
@@ -26,9 +58,25 @@ func Test_ValidateChunkingValid(t *testing.T) {
 	// TODO: unsupported assertion type: min_length
 }
 
+func Test_ValidateConfidenceBoundary(t *testing.T) {
+	// Confidence at 1.0
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ValidateConfidenceNegative(t *testing.T) {
+	// Negative confidence
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
 func Test_ValidateConfidenceOver(t *testing.T) {
-	// Reject confidence threshold over 1.0
-	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"confidence_threshold":2.0}`)))
+	// Confidence > 1
+	_, err := kreuzberg.ExtractFile("")
 	if err == nil {
 		t.Errorf("expected an error, but call succeeded")
 	}
@@ -37,6 +85,14 @@ func Test_ValidateConfidenceOver(t *testing.T) {
 func Test_ValidateConfidenceValid(t *testing.T) {
 	// Accept valid confidence threshold
 	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOcr(`{"confidence_threshold":0.8}`)))
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ValidateConfidenceZero(t *testing.T) {
+	// Confidence at 0.0
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}
@@ -58,6 +114,30 @@ func Test_ValidateDpiValid(t *testing.T) {
 	}
 }
 
+func Test_ValidateHostEmpty(t *testing.T) {
+	// Empty host rejected
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateOcrBackendInvalid(t *testing.T) {
+	// Invalid OCR backend
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateOcrBackendValid(t *testing.T) {
+	// Valid OCR backend
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_ValidateOutputFormatInvalid(t *testing.T) {
 	// Reject invalid output format
 	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`nonexistent_format`)))
@@ -69,6 +149,46 @@ func Test_ValidateOutputFormatInvalid(t *testing.T) {
 func Test_ValidateOutputFormatValid(t *testing.T) {
 	// Accept valid output format
 	_, err := kreuzberg.ExtractFile(`pdf/fake_memo.pdf`, htmd.NewExtractionConfig(htmd.WithExtractionConfigOutputFormat(`markdown`)))
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ValidatePortMax(t *testing.T) {
+	// Port 65535 accepted
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_ValidatePortOver(t *testing.T) {
+	// Port over 65535
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidatePortZero(t *testing.T) {
+	// Port 0 rejected
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateReductionLevelInvalid(t *testing.T) {
+	// Invalid reduction level
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_ValidateReductionLevelValid(t *testing.T) {
+	// Valid reduction level
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

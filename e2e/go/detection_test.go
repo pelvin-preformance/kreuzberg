@@ -9,6 +9,14 @@ import (
 	kreuzberg "github.com/kreuzberg-dev/kreuzberg/v4"
 )
 
+func Test_DetectImageJpeg(t *testing.T) {
+	// Detect JPEG from bytes
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
 func Test_DetectImagePng(t *testing.T) {
 	// Detect PNG image format
 	_, err := kreuzberg.ExtractFile("")
@@ -35,6 +43,14 @@ func Test_DetectLangFrench(t *testing.T) {
 
 func Test_DetectLangMixed(t *testing.T) {
 	// Detect mixed languages in text
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_DetectMimeBytesHtml(t *testing.T) {
+	// Detect HTML MIME from bytes
 	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
@@ -73,9 +89,89 @@ func Test_DetectMimeHtml(t *testing.T) {
 	}
 }
 
+func Test_DetectMimeNotFound(t *testing.T) {
+	// detect_mime_type file not found
+	_, err := kreuzberg.ExtractFile(`/nonexistent/path/file.pdf`)
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
 func Test_DetectMimePdf(t *testing.T) {
 	// Detect PDF MIME type from extension
 	_, err := kreuzberg.ExtractFile(`test.pdf`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_DetectMimeUnknownExt(t *testing.T) {
+	// detect_mime_type unknown extension
+	_, err := kreuzberg.ExtractFile(`file.zzz_unknown`)
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_DetectOrValidateBoth(t *testing.T) {
+	// detect_or_validate with both
+	_, err := kreuzberg.ExtractFile(`file.pdf`, `application/pdf`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_DetectOrValidateInvalidMime(t *testing.T) {
+	// detect_or_validate unsupported MIME
+	_, err := kreuzberg.ExtractFile("", `application/x-nonexistent`)
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_DetectOrValidateMime(t *testing.T) {
+	// Validate known MIME
+	_, err := kreuzberg.ExtractFile("", `application/pdf`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_DetectOrValidateNeither(t *testing.T) {
+	// detect_or_validate errors with no args
+	_, err := kreuzberg.ExtractFile("")
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_DetectOrValidatePath(t *testing.T) {
+	// Detect MIME from path
+	_, err := kreuzberg.ExtractFile(`document.pdf`)
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_GetExtensionsUnknownMime(t *testing.T) {
+	// get_extensions unknown MIME
+	_, err := kreuzberg.ExtractFile("", `application/x-totally-unknown`)
+	if err == nil {
+		t.Errorf("expected an error, but call succeeded")
+	}
+}
+
+func Test_IsValidFormatFieldFalse(t *testing.T) {
+	// Invalid format field
+	_, err := kreuzberg.ExtractFile("")
+	if err != nil {
+		t.Fatalf("call failed: %v", err)
+	}
+}
+
+func Test_IsValidFormatFieldTrue(t *testing.T) {
+	// Valid format field
+	_, err := kreuzberg.ExtractFile("")
 	if err != nil {
 		t.Fatalf("call failed: %v", err)
 	}

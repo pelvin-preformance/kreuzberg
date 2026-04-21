@@ -23,12 +23,6 @@ describe('validation', () => {
     await extractFile("");
   });
 
-  it('validate_host_empty: Reject empty host', async () => {
-    await expect(async () => {
-      await extractFile("");
-    }).rejects.toThrow();
-  });
-
   it('validate_host_valid: Accept valid host address', async () => {
     await extractFile("");
   });

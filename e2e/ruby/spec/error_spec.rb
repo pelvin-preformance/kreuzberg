@@ -14,6 +14,10 @@ RSpec.describe 'error' do
     expect { Kreuzberg.extract_file('', '') }.to raise_error
   end
 
+  it 'error_extract_bytes_conflicting_ocr: extract_bytes force+disable OCR' do
+    expect { Kreuzberg.extract_file('', 'text/plain', Kreuzberg::ExtractionConfig.new(disable_ocr: true, force_ocr: true)) }.to raise_error
+  end
+
   it 'error_file_not_found: Error when file does not exist (sync)' do
     expect { Kreuzberg.extract_file('nonexistent/file.pdf') }.to raise_error
   end

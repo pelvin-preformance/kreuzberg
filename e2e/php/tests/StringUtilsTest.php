@@ -46,6 +46,20 @@ final class StringUtilsTest extends TestCase
         $this->assertGreaterThanOrEqual(1, strlen($result->result));
     }
 
+    /** Sanitize path with spaces */
+    public function test_sanitize_path_spaces(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::sanitize_path("my folder/file.txt");
+    }
+
+    /** Sanitize path traversal */
+    public function test_sanitize_path_traversal(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $result = Kreuzberg\Kreuzberg::sanitize_path("../../../etc/passwd");
+    }
+
     /** Convert snake_case to camelCase */
     public function test_snake_to_camel_basic(): void
     {
