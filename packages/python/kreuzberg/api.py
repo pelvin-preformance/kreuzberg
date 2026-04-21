@@ -8,33 +8,14 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import OcrElementConfig, KeywordConfig, PdfConfig, PdfImage, PageBoundary, FontSizeCluster, Metadata, ImagePreprocessingConfig, TreeSitterConfig, InlineElement, HierarchyBlock, YakeParams, OcrQualityThresholds, TokenReductionConfig, Element, StringBufferPool, RecognizedTable, EmbeddedFile, ExcelWorkbook, OcrConfidence, DetectionResult, CharData, SupportedFormat, DetectedBoundary, ByteBufferPool, ChunkingConfig, TextExtractionResult, LlmConfig, PostProcessorConfig, ChunkingResult, EmailExtractionResult, ImageOcrResult, XmlExtractionResult, ExtractionConfig, ServerConfig, CommonPdfMetadata, LayoutDetection, PageConfig, Uri, AccelerationConfig, HierarchyConfig, ExtractedImage, PptxExtractionResult, PdfAnnotation, DjotContent, HtmlOutputConfig, ArchiveMetadata, ContentFilterConfig, LanguageDetectionConfig, HeadingContext, ImageExtractionConfig, LayoutDetectionConfig, OcrElement, RakeParams, EmailConfig, StructuredDataResult, OcrConfig, TextAnnotation, MergedChunk, Keyword, ExtractionResult, OcrFallbackDecision, TesseractConfig, FormattedBlock, PooledString, EmbeddingConfig, TreeSitterProcessConfig, DocumentStructure
-    from .options import UriKind, EmbeddingModelType, ChunkType, ElementType, ChunkerType
+    from ._kreuzberg import PageBoundary, StringBufferPool, DocumentStructure, HierarchyConfig, CharData, ExtractedImage, PooledString, AccelerationConfig, HtmlOutputConfig, TokenReductionConfig, InlineElement, Keyword, DetectionResult, ArchiveMetadata, ImageExtractionConfig, Uri, ByteBufferPool, CommonPdfMetadata, TesseractConfig, TextExtractionResult, EmbeddedFile, ContentFilterConfig, ExtractionResult, MergedChunk, TreeSitterConfig, OcrQualityThresholds, OcrFallbackDecision, FontSizeCluster, XmlExtractionResult, OcrConfig, HeadingContext, EmbeddingConfig, SupportedFormat, LanguageDetectionConfig, TextAnnotation, PdfImage, RakeParams, PostProcessorConfig, StructuredDataResult, ImagePreprocessingConfig, EmailExtractionResult, Metadata, ChunkingResult, EmailConfig, PptxExtractionResult, ExtractionConfig, KeywordConfig, Element, PageConfig, YakeParams, DjotContent, OcrElementConfig, PdfConfig, HierarchyBlock, TreeSitterProcessConfig, LayoutDetectionConfig, ExcelWorkbook, ServerConfig, ChunkingConfig, LayoutDetection, LlmConfig, OcrElement, DetectedBoundary, RecognizedTable, OcrConfidence, FormattedBlock, ImageOcrResult, PdfAnnotation
+    from .options import UriKind, ElementType, EmbeddingModelType, ChunkerType, ChunkType
 
 
 _TO_RUST_PDFBACKEND_MAP = {
     "pdfium": _rust.PdfBackend.Pdfium,
     "pdf_oxide": _rust.PdfBackend.PdfOxide,
     "auto": _rust.PdfBackend.Auto,
-}
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
-}
-
-
-_TO_RUST_TABLEMODEL_MAP = {
-    "tatr": _rust.TableModel.Tatr,
-    "slanet_wired": _rust.TableModel.SlanetWired,
-    "slanet_wireless": _rust.TableModel.SlanetWireless,
-    "slanet_plus": _rust.TableModel.SlanetPlus,
-    "slanet_auto": _rust.TableModel.SlanetAuto,
-    "disabled": _rust.TableModel.Disabled,
 }
 
 
@@ -46,21 +27,13 @@ _TO_RUST_OCRELEMENTLEVEL_MAP = {
 }
 
 
-_TO_RUST_HTMLTHEME_MAP = {
-    "default": _rust.HtmlTheme.Default,
-    "git_hub": _rust.HtmlTheme.GitHub,
-    "dark": _rust.HtmlTheme.Dark,
-    "light": _rust.HtmlTheme.Light,
-    "unstyled": _rust.HtmlTheme.Unstyled,
-}
-
-
-_TO_RUST_REDUCTIONLEVEL_MAP = {
-    "off": _rust.ReductionLevel.Off,
-    "light": _rust.ReductionLevel.Light,
-    "moderate": _rust.ReductionLevel.Moderate,
-    "aggressive": _rust.ReductionLevel.Aggressive,
-    "maximum": _rust.ReductionLevel.Maximum,
+_TO_RUST_TABLEMODEL_MAP = {
+    "tatr": _rust.TableModel.Tatr,
+    "slanet_wired": _rust.TableModel.SlanetWired,
+    "slanet_wireless": _rust.TableModel.SlanetWireless,
+    "slanet_plus": _rust.TableModel.SlanetPlus,
+    "slanet_auto": _rust.TableModel.SlanetAuto,
+    "disabled": _rust.TableModel.Disabled,
 }
 
 
@@ -78,10 +51,37 @@ _TO_RUST_CHUNKERTYPE_MAP = {
 }
 
 
+_TO_RUST_REDUCTIONLEVEL_MAP = {
+    "off": _rust.ReductionLevel.Off,
+    "light": _rust.ReductionLevel.Light,
+    "moderate": _rust.ReductionLevel.Moderate,
+    "aggressive": _rust.ReductionLevel.Aggressive,
+    "maximum": _rust.ReductionLevel.Maximum,
+}
+
+
 _TO_RUST_CODECONTENTMODE_MAP = {
     "chunks": _rust.CodeContentMode.Chunks,
     "raw": _rust.CodeContentMode.Raw,
     "structure": _rust.CodeContentMode.Structure,
+}
+
+
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+}
+
+
+_TO_RUST_HTMLTHEME_MAP = {
+    "default": _rust.HtmlTheme.Default,
+    "git_hub": _rust.HtmlTheme.GitHub,
+    "dark": _rust.HtmlTheme.Dark,
+    "light": _rust.HtmlTheme.Light,
+    "unstyled": _rust.HtmlTheme.Unstyled,
 }
 
 
