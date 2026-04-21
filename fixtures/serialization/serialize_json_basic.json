@@ -8,8 +8,5 @@
 		"path": "test_documents/text/plain.txt",
 		"config": {}
 	},
-	"assertions": [
-		{"type": "not_error"},
-		{"type": "min_length", "field": "content", "value": 1}
-	]
+	"assertions": [{ "type": "not_error" }, { "type": "min_length", "field": "content", "value": 1 }]
 }

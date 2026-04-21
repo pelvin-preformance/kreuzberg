@@ -7,7 +7,5 @@
 	"input": {
 		"mime_type": "application/pdf"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

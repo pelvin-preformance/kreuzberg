@@ -7,7 +7,5 @@
 	"input": {
 		"path": "document.pdf"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

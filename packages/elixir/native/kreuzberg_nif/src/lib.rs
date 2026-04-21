@@ -6,7 +6,8 @@
     clippy::let_unit_value,
     clippy::needless_borrow,
     clippy::map_identity,
-    clippy::just_underscores_and_digits
+    clippy::just_underscores_and_digits,
+    clippy::unused_unit
 )]
 
 use rustler::ResourceArc;
@@ -3766,13 +3767,13 @@ pub fn generate_cache_key(parts: Vec<String>) -> String {
 
 #[rustler::nif]
 pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data).into()
+    kreuzberg::cache::blake3_hash_bytes(&data)
 }
 
 #[rustler::nif]
 pub fn blake3_hash_file(path: String) -> Result<String, String> {
     let result = kreuzberg::cache::blake3_hash_file(&std::path::PathBuf::from(path)).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4031,58 +4032,6 @@ pub fn extract_bytes_sync(
 }
 
 #[rustler::nif]
-pub fn batch_extract_file_sync(items: Vec<String>, config: Option<String>) -> Result<Vec<ExtractionResult>, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let result = kreuzberg::batch_extract_file_sync(items, config_core.as_ref().unwrap_or(&Default::default()))
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif]
-pub fn batch_extract_bytes_sync(items: Vec<String>, config: Option<String>) -> Result<Vec<ExtractionResult>, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let result = kreuzberg::batch_extract_bytes_sync(items, config_core.as_ref().unwrap_or(&Default::default()))
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn batch_extract_file_async(items: Vec<String>, config: Option<String>) -> Result<Vec<ExtractionResult>, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::batch_extract_file(items, config_core.as_ref().unwrap_or(&Default::default())).await
-        })
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn batch_extract_bytes_async(items: Vec<String>, config: Option<String>) -> Result<Vec<ExtractionResult>, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::batch_extract_bytes(items, config_core.as_ref().unwrap_or(&Default::default())).await
-        })
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif]
 pub fn is_valid_format_field(field: String) -> bool {
     kreuzberg::is_valid_format_field(&field)
 }
@@ -4125,19 +4074,19 @@ pub fn detect_mime_type(path: String, check_exists: bool) -> Result<String, Stri
 #[rustler::nif]
 pub fn validate_mime_type(mime_type: String) -> Result<String, String> {
     let result = kreuzberg::validate_mime_type(&mime_type).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn detect_or_validate(path: Option<String>, mime_type: Option<String>) -> Result<String, String> {
     let result = kreuzberg::detect_or_validate(path.as_deref(), mime_type.as_deref()).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn detect_mime_type_from_bytes(content: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::detect_mime_type_from_bytes(&content).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4158,17 +4107,6 @@ pub fn list_supported_formats() -> Vec<SupportedFormat> {
 pub fn clear_processor_cache() -> Result<(), String> {
     let result = kreuzberg::core::pipeline::clear_processor_cache().map_err(|e| e.to_string())?;
     Ok(result)
-}
-
-#[rustler::nif]
-pub fn run_pipeline_sync(doc: String, config: Option<String>) -> Result<ExtractionResult, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let result = kreuzberg::core::pipeline::run_pipeline_sync(doc, config_core.as_ref().unwrap_or(&Default::default()))
-        .map_err(|e| e.to_string())?;
-    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4227,13 +4165,13 @@ pub fn parse_body_text(data: Vec<u8>, is_compressed: bool) -> Result<Vec<String>
 #[rustler::nif]
 pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extraction::hwp::reader::decompress_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4244,27 +4182,6 @@ pub fn load_image_for_ocr(image_bytes: Vec<u8>) -> Result<String, String> {
 #[rustler::nif]
 pub fn extract_image_metadata(bytes: Vec<u8>) -> Result<String, String> {
     Err(String::from("Not implemented: extract_image_metadata"))
-}
-
-#[rustler::nif]
-pub fn extract_text_from_image_with_ocr(
-    bytes: Vec<u8>,
-    mime_type: String,
-    ocr_result: String,
-    page_config: Option<String>,
-) -> Result<ImageOcrResult, String> {
-    let page_config_core: Option<kreuzberg::PageConfig> = page_config
-        .map(|s| serde_json::from_str::<kreuzberg::PageConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let result = kreuzberg::extraction::image::extract_text_from_image_with_ocr(
-        &bytes,
-        &mime_type,
-        ocr_result,
-        page_config_core,
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4472,7 +4389,7 @@ pub fn parse_document(bytes: Vec<u8>) -> Result<String, String> {
 #[rustler::nif]
 pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4508,7 +4425,7 @@ pub fn parse_theme_xml(xml: String) -> Result<String, String> {
 #[rustler::nif]
 pub fn extract_text(bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::extraction::docx::extract_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4525,28 +4442,6 @@ pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<usize>, String> {
 #[rustler::nif]
 pub fn detect_image_format(data: Vec<u8>) -> String {
     String::from("[unimplemented: detect_image_format]")
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn process_images_with_ocr_async(
-    images: Vec<ExtractedImage>,
-    config: Option<String>,
-) -> Result<Vec<ExtractedImage>, String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::extraction::image_ocr::process_images_with_ocr(
-                images,
-                config_core.as_ref().unwrap_or(&Default::default()),
-            )
-            .await
-        })
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
 }
 
 #[rustler::nif]
@@ -4584,12 +4479,12 @@ pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExt
 
 #[rustler::nif]
 pub fn cells_to_text(cells: Vec<Vec<String>>) -> String {
-    kreuzberg::extraction::cells_to_text(&cells).into()
+    kreuzberg::extraction::cells_to_text(&cells)
 }
 
 #[rustler::nif]
 pub fn cells_to_markdown(cells: Vec<Vec<String>>) -> String {
-    kreuzberg::extraction::cells_to_markdown(&cells).into()
+    kreuzberg::extraction::cells_to_markdown(&cells)
 }
 
 #[rustler::nif]
@@ -4617,13 +4512,13 @@ pub fn extraction_result_to_djot(result: Option<String>) -> Result<String, Strin
         result_core.as_ref().unwrap_or(&Default::default()),
     )
     .map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn djot_to_html(djot_source: String) -> Result<String, String> {
     let result = kreuzberg::extractors::djot_format::djot_to_html(&djot_source).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4665,13 +4560,13 @@ pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>, String> {
 #[rustler::nif]
 pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
     let result = kreuzberg::extractors::iwork::decode_iwa_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -4695,44 +4590,6 @@ pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
 }
 
 #[rustler::nif]
-pub fn evaluate_native_text_for_ocr(
-    native_text: String,
-    page_count: Option<usize>,
-    thresholds: Option<String>,
-) -> OcrFallbackDecision {
-    let thresholds_core: Option<kreuzberg::OcrQualityThresholds> = thresholds
-        .map(|s| serde_json::from_str::<kreuzberg::OcrQualityThresholds>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    kreuzberg::extractors::pdf::evaluate_native_text_for_ocr(
-        &native_text,
-        page_count,
-        thresholds_core.as_ref().unwrap_or(&Default::default()),
-    )
-    .into()
-}
-
-#[rustler::nif]
-pub fn evaluate_per_page_ocr(
-    native_text: String,
-    boundaries: Option<Vec<PageBoundary>>,
-    page_count: Option<usize>,
-    thresholds: Option<String>,
-) -> OcrFallbackDecision {
-    let thresholds_core: Option<kreuzberg::OcrQualityThresholds> = thresholds
-        .map(|s| serde_json::from_str::<kreuzberg::OcrQualityThresholds>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    kreuzberg::extractors::pdf::evaluate_per_page_ocr(
-        &native_text,
-        &boundaries,
-        page_count,
-        thresholds_core.as_ref().unwrap_or(&Default::default()),
-    )
-    .into()
-}
-
-#[rustler::nif]
 pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
     kreuzberg::extractors::rtf::hex_digit_to_u8(c)
 }
@@ -4749,7 +4606,7 @@ pub fn parse_rtf_control_word(chars: String) -> String {
 
 #[rustler::nif]
 pub fn normalize_whitespace(s: String) -> String {
-    kreuzberg::extractors::rtf::normalize_whitespace(&s).into()
+    kreuzberg::extractors::rtf::normalize_whitespace(&s)
 }
 
 #[rustler::nif]
@@ -4957,7 +4814,7 @@ pub fn record_success_on_current_span() -> () {
 
 #[rustler::nif]
 pub fn sanitize_path(path: String) -> String {
-    kreuzberg::telemetry::spans::sanitize_path(&std::path::PathBuf::from(path)).into()
+    kreuzberg::telemetry::spans::sanitize_path(&std::path::PathBuf::from(path))
 }
 
 #[rustler::nif]
@@ -4998,12 +4855,12 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 
 #[rustler::nif]
 pub fn clean_extracted_text(text: String) -> String {
-    kreuzberg::text::clean_extracted_text(&text).into()
+    kreuzberg::text::clean_extracted_text(&text)
 }
 
 #[rustler::nif]
 pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text).into()
+    kreuzberg::text::normalize_spaces(&text)
 }
 
 #[rustler::nif]
@@ -5018,7 +4875,7 @@ pub fn reduce_tokens(text: String, config: Option<String>, language_hint: Option
         language_hint.as_deref(),
     )
     .map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -5107,7 +4964,7 @@ pub fn classify_uri(url: String) -> UriKind {
 
 #[rustler::nif]
 pub fn safe_decode(byte_data: Vec<u8>, encoding: Option<String>) -> String {
-    kreuzberg::utils::safe_decode(&byte_data, encoding.as_deref()).into()
+    kreuzberg::utils::safe_decode(&byte_data, encoding.as_deref())
 }
 
 #[rustler::nif]
@@ -5198,7 +5055,7 @@ pub fn reconstruct_table(words: Vec<String>, column_threshold: u32, row_threshol
 
 #[rustler::nif]
 pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table).into()
+    kreuzberg::table_core::table_to_markdown(&table)
 }
 
 #[rustler::nif]
@@ -5209,7 +5066,7 @@ pub fn load_server_config(config_path: Option<String>) -> Result<ServerConfig, S
 
 #[rustler::nif]
 pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json().into()
+    kreuzberg::api::openapi::openapi_json()
 }
 
 #[rustler::nif(schedule = "DirtyCpu")]
@@ -5295,21 +5152,6 @@ pub fn start_mcp_server_with_config_async(config: Option<String>) -> Result<(), 
 #[rustler::nif(schedule = "DirtyCpu")]
 pub fn start_mcp_server_http_async(host: String, port: u16) -> Result<(), String> {
     Err(String::from("Not implemented: start_mcp_server_http_async"))
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn start_mcp_server_http_with_config_async(host: String, port: u16, config: Option<String>) -> Result<(), String> {
-    let config_core: Option<kreuzberg::ExtractionConfig> = config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::mcp::start_mcp_server_http_with_config(host, port, config_core.unwrap_or_default()).await
-        })
-        .map_err(|e| e.to_string())?;
-    Ok(result)
 }
 
 #[rustler::nif]
@@ -5461,7 +5303,7 @@ pub fn extract_words_from_tsv(tsv_data: String, min_confidence: f64) -> Result<V
 
 #[rustler::nif]
 pub fn compute_hash(data: String) -> String {
-    kreuzberg::ocr::compute_hash(&data).into()
+    kreuzberg::ocr::compute_hash(&data)
 }
 
 #[rustler::nif]
@@ -5473,16 +5315,6 @@ pub fn validate_tesseract_version(version: u32) -> Result<(), String> {
 #[rustler::nif]
 pub fn ensure_ort_available() -> () {
     kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[rustler::nif]
-pub fn apply_execution_providers(builder: String, accel: Option<String>) -> Result<String, String> {
-    let accel_core: Option<kreuzberg::AccelerationConfig> = accel
-        .map(|s| serde_json::from_str::<kreuzberg::AccelerationConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let result = kreuzberg::ort_discovery::apply_execution_providers(builder, accel_core).map_err(|e| e.to_string())?;
-    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -5604,13 +5436,6 @@ pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: Strin
 }
 
 #[rustler::nif]
-pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>) -> Result<u32, String> {
-    let result =
-        kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
 pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> Result<String, String> {
     Err(String::from("Not implemented: detect_layout_for_document"))
 }
@@ -5654,7 +5479,7 @@ pub fn render_pdf_page_to_png(
 ) -> Result<Vec<u8>, String> {
     let result = kreuzberg::pdf::render_pdf_page_to_png(&pdf_bytes, page_index, dpi, password.as_deref())
         .map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -5694,14 +5519,14 @@ pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
 #[rustler::nif]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
 pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String, String> {
     let result =
         kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -5717,7 +5542,7 @@ pub fn serialize_to_toon(result: Option<String>) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let result =
         kreuzberg::serialize_to_toon(result_core.as_ref().unwrap_or(&Default::default())).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -5728,7 +5553,7 @@ pub fn serialize_to_json(result: Option<String>) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let result =
         kreuzberg::serialize_to_json(result_core.as_ref().unwrap_or(&Default::default())).map_err(|e| e.to_string())?;
-    Ok(result.into())
+    Ok(result)
 }
 
 #[rustler::nif]
@@ -5881,7 +5706,7 @@ pub fn serverconfig_default() -> ServerConfig {
 
 #[rustler::nif]
 pub fn serverconfig_listen_addr(obj: ServerConfig) -> String {
-    kreuzberg::ServerConfig::from(obj).listen_addr().into()
+    kreuzberg::ServerConfig::from(obj).listen_addr()
 }
 
 #[rustler::nif]
@@ -5951,12 +5776,12 @@ pub fn streamreader_read_bytes(resource: ResourceArc<StreamReader>, len: usize) 
 
 #[rustler::nif]
 pub fn streamreader_position(resource: ResourceArc<StreamReader>) -> u64 {
-    resource.inner.as_ref().clone().position()
+    resource.inner.as_ref().position()
 }
 
 #[rustler::nif]
 pub fn streamreader_remaining(resource: ResourceArc<StreamReader>) -> usize {
-    resource.inner.as_ref().clone().remaining()
+    resource.inner.as_ref().remaining()
 }
 
 #[rustler::nif]
@@ -5969,7 +5794,7 @@ pub fn stringgrowthvalidator_check_append(
 
 #[rustler::nif]
 pub fn stringgrowthvalidator_current_size(resource: ResourceArc<StringGrowthValidator>) -> usize {
-    resource.inner.as_ref().clone().current_size()
+    resource.inner.as_ref().current_size()
 }
 
 #[rustler::nif]
@@ -5979,7 +5804,7 @@ pub fn iterationvalidator_check_iteration(resource: ResourceArc<IterationValidat
 
 #[rustler::nif]
 pub fn iterationvalidator_current_count(resource: ResourceArc<IterationValidator>) -> usize {
-    resource.inner.as_ref().clone().current_count()
+    resource.inner.as_ref().current_count()
 }
 
 #[rustler::nif]
@@ -5994,7 +5819,7 @@ pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) -> () {
 
 #[rustler::nif]
 pub fn depthvalidator_current_depth(resource: ResourceArc<DepthValidator>) -> usize {
-    resource.inner.as_ref().clone().current_depth()
+    resource.inner.as_ref().current_depth()
 }
 
 #[rustler::nif]
@@ -6002,7 +5827,6 @@ pub fn entityvalidator_validate(resource: ResourceArc<EntityValidator>, content:
     let result = resource
         .inner
         .as_ref()
-        .clone()
         .validate(&content)
         .map_err(|e| e.to_string())?;
     Ok(result)
@@ -6015,7 +5839,7 @@ pub fn tablevalidator_add_cells(resource: ResourceArc<TableValidator>, count: us
 
 #[rustler::nif]
 pub fn tablevalidator_current_cells(resource: ResourceArc<TableValidator>) -> usize {
-    resource.inner.as_ref().clone().current_cells()
+    resource.inner.as_ref().current_cells()
 }
 
 #[rustler::nif]
@@ -6139,7 +5963,7 @@ pub fn pooledstring_buffer_mut(resource: ResourceArc<PooledString>) -> String {
 
 #[rustler::nif]
 pub fn pooledstring_as_str(resource: ResourceArc<PooledString>) -> String {
-    resource.inner.as_ref().clone().as_str().into()
+    resource.inner.as_ref().as_str().into()
 }
 
 #[rustler::nif]
@@ -6354,17 +6178,17 @@ pub fn bbox_center(obj: BBox) -> String {
 
 #[rustler::nif]
 pub fn bbox_intersection_area(obj: BBox, other: BBox) -> f32 {
-    0
+    0.0
 }
 
 #[rustler::nif]
 pub fn bbox_iou(obj: BBox, other: BBox) -> f32 {
-    0
+    0.0
 }
 
 #[rustler::nif]
 pub fn bbox_containment_of(obj: BBox, other: BBox) -> f32 {
-    0
+    0.0
 }
 
 #[rustler::nif]

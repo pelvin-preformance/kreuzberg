@@ -12044,48 +12044,6 @@ int32_t kreuzberg_validate_chunking_params(uintptr_t max_chars,
 int32_t kreuzberg_validate_llm_config_model(const char *model);
 
 /**
- * Validate that a VLM OCR backend has the required `vlm_config`.
- *
- * When the OCR backend is set to `"vlm"`, the `vlm_config` field must be present
- * to provide the model endpoint configuration, and the model string must be non-empty.
- *
- * # Arguments
- *
- * * `backend` - The OCR backend name
- * * `vlm_config` - The optional VLM config to validate
- *
- * # Returns
- *
- * `Ok(())` if the backend is not `"vlm"` or `vlm_config` is present with a valid model,
- * or a `ValidationError` if `"vlm"` backend is used without `vlm_config` or with an empty model.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::core::config_validation::validate_vlm_backend_config;
- * use kreuzberg::core::config::LlmConfig;
- *
- * assert!(validate_vlm_backend_config("tesseract", None).is_ok());
- * let config = LlmConfig {
- *     model: "openai/gpt-4o".to_string(),
- *     api_key: None,
- *     base_url: None,
- *     timeout_secs: None,
- *     max_retries: None,
- *     temperature: None,
- *     max_tokens: None,
- * };
- * assert!(validate_vlm_backend_config("vlm", Some(&config)).is_ok());
- * assert!(validate_vlm_backend_config("vlm", None).is_err());
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_vlm_backend_config(const char *backend,
-                                              const KREUZBERGLlmConfig *vlm_config);
-
-/**
  * Validate structured extraction configuration.
  *
  * When structured extraction is enabled, the JSON schema must not be null or empty,
@@ -13099,33 +13057,6 @@ char *kreuzberg_load_image_for_ocr(const uint8_t *_image_bytes,
  */
 char *kreuzberg_extract_image_metadata(const uint8_t *_bytes,
                                        uintptr_t _bytes_len);
-
-/**
- * Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs.
- *
- * This function:
- * - Detects if the image is a multi-frame TIFF
- * - For multi-frame TIFFs with PageConfig enabled, iterates frames and tracks boundaries
- * - For single-frame images or when page tracking is disabled, runs OCR on the whole image
- * - Returns (content, boundaries, page_contents) tuple
- *
- * # Arguments
- * * `bytes` - Image file bytes
- * * `mime_type` - MIME type (e.g., "image/tiff")
- * * `ocr_result` - OCR backend result containing the text
- * * `page_config` - Optional page configuration for boundary tracking
- *
- * # Returns
- * ImageOcrResult with content and optional boundaries for pagination
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGImageOcrResult *kreuzberg_extract_text_from_image_with_ocr(const uint8_t *bytes,
-                                                                    uintptr_t bytes_len,
-                                                                    const char *mime_type,
-                                                                    const char *ocr_result,
-                                                                    const KREUZBERGPageConfig *page_config);
 
 /**
  * Estimate the capacity needed for content extracted from a file.
@@ -14308,14 +14239,6 @@ char *kreuzberg_render_list_item(const KREUZBERGFormattedBlock *item,
                                  const char *marker);
 
 /**
- * Render inline content to djot markup.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_render_inline_content(const char *elements);
-
-/**
  * Extract YAML frontmatter from document content.
  *
  * Frontmatter is expected to be delimited by `---` or `...` at the start of the document.
@@ -14427,19 +14350,6 @@ char *kreuzberg_extract_text_from_proto(const uint8_t *data,
                                         uintptr_t data_len);
 
 /**
- * Extract all text from an iWork ZIP archive by reading specified IWA entries.
- *
- * `iwa_paths` should list the IWA file paths to read (e.g. `["Index/Document.iwa"]`).
- * Returns a flat joined string of all text found across all IWA files.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text_from_iwa_files(const uint8_t *content,
-                                            uintptr_t content_len,
-                                            const char *iwa_paths);
-
-/**
  * Extract metadata from an iWork ZIP archive.
  *
  * Attempts to read `Metadata/Properties.plist` and
@@ -14473,16 +14383,6 @@ char *kreuzberg_dedup_text(const char *texts);
 KREUZBERGOcrFallbackDecision *kreuzberg_evaluate_native_text_for_ocr(const char *native_text,
                                                                      uintptr_t page_count,
                                                                      const KREUZBERGOcrQualityThresholds *thresholds);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrFallbackDecision *kreuzberg_evaluate_per_page_ocr(const char *native_text,
-                                                              const char *boundaries,
-                                                              uintptr_t page_count,
-                                                              const KREUZBERGOcrQualityThresholds *thresholds);
 
 /**
  * Convert a hex digit character to its numeric value.
@@ -15471,50 +15371,6 @@ char *kreuzberg_reduce_tokens(const char *text,
                               const char *language_hint);
 
 /**
- * Reduces token count for multiple texts efficiently using parallel processing.
- *
- * This function processes multiple texts in parallel using Rayon, providing
- * significant performance improvements for batch operations. All texts use the
- * same configuration and language hint for consistency.
- *
- * # Arguments
- *
- * * `texts` - Slice of text references to reduce
- * * `config` - Configuration specifying reduction level and options
- * * `language_hint` - Optional ISO 639-3 language code (e.g., "eng", "spa")
- *
- * # Returns
- *
- * Returns a vector of reduced texts in the same order as the input.
- *
- * # Errors
- *
- * Returns an error if the language hint is invalid or stopwords cannot be loaded.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::text::token_reduction::{batch_reduce_tokens, TokenReductionConfig, ReductionLevel};
- *
- * let texts: Vec<String> = vec![
- *     "This is the first document with some text.".to_string(),
- *     "Here is another document with different content.".to_string(),
- *     "And finally, a third document to process.".to_string(),
- * ];
- * let config = TokenReductionConfig::default();
- * let reduced = batch_reduce_tokens(&texts, &config, Some("eng"))?;
- * assert_eq!(reduced.len(), 3);
- * # Ok::<(), kreuzberg::error::KreuzbergError>(())
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_batch_reduce_tokens(const char *texts,
-                                    const KREUZBERGTokenReductionConfig *config,
-                                    const char *language_hint);
-
-/**
  * Calculates detailed statistics comparing original and reduced text.
  *
  * Provides comprehensive metrics including reduction percentages and absolute
@@ -16408,29 +16264,6 @@ int32_t kreuzberg_start_mcp_server_http_with_config(const char *_host,
                                                     const KREUZBERGExtractionConfig *_config);
 
 /**
- * Validates the consistency and correctness of page boundaries.
- *
- * # Validation Rules
- *
- * 1. Boundaries must be sorted by byte_start (monotonically increasing)
- * 2. Boundaries must not overlap (byte_end[i] <= byte_start[i+1])
- * 3. Each boundary must have byte_start < byte_end
- *
- * # Arguments
- *
- * * `boundaries` - Page boundary markers to validate
- *
- * # Returns
- *
- * Returns `Ok(())` if all boundaries are valid.
- * Returns `KreuzbergError::Validation` if any boundary is invalid.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_page_boundaries(const char *boundaries);
-
-/**
  * Detect structural boundaries in plain text.
  *
  * Iterates lines and checks each against heuristics for ALL-CAPS headers,
@@ -16440,96 +16273,6 @@ int32_t kreuzberg_validate_page_boundaries(const char *boundaries);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_detect_plain_text_boundaries(const char *text);
-
-/**
- * Classify a single chunk based on its content and optional heading context.
- *
- * Rules are evaluated in priority order. The first matching rule determines
- * the returned [`ChunkType`]. When no rule matches, [`ChunkType::Unknown`]
- * is returned.
- *
- * # Arguments
- *
- * * `content` - The text content of the chunk (may be trimmed or raw).
- * * `heading_context` - Optional heading hierarchy this chunk falls under
- *   (only available when using `ChunkerType::Markdown`).
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::chunking::classifier::classify_chunk;
- * use kreuzberg::types::ChunkType;
- *
- * assert_eq!(classify_chunk("# Introduction", None), ChunkType::Heading);
- * assert_eq!(
- *     classify_chunk("The Investor shall subscribe for the Shares and agrees to pay the subscription price. The Company shall deliver the Share certificates upon receipt.", None),
- *     ChunkType::OperativeClause,
- * );
- * assert_eq!(classify_chunk("Some unrecognized text.", None), ChunkType::Unknown);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkType *kreuzberg_classify_chunk(const char *content,
-                                             const KREUZBERGHeadingContext *heading_context);
-
-/**
- * Split text into chunks with optional page boundary tracking.
- *
- * This is the primary API function for chunking text. It supports both plain text
- * and Markdown with configurable chunk size, overlap, and page boundary mapping.
- *
- * # Arguments
- *
- * * `text` - The text to split into chunks
- * * `config` - Chunking configuration (max size, overlap, type)
- * * `page_boundaries` - Optional page boundary markers for mapping chunks to pages
- *
- * # Returns
- *
- * A ChunkingResult containing all chunks and their metadata.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::chunking::{chunk_text, ChunkingConfig, ChunkerType};
- *
- * # fn example() -> kreuzberg::Result<()> {
- * let config = ChunkingConfig {
- *     max_characters: 500,
- *     overlap: 50,
- *     trim: true,
- *     chunker_type: ChunkerType::Text,
- *     ..Default::default()
- * };
- * let result = chunk_text("Long text...", &config, None)?;
- * assert!(!result.chunks.is_empty());
- * # Ok(())
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingResult *kreuzberg_chunk_text(const char *text,
-                                              const KREUZBERGChunkingConfig *config,
-                                              const char *page_boundaries);
-
-/**
- * Chunk text with an optional separate markdown source for heading context resolution.
- *
- * When `heading_source` is provided, it is used instead of `text` for building the
- * heading map. This is needed when `text` is plain text (no markdown headings) but
- * the original document had headings that were stripped during rendering.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingResult *kreuzberg_chunk_text_with_heading_source(const char *text,
-                                                                  const KREUZBERGChunkingConfig *config,
-                                                                  const char *page_boundaries,
-                                                                  const char *heading_source);
 
 /**
  * Chunk text with explicit type specification.
@@ -16571,45 +16314,6 @@ KREUZBERGChunkingResult *kreuzberg_chunk_text_with_type(const char *text,
                                                         const KREUZBERGChunkerType *chunker_type);
 
 /**
- * Batch process multiple texts with the same configuration.
- *
- * This convenience function applies the same chunking configuration to multiple
- * texts in sequence.
- *
- * # Arguments
- *
- * * `texts` - Slice of text strings to chunk
- * * `config` - Chunking configuration to apply to all texts
- *
- * # Returns
- *
- * A vector of ChunkingResult objects, one per input text.
- *
- * # Errors
- *
- * Returns an error if chunking any individual text fails.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::chunking::{chunk_texts_batch, ChunkingConfig};
- *
- * # fn example() -> kreuzberg::Result<()> {
- * let config = ChunkingConfig::default();
- * let texts: Vec<String> = vec!["First text".to_string(), "Second text".to_string()];
- * let results = chunk_texts_batch(&texts, &config)?;
- * assert_eq!(results.len(), 2);
- * # Ok(())
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_chunk_texts_batch(const char *texts,
-                                  const KREUZBERGChunkingConfig *config);
-
-/**
  * Merge segments into chunks guided by topic boundaries.
  *
  * # Arguments
@@ -16634,20 +16338,6 @@ char *kreuzberg_merge_segments(const char *_source_text,
                                const char *_boundaries,
                                uintptr_t _max_characters,
                                uintptr_t _overlap);
-
-/**
- * Split text into semantically coherent chunks.
- *
- * Splits text into fine-grained segments, detects structural (and optionally
- * embedding-based) topic boundaries, then merges segments into chunks that
- * respect those boundaries and the configured size budget.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingResult *kreuzberg_chunk_semantic(const char *text,
-                                                  const KREUZBERGChunkingConfig *config,
-                                                  const char *page_boundaries);
 
 /**
  * Pre-computes valid UTF-8 character boundaries for a text string.
@@ -16679,49 +16369,6 @@ KREUZBERGChunkingResult *kreuzberg_chunk_semantic(const char *text,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_precompute_utf8_boundaries(const char *_text);
-
-/**
- * Validates that byte offsets in page boundaries fall on valid UTF-8 character boundaries.
- *
- * This function ensures that all page boundary positions are at valid UTF-8 character
- * boundaries within the text. This is CRITICAL to prevent text corruption when boundaries
- * are created from language bindings or external sources, particularly with multibyte
- * UTF-8 characters (emoji, CJK characters, combining marks, etc.).
- *
- * **Performance Strategy**: Uses adaptive validation to optimize for different boundary counts:
- * - **Small sets (≤10 boundaries)**: O(k) approach using Rust's native `is_char_boundary()` for each position
- * - **Large sets (>10 boundaries)**: O(n) precomputation with O(1) lookups via BitVec
- *
- * For typical PDF documents with 1-10 page boundaries, the fast path provides 30-50% faster
- * validation than always precomputing. For documents with 100+ boundaries, batch precomputation
- * is 2-4% faster overall due to amortized costs. This gives ~2-4% improvement across all scenarios.
- *
- * # Arguments
- *
- * * `text` - The text being chunked
- * * `boundaries` - Page boundary markers to validate
- *
- * # Returns
- *
- * Returns `Ok(())` if all boundaries are at valid UTF-8 character boundaries.
- * Returns `KreuzbergError::Validation` if any boundary is at an invalid position.
- *
- * # UTF-8 Boundary Safety
- *
- * Rust strings use UTF-8 encoding where characters can be 1-4 bytes. For example:
- * - ASCII letters: 1 byte each
- * - Emoji (🌍): 4 bytes but 1 character
- * - CJK characters (中): 3 bytes but 1 character
- *
- * This function checks that all byte_start and byte_end values are at character boundaries
- * using an adaptive strategy: direct calls for small boundary sets, or precomputed BitVec
- * for large sets.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_utf8_boundaries(const char *text,
-                                           const char *boundaries);
 
 /**
  * Render a Jinja2 template with the given context variables.
@@ -17191,25 +16838,6 @@ char *kreuzberg_elements_to_hocr_words(const char *_elements,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_parse_hocr_to_internal_document(const char *_hocr_html);
-
-/**
- * Assemble structured markdown from OCR elements using layout detection results.
- *
- * Both inputs must be in the same pixel coordinate space (from the same
- * rendered page image). Returns plain text join when `detection` is `None`.
- *
- * `recognized_tables` provides pre-computed markdown for Table regions
- * (from TATR or other table structure recognizer). When empty, Table
- * regions fall back to heuristic grid reconstruction from OCR elements.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_assemble_ocr_markdown(const char *elements,
-                                      const KREUZBERGDetectionResult *detection,
-                                      uint32_t img_width,
-                                      uint32_t img_height,
-                                      const char *recognized_tables);
 
 /**
  * Run TATR table recognition for all Table regions in a page.
@@ -17891,20 +17519,6 @@ char *kreuzberg_extract_images_from_pdf_with_password(const uint8_t *pdf_bytes,
                                                       const char *password);
 
 /**
- * Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
- * rendering them through pdfium's bitmap pipeline, which handles all PDF filter
- * chains internally.
- *
- * Returns the number of images successfully re-extracted.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint32_t kreuzberg_reextract_raw_images_via_pdfium(const uint8_t *pdf_bytes,
-                                                   uintptr_t pdf_bytes_len,
-                                                   const char *images);
-
-/**
  * Run layout detection on all pages of a PDF document.
  *
  * Under the hood, this uses batched layout detection to prevent holding too many
@@ -18156,15 +17770,6 @@ char *kreuzberg_extract_text_from_pdf(const uint8_t *pdf_bytes,
 char *kreuzberg_extract_text_from_pdf_with_password(const uint8_t *pdf_bytes,
                                                     uintptr_t pdf_bytes_len,
                                                     const char *password);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text_from_pdf_with_passwords(const uint8_t *pdf_bytes,
-                                                     uintptr_t pdf_bytes_len,
-                                                     const char *passwords);
 
 /**
  * Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation).

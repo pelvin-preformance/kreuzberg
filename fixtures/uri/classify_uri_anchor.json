@@ -7,7 +7,5 @@
 	"input": {
 		"url": "#section-header"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

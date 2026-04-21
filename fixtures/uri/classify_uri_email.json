@@ -7,7 +7,5 @@
 	"input": {
 		"url": "mailto:user@example.com"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

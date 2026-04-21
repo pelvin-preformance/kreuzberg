@@ -10412,6 +10412,8 @@ pub fn serialize_to_json(result: ExtractionResult) -> Result<String> {
     kreuzberg::serialize_to_json(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
+
+
 extendr_module! {
     mod kreuzberg;
     impl AccelerationConfig;

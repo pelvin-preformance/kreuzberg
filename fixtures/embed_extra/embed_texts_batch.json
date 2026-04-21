@@ -8,9 +8,7 @@
 		"texts": ["Hello", "World"],
 		"config": {}
 	},
-	"assertions": [
-		{"type": "not_error"}
-	],
+	"assertions": [{ "type": "not_error" }],
 	"skip": {
 		"reason": "Requires features: embeddings"
 	}

@@ -5,7 +5,5 @@
 	"tags": ["mime_detection", "error"],
 	"call": "detect_or_validate",
 	"input": {},
-	"assertions": [
-		{"type": "error"}
-	]
+	"assertions": [{ "type": "error" }]
 }

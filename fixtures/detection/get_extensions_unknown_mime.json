@@ -7,7 +7,5 @@
 	"input": {
 		"mime_type": "application/x-totally-unknown"
 	},
-	"assertions": [
-		{"type": "error"}
-	]
+	"assertions": [{ "type": "error" }]
 }

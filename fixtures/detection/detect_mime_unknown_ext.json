@@ -7,7 +7,5 @@
 	"input": {
 		"path": "file.zzz_unknown"
 	},
-	"assertions": [
-		{"type": "error"}
-	]
+	"assertions": [{ "type": "error" }]
 }

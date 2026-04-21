@@ -159,7 +159,7 @@ public final class Kreuzberg {
     }
 
     public static long resolveThreadBudget() throws KreuzbergRsException {
-        return resolveThreadBudget(null);
+        return KreuzbergRs.resolveThreadBudget(null);
     }
 
     /**
@@ -230,7 +230,7 @@ public final class Kreuzberg {
     }
 
     public static ExtractionConfig buildConfigFromJson(ExtractionConfig base) throws KreuzbergRsException {
-        return buildConfigFromJson(base, null);
+        return KreuzbergRs.buildConfigFromJson(base, null);
     }
 
     /**
@@ -710,7 +710,7 @@ public final class Kreuzberg {
     }
 
     public static void validateVlmBackendConfig(String backend) throws KreuzbergRsException {
-        validateVlmBackendConfig(backend, null);
+        KreuzbergRs.validateVlmBackendConfig(backend, null);
     }
 
     /**
@@ -847,7 +847,7 @@ public final class Kreuzberg {
     }
 
     public static ExtractionResult extractFile(String path, ExtractionConfig config) throws KreuzbergRsException {
-        return extractFile(path, null, config);
+        return KreuzbergRs.extractFile(path, null, config);
     }
 
     public static String getPoolSizingHint(long fileSize, String mimeType) throws KreuzbergRsException {
@@ -887,7 +887,7 @@ public final class Kreuzberg {
     }
 
     public static ExtractionResult extractFileSync(String path, ExtractionConfig config) throws KreuzbergRsException {
-        return extractFileSync(path, null, config);
+        return KreuzbergRs.extractFileSync(path, null, config);
     }
 
     /**
@@ -1328,7 +1328,7 @@ public final class Kreuzberg {
     }
 
     public static String detectOrValidate() throws KreuzbergRsException {
-        return detectOrValidate(null, null);
+        return KreuzbergRs.detectOrValidate(null, null);
     }
 
     /**
@@ -1507,7 +1507,7 @@ public final class Kreuzberg {
     }
 
     public static StructuredDataResult parseJson(byte[] data) throws KreuzbergRsException {
-        return parseJson(data, null);
+        return KreuzbergRs.parseJson(data, null);
     }
 
     /**
@@ -1542,7 +1542,7 @@ public final class Kreuzberg {
     }
 
     public static StructuredDataResult parseJsonl(byte[] data) throws KreuzbergRsException {
-        return parseJsonl(data, null);
+        return KreuzbergRs.parseJsonl(data, null);
     }
 
     public static StructuredDataResult parseYaml(byte[] data) throws KreuzbergRsException {
@@ -1627,7 +1627,7 @@ public final class Kreuzberg {
     }
 
     public static String generateElementId(String text, ElementType elementType) throws KreuzbergRsException {
-        return generateElementId(text, elementType, null);
+        return KreuzbergRs.generateElementId(text, elementType, null);
     }
 
     /**
@@ -1746,7 +1746,7 @@ public final class Kreuzberg {
     }
 
     public static ImageOcrResult extractTextFromImageWithOcr(byte[] bytes, String mimeType, String ocrResult) throws KreuzbergRsException {
-        return extractTextFromImageWithOcr(bytes, mimeType, ocrResult, null);
+        return KreuzbergRs.extractTextFromImageWithOcr(bytes, mimeType, ocrResult, null);
     }
 
     /**
@@ -2180,7 +2180,7 @@ public final class Kreuzberg {
     }
 
     public static EmailExtractionResult parseMsgContent(byte[] data) throws KreuzbergRsException {
-        return parseMsgContent(data, null);
+        return KreuzbergRs.parseMsgContent(data, null);
     }
 
     /**
@@ -2193,7 +2193,7 @@ public final class Kreuzberg {
     }
 
     public static EmailExtractionResult extractEmailContent(byte[] data, String mimeType) throws KreuzbergRsException {
-        return extractEmailContent(data, mimeType, null);
+        return KreuzbergRs.extractEmailContent(data, mimeType, null);
     }
 
     /**
@@ -2287,7 +2287,7 @@ public final class Kreuzberg {
     }
 
     public static String convertHtmlToMarkdown(String html) throws KreuzbergRsException {
-        return convertHtmlToMarkdown(html, null, null);
+        return KreuzbergRs.convertHtmlToMarkdown(html, null, null);
     }
 
     /**
@@ -2321,7 +2321,7 @@ public final class Kreuzberg {
     }
 
     public static String convertHtmlToMarkdownWithMetadata(String html) throws KreuzbergRsException {
-        return convertHtmlToMarkdownWithMetadata(html, null, null);
+        return KreuzbergRs.convertHtmlToMarkdownWithMetadata(html, null, null);
     }
 
     /**
@@ -2339,7 +2339,7 @@ public final class Kreuzberg {
     }
 
     public static String convertHtmlToMarkdownWithTables(String html) throws KreuzbergRsException {
-        return convertHtmlToMarkdownWithTables(html, null, null);
+        return KreuzbergRs.convertHtmlToMarkdownWithTables(html, null, null);
     }
 
     /**
@@ -2356,7 +2356,7 @@ public final class Kreuzberg {
     }
 
     public static List<String> extractHtmlInlineImages(String html) throws KreuzbergRsException {
-        return extractHtmlInlineImages(html, null);
+        return KreuzbergRs.extractHtmlInlineImages(html, null);
     }
 
     /**
@@ -3062,7 +3062,7 @@ public final class Kreuzberg {
     }
 
     public static OcrFallbackDecision evaluateNativeTextForOcr(String nativeText, OcrQualityThresholds thresholds) throws KreuzbergRsException {
-        return evaluateNativeTextForOcr(nativeText, null, thresholds);
+        return KreuzbergRs.evaluateNativeTextForOcr(nativeText, null, thresholds);
     }
 
     public static OcrFallbackDecision evaluatePerPageOcr(String nativeText, List<PageBoundary> boundaries, long pageCount, OcrQualityThresholds thresholds) throws KreuzbergRsException {
@@ -3072,7 +3072,7 @@ public final class Kreuzberg {
     }
 
     public static OcrFallbackDecision evaluatePerPageOcr(String nativeText, OcrQualityThresholds thresholds) throws KreuzbergRsException {
-        return evaluatePerPageOcr(nativeText, null, null, thresholds);
+        return KreuzbergRs.evaluatePerPageOcr(nativeText, null, null, thresholds);
     }
 
     /**
@@ -3984,7 +3984,7 @@ public final class Kreuzberg {
     }
 
     public static double calculateQualityScore(String text) throws KreuzbergRsException {
-        return calculateQualityScore(text, null);
+        return KreuzbergRs.calculateQualityScore(text, null);
     }
 
     public static String cleanExtractedText(String text) throws KreuzbergRsException {
@@ -4037,7 +4037,7 @@ public final class Kreuzberg {
     }
 
     public static String reduceTokens(String text, TokenReductionConfig config) throws KreuzbergRsException {
-        return reduceTokens(text, config, null);
+        return KreuzbergRs.reduceTokens(text, config, null);
     }
 
     /**
@@ -4084,7 +4084,7 @@ public final class Kreuzberg {
     }
 
     public static List<String> batchReduceTokens(List<String> texts, TokenReductionConfig config) throws KreuzbergRsException {
-        return batchReduceTokens(texts, config, null);
+        return KreuzbergRs.batchReduceTokens(texts, config, null);
     }
 
     /**
@@ -4170,7 +4170,7 @@ public final class Kreuzberg {
     }
 
     public static TextAnnotation link(int start, int end, String url) throws KreuzbergRsException {
-        return link(start, end, url, null);
+        return KreuzbergRs.link(start, end, url, null);
     }
 
     /**
@@ -4263,7 +4263,7 @@ public final class Kreuzberg {
     }
 
     public static String safeDecode(byte[] byteData) throws KreuzbergRsException {
-        return safeDecode(byteData, null);
+        return KreuzbergRs.safeDecode(byteData, null);
     }
 
     /**
@@ -4598,7 +4598,7 @@ public final class Kreuzberg {
     }
 
     public static ServerConfig loadServerConfig() throws KreuzbergRsException {
-        return loadServerConfig(null);
+        return KreuzbergRs.loadServerConfig(null);
     }
 
     /**
@@ -5050,7 +5050,7 @@ public final class Kreuzberg {
     }
 
     public static ChunkType classifyChunk(String content) throws KreuzbergRsException {
-        return classifyChunk(content, null);
+        return KreuzbergRs.classifyChunk(content, null);
     }
 
     /**
@@ -5095,7 +5095,7 @@ public final class Kreuzberg {
     }
 
     public static ChunkingResult chunkText(String text, ChunkingConfig config) throws KreuzbergRsException {
-        return chunkText(text, config, null);
+        return KreuzbergRs.chunkText(text, config, null);
     }
 
     /**
@@ -5112,7 +5112,7 @@ public final class Kreuzberg {
     }
 
     public static ChunkingResult chunkTextWithHeadingSource(String text, ChunkingConfig config) throws KreuzbergRsException {
-        return chunkTextWithHeadingSource(text, config, null, null);
+        return KreuzbergRs.chunkTextWithHeadingSource(text, config, null, null);
     }
 
     /**
@@ -5233,7 +5233,7 @@ public final class Kreuzberg {
     }
 
     public static ChunkingResult chunkSemantic(String text, ChunkingConfig config) throws KreuzbergRsException {
-        return chunkSemantic(text, config, null);
+        return KreuzbergRs.chunkSemantic(text, config, null);
     }
 
     /**
@@ -5359,7 +5359,7 @@ public final class Kreuzberg {
     }
 
     public static void warmModel(EmbeddingModelType modelType) throws KreuzbergRsException {
-        warmModel(modelType, null);
+        KreuzbergRs.warmModel(modelType, null);
     }
 
     /**
@@ -5378,7 +5378,7 @@ public final class Kreuzberg {
     }
 
     public static void downloadModel(EmbeddingModelType modelType) throws KreuzbergRsException {
-        downloadModel(modelType, null);
+        KreuzbergRs.downloadModel(modelType, null);
     }
 
     /**
@@ -5715,7 +5715,7 @@ public final class Kreuzberg {
     }
 
     public static OcrElement iteratorWordToElement(String word, long pageNumber) throws KreuzbergRsException {
-        return iteratorWordToElement(word, null, null, pageNumber);
+        return KreuzbergRs.iteratorWordToElement(word, null, null, pageNumber);
     }
 
     /**
@@ -5804,7 +5804,7 @@ public final class Kreuzberg {
     }
 
     public static String assembleOcrMarkdown(List<OcrElement> elements, int imgWidth, int imgHeight, List<RecognizedTable> recognizedTables) throws KreuzbergRsException {
-        return assembleOcrMarkdown(elements, null, imgWidth, imgHeight, recognizedTables);
+        return KreuzbergRs.assembleOcrMarkdown(elements, null, imgWidth, imgHeight, recognizedTables);
     }
 
     /**
@@ -5872,7 +5872,7 @@ public final class Kreuzberg {
     }
 
     public static String applyExecutionProviders(String builder) throws KreuzbergRsException {
-        return applyExecutionProviders(builder, null);
+        return KreuzbergRs.applyExecutionProviders(builder, null);
     }
 
     /**
@@ -5939,7 +5939,7 @@ public final class Kreuzberg {
     }
 
     public static List<List<String>> buildCellGrid(String result) throws KreuzbergRsException {
-        return buildCellGrid(result, null);
+        return KreuzbergRs.buildCellGrid(result, null);
     }
 
     /**
@@ -6053,7 +6053,7 @@ public final class Kreuzberg {
     }
 
     public static String takeOrCreateTatr() throws KreuzbergRsException {
-        return takeOrCreateTatr(null);
+        return KreuzbergRs.takeOrCreateTatr(null);
     }
 
     /**
@@ -6073,7 +6073,7 @@ public final class Kreuzberg {
     }
 
     public static String takeOrCreateSlanet(String variant) throws KreuzbergRsException {
-        return takeOrCreateSlanet(variant, null);
+        return KreuzbergRs.takeOrCreateSlanet(variant, null);
     }
 
     /**
@@ -6093,7 +6093,7 @@ public final class Kreuzberg {
     }
 
     public static String takeOrCreateTableClassifier() throws KreuzbergRsException {
-        return takeOrCreateTableClassifier(null);
+        return KreuzbergRs.takeOrCreateTableClassifier(null);
     }
 
     /**
@@ -6547,7 +6547,7 @@ public final class Kreuzberg {
     }
 
     public static String extractMetadataWithPassword(byte[] pdfBytes) throws KreuzbergRsException {
-        return extractMetadataWithPassword(pdfBytes, null);
+        return KreuzbergRs.extractMetadataWithPassword(pdfBytes, null);
     }
 
     public static String extractMetadataWithPasswords(byte[] pdfBytes, List<String> passwords) throws KreuzbergRsException {
@@ -6606,7 +6606,7 @@ public final class Kreuzberg {
     }
 
     public static byte[] renderPdfPageToPng(byte[] pdfBytes, long pageIndex) throws KreuzbergRsException {
-        return renderPdfPageToPng(pdfBytes, pageIndex, null, null);
+        return KreuzbergRs.renderPdfPageToPng(pdfBytes, pageIndex, null, null);
     }
 
     /**

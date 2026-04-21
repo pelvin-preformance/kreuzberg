@@ -8,17 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import ByteBufferPool, EmailExtractionResult, SupportedFormat, PageConfig, TreeSitterProcessConfig, ServerConfig, EmbeddingConfig, OcrElement, FormattedBlock, DetectionResult, PageBoundary, LayoutDetectionConfig, XmlExtractionResult, RecognizedTable, TreeSitterConfig, HierarchyBlock, TesseractConfig, PdfConfig, PptxExtractionResult, EmbeddedFile, DjotContent, Element, ExtractionConfig, RakeParams, ImageExtractionConfig, EmailConfig, OcrQualityThresholds, StructuredDataResult, TextExtractionResult, ArchiveMetadata, PdfAnnotation, ExcelWorkbook, AccelerationConfig, Keyword, Uri, HeadingContext, CommonPdfMetadata, PdfImage, LanguageDetectionConfig, DocumentStructure, KeywordConfig, DetectedBoundary, TokenReductionConfig, TextAnnotation, MergedChunk, PooledString, ContentFilterConfig, OcrFallbackDecision, LlmConfig, HierarchyConfig, InlineElement, YakeParams, OcrConfidence, OcrConfig, ExtractionResult, ExtractedImage, Metadata, ChunkingResult, ChunkingConfig, ImagePreprocessingConfig, FontSizeCluster, OcrElementConfig, StringBufferPool, CharData, LayoutDetection, ImageOcrResult, HtmlOutputConfig, PostProcessorConfig
-    from .options import ElementType, UriKind, EmbeddingModelType, ChunkerType, ChunkType
-
-
-_TO_RUST_REDUCTIONLEVEL_MAP = {
-    "off": _rust.ReductionLevel.Off,
-    "light": _rust.ReductionLevel.Light,
-    "moderate": _rust.ReductionLevel.Moderate,
-    "aggressive": _rust.ReductionLevel.Aggressive,
-    "maximum": _rust.ReductionLevel.Maximum,
-}
+    from ._kreuzberg import SupportedFormat, Element, TokenReductionConfig, PooledString, LayoutDetection, DetectedBoundary, ChunkingConfig, OcrConfig, LlmConfig, ExtractionConfig, Metadata, TreeSitterProcessConfig, PdfConfig, ArchiveMetadata, ContentFilterConfig, MergedChunk, Keyword, TesseractConfig, FontSizeCluster, CharData, PageConfig, DjotContent, ImageExtractionConfig, ImagePreprocessingConfig, EmailExtractionResult, EmbeddedFile, RakeParams, PostProcessorConfig, ExtractedImage, DetectionResult, Uri, LayoutDetectionConfig, TextAnnotation, YakeParams, EmbeddingConfig, HierarchyConfig, OcrElement, TextExtractionResult, PptxExtractionResult, HtmlOutputConfig, XmlExtractionResult, FormattedBlock, HeadingContext, StringBufferPool, InlineElement, ImageOcrResult, AccelerationConfig, OcrFallbackDecision, DocumentStructure, StructuredDataResult, PdfImage, ExcelWorkbook, EmailConfig, RecognizedTable, ByteBufferPool, LanguageDetectionConfig, HierarchyBlock, PdfAnnotation, TreeSitterConfig, OcrElementConfig, KeywordConfig, PageBoundary, ExtractionResult, OcrQualityThresholds, ServerConfig, OcrConfidence, ChunkingResult, CommonPdfMetadata
+    from .options import ChunkerType, ChunkType, ElementType, UriKind, EmbeddingModelType
 
 
 _TO_RUST_HTMLTHEME_MAP = {
@@ -30,16 +21,33 @@ _TO_RUST_HTMLTHEME_MAP = {
 }
 
 
+_TO_RUST_PDFBACKEND_MAP = {
+    "pdfium": _rust.PdfBackend.Pdfium,
+    "pdf_oxide": _rust.PdfBackend.PdfOxide,
+    "auto": _rust.PdfBackend.Auto,
+}
+
+
 _TO_RUST_KEYWORDALGORITHM_MAP = {
     "yake": _rust.KeywordAlgorithm.Yake,
     "rake": _rust.KeywordAlgorithm.Rake,
 }
 
 
-_TO_RUST_PDFBACKEND_MAP = {
-    "pdfium": _rust.PdfBackend.Pdfium,
-    "pdf_oxide": _rust.PdfBackend.PdfOxide,
-    "auto": _rust.PdfBackend.Auto,
+_TO_RUST_REDUCTIONLEVEL_MAP = {
+    "off": _rust.ReductionLevel.Off,
+    "light": _rust.ReductionLevel.Light,
+    "moderate": _rust.ReductionLevel.Moderate,
+    "aggressive": _rust.ReductionLevel.Aggressive,
+    "maximum": _rust.ReductionLevel.Maximum,
+}
+
+
+_TO_RUST_OCRELEMENTLEVEL_MAP = {
+    "word": _rust.OcrElementLevel.Word,
+    "line": _rust.OcrElementLevel.Line,
+    "block": _rust.OcrElementLevel.Block,
+    "page": _rust.OcrElementLevel.Page,
 }
 
 
@@ -53,11 +61,11 @@ _TO_RUST_TABLEMODEL_MAP = {
 }
 
 
-_TO_RUST_OCRELEMENTLEVEL_MAP = {
-    "word": _rust.OcrElementLevel.Word,
-    "line": _rust.OcrElementLevel.Line,
-    "block": _rust.OcrElementLevel.Block,
-    "page": _rust.OcrElementLevel.Page,
+_TO_RUST_CHUNKERTYPE_MAP = {
+    "text": _rust.ChunkerType.Text,
+    "markdown": _rust.ChunkerType.Markdown,
+    "yaml": _rust.ChunkerType.Yaml,
+    "semantic": _rust.ChunkerType.Semantic,
 }
 
 
@@ -74,14 +82,6 @@ _TO_RUST_CODECONTENTMODE_MAP = {
     "chunks": _rust.CodeContentMode.Chunks,
     "raw": _rust.CodeContentMode.Raw,
     "structure": _rust.CodeContentMode.Structure,
-}
-
-
-_TO_RUST_CHUNKERTYPE_MAP = {
-    "text": _rust.ChunkerType.Text,
-    "markdown": _rust.ChunkerType.Markdown,
-    "yaml": _rust.ChunkerType.Yaml,
-    "semantic": _rust.ChunkerType.Semantic,
 }
 
 
@@ -698,13 +698,13 @@ def init_thread_pools(budget: int) -> None:
 def merge_config_json(base: ExtractionConfig, override_json: str) -> ExtractionConfig:
     """Merge extraction configuration using JSON-level field override."""
     _rust_base = _to_rust_extraction_config(base)
-    return _rust.merge_config_json(_rust_base, override_json)
+    return _rust.merge_config_json(_rust_base, override_json)  # type: ignore[arg-type]
 
 
 def build_config_from_json(base: ExtractionConfig, override_json: str | None = None) -> ExtractionConfig:
     """Build extraction config by optionally merging JSON overrides into a base config."""
     _rust_base = _to_rust_extraction_config(base)
-    return _rust.build_config_from_json(_rust_base, override_json)
+    return _rust.build_config_from_json(_rust_base, override_json)  # type: ignore[arg-type]
 
 
 def validate_port(port: int) -> None:
@@ -785,7 +785,7 @@ def validate_llm_config_model(model: str) -> None:
 def validate_vlm_backend_config(backend: str, vlm_config: LlmConfig | None = None) -> None:
     """Validate that a VLM OCR backend has the required `vlm_config`."""
     _rust_vlm_config = _to_rust_llm_config(vlm_config)
-    return _rust.validate_vlm_backend_config(backend, _rust_vlm_config)
+    return _rust.validate_vlm_backend_config(backend, _rust_vlm_config)  # type: ignore[arg-type]
 
 
 def validate_structured_extraction_schema(schema: dict[str, Any], llm_model: str) -> None:
@@ -796,13 +796,13 @@ def validate_structured_extraction_schema(schema: dict[str, Any], llm_model: str
 def extract_bytes(content: bytes, mime_type: str, config: ExtractionConfig) -> ExtractionResult:
     """Extract content from a byte array."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_bytes(content, mime_type, _rust_config)
+    return _rust.extract_bytes(content, mime_type, _rust_config)  # type: ignore[arg-type]
 
 
 def extract_file(path: str, config: ExtractionConfig, mime_type: str | None = None) -> ExtractionResult:
     """Extract content from a file."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_file(path, mime_type, _rust_config)
+    return _rust.extract_file(path, mime_type, _rust_config)  # type: ignore[arg-type]
 
 
 def get_pool_sizing_hint(file_size: int, mime_type: str) -> str:
@@ -813,37 +813,37 @@ def get_pool_sizing_hint(file_size: int, mime_type: str) -> str:
 def extract_file_sync(path: str, config: ExtractionConfig, mime_type: str | None = None) -> ExtractionResult:
     """Synchronous wrapper for `extract_file`."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_file_sync(path, mime_type, _rust_config)
+    return _rust.extract_file_sync(path, mime_type, _rust_config)  # type: ignore[arg-type]
 
 
 def extract_bytes_sync(content: bytes, mime_type: str, config: ExtractionConfig) -> ExtractionResult:
     """Synchronous wrapper for `extract_bytes`."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_bytes_sync(content, mime_type, _rust_config)
+    return _rust.extract_bytes_sync(content, mime_type, _rust_config)  # type: ignore[arg-type]
 
 
 def batch_extract_file_sync(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
     """Synchronous wrapper for `batch_extract_file`."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.batch_extract_file_sync(items, _rust_config)
+    return _rust.batch_extract_file_sync(items, _rust_config)  # type: ignore[arg-type]
 
 
 def batch_extract_bytes_sync(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
     """Synchronous wrapper for `batch_extract_bytes`."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.batch_extract_bytes_sync(items, _rust_config)
+    return _rust.batch_extract_bytes_sync(items, _rust_config)  # type: ignore[arg-type]
 
 
 def batch_extract_file(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
     """Extract content from multiple files concurrently."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.batch_extract_file(items, _rust_config)
+    return _rust.batch_extract_file(items, _rust_config)  # type: ignore[arg-type]
 
 
 def batch_extract_bytes(items: list[str], config: ExtractionConfig) -> list[ExtractionResult]:
     """Extract content from multiple byte arrays concurrently."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.batch_extract_bytes(items, _rust_config)
+    return _rust.batch_extract_bytes(items, _rust_config)  # type: ignore[arg-type]
 
 
 def is_valid_format_field(field: str) -> bool:
@@ -919,13 +919,13 @@ def clear_processor_cache() -> None:
 def apply_output_format(result: ExtractionResult, output_format: str) -> ExtractionResult:
     """Apply output format conversion to the extraction result."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.apply_output_format(_rust_result, output_format)
+    return _rust.apply_output_format(_rust_result, output_format)  # type: ignore[arg-type]
 
 
 def run_pipeline_sync(doc: str, config: ExtractionConfig) -> ExtractionResult:
     """Run the post-processing pipeline synchronously (WASM-compatible version)."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.run_pipeline_sync(doc, _rust_config)
+    return _rust.run_pipeline_sync(doc, _rust_config)  # type: ignore[arg-type]
 
 
 def is_page_text_blank(text: str) -> bool:
@@ -966,7 +966,7 @@ def parse_text(text_bytes: bytes, is_markdown: bool) -> TextExtractionResult:
 def transform_to_document_structure(result: ExtractionResult) -> DocumentStructure:
     """Transform an `ExtractionResult` into a `DocumentStructure`."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.transform_to_document_structure(_rust_result)
+    return _rust.transform_to_document_structure(_rust_result)  # type: ignore[arg-type]
 
 
 def detect_list_items(text: str) -> list[str]:
@@ -982,7 +982,7 @@ def generate_element_id(text: str, element_type: ElementType, page_number: int |
 def transform_extraction_result_to_elements(result: ExtractionResult) -> list[Element]:
     """Transform an extraction result into semantic elements."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.transform_extraction_result_to_elements(_rust_result)
+    return _rust.transform_extraction_result_to_elements(_rust_result)  # type: ignore[arg-type]
 
 
 def parse_body_text(data: bytes, is_compressed: bool) -> list[str]:
@@ -1013,7 +1013,7 @@ def extract_image_metadata(bytes: bytes) -> str:
 def extract_text_from_image_with_ocr(bytes: bytes, mime_type: str, ocr_result: str, page_config: PageConfig | None = None) -> ImageOcrResult:
     """Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."""
     _rust_page_config = _to_rust_page_config(page_config)
-    return _rust.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, _rust_page_config)
+    return _rust.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, _rust_page_config)  # type: ignore[arg-type]
 
 
 def estimate_content_capacity(file_size: int, format: str) -> int:
@@ -1254,7 +1254,7 @@ def detect_table_page_numbers(bytes: bytes) -> list[int]:
 def extract_ooxml_embedded_objects(zip_bytes: bytes, embeddings_prefix: str, source_label: str, config: ExtractionConfig) -> str:
     """Extract embedded objects from an OOXML ZIP archive and recursively process them."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_ooxml_embedded_objects(zip_bytes, embeddings_prefix, source_label, _rust_config)
+    return _rust.extract_ooxml_embedded_objects(zip_bytes, embeddings_prefix, source_label, _rust_config)  # type: ignore[arg-type]
 
 
 def detect_image_format(data: bytes) -> str:
@@ -1265,7 +1265,7 @@ def detect_image_format(data: bytes) -> str:
 def process_images_with_ocr(images: list[ExtractedImage], config: ExtractionConfig) -> list[ExtractedImage]:
     """Process extracted images with OCR if configured."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.process_images_with_ocr(images, _rust_config)
+    return _rust.process_images_with_ocr(images, _rust_config)  # type: ignore[arg-type]
 
 
 def extract_ppt_text(content: bytes) -> str:
@@ -1326,7 +1326,7 @@ def djot_content_to_djot(content: DjotContent) -> str:
 def extraction_result_to_djot(result: ExtractionResult) -> str:
     """Convert any ExtractionResult to djot format."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.extraction_result_to_djot(_rust_result)
+    return _rust.extraction_result_to_djot(_rust_result)  # type: ignore[arg-type]
 
 
 def djot_to_html(djot_source: str) -> str:
@@ -1407,13 +1407,13 @@ def dedup_text(texts: list[str]) -> list[str]:
 def evaluate_native_text_for_ocr(native_text: str, thresholds: OcrQualityThresholds, page_count: int | None = None) -> OcrFallbackDecision:
     """Evaluates native PDF text quality to determine if OCR fallback is needed."""
     _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
-    return _rust.evaluate_native_text_for_ocr(native_text, page_count, _rust_thresholds)
+    return _rust.evaluate_native_text_for_ocr(native_text, page_count, _rust_thresholds)  # type: ignore[arg-type]
 
 
 def evaluate_per_page_ocr(native_text: str, thresholds: OcrQualityThresholds, boundaries: list[PageBoundary] | None = None, page_count: int | None = None) -> OcrFallbackDecision:
     """Evaluate per page ocr."""
     _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
-    return _rust.evaluate_per_page_ocr(native_text, boundaries, page_count, _rust_thresholds)
+    return _rust.evaluate_per_page_ocr(native_text, boundaries, page_count, _rust_thresholds)  # type: ignore[arg-type]
 
 
 def hex_digit_to_u8(c: int) -> int | None:
@@ -1689,13 +1689,13 @@ def normalize_spaces(text: str) -> str:
 def reduce_tokens(text: str, config: TokenReductionConfig, language_hint: str | None = None) -> str:
     """Reduces token count in text while preserving meaning and structure."""
     _rust_config = _to_rust_token_reduction_config(config)
-    return _rust.reduce_tokens(text, _rust_config, language_hint)
+    return _rust.reduce_tokens(text, _rust_config, language_hint)  # type: ignore[arg-type]
 
 
 def batch_reduce_tokens(texts: list[str], config: TokenReductionConfig, language_hint: str | None = None) -> list[str]:
     """Reduces token count for multiple texts efficiently using parallel processing."""
     _rust_config = _to_rust_token_reduction_config(config)
-    return _rust.batch_reduce_tokens(texts, _rust_config, language_hint)
+    return _rust.batch_reduce_tokens(texts, _rust_config, language_hint)  # type: ignore[arg-type]
 
 
 def get_reduction_statistics(original: str, reduced: str) -> str:
@@ -1866,20 +1866,20 @@ def openapi_json() -> str:
 def create_router(config: ExtractionConfig) -> str:
     """Create the API router with all routes configured."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.create_router(_rust_config)
+    return _rust.create_router(_rust_config)  # type: ignore[arg-type]
 
 
 def create_router_with_limits(config: ExtractionConfig, limits: str) -> str:
     """Create the API router with custom size limits."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.create_router_with_limits(_rust_config, limits)
+    return _rust.create_router_with_limits(_rust_config, limits)  # type: ignore[arg-type]
 
 
 def create_router_with_limits_and_server_config(config: ExtractionConfig, limits: str, server_config: ServerConfig) -> str:
     """Create the API router with custom size limits and server configuration."""
     _rust_config = _to_rust_extraction_config(config)
     _rust_server_config = _to_rust_server_config(server_config)
-    return _rust.create_router_with_limits_and_server_config(_rust_config, limits, _rust_server_config)
+    return _rust.create_router_with_limits_and_server_config(_rust_config, limits, _rust_server_config)  # type: ignore[arg-type]
 
 
 def serve(host: str, port: int) -> None:
@@ -1890,14 +1890,14 @@ def serve(host: str, port: int) -> None:
 def serve_with_config(host: str, port: int, config: ExtractionConfig) -> None:
     """Start the API server with explicit config."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.serve_with_config(host, port, _rust_config)
+    return _rust.serve_with_config(host, port, _rust_config)  # type: ignore[arg-type]
 
 
 def serve_with_server_config(extraction_config: ExtractionConfig, server_config: ServerConfig) -> None:
     """Start the API server with explicit extraction config and server config."""
     _rust_extraction_config = _to_rust_extraction_config(extraction_config)
     _rust_server_config = _to_rust_server_config(server_config)
-    return _rust.serve_with_server_config(_rust_extraction_config, _rust_server_config)
+    return _rust.serve_with_server_config(_rust_extraction_config, _rust_server_config)  # type: ignore[arg-type]
 
 
 def serve_default() -> None:
@@ -1918,7 +1918,7 @@ def start_mcp_server() -> None:
 def start_mcp_server_with_config(config: ExtractionConfig) -> None:
     """Start MCP server with custom extraction config."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.start_mcp_server_with_config(_rust_config)
+    return _rust.start_mcp_server_with_config(_rust_config)  # type: ignore[arg-type]
 
 
 def start_mcp_server_http(host: str, port: int) -> None:
@@ -1929,7 +1929,7 @@ def start_mcp_server_http(host: str, port: int) -> None:
 def start_mcp_server_http_with_config(host: str, port: int, config: ExtractionConfig) -> None:
     """Start MCP HTTP server with custom extraction config."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.start_mcp_server_http_with_config(host, port, _rust_config)
+    return _rust.start_mcp_server_http_with_config(host, port, _rust_config)  # type: ignore[arg-type]
 
 
 def validate_page_boundaries(boundaries: list[PageBoundary]) -> None:
@@ -1950,13 +1950,13 @@ def classify_chunk(content: str, heading_context: HeadingContext | None = None) 
 def chunk_text(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> ChunkingResult:
     """Split text into chunks with optional page boundary tracking."""
     _rust_config = _to_rust_chunking_config(config)
-    return _rust.chunk_text(text, _rust_config, page_boundaries)
+    return _rust.chunk_text(text, _rust_config, page_boundaries)  # type: ignore[arg-type]
 
 
 def chunk_text_with_heading_source(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None, heading_source: str | None = None) -> ChunkingResult:
     """Chunk text with an optional separate markdown source for heading context resolution."""
     _rust_config = _to_rust_chunking_config(config)
-    return _rust.chunk_text_with_heading_source(text, _rust_config, page_boundaries, heading_source)
+    return _rust.chunk_text_with_heading_source(text, _rust_config, page_boundaries, heading_source)  # type: ignore[arg-type]
 
 
 def chunk_text_with_type(text: str, max_characters: int, overlap: int, trim: bool, chunker_type: ChunkerType) -> ChunkingResult:
@@ -1967,7 +1967,7 @@ def chunk_text_with_type(text: str, max_characters: int, overlap: int, trim: boo
 def chunk_texts_batch(texts: list[str], config: ChunkingConfig) -> list[ChunkingResult]:
     """Batch process multiple texts with the same configuration."""
     _rust_config = _to_rust_chunking_config(config)
-    return _rust.chunk_texts_batch(texts, _rust_config)
+    return _rust.chunk_texts_batch(texts, _rust_config)  # type: ignore[arg-type]
 
 
 def merge_segments(source_text: str, segments: list[str], boundaries: list[bool], max_characters: int, overlap: int) -> list[MergedChunk]:
@@ -1978,7 +1978,7 @@ def merge_segments(source_text: str, segments: list[str], boundaries: list[bool]
 def chunk_semantic(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> ChunkingResult:
     """Split text into semantically coherent chunks."""
     _rust_config = _to_rust_chunking_config(config)
-    return _rust.chunk_semantic(text, _rust_config, page_boundaries)
+    return _rust.chunk_semantic(text, _rust_config, page_boundaries)  # type: ignore[arg-type]
 
 
 def precompute_utf8_boundaries(text: str) -> str:
@@ -2059,7 +2059,7 @@ def get_stopwords_with_fallback(language: str, fallback: str) -> str | None:
 def extract_keywords(text: str, config: KeywordConfig) -> list[Keyword]:
     """Extract keywords from text using the specified algorithm."""
     _rust_config = _to_rust_keyword_config(config)
-    return _rust.extract_keywords(text, _rust_config)
+    return _rust.extract_keywords(text, _rust_config)  # type: ignore[arg-type]
 
 
 def text_block_to_element(block: str, page_number: int) -> OcrElement | None:
@@ -2075,7 +2075,7 @@ def iterator_word_to_element(word: str, page_number: int, block_type: str | None
 def element_to_hocr_word(element: OcrElement) -> str:
     """Convert an OcrElement to an HocrWord for table reconstruction."""
     _rust_element = _to_rust_ocr_element(element)
-    return _rust.element_to_hocr_word(_rust_element)
+    return _rust.element_to_hocr_word(_rust_element)  # type: ignore[arg-type]
 
 
 def elements_to_hocr_words(elements: list[OcrElement], min_confidence: float) -> list[str]:
@@ -2121,7 +2121,7 @@ def ensure_ort_available() -> None:
 def apply_execution_providers(builder: str, accel: AccelerationConfig | None = None) -> str:
     """Apply execution providers to an ORT session builder based on [`AccelerationConfig`]."""
     _rust_accel = _to_rust_acceleration_config(accel)
-    return _rust.apply_execution_providers(builder, _rust_accel)
+    return _rust.apply_execution_providers(builder, _rust_accel)  # type: ignore[arg-type]
 
 
 def is_language_supported(lang: str) -> bool:
@@ -2177,13 +2177,13 @@ def preprocess_letterbox(img: str, target_width: int, target_height: int) -> str
 def config_from_extraction(layout_config: LayoutDetectionConfig) -> str:
     """Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`]."""
     _rust_layout_config = _to_rust_layout_detection_config(layout_config)
-    return _rust.config_from_extraction(_rust_layout_config)
+    return _rust.config_from_extraction(_rust_layout_config)  # type: ignore[arg-type]
 
 
 def take_or_create_tatr(accel: AccelerationConfig | None = None) -> str | None:
     """Take the cached TATR model, or create a new one if the cache is empty."""
     _rust_accel = _to_rust_acceleration_config(accel)
-    return _rust.take_or_create_tatr(_rust_accel)
+    return _rust.take_or_create_tatr(_rust_accel)  # type: ignore[arg-type]
 
 
 def return_tatr(model: str) -> None:
@@ -2194,7 +2194,7 @@ def return_tatr(model: str) -> None:
 def take_or_create_slanet(variant: str, accel: AccelerationConfig | None = None) -> str | None:
     """Take a cached SLANeXT model for the given variant, or create a new one."""
     _rust_accel = _to_rust_acceleration_config(accel)
-    return _rust.take_or_create_slanet(variant, _rust_accel)
+    return _rust.take_or_create_slanet(variant, _rust_accel)  # type: ignore[arg-type]
 
 
 def return_slanet(variant: str, model: str) -> None:
@@ -2205,7 +2205,7 @@ def return_slanet(variant: str, model: str) -> None:
 def take_or_create_table_classifier(accel: AccelerationConfig | None = None) -> str | None:
     """Take a cached table classifier, or create a new one."""
     _rust_accel = _to_rust_acceleration_config(accel)
-    return _rust.take_or_create_table_classifier(_rust_accel)
+    return _rust.take_or_create_table_classifier(_rust_accel)  # type: ignore[arg-type]
 
 
 def return_table_classifier(model: str) -> None:
@@ -2231,7 +2231,7 @@ def extract_embedded_files(document: str) -> list[EmbeddedFile]:
 def extract_and_process_embedded_files(pdf_bytes: bytes, config: ExtractionConfig) -> str:
     """Extract embedded files from PDF bytes and recursively process them."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.extract_and_process_embedded_files(pdf_bytes, _rust_config)
+    return _rust.extract_and_process_embedded_files(pdf_bytes, _rust_config)  # type: ignore[arg-type]
 
 
 def initialize_font_cache() -> None:
@@ -2287,7 +2287,7 @@ def merge_chars_into_blocks(chars: list[CharData]) -> list[str]:
 def should_trigger_ocr(page: str, blocks: list[str], config: ExtractionConfig) -> bool:
     """Determine whether OCR should be triggered based on text block coverage."""
     _rust_config = _to_rust_extraction_config(config)
-    return _rust.should_trigger_ocr(page, blocks, _rust_config)
+    return _rust.should_trigger_ocr(page, blocks, _rust_config)  # type: ignore[arg-type]
 
 
 def extract_images_from_pdf(pdf_bytes: bytes) -> list[PdfImage]:
@@ -2393,10 +2393,10 @@ def extract_text_from_pdf_with_passwords(pdf_bytes: bytes, passwords: list[str])
 def serialize_to_toon(result: ExtractionResult) -> str:
     """Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation)."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.serialize_to_toon(_rust_result)
+    return _rust.serialize_to_toon(_rust_result)  # type: ignore[arg-type]
 
 
 def serialize_to_json(result: ExtractionResult) -> str:
     """Serialize an [`ExtractionResult`] to pretty-printed JSON."""
     _rust_result = _to_rust_extraction_result(result)
-    return _rust.serialize_to_json(_rust_result)
+    return _rust.serialize_to_json(_rust_result)  # type: ignore[arg-type]

@@ -20,8 +20,22 @@ final class VisitorBridge implements AutoCloseable {
     private static final Linker LINKER = Linker.nativeLinker();
     private static final MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
 
+    // VisitResult discriminant codes returned to C
+    private static final int VISIT_RESULT_CONTINUE = 0;
+    private static final int VISIT_RESULT_SKIP = 1;
+    private static final int VISIT_RESULT_PRESERVE_HTML = 2;
+    private static final int VISIT_RESULT_CUSTOM = 3;
+    private static final int VISIT_RESULT_ERROR = 4;
+
     // HTMHtmVisitorCallbacks: user_data + 40 callback pointers = 41 pointer-sized slots
     private static final long CALLBACKS_STRUCT_SIZE = (long) ValueLayout.ADDRESS.byteSize() * 41L;
+
+    // HTMHtmNodeContext field offsets
+    private static final long CTX_OFFSET_TAG_NAME = 8L;
+    private static final long CTX_OFFSET_DEPTH = 16L;
+    private static final long CTX_OFFSET_INDEX_IN_PARENT = 24L;
+    private static final long CTX_OFFSET_PARENT_TAG = 32L;
+    private static final long CTX_OFFSET_IS_INLINE = 40L;
 
     private final Arena arena;
     private final MemorySegment struct;
@@ -33,303 +47,324 @@ final class VisitorBridge implements AutoCloseable {
         this.struct = arena.allocate(CALLBACKS_STRUCT_SIZE);
         // Slot 0: user_data = NULL (not needed; visitor captured via lambda closure)
         struct.set(ValueLayout.ADDRESS, 0L, MemorySegment.NULL);
-        long offset = ValueLayout.ADDRESS.byteSize();
         try {
-            // visit_text
-            var stub_visitText = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitText", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitText);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_element_start
-            var stub_visitElementStart = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitElementStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitElementStart);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_element_end
-            var stub_visitElementEnd = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitElementEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitElementEnd);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_link
-            var stub_visitLink = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitLink", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitLink);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_image
-            var stub_visitImage = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitImage", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitImage);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_heading
-            var stub_visitHeading = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitHeading", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitHeading);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_code_block
-            var stub_visitCodeBlock = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitCodeBlock", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitCodeBlock);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_code_inline
-            var stub_visitCodeInline = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitCodeInline", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitCodeInline);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_list_item
-            var stub_visitListItem = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitListItem", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitListItem);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_list_start
-            var stub_visitListStart = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitListStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitListStart);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_list_end
-            var stub_visitListEnd = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitListEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitListEnd);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_table_start
-            var stub_visitTableStart = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitTableStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitTableStart);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_table_row
-            var stub_visitTableRow = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitTableRow", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class, int.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitTableRow);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_table_end
-            var stub_visitTableEnd = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitTableEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitTableEnd);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_blockquote
-            var stub_visitBlockquote = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitBlockquote", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitBlockquote);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_strong
-            var stub_visitStrong = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitStrong", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitStrong);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_emphasis
-            var stub_visitEmphasis = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitEmphasis", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitEmphasis);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_strikethrough
-            var stub_visitStrikethrough = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitStrikethrough", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitStrikethrough);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_underline
-            var stub_visitUnderline = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitUnderline", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitUnderline);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_subscript
-            var stub_visitSubscript = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitSubscript", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitSubscript);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_superscript
-            var stub_visitSuperscript = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitSuperscript", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitSuperscript);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_mark
-            var stub_visitMark = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitMark", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitMark);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_line_break
-            var stub_visitLineBreak = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitLineBreak", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitLineBreak);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_horizontal_rule
-            var stub_visitHorizontalRule = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitHorizontalRule", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitHorizontalRule);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_custom_element
-            var stub_visitCustomElement = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitCustomElement", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitCustomElement);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_definition_list_start
-            var stub_visitDefinitionListStart = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitDefinitionListStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitDefinitionListStart);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_definition_term
-            var stub_visitDefinitionTerm = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitDefinitionTerm", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitDefinitionTerm);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_definition_description
-            var stub_visitDefinitionDescription = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitDefinitionDescription", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitDefinitionDescription);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_definition_list_end
-            var stub_visitDefinitionListEnd = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitDefinitionListEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitDefinitionListEnd);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_form
-            var stub_visitForm = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitForm", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitForm);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_input
-            var stub_visitInput = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitInput", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitInput);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_button
-            var stub_visitButton = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitButton", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitButton);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_audio
-            var stub_visitAudio = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitAudio", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitAudio);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_video
-            var stub_visitVideo = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitVideo", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitVideo);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_iframe
-            var stub_visitIframe = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitIframe", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitIframe);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_details
-            var stub_visitDetails = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitDetails", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitDetails);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_summary
-            var stub_visitSummary = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitSummary", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitSummary);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_figure_start
-            var stub_visitFigureStart = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitFigureStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitFigureStart);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_figcaption
-            var stub_visitFigcaption = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitFigcaption", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitFigcaption);
-            offset += ValueLayout.ADDRESS.byteSize();
-            // visit_figure_end
-            var stub_visitFigureEnd = LINKER.upcallStub(
-                    LOOKUP.bind(this, "handle_visitFigureEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
-                    arena);
-            struct.set(ValueLayout.ADDRESS, offset, stub_visitFigureEnd);
-            offset += ValueLayout.ADDRESS.byteSize();
+            long offset = ValueLayout.ADDRESS.byteSize();
+            offset = registerStubs1(offset);
+            offset = registerStubs2(offset);
+            offset = registerStubs3(offset);
+            registerStubs4(offset);
         } catch (ReflectiveOperationException e) {
             arena.close();
             throw new RuntimeException("Failed to create visitor upcall stubs", e);
         }
     }
 
+    private long registerStubs1(long offset) throws ReflectiveOperationException {
+        // visit_text
+        var stubVisitText = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitText", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitText);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_element_start
+        var stubVisitElementStart = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitElementStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitElementStart);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_element_end
+        var stubVisitElementEnd = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitElementEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitElementEnd);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_link
+        var stubVisitLink = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitLink", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitLink);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_image
+        var stubVisitImage = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitImage", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitImage);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_heading
+        var stubVisitHeading = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitHeading", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitHeading);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_code_block
+        var stubVisitCodeBlock = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitCodeBlock", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitCodeBlock);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_code_inline
+        var stubVisitCodeInline = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitCodeInline", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitCodeInline);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_list_item
+        var stubVisitListItem = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitListItem", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitListItem);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_list_start
+        var stubVisitListStart = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitListStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitListStart);
+        offset += ValueLayout.ADDRESS.byteSize();
+        return offset;
+    }
+
+    private long registerStubs2(long offset) throws ReflectiveOperationException {
+        // visit_list_end
+        var stubVisitListEnd = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitListEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitListEnd);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_table_start
+        var stubVisitTableStart = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitTableStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitTableStart);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_table_row
+        var stubVisitTableRow = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitTableRow", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class, int.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitTableRow);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_table_end
+        var stubVisitTableEnd = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitTableEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitTableEnd);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_blockquote
+        var stubVisitBlockquote = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitBlockquote", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, long.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitBlockquote);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_strong
+        var stubVisitStrong = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitStrong", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitStrong);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_emphasis
+        var stubVisitEmphasis = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitEmphasis", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitEmphasis);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_strikethrough
+        var stubVisitStrikethrough = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitStrikethrough", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitStrikethrough);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_underline
+        var stubVisitUnderline = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitUnderline", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitUnderline);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_subscript
+        var stubVisitSubscript = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitSubscript", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitSubscript);
+        offset += ValueLayout.ADDRESS.byteSize();
+        return offset;
+    }
+
+    private long registerStubs3(long offset) throws ReflectiveOperationException {
+        // visit_superscript
+        var stubVisitSuperscript = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitSuperscript", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitSuperscript);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_mark
+        var stubVisitMark = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitMark", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitMark);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_line_break
+        var stubVisitLineBreak = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitLineBreak", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitLineBreak);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_horizontal_rule
+        var stubVisitHorizontalRule = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitHorizontalRule", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitHorizontalRule);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_custom_element
+        var stubVisitCustomElement = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitCustomElement", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitCustomElement);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_definition_list_start
+        var stubVisitDefinitionListStart = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitDefinitionListStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitDefinitionListStart);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_definition_term
+        var stubVisitDefinitionTerm = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitDefinitionTerm", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitDefinitionTerm);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_definition_description
+        var stubVisitDefinitionDescription = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitDefinitionDescription", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitDefinitionDescription);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_definition_list_end
+        var stubVisitDefinitionListEnd = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitDefinitionListEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitDefinitionListEnd);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_form
+        var stubVisitForm = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitForm", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitForm);
+        offset += ValueLayout.ADDRESS.byteSize();
+        return offset;
+    }
+
+    private long registerStubs4(long offset) throws ReflectiveOperationException {
+        // visit_input
+        var stubVisitInput = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitInput", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitInput);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_button
+        var stubVisitButton = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitButton", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitButton);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_audio
+        var stubVisitAudio = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitAudio", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitAudio);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_video
+        var stubVisitVideo = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitVideo", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitVideo);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_iframe
+        var stubVisitIframe = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitIframe", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitIframe);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_details
+        var stubVisitDetails = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitDetails", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, int.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitDetails);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_summary
+        var stubVisitSummary = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitSummary", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitSummary);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_figure_start
+        var stubVisitFigureStart = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitFigureStart", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitFigureStart);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_figcaption
+        var stubVisitFigcaption = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitFigcaption", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitFigcaption);
+        offset += ValueLayout.ADDRESS.byteSize();
+        // visit_figure_end
+        var stubVisitFigureEnd = LINKER.upcallStub(
+                LOOKUP.bind(this, "handleVisitFigureEnd", MethodType.methodType(int.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class, MemorySegment.class)),
+                FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS),
+                arena);
+        struct.set(ValueLayout.ADDRESS, offset, stubVisitFigureEnd);
+        offset += ValueLayout.ADDRESS.byteSize();
+        return offset;
+    }
+
+
     /** Returns the native HTMHtmVisitorCallbacks struct pointer. */
     MemorySegment callbacksStruct() {
         return struct;
     }
 
-    int handle_visitText(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitText(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitText(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -337,7 +372,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitElementStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitElementStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitElementStart(context);
@@ -347,10 +382,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitElementEnd(MemorySegment ctx, MemorySegment userData, MemorySegment raw_output_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitElementEnd(MemorySegment ctx, MemorySegment userData, MemorySegment rawOutput0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var output = raw_output_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var output = rawOutput0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitElementEnd(context, output);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -358,12 +393,12 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitLink(MemorySegment ctx, MemorySegment userData, MemorySegment raw_href_0, MemorySegment raw_text_0, MemorySegment raw_title_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitLink(MemorySegment ctx, MemorySegment userData, MemorySegment rawHref0, MemorySegment rawText0, MemorySegment rawTitle0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var href = raw_href_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var title = raw_title_0.equals(MemorySegment.NULL) ? null : raw_title_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var href = rawHref0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
+            var title = rawTitle0.equals(MemorySegment.NULL) ? null : rawTitle0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitLink(context, href, text, title);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -371,12 +406,12 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitImage(MemorySegment ctx, MemorySegment userData, MemorySegment raw_src_0, MemorySegment raw_alt_0, MemorySegment raw_title_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitImage(MemorySegment ctx, MemorySegment userData, MemorySegment rawSrc0, MemorySegment rawAlt0, MemorySegment rawTitle0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var src = raw_src_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var alt = raw_alt_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var title = raw_title_0.equals(MemorySegment.NULL) ? null : raw_title_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var src = rawSrc0.reinterpret(Long.MAX_VALUE).getString(0);
+            var alt = rawAlt0.reinterpret(Long.MAX_VALUE).getString(0);
+            var title = rawTitle0.equals(MemorySegment.NULL) ? null : rawTitle0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitImage(context, src, alt, title);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -384,12 +419,12 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitHeading(MemorySegment ctx, MemorySegment userData, int raw_level_0, MemorySegment raw_text_0, MemorySegment raw_id_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitHeading(MemorySegment ctx, MemorySegment userData, int rawLevel0, MemorySegment rawText0, MemorySegment rawId0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var level = (int) raw_level_0;
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var id = raw_id_0.equals(MemorySegment.NULL) ? null : raw_id_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var level = (int) rawLevel0;
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
+            var id = rawId0.equals(MemorySegment.NULL) ? null : rawId0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitHeading(context, level, text, id);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -397,11 +432,11 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitCodeBlock(MemorySegment ctx, MemorySegment userData, MemorySegment raw_lang_0, MemorySegment raw_code_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitCodeBlock(MemorySegment ctx, MemorySegment userData, MemorySegment rawLang0, MemorySegment rawCode0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var lang = raw_lang_0.equals(MemorySegment.NULL) ? null : raw_lang_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var code = raw_code_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var lang = rawLang0.equals(MemorySegment.NULL) ? null : rawLang0.reinterpret(Long.MAX_VALUE).getString(0);
+            var code = rawCode0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitCodeBlock(context, lang, code);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -409,10 +444,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitCodeInline(MemorySegment ctx, MemorySegment userData, MemorySegment raw_code_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitCodeInline(MemorySegment ctx, MemorySegment userData, MemorySegment rawCode0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var code = raw_code_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var code = rawCode0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitCodeInline(context, code);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -420,12 +455,12 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitListItem(MemorySegment ctx, MemorySegment userData, int raw_ordered_0, MemorySegment raw_marker_0, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitListItem(MemorySegment ctx, MemorySegment userData, int rawOrdered0, MemorySegment rawMarker0, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var ordered = ((int) raw_ordered_0) != 0;
-            var marker = raw_marker_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var ordered = ((int) rawOrdered0) != 0;
+            var marker = rawMarker0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitListItem(context, ordered, marker, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -433,10 +468,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitListStart(MemorySegment ctx, MemorySegment userData, int raw_ordered_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitListStart(MemorySegment ctx, MemorySegment userData, int rawOrdered0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var ordered = ((int) raw_ordered_0) != 0;
+            var ordered = ((int) rawOrdered0) != 0;
             var result = visitor.visitListStart(context, ordered);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -444,11 +479,11 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitListEnd(MemorySegment ctx, MemorySegment userData, int raw_ordered_0, MemorySegment raw_output_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitListEnd(MemorySegment ctx, MemorySegment userData, int rawOrdered0, MemorySegment rawOutput0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var ordered = ((int) raw_ordered_0) != 0;
-            var output = raw_output_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var ordered = ((int) rawOrdered0) != 0;
+            var output = rawOutput0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitListEnd(context, ordered, output);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -456,7 +491,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitTableStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitTableStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitTableStart(context);
@@ -466,10 +501,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitTableRow(MemorySegment ctx, MemorySegment userData, MemorySegment raw_cells_0, long raw_cells_1, int isHeader, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitTableRow(MemorySegment ctx, MemorySegment userData, MemorySegment rawCells0, long rawCells1, int isHeader, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var cells = decodeCells(raw_cells_0, (long) raw_cells_1);
+            var cells = decodeCells(rawCells0, (long) rawCells1);
             var goIsHeader = isHeader != 0;
             var result = visitor.visitTableRow(context, cells, goIsHeader);
             return encodeVisitResult(result, outCustom, outLen, encArena);
@@ -478,10 +513,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitTableEnd(MemorySegment ctx, MemorySegment userData, MemorySegment raw_output_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitTableEnd(MemorySegment ctx, MemorySegment userData, MemorySegment rawOutput0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var output = raw_output_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var output = rawOutput0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitTableEnd(context, output);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -489,11 +524,11 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitBlockquote(MemorySegment ctx, MemorySegment userData, MemorySegment raw_content_0, long raw_depth_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitBlockquote(MemorySegment ctx, MemorySegment userData, MemorySegment rawContent0, long rawDepth0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var content = raw_content_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var depth = (long) raw_depth_0;
+            var content = rawContent0.reinterpret(Long.MAX_VALUE).getString(0);
+            var depth = (long) rawDepth0;
             var result = visitor.visitBlockquote(context, content, depth);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -501,10 +536,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitStrong(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitStrong(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitStrong(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -512,10 +547,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitEmphasis(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitEmphasis(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitEmphasis(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -523,10 +558,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitStrikethrough(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitStrikethrough(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitStrikethrough(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -534,10 +569,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitUnderline(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitUnderline(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitUnderline(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -545,10 +580,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitSubscript(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitSubscript(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitSubscript(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -556,10 +591,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitSuperscript(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitSuperscript(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitSuperscript(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -567,10 +602,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitMark(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitMark(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitMark(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -578,7 +613,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitLineBreak(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitLineBreak(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitLineBreak(context);
@@ -588,7 +623,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitHorizontalRule(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitHorizontalRule(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitHorizontalRule(context);
@@ -598,11 +633,11 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitCustomElement(MemorySegment ctx, MemorySegment userData, MemorySegment raw_tagName_0, MemorySegment raw_html_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitCustomElement(MemorySegment ctx, MemorySegment userData, MemorySegment rawTagName0, MemorySegment rawHtml0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var tagName = raw_tagName_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var html = raw_html_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var tagName = rawTagName0.reinterpret(Long.MAX_VALUE).getString(0);
+            var html = rawHtml0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitCustomElement(context, tagName, html);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -610,7 +645,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitDefinitionListStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitDefinitionListStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitDefinitionListStart(context);
@@ -620,10 +655,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitDefinitionTerm(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitDefinitionTerm(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitDefinitionTerm(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -631,10 +666,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitDefinitionDescription(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitDefinitionDescription(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitDefinitionDescription(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -642,10 +677,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitDefinitionListEnd(MemorySegment ctx, MemorySegment userData, MemorySegment raw_output_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitDefinitionListEnd(MemorySegment ctx, MemorySegment userData, MemorySegment rawOutput0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var output = raw_output_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var output = rawOutput0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitDefinitionListEnd(context, output);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -653,11 +688,11 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitForm(MemorySegment ctx, MemorySegment userData, MemorySegment raw_action_0, MemorySegment raw_method_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitForm(MemorySegment ctx, MemorySegment userData, MemorySegment rawAction0, MemorySegment rawMethod0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var action = raw_action_0.equals(MemorySegment.NULL) ? null : raw_action_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var method = raw_method_0.equals(MemorySegment.NULL) ? null : raw_method_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var action = rawAction0.equals(MemorySegment.NULL) ? null : rawAction0.reinterpret(Long.MAX_VALUE).getString(0);
+            var method = rawMethod0.equals(MemorySegment.NULL) ? null : rawMethod0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitForm(context, action, method);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -665,12 +700,12 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitInput(MemorySegment ctx, MemorySegment userData, MemorySegment raw_inputType_0, MemorySegment raw_name_0, MemorySegment raw_value_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitInput(MemorySegment ctx, MemorySegment userData, MemorySegment rawInputType0, MemorySegment rawName0, MemorySegment rawValue0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var inputType = raw_inputType_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var name = raw_name_0.equals(MemorySegment.NULL) ? null : raw_name_0.reinterpret(Long.MAX_VALUE).getString(0);
-            var value = raw_value_0.equals(MemorySegment.NULL) ? null : raw_value_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var inputType = rawInputType0.reinterpret(Long.MAX_VALUE).getString(0);
+            var name = rawName0.equals(MemorySegment.NULL) ? null : rawName0.reinterpret(Long.MAX_VALUE).getString(0);
+            var value = rawValue0.equals(MemorySegment.NULL) ? null : rawValue0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitInput(context, inputType, name, value);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -678,10 +713,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitButton(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitButton(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitButton(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -689,10 +724,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitAudio(MemorySegment ctx, MemorySegment userData, MemorySegment raw_src_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitAudio(MemorySegment ctx, MemorySegment userData, MemorySegment rawSrc0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var src = raw_src_0.equals(MemorySegment.NULL) ? null : raw_src_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var src = rawSrc0.equals(MemorySegment.NULL) ? null : rawSrc0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitAudio(context, src);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -700,10 +735,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitVideo(MemorySegment ctx, MemorySegment userData, MemorySegment raw_src_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitVideo(MemorySegment ctx, MemorySegment userData, MemorySegment rawSrc0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var src = raw_src_0.equals(MemorySegment.NULL) ? null : raw_src_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var src = rawSrc0.equals(MemorySegment.NULL) ? null : rawSrc0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitVideo(context, src);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -711,10 +746,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitIframe(MemorySegment ctx, MemorySegment userData, MemorySegment raw_src_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitIframe(MemorySegment ctx, MemorySegment userData, MemorySegment rawSrc0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var src = raw_src_0.equals(MemorySegment.NULL) ? null : raw_src_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var src = rawSrc0.equals(MemorySegment.NULL) ? null : rawSrc0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitIframe(context, src);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -722,10 +757,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitDetails(MemorySegment ctx, MemorySegment userData, int raw_open_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitDetails(MemorySegment ctx, MemorySegment userData, int rawOpen0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var open = ((int) raw_open_0) != 0;
+            var open = ((int) rawOpen0) != 0;
             var result = visitor.visitDetails(context, open);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -733,10 +768,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitSummary(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitSummary(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitSummary(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -744,7 +779,7 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitFigureStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitFigureStart(MemorySegment ctx, MemorySegment userData, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
             var result = visitor.visitFigureStart(context);
@@ -754,10 +789,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitFigcaption(MemorySegment ctx, MemorySegment userData, MemorySegment raw_text_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitFigcaption(MemorySegment ctx, MemorySegment userData, MemorySegment rawText0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var text = raw_text_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var text = rawText0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitFigcaption(context, text);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -765,10 +800,10 @@ final class VisitorBridge implements AutoCloseable {
         }
     }
 
-    int handle_visitFigureEnd(MemorySegment ctx, MemorySegment userData, MemorySegment raw_output_0, MemorySegment outCustom, MemorySegment outLen) {
+    int handleVisitFigureEnd(MemorySegment ctx, MemorySegment userData, MemorySegment rawOutput0, MemorySegment outCustom, MemorySegment outLen) {
         try (var encArena = Arena.ofConfined()) {
             var context = decodeNodeContext(ctx);
-            var output = raw_output_0.reinterpret(Long.MAX_VALUE).getString(0);
+            var output = rawOutput0.reinterpret(Long.MAX_VALUE).getString(0);
             var result = visitor.visitFigureEnd(context, output);
             return encodeVisitResult(result, outCustom, outLen, encArena);
         } catch (Throwable ignored) {
@@ -792,14 +827,14 @@ final class VisitorBridge implements AutoCloseable {
     private static NodeContext decodeNodeContext(MemorySegment ctxPtr) {
         var ctx = ctxPtr.reinterpret(CTX_LAYOUT.byteSize());
         int nodeType = ctx.get(ValueLayout.JAVA_INT, 0L);
-        var tagNamePtr = ctx.get(ValueLayout.ADDRESS, 8L);
+        var tagNamePtr = ctx.get(ValueLayout.ADDRESS, CTX_OFFSET_TAG_NAME);
         String tagName = tagNamePtr.reinterpret(Long.MAX_VALUE).getString(0);
-        long depth = ctx.get(ValueLayout.JAVA_LONG, 16L);
-        long indexInParent = ctx.get(ValueLayout.JAVA_LONG, 24L);
-        var parentTagPtr = ctx.get(ValueLayout.ADDRESS, 32L);
+        long depth = ctx.get(ValueLayout.JAVA_LONG, CTX_OFFSET_DEPTH);
+        long indexInParent = ctx.get(ValueLayout.JAVA_LONG, CTX_OFFSET_INDEX_IN_PARENT);
+        var parentTagPtr = ctx.get(ValueLayout.ADDRESS, CTX_OFFSET_PARENT_TAG);
         String parentTag = parentTagPtr.equals(MemorySegment.NULL) ? null
                 : parentTagPtr.reinterpret(Long.MAX_VALUE).getString(0);
-        int isInlineRaw = ctx.get(ValueLayout.JAVA_INT, 40L);
+        int isInlineRaw = ctx.get(ValueLayout.JAVA_INT, CTX_OFFSET_IS_INLINE);
         return new NodeContext(nodeType, tagName, depth, indexInParent, parentTag, isInlineRaw != 0);
     }
 
@@ -814,20 +849,20 @@ final class VisitorBridge implements AutoCloseable {
 
     private static int encodeVisitResult(VisitResult result, MemorySegment outCustom, MemorySegment outLen, Arena encArena) {
         return switch (result) {
-            case VisitResult.Continue ignored -> 0;
-            case VisitResult.Skip ignored -> 1;
-            case VisitResult.PreserveHtml ignored -> 2;
+            case VisitResult.Continue ignored -> VISIT_RESULT_CONTINUE;
+            case VisitResult.Skip ignored -> VISIT_RESULT_SKIP;
+            case VisitResult.PreserveHtml ignored -> VISIT_RESULT_PRESERVE_HTML;
             case VisitResult.Custom c -> {
                 var buf = encArena.allocateFrom(c.markdown());
                 outCustom.set(ValueLayout.ADDRESS, 0L, buf);
                 outLen.set(ValueLayout.JAVA_LONG, 0L, (long) c.markdown().getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
-                yield 3;
+                yield VISIT_RESULT_CUSTOM;
             }
             case VisitResult.Error e -> {
                 var buf = encArena.allocateFrom(e.message());
                 outCustom.set(ValueLayout.ADDRESS, 0L, buf);
                 outLen.set(ValueLayout.JAVA_LONG, 0L, (long) e.message().getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
-                yield 4;
+                yield VISIT_RESULT_ERROR;
             }
         };
     }

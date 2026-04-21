@@ -7,9 +7,7 @@
 	"input": {
 		"name": "all-MiniLM-L6-v2"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	],
+	"assertions": [{ "type": "not_error" }],
 	"skip": {
 		"reason": "Requires features: embeddings"
 	}

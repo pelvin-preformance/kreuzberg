@@ -5,7 +5,5 @@
 	"tags": ["registry"],
 	"call": "list_validators",
 	"input": {},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

@@ -8,8 +8,5 @@
 		"path": "test_documents/pdf/sample.pdf",
 		"config": {}
 	},
-	"assertions": [
-		{"type": "not_error"},
-		{"type": "min_length", "field": "content", "value": 10}
-	]
+	"assertions": [{ "type": "not_error" }, { "type": "min_length", "field": "content", "value": 10 }]
 }

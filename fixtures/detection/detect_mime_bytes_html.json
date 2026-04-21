@@ -7,7 +7,5 @@
 	"input": {
 		"data": "<!DOCTYPE html><html><body>Hello</body></html>"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

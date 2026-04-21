@@ -507,6 +507,34 @@ exclude_functions = [
     # Functions with complex type conversions (Vec<&str>, &mut [T])
     "detect_topic_boundaries",
     "generate_embeddings_for_chunks",
+    # cfg-gated / unavailable functions
+    "run_pipeline_sync",
+    "start_mcp_server_http_with_config",
+    # Returns excluded type PooledString
+    "acquire_string_buffer",
+    # Tuple params / type conversion mismatches
+    "batch_extract_file",
+    "batch_extract_file_sync",
+    "batch_extract_bytes",
+    "batch_extract_bytes_sync",
+    "batch_cleanup_caches",
+    "validate_vlm_backend_config",
+    "extract_text_from_image_with_ocr",
+    "extract_text_from_iwa_files",
+    "batch_reduce_tokens",
+    "chunk_texts_batch",
+    "apply_execution_providers",
+    "cluster_font_sizes",
+    "reextract_raw_images_via_pdfium",
+    "detect_layout_for_images",
+    "extract_metadata_with_passwords",
+    "extract_text_from_pdf_with_passwords",
+    "process_images_with_ocr",
+    "extract_keywords",
+]
+exclude_types = [
+    # Arc<Mutex<T>> opaque types — codegen doesn't generate .lock() for methods
+    "PooledString",
 ]
 
 [python.stubs]
@@ -557,6 +585,27 @@ prefix = "kreuzberg"
 header_name = "kreuzberg.h"
 lib_name = "kreuzberg_ffi"
 visitor_callbacks = false
+exclude_functions = [
+    # Missing types: InlineElement, PageBoundary, OcrElement, RecognizedTable, PdfImage
+    "render_inline_content",
+    "evaluate_per_page_ocr",
+    "validate_page_boundaries",
+    "chunk_text",
+    "chunk_text_with_heading_source",
+    "chunk_semantic",
+    "validate_utf8_boundaries",
+    "assemble_ocr_markdown",
+    "reextract_raw_images_via_pdfium",
+    # Mismatched types: codegen emits &Vec<&str> but API expects &[String]
+    "extract_text_from_iwa_files",
+    "batch_reduce_tokens",
+    "classify_chunk",
+    "chunk_texts_batch",
+    "extract_text_from_pdf_with_passwords",
+    # Option<&LlmConfig> ref mismatch / complex param type mismatches
+    "validate_vlm_backend_config",
+    "extract_text_from_image_with_ocr",
+]
 
 [go]
 module = "github.com/kreuzberg-dev/kreuzberg/v4"
@@ -639,6 +688,20 @@ exclude_functions = [
     "anchor",
     "email",
     "reference",
+    # cfg-gated / unavailable functions
+    "run_pipeline_sync",
+    "start_mcp_server_http_with_config",
+    # Tuple params / type conversion mismatches
+    "batch_extract_file",
+    "batch_extract_file_sync",
+    "batch_extract_bytes",
+    "batch_extract_bytes_sync",
+    "extract_text_from_image_with_ocr",
+    "process_images_with_ocr",
+    "evaluate_native_text_for_ocr",
+    "evaluate_per_page_ocr",
+    "apply_execution_providers",
+    "reextract_raw_images_via_pdfium",
 ]
 exclude_types = [
     # Trait types cannot be FFI-bound

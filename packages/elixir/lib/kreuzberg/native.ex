@@ -68,10 +68,6 @@ defmodule Kreuzberg.Native do
   def get_pool_sizing_hint(_file_size, _mime_type), do: :erlang.nif_error(:nif_not_loaded)
   def extract_file_sync(_path, _mime_type, _config), do: :erlang.nif_error(:nif_not_loaded)
   def extract_bytes_sync(_content, _mime_type, _config), do: :erlang.nif_error(:nif_not_loaded)
-  def batch_extract_file_sync(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
-  def batch_extract_bytes_sync(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
-  def batch_extract_file_async(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
-  def batch_extract_bytes_async(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
   def is_valid_format_field(_field), do: :erlang.nif_error(:nif_not_loaded)
   def open_file_bytes(_path), do: :erlang.nif_error(:nif_not_loaded)
   def read_file_async_async(_path), do: :erlang.nif_error(:nif_not_loaded)
@@ -89,7 +85,6 @@ defmodule Kreuzberg.Native do
   def get_extensions_for_mime(_mime_type), do: :erlang.nif_error(:nif_not_loaded)
   def list_supported_formats, do: :erlang.nif_error(:nif_not_loaded)
   def clear_processor_cache, do: :erlang.nif_error(:nif_not_loaded)
-  def run_pipeline_sync(_doc, _config), do: :erlang.nif_error(:nif_not_loaded)
   def is_page_text_blank(_text), do: :erlang.nif_error(:nif_not_loaded)
   def resolve_relationships(_doc), do: :erlang.nif_error(:nif_not_loaded)
   def parse_json(_data, _config), do: :erlang.nif_error(:nif_not_loaded)
@@ -107,10 +102,6 @@ defmodule Kreuzberg.Native do
   def extract_hwp_text(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def load_image_for_ocr(_image_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def extract_image_metadata(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-
-  def extract_text_from_image_with_ocr(_bytes, _mime_type, _ocr_result, _page_config),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def estimate_content_capacity(_file_size, _format), do: :erlang.nif_error(:nif_not_loaded)
   def estimate_html_markdown_capacity(_html_size), do: :erlang.nif_error(:nif_not_loaded)
   def estimate_spreadsheet_capacity(_file_size), do: :erlang.nif_error(:nif_not_loaded)
@@ -171,7 +162,6 @@ defmodule Kreuzberg.Native do
   def extract_text_with_page_breaks(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def detect_table_page_numbers(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def detect_image_format(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def process_images_with_ocr_async(_images, _config), do: :erlang.nif_error(:nif_not_loaded)
   def extract_ppt_text(_content), do: :erlang.nif_error(:nif_not_loaded)
 
   def extract_ppt_text_with_options(_content, _include_master_slides),
@@ -201,13 +191,6 @@ defmodule Kreuzberg.Native do
   def extract_text_from_iwa_files(_content, _iwa_paths), do: :erlang.nif_error(:nif_not_loaded)
   def extract_metadata_from_zip(_content), do: :erlang.nif_error(:nif_not_loaded)
   def dedup_text(_texts), do: :erlang.nif_error(:nif_not_loaded)
-
-  def evaluate_native_text_for_ocr(_native_text, _page_count, _thresholds),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def evaluate_per_page_ocr(_native_text, _boundaries, _page_count, _thresholds),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def hex_digit_to_u8(_c), do: :erlang.nif_error(:nif_not_loaded)
   def parse_hex_byte(_h1, _h2), do: :erlang.nif_error(:nif_not_loaded)
   def parse_rtf_control_word(_chars), do: :erlang.nif_error(:nif_not_loaded)
@@ -320,10 +303,6 @@ defmodule Kreuzberg.Native do
   def start_mcp_server_async, do: :erlang.nif_error(:nif_not_loaded)
   def start_mcp_server_with_config_async(_config), do: :erlang.nif_error(:nif_not_loaded)
   def start_mcp_server_http_async(_host, _port), do: :erlang.nif_error(:nif_not_loaded)
-
-  def start_mcp_server_http_with_config_async(_host, _port, _config),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def detect_plain_text_boundaries(_text), do: :erlang.nif_error(:nif_not_loaded)
 
   def chunk_text_with_type(_text, _max_characters, _overlap, _trim, _chunker_type),
@@ -363,7 +342,6 @@ defmodule Kreuzberg.Native do
   def compute_hash(_data), do: :erlang.nif_error(:nif_not_loaded)
   def validate_tesseract_version(_version), do: :erlang.nif_error(:nif_not_loaded)
   def ensure_ort_available, do: :erlang.nif_error(:nif_not_loaded)
-  def apply_execution_providers(_builder, _accel), do: :erlang.nif_error(:nif_not_loaded)
   def language_to_script_family(_paddle_lang), do: :erlang.nif_error(:nif_not_loaded)
   def build_cell_grid(_result, _table_bbox), do: :erlang.nif_error(:nif_not_loaded)
   def preprocess_imagenet(_img, _target_size), do: :erlang.nif_error(:nif_not_loaded)
@@ -395,7 +373,6 @@ defmodule Kreuzberg.Native do
   def extract_images_from_pdf_with_password(_pdf_bytes, _password),
     do: :erlang.nif_error(:nif_not_loaded)
 
-  def reextract_raw_images_via_pdfium(_pdf_bytes, _images), do: :erlang.nif_error(:nif_not_loaded)
   def detect_layout_for_document(_pdf_bytes, _engine), do: :erlang.nif_error(:nif_not_loaded)
   def detect_layout_for_images(_images, _engine), do: :erlang.nif_error(:nif_not_loaded)
   def extract_metadata(_pdf_bytes), do: :erlang.nif_error(:nif_not_loaded)

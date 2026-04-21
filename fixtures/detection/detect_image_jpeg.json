@@ -7,7 +7,5 @@
 	"input": {
 		"data": "/9j/4AAQ"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

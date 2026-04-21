@@ -7,7 +7,5 @@
 	"input": {
 		"field": "content"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }

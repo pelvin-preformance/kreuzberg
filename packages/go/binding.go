@@ -8219,7 +8219,7 @@ func SortCacheByAccessTime(entries []string) (*[]string, error) {
 //
 // Namespace must be alphanumeric, hyphens, or underscores only, max 64 chars.
 // Returns `None` if the input is invalid.
-func SanitizeNamespace(namespace string) **string {
+func SanitizeNamespace(namespace string) *string {
     cNamespace := C.CString(namespace)
     defer C.free(unsafe.Pointer(cNamespace))
 
@@ -11670,7 +11670,7 @@ func ExtractTextWithPageBreaks(bytes []byte) (*string, error) {
 // # Limitations
 // - Only detects explicit page breaks, not reflowed content
 // - Page numbers are estimates based on detected breaks
-func DetectPageBreaksFromDocx(bytes []byte) (**[]PageBoundary, error) {
+func DetectPageBreaksFromDocx(bytes []byte) (*[]PageBoundary, error) {
     cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
 
     ptr := C.kreuzberg_detect_page_breaks_from_docx(cBytes)
@@ -12344,7 +12344,7 @@ func ExtractFrontmatter(content string) *string {
 // let content = "# My Document\n\nContent here";
 // assert_eq!(extract_title_from_content(content), Some("My Document".to_string()));
 // ```
-func ExtractTitleFromContent(content string) **string {
+func ExtractTitleFromContent(content string) *string {
     cContent := C.CString(content)
     defer C.free(unsafe.Pointer(cContent))
 
@@ -12589,7 +12589,7 @@ func EvaluatePerPageOcr(native_text string, boundaries *[]PageBoundary, page_cou
 // Convert a hex digit character to its numeric value.
 //
 // Returns None if the character is not a valid hex digit.
-func HexDigitToU8(c uint8) **uint8 {
+func HexDigitToU8(c uint8) *uint8 {
     ptr := C.kreuzberg_hex_digit_to_u8(cC)
     return func() *uint8 { v := uint8(ptr); return &v }()
 }
@@ -12598,7 +12598,7 @@ func HexDigitToU8(c uint8) **uint8 {
 // Parse a hex-encoded byte from two bytes.
 //
 // Returns the decoded byte if both bytes are valid hex digits.
-func ParseHexByte(h1 uint8, h2 uint8) **uint8 {
+func ParseHexByte(h1 uint8, h2 uint8) *uint8 {
     ptr := C.kreuzberg_parse_hex_byte(cH1, cH2)
     return func() *uint8 { v := uint8(ptr); return &v }()
 }
@@ -12650,7 +12650,7 @@ func ExtractPictImage(chars string) *string {
 
 
 // Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format.
-func ParseRtfDatetime(segment string) **string {
+func ParseRtfDatetime(segment string) *string {
     cSegment := C.CString(segment)
     defer C.free(unsafe.Pointer(cSegment))
 
@@ -15523,7 +15523,7 @@ func Normalize(v []float32) (*[]float32, error) {
 
 
 // Get a preset by name.
-func GetPreset(name string) **string {
+func GetPreset(name string) *string {
     cName := C.CString(name)
     defer C.free(unsafe.Pointer(cName))
 
@@ -15660,7 +15660,7 @@ func ResizeImage(image string, new_width uint32, new_height uint32, scale_factor
 // let languages = detect_languages(text, &config).expect("language detection succeeded");
 // println!("Detected languages: {:?}", languages);
 // ```
-func DetectLanguages(text string, config LanguageDetectionConfig) (**[]string, error) {
+func DetectLanguages(text string, config LanguageDetectionConfig) (*[]string, error) {
     cText := C.CString(text)
     defer C.free(unsafe.Pointer(cText))
 
@@ -15764,7 +15764,7 @@ func RegisterLanguageDetectionProcessor() error {
 // 2. HashMap lookup in STOPWORDS - O(1) average case
 //
 // Total overhead is negligible (~10-50ns on modern CPUs).
-func GetStopwords(lang string) **string {
+func GetStopwords(lang string) *string {
     cLang := C.CString(lang)
     defer C.free(unsafe.Pointer(cLang))
 
@@ -15846,7 +15846,7 @@ func GetStopwords(lang string) **string {
 // 2. If None, try fallback language (O(1) average case)
 //
 // Total overhead is negligible (~10-100ns on modern CPUs).
-func GetStopwordsWithFallback(language string, fallback string) **string {
+func GetStopwordsWithFallback(language string, fallback string) *string {
     cLanguage := C.CString(language)
     defer C.free(unsafe.Pointer(cLanguage))
 
@@ -15944,7 +15944,7 @@ func ExtractKeywords(text string, config KeywordConfig) (*[]Keyword, error) {
 // - `angle_index` is outside the valid range (0-3)
 //
 // Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
-func TextBlockToElement(block string, page_number uint) (**OcrElement, error) {
+func TextBlockToElement(block string, page_number uint) (*OcrElement, error) {
     cBlock := C.CString(block)
     defer C.free(unsafe.Pointer(cBlock))
 
@@ -16298,7 +16298,7 @@ func LanguageToScriptFamily(paddle_lang string) *string {
 
 
 // Map Kreuzberg language codes to PaddleOCR language codes.
-func MapLanguageCode(kreuzberg_code string) **string {
+func MapLanguageCode(kreuzberg_code string) *string {
     cKreuzbergCode := C.CString(kreuzberg_code)
     defer C.free(unsafe.Pointer(cKreuzbergCode))
 
@@ -16481,7 +16481,7 @@ func ConfigFromExtraction(layout_config LayoutDetectionConfig) (*string, error) 
 // Returns `None` if the model cannot be loaded. Once a load attempt fails,
 // subsequent calls return `None` immediately without retrying, avoiding
 // repeated download attempts and redundant warning logs.
-func TakeOrCreateTatr(accel *AccelerationConfig) (**string, error) {
+func TakeOrCreateTatr(accel *AccelerationConfig) (*string, error) {
     jsonBytescAccel, err := json.Marshal(accel)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal: %w", err)
@@ -16506,7 +16506,7 @@ func ReturnTatr(model string) {
 
 
 // Take a cached SLANeXT model for the given variant, or create a new one.
-func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) (**string, error) {
+func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) (*string, error) {
     cVariant := C.CString(variant)
     defer C.free(unsafe.Pointer(cVariant))
 
@@ -16537,7 +16537,7 @@ func ReturnSlanet(variant string, model string) {
 
 
 // Take a cached table classifier, or create a new one.
-func TakeOrCreateTableClassifier(accel *AccelerationConfig) (**string, error) {
+func TakeOrCreateTableClassifier(accel *AccelerationConfig) (*string, error) {
     jsonBytescAccel, err := json.Marshal(accel)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal: %w", err)
@@ -17484,7 +17484,7 @@ func SegmentsToWords(segments []string, page_height float32) (*[]string, error) 
 // - Single-word cell: reject if >85% single-word (vs >70%)
 // - Content asymmetry: reject if one col >92% of text (vs >85%)
 // - Column-text-flow: applied equally (reject if >60% rows flow through)
-func PostProcessTable(table [][]string, layout_guided bool, allow_single_column bool) (**[][]string, error) {
+func PostProcessTable(table [][]string, layout_guided bool, allow_single_column bool) (*[][]string, error) {
     jsonBytescTable, err := json.Marshal(table)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal: %w", err)
@@ -17835,7 +17835,7 @@ func (r *OcrConfig) EffectiveThresholds() (*OcrQualityThresholds, error) {
 //
 // Explicit non-default backend selections are honored as-is — a silent
 // paddleocr fallback would mask errors from the chosen backend.
-func (r *OcrConfig) EffectivePipeline() (**OcrPipelineConfig, error) {
+func (r *OcrConfig) EffectivePipeline() (*OcrPipelineConfig, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18461,7 +18461,7 @@ func (r *DocumentStructure) FurnitureRoots() (*string, error) {
 
 
 // Get a node by index.
-func (r *DocumentStructure) Get(index uint32) (**DocumentNode, error) {
+func (r *DocumentStructure) Get(index uint32) (*DocumentNode, error) {
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)

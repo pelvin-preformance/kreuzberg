@@ -7,7 +7,5 @@
 	"input": {
 		"field": "nonexistent_field_xyz"
 	},
-	"assertions": [
-		{"type": "not_error"}
-	]
+	"assertions": [{ "type": "not_error" }]
 }
