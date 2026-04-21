@@ -39,8 +39,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        shell: bash
-        run: scripts/ci/docker/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

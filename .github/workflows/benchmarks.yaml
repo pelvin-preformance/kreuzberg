@@ -58,7 +58,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Ensure benchmark harness exists
         run: scripts/benchmarks/ensure-benchmark-harness-exists.sh
@@ -157,7 +157,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -222,7 +222,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -292,7 +292,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -371,7 +371,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -453,7 +453,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -535,7 +535,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -631,7 +631,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -717,7 +717,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -819,7 +819,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -917,7 +917,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -1009,7 +1009,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -1090,7 +1090,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -1185,7 +1185,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Install system dependencies
         uses: ./.github/actions/install-system-deps
@@ -1260,7 +1260,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1325,7 +1325,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1385,7 +1385,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1451,7 +1451,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1516,7 +1516,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1581,7 +1581,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1646,7 +1646,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1706,7 +1706,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1770,7 +1770,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1829,7 +1829,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1888,7 +1888,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8
@@ -1952,7 +1952,7 @@ jobs:
           ref: ${{ github.event.inputs.branch || github.ref }}
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download benchmark harness binary
         uses: actions/download-artifact@v8

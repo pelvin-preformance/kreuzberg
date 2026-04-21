@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Ensure benchmark harness exists
         run: scripts/benchmarks/ensure-benchmark-harness-exists.sh
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -178,7 +178,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -261,7 +261,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -344,7 +344,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -427,7 +427,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -512,7 +512,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -597,7 +597,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -669,7 +669,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -741,7 +741,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -844,7 +844,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -947,7 +947,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -1035,7 +1035,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -1123,7 +1123,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -1210,7 +1210,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Free disk space
-        run: scripts/ci/benchmarks/free-disk-space.sh
+        uses: kreuzberg-dev/actions/free-disk-space-linux@v1
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
