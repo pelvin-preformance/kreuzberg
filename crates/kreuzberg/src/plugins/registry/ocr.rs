@@ -36,7 +36,7 @@ impl OcrBackendRegistry {
     /// If a backend fails to initialize or register it is skipped with a warning,
     /// allowing the process to continue with whichever backends are available.
     #[tracing::instrument(name = "ocr_backend_registry_init")]
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         #[cfg(any(feature = "ocr", feature = "paddle-ocr", feature = "liter-llm"))]
         let mut registry = Self {
             backends: AHashMap::new(),
@@ -102,7 +102,7 @@ impl OcrBackendRegistry {
     /// Create a new empty OCR backend registry without default backends.
     ///
     /// This is useful for testing or when you want full control over backend registration.
-    pub fn new_empty() -> Self {
+    pub(crate) fn new_empty() -> Self {
         Self {
             backends: AHashMap::new(),
         }
@@ -130,7 +130,7 @@ impl OcrBackendRegistry {
     /// # Ok::<(), kreuzberg::KreuzbergError>(())
     /// ```
     #[tracing::instrument(skip(self, backend), fields(backend_name))]
-    pub fn register(&mut self, backend: Arc<dyn OcrBackend>) -> Result<()> {
+    pub(crate) fn register(&mut self, backend: Arc<dyn OcrBackend>) -> Result<()> {
         let name = backend.name().to_string();
         tracing::Span::current().record("backend_name", name.as_str());
 
@@ -153,7 +153,7 @@ impl OcrBackendRegistry {
     ///
     /// The backend if found, or an error if not registered.
     #[tracing::instrument(skip(self), fields(registered_backends = ?self.backends.keys().collect::<Vec<_>>()))]
-    pub fn get(&self, name: &str) -> Result<Arc<dyn OcrBackend>> {
+    pub(crate) fn get(&self, name: &str) -> Result<Arc<dyn OcrBackend>> {
         // Normalize common aliases: "paddleocr" → "paddle-ocr"
         let canonical = match name {
             "paddleocr" => "paddle-ocr",
@@ -187,7 +187,7 @@ impl OcrBackendRegistry {
     /// # Returns
     ///
     /// The first backend supporting the language, or an error if none found.
-    pub fn get_for_language(&self, language: &str) -> Result<Arc<dyn OcrBackend>> {
+    pub(crate) fn get_for_language(&self, language: &str) -> Result<Arc<dyn OcrBackend>> {
         self.backends
             .values()
             .find(|backend| backend.supports_language(language))
@@ -199,14 +199,14 @@ impl OcrBackendRegistry {
     }
 
     /// List all registered backend names.
-    pub fn list(&self) -> Vec<String> {
+    pub(crate) fn list(&self) -> Vec<String> {
         self.backends.keys().cloned().collect()
     }
 
     /// Remove a backend from the registry.
     ///
     /// Calls `shutdown()` on the backend before removing.
-    pub fn remove(&mut self, name: &str) -> Result<()> {
+    pub(crate) fn remove(&mut self, name: &str) -> Result<()> {
         if let Some(backend) = self.backends.remove(name) {
             backend.shutdown()?;
         }
@@ -214,7 +214,7 @@ impl OcrBackendRegistry {
     }
 
     /// Shutdown all backends and clear the registry.
-    pub fn shutdown_all(&mut self) -> Result<()> {
+    pub(crate) fn shutdown_all(&mut self) -> Result<()> {
         let names: Vec<_> = self.backends.keys().cloned().collect();
         for name in names {
             self.remove(&name)?;
@@ -223,7 +223,7 @@ impl OcrBackendRegistry {
     }
 
     /// Shutdown all backends and re-register the built-in defaults.
-    pub fn reset_to_defaults(&mut self) -> Result<()> {
+    pub(crate) fn reset_to_defaults(&mut self) -> Result<()> {
         self.shutdown_all()?;
         let fresh = Self::new();
         for (_name, backend) in fresh.backends {

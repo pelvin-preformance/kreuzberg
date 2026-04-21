@@ -131,7 +131,7 @@ pub fn batch_reduce_tokens(
 /// println!("Reduced {:.1}% of tokens ({} -> {})", token_ratio * 100.0, orig_tokens, red_tokens);
 /// # Ok::<(), kreuzberg::error::KreuzbergError>(())
 /// ```
-pub fn get_reduction_statistics(original: &str, reduced: &str) -> (f64, f64, usize, usize, usize, usize) {
+pub(crate) fn get_reduction_statistics(original: &str, reduced: &str) -> (f64, f64, usize, usize, usize, usize) {
     let original_chars = original.chars().count();
     let reduced_chars = reduced.chars().count();
     let original_tokens = original.split_whitespace().count();

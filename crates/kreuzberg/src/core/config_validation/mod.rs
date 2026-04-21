@@ -35,7 +35,7 @@ pub use sections::{
     validate_tesseract_oem, validate_tesseract_psm, validate_token_reduction_level, validate_vlm_backend_config,
 };
 
-pub use dependencies::{validate_cors_origin, validate_host, validate_port, validate_upload_size};
+pub(crate) use dependencies::{validate_cors_origin, validate_host, validate_port, validate_upload_size};
 
 #[cfg(test)]
 mod tests {

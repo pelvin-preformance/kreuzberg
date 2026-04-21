@@ -46,7 +46,7 @@ pub fn clean_extracted_text(text: &str) -> String {
 }
 
 /// Collapse redundant whitespace while preserving paragraph boundaries.
-pub fn normalize_spaces(text: &str) -> String {
+pub(crate) fn normalize_spaces(text: &str) -> String {
     if text.is_empty() || text.trim().is_empty() {
         return String::new();
     }

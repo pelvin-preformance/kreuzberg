@@ -22,7 +22,7 @@ use super::page::PageStructure;
 mod additional_serde {
     use super::*;
 
-    pub fn serialize<S>(map: &AHashMap<Cow<'static, str>, serde_json::Value>, serializer: S) -> Result<S::Ok, S::Error>
+    pub(crate) fn serialize<S>(map: &AHashMap<Cow<'static, str>, serde_json::Value>, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
@@ -32,7 +32,7 @@ mod additional_serde {
         converted.serialize(serializer)
     }
 
-    pub fn deserialize<'de, D>(deserializer: D) -> Result<AHashMap<Cow<'static, str>, serde_json::Value>, D::Error>
+    pub(crate) fn deserialize<'de, D>(deserializer: D) -> Result<AHashMap<Cow<'static, str>, serde_json::Value>, D::Error>
     where
         D: Deserializer<'de>,
     {
@@ -540,7 +540,7 @@ pub struct HtmlMetadata {
 
 impl HtmlMetadata {
     /// Check if metadata is empty (no meaningful content extracted).
-    pub fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.title.is_none()
             && self.description.is_none()
             && self.keywords.is_empty()

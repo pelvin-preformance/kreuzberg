@@ -222,7 +222,7 @@ fn split_with_config<'a, S: ChunkSizer>(
 /// # Ok(())
 /// # }
 /// ```
-pub fn chunk_text_with_type(
+pub(crate) fn chunk_text_with_type(
     text: &str,
     max_characters: usize,
     overlap: usize,

@@ -28,7 +28,7 @@ impl Default for HtmlExtractor {
 }
 
 impl HtmlExtractor {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self
     }
 }

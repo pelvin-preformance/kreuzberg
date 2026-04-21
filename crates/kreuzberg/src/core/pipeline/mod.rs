@@ -12,7 +12,7 @@ mod initialization;
 #[cfg(test)]
 mod tests;
 
-pub use cache::clear_processor_cache;
+pub(crate) use cache::clear_processor_cache;
 pub use format::apply_output_format;
 
 use crate::Result;

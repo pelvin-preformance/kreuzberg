@@ -88,7 +88,7 @@ impl RendererRegistry {
     /// - `html` — HTML5 (via comrak)
     /// - `djot` — Djot markup
     /// - `plain` — Plain text (no formatting)
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let mut registry = Self {
             renderers: AHashMap::new(),
         };
@@ -100,7 +100,7 @@ impl RendererRegistry {
     /// Create a new empty renderer registry without built-in renderers.
     ///
     /// Useful for testing or when you want full control over renderer registration.
-    pub fn new_empty() -> Self {
+    pub(crate) fn new_empty() -> Self {
         Self {
             renderers: AHashMap::new(),
         }
@@ -138,7 +138,7 @@ impl RendererRegistry {
     /// // registry.register(renderer)?;
     /// # Ok::<(), kreuzberg::KreuzbergError>(())
     /// ```
-    pub fn register(&mut self, renderer: Arc<dyn Renderer>) -> Result<()> {
+    pub(crate) fn register(&mut self, renderer: Arc<dyn Renderer>) -> Result<()> {
         let name = renderer.name().to_string();
 
         super::validate_plugin_name(&name)?;
@@ -156,7 +156,7 @@ impl RendererRegistry {
     /// # Returns
     ///
     /// The renderer if found, or an error if not registered.
-    pub fn get(&self, name: &str) -> Result<Arc<dyn Renderer>> {
+    pub(crate) fn get(&self, name: &str) -> Result<Arc<dyn Renderer>> {
         self.renderers.get(name).cloned().ok_or_else(|| KreuzbergError::Plugin {
             message: format!("Renderer '{}' not registered", name),
             plugin_name: name.to_string(),
@@ -175,23 +175,23 @@ impl RendererRegistry {
     /// # Returns
     ///
     /// The rendered output string, or an error if the renderer is not found or rendering fails.
-    pub fn render(&self, name: &str, doc: &InternalDocument) -> Result<String> {
+    pub(crate) fn render(&self, name: &str, doc: &InternalDocument) -> Result<String> {
         let renderer = self.get(name)?;
         renderer.render(doc)
     }
 
     /// List all registered renderer names.
-    pub fn list(&self) -> Vec<String> {
+    pub(crate) fn list(&self) -> Vec<String> {
         self.renderers.keys().cloned().collect()
     }
 
     /// Remove a renderer from the registry.
-    pub fn remove(&mut self, name: &str) {
+    pub(crate) fn remove(&mut self, name: &str) {
         self.renderers.remove(name);
     }
 
     /// Clear all renderers and re-register the built-in defaults.
-    pub fn reset_to_defaults(&mut self) -> Result<()> {
+    pub(crate) fn reset_to_defaults(&mut self) -> Result<()> {
         self.renderers.clear();
         self.register_builtins();
         Ok(())

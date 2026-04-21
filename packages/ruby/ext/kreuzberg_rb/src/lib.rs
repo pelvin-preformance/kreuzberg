@@ -13589,10 +13589,6 @@ fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
 }
 
-fn generate_cache_key(parts: Vec<String>) -> String {
-    String::from("[unimplemented: generate_cache_key]")
-}
-
 fn blake3_hash_bytes(data: Vec<u8>) -> String {
     kreuzberg::cache::blake3_hash_bytes(&data)
 }
@@ -14150,24 +14146,6 @@ fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWorkbo
     Ok(result.into())
 }
 
-fn excel_to_text(workbook: String) -> String {
-    let workbook: ExcelWorkbook = {
-        let core: kreuzberg::ExcelWorkbook = serde_json::from_str(&workbook)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    String::from("[unimplemented: excel_to_text]")
-}
-
-fn excel_to_markdown(workbook: String) -> String {
-    let workbook: ExcelWorkbook = {
-        let core: kreuzberg::ExcelWorkbook = serde_json::from_str(&workbook)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    String::from("[unimplemented: excel_to_markdown]")
-}
-
 fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, Error> {
     let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map_err(|e| {
         magnus::Error::new(
@@ -14206,10 +14184,6 @@ fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<usize>, Error> {
         )
     })?;
     Ok(result)
-}
-
-fn detect_image_format(data: Vec<u8>) -> String {
-    String::from("[unimplemented: detect_image_format]")
 }
 
 fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult, Error> {
@@ -14423,26 +14397,6 @@ fn list_post_processors() -> Result<Vec<String>, Error> {
     Ok(result)
 }
 
-fn get_ocr_backend_registry() -> String {
-    String::from("[unimplemented: get_ocr_backend_registry]")
-}
-
-fn get_document_extractor_registry() -> String {
-    String::from("[unimplemented: get_document_extractor_registry]")
-}
-
-fn get_post_processor_registry() -> String {
-    String::from("[unimplemented: get_post_processor_registry]")
-}
-
-fn get_validator_registry() -> String {
-    String::from("[unimplemented: get_validator_registry]")
-}
-
-fn get_renderer_registry() -> String {
-    String::from("[unimplemented: get_renderer_registry]")
-}
-
 fn unregister_renderer(name: String) -> Result<(), Error> {
     let result = kreuzberg::plugins::unregister_renderer(&name).map_err(|e| {
         magnus::Error::new(
@@ -14495,26 +14449,6 @@ fn clear_validators() -> Result<(), Error> {
         )
     })?;
     Ok(result)
-}
-
-fn render_djot(doc: String) -> String {
-    String::from("[unimplemented: render_djot]")
-}
-
-fn render_html(doc: String) -> String {
-    String::from("[unimplemented: render_html]")
-}
-
-fn render_json(doc: String) -> String {
-    String::from("[unimplemented: render_json]")
-}
-
-fn render_markdown(doc: String) -> String {
-    String::from("[unimplemented: render_markdown]")
-}
-
-fn render_plain(doc: String) -> String {
-    String::from("[unimplemented: render_plain]")
 }
 
 fn sanitize_filename(path: String) -> String {
@@ -14645,18 +14579,6 @@ fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-fn fix_mojibake(text: String) -> String {
-    String::from("[unimplemented: fix_mojibake]")
-}
-
-fn snake_to_camel(val: String) -> String {
-    String::from("[unimplemented: snake_to_camel]")
-}
-
-fn camel_to_snake(val: String) -> String {
-    String::from("[unimplemented: camel_to_snake]")
-}
-
 fn is_markdown_header(line: String) -> bool {
     kreuzberg::utils::markdown_utils::is_markdown_header(&line)
 }
@@ -14677,10 +14599,6 @@ fn acquire_string_buffer() -> PooledString {
     PooledString {
         inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()),
     }
-}
-
-fn escape_html_entities(text: String) -> String {
-    String::from("[unimplemented: escape_html_entities]")
 }
 
 fn table_to_markdown(table: Vec<Vec<String>>) -> String {
@@ -21393,7 +21311,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     let _class = module.define_class("PdfUnifiedExtractionResult", ruby.class_object())?;
 
     module.define_module_function("is_cache_valid", function!(is_cache_valid, 2))?;
-    module.define_module_function("generate_cache_key", function!(generate_cache_key, 1))?;
     module.define_module_function("blake3_hash_bytes", function!(blake3_hash_bytes, 1))?;
     module.define_module_function("blake3_hash_file", function!(blake3_hash_file, 1))?;
     module.define_module_function("get_available_disk_space", function!(get_available_disk_space, 1))?;
@@ -21479,8 +21396,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("extract_email_content", function!(extract_email_content, 3))?;
     module.define_module_function("read_excel_file", function!(read_excel_file, 1))?;
     module.define_module_function("read_excel_bytes", function!(read_excel_bytes, 2))?;
-    module.define_module_function("excel_to_text", function!(excel_to_text, 1))?;
-    module.define_module_function("excel_to_markdown", function!(excel_to_markdown, 1))?;
     module.define_module_function("extract_text_from_bytes", function!(extract_text_from_bytes, 1))?;
     module.define_module_function("extract_text", function!(extract_text, 1))?;
     module.define_module_function(
@@ -21488,7 +21403,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         function!(detect_page_breaks_from_docx, 1),
     )?;
     module.define_module_function("detect_table_page_numbers", function!(detect_table_page_numbers, 1))?;
-    module.define_module_function("detect_image_format", function!(detect_image_format, 1))?;
     module.define_module_function("parse_xml_svg", function!(parse_xml_svg, 2))?;
     module.define_module_function("parse_xml", function!(parse_xml, 2))?;
     module.define_module_function("cells_to_text", function!(cells_to_text, 1))?;
@@ -21519,25 +21433,12 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("list_ocr_backends", function!(list_ocr_backends, 0))?;
     module.define_module_function("clear_ocr_backends", function!(clear_ocr_backends, 0))?;
     module.define_module_function("list_post_processors", function!(list_post_processors, 0))?;
-    module.define_module_function("get_ocr_backend_registry", function!(get_ocr_backend_registry, 0))?;
-    module.define_module_function(
-        "get_document_extractor_registry",
-        function!(get_document_extractor_registry, 0),
-    )?;
-    module.define_module_function("get_post_processor_registry", function!(get_post_processor_registry, 0))?;
-    module.define_module_function("get_validator_registry", function!(get_validator_registry, 0))?;
-    module.define_module_function("get_renderer_registry", function!(get_renderer_registry, 0))?;
     module.define_module_function("unregister_renderer", function!(unregister_renderer, 1))?;
     module.define_module_function("list_renderers", function!(list_renderers, 0))?;
     module.define_module_function("clear_renderers", function!(clear_renderers, 0))?;
     module.define_module_function("unregister_validator", function!(unregister_validator, 1))?;
     module.define_module_function("list_validators", function!(list_validators, 0))?;
     module.define_module_function("clear_validators", function!(clear_validators, 0))?;
-    module.define_module_function("render_djot", function!(render_djot, 1))?;
-    module.define_module_function("render_html", function!(render_html, 1))?;
-    module.define_module_function("render_json", function!(render_json, 1))?;
-    module.define_module_function("render_markdown", function!(render_markdown, 1))?;
-    module.define_module_function("render_plain", function!(render_plain, 1))?;
     module.define_module_function("sanitize_filename", function!(sanitize_filename, 1))?;
     module.define_module_function(
         "record_success_on_current_span",
@@ -21565,14 +21466,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("classify_uri", function!(classify_uri, 1))?;
     module.define_module_function("safe_decode", function!(safe_decode, 2))?;
     module.define_module_function("calculate_text_confidence", function!(calculate_text_confidence, 1))?;
-    module.define_module_function("fix_mojibake", function!(fix_mojibake, 1))?;
-    module.define_module_function("snake_to_camel", function!(snake_to_camel, 1))?;
-    module.define_module_function("camel_to_snake", function!(camel_to_snake, 1))?;
     module.define_module_function("is_markdown_header", function!(is_markdown_header, 1))?;
     module.define_module_function("create_string_buffer_pool", function!(create_string_buffer_pool, 2))?;
     module.define_module_function("create_byte_buffer_pool", function!(create_byte_buffer_pool, 2))?;
     module.define_module_function("acquire_string_buffer", function!(acquire_string_buffer, 0))?;
-    module.define_module_function("escape_html_entities", function!(escape_html_entities, 1))?;
     module.define_module_function("table_to_markdown", function!(table_to_markdown, 1))?;
     module.define_module_function("load_server_config", function!(load_server_config, 1))?;
     module.define_module_function("openapi_json", function!(openapi_json, 0))?;

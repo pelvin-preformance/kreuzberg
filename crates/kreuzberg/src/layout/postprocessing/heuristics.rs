@@ -23,7 +23,7 @@ fn class_threshold(class: LayoutClass) -> f32 {
 /// 2. Full-page picture removal (>90% page area)
 /// 3. Overlap resolution (IoU > 0.8 or containment > 0.8)
 /// 4. Cross-type overlap handling (KVR vs Table)
-pub fn apply_heuristics(
+pub(crate) fn apply_heuristics(
     mut detections: Vec<LayoutDetection>,
     page_width: f32,
     page_height: f32,

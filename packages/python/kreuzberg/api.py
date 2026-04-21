@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import ExtractionConfig, OcrConfig, TextAnnotation, ChunkingResult, OcrElementConfig, RakeParams, ServerConfig, PdfImage, AccelerationConfig, LayoutDetection, PageConfig, XmlExtractionResult, Keyword, StructuredDataResult, EmailExtractionResult, InlineElement, HierarchyConfig, LanguageDetectionConfig, TesseractConfig, ExtractionResult, PostProcessorConfig, Element, StringBufferPool, PdfConfig, HtmlOutputConfig, ContentFilterConfig, ChunkingConfig, LayoutDetectionConfig, TreeSitterConfig, ImagePreprocessingConfig, DocumentStructure, EmbeddingConfig, LlmConfig, EmailConfig, ImageExtractionConfig, SupportedFormat, TreeSitterProcessConfig, Metadata, OcrQualityThresholds, ExcelWorkbook, OcrFallbackDecision, PooledString, KeywordConfig, TextExtractionResult, YakeParams, TokenReductionConfig, PageBoundary, ByteBufferPool, DetectedBoundary, HeadingContext
-    from .options import ChunkerType, ChunkType, UriKind, EmbeddingModelType
+    from ._kreuzberg import DocumentStructure, ServerConfig, TesseractConfig, AccelerationConfig, OcrElementConfig, TreeSitterConfig, RakeParams, OcrConfig, OcrFallbackDecision, ContentFilterConfig, YakeParams, PooledString, ChunkingConfig, SupportedFormat, ByteBufferPool, PdfConfig, OcrQualityThresholds, ExtractionResult, TextExtractionResult, ChunkingResult, EmailExtractionResult, PdfImage, LayoutDetection, TreeSitterProcessConfig, InlineElement, ImageExtractionConfig, LanguageDetectionConfig, ExcelWorkbook, LayoutDetectionConfig, HtmlOutputConfig, LlmConfig, PostProcessorConfig, XmlExtractionResult, PageConfig, TokenReductionConfig, TextAnnotation, Keyword, PageBoundary, HierarchyConfig, KeywordConfig, ImagePreprocessingConfig, Element, StructuredDataResult, DetectedBoundary, EmbeddingConfig, EmailConfig, StringBufferPool, HeadingContext, ExtractionConfig, Metadata
+    from .options import EmbeddingModelType, UriKind, ChunkType, ChunkerType
 
 
 _TO_RUST_OCRELEMENTLEVEL_MAP = {
@@ -20,11 +20,12 @@ _TO_RUST_OCRELEMENTLEVEL_MAP = {
 }
 
 
-_TO_RUST_CHUNKERTYPE_MAP = {
-    "text": _rust.ChunkerType.Text,
-    "markdown": _rust.ChunkerType.Markdown,
-    "yaml": _rust.ChunkerType.Yaml,
-    "semantic": _rust.ChunkerType.Semantic,
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
 }
 
 
@@ -38,15 +39,6 @@ _TO_RUST_TABLEMODEL_MAP = {
 }
 
 
-_TO_RUST_HTMLTHEME_MAP = {
-    "default": _rust.HtmlTheme.Default,
-    "git_hub": _rust.HtmlTheme.GitHub,
-    "dark": _rust.HtmlTheme.Dark,
-    "light": _rust.HtmlTheme.Light,
-    "unstyled": _rust.HtmlTheme.Unstyled,
-}
-
-
 _TO_RUST_CODECONTENTMODE_MAP = {
     "chunks": _rust.CodeContentMode.Chunks,
     "raw": _rust.CodeContentMode.Raw,
@@ -54,19 +46,18 @@ _TO_RUST_CODECONTENTMODE_MAP = {
 }
 
 
+_TO_RUST_CHUNKERTYPE_MAP = {
+    "text": _rust.ChunkerType.Text,
+    "markdown": _rust.ChunkerType.Markdown,
+    "yaml": _rust.ChunkerType.Yaml,
+    "semantic": _rust.ChunkerType.Semantic,
+}
+
+
 _TO_RUST_PDFBACKEND_MAP = {
     "pdfium": _rust.PdfBackend.Pdfium,
     "pdf_oxide": _rust.PdfBackend.PdfOxide,
     "auto": _rust.PdfBackend.Auto,
-}
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
 }
 
 
@@ -82,6 +73,15 @@ _TO_RUST_REDUCTIONLEVEL_MAP = {
 _TO_RUST_KEYWORDALGORITHM_MAP = {
     "yake": _rust.KeywordAlgorithm.Yake,
     "rake": _rust.KeywordAlgorithm.Rake,
+}
+
+
+_TO_RUST_HTMLTHEME_MAP = {
+    "default": _rust.HtmlTheme.Default,
+    "git_hub": _rust.HtmlTheme.GitHub,
+    "dark": _rust.HtmlTheme.Dark,
+    "light": _rust.HtmlTheme.Light,
+    "unstyled": _rust.HtmlTheme.Unstyled,
 }
 
 
@@ -584,11 +584,6 @@ def is_cache_valid(cache_path: str, max_age_days: float) -> bool:
     return _rust.is_cache_valid(cache_path, max_age_days)
 
 
-def generate_cache_key(parts: list[str]) -> str:
-    """Generate a deterministic cache key from configuration parameters."""
-    return _rust.generate_cache_key(parts)
-
-
 def blake3_hash_bytes(data: bytes) -> str:
     """Hash arbitrary bytes with blake3, returning a 32-char hex string."""
     return _rust.blake3_hash_bytes(data)
@@ -884,16 +879,6 @@ def read_excel_bytes(data: bytes, file_extension: str) -> ExcelWorkbook:
     return _rust.read_excel_bytes(data, file_extension)
 
 
-def excel_to_text(workbook: ExcelWorkbook) -> str:
-    """Convert an Excel workbook to plain text (space-separated cells, one row per line)."""
-    return _rust.excel_to_text(workbook)
-
-
-def excel_to_markdown(workbook: ExcelWorkbook) -> str:
-    """Excel to markdown."""
-    return _rust.excel_to_markdown(workbook)
-
-
 def extract_text_from_bytes(bytes: bytes) -> str:
     """Extract text from DOCX bytes."""
     return _rust.extract_text_from_bytes(bytes)
@@ -912,11 +897,6 @@ def detect_page_breaks_from_docx(bytes: bytes) -> list[PageBoundary] | None:
 def detect_table_page_numbers(bytes: bytes) -> list[int]:
     """Compute the 1-based page number for each top-level table in the document."""
     return _rust.detect_table_page_numbers(bytes)
-
-
-def detect_image_format(data: bytes) -> str:
-    """Detect image format from raw bytes using magic byte signatures."""
-    return _rust.detect_image_format(data)
 
 
 def parse_xml_svg(xml_bytes: bytes, preserve_whitespace: bool) -> XmlExtractionResult:
@@ -1056,31 +1036,6 @@ def list_post_processors() -> list[str]:
     return _rust.list_post_processors()
 
 
-def get_ocr_backend_registry() -> str:
-    """Get the global OCR backend registry."""
-    return _rust.get_ocr_backend_registry()
-
-
-def get_document_extractor_registry() -> str:
-    """Get the global document extractor registry."""
-    return _rust.get_document_extractor_registry()
-
-
-def get_post_processor_registry() -> str:
-    """Get the global post-processor registry."""
-    return _rust.get_post_processor_registry()
-
-
-def get_validator_registry() -> str:
-    """Get the global validator registry."""
-    return _rust.get_validator_registry()
-
-
-def get_renderer_registry() -> str:
-    """Get the global renderer registry."""
-    return _rust.get_renderer_registry()
-
-
 def unregister_renderer(name: str) -> None:
     """Unregister a renderer by name."""
     return _rust.unregister_renderer(name)
@@ -1109,31 +1064,6 @@ def list_validators() -> list[str]:
 def clear_validators() -> None:
     """Clear all validators from the global registry."""
     return _rust.clear_validators()
-
-
-def render_djot(doc: str) -> str:
-    """Render an `InternalDocument` to Djot markup."""
-    return _rust.render_djot(doc)
-
-
-def render_html(doc: str) -> str:
-    """Render an `InternalDocument` to HTML5."""
-    return _rust.render_html(doc)
-
-
-def render_json(doc: str) -> str:
-    """Render an `InternalDocument` as a JSON tree string."""
-    return _rust.render_json(doc)
-
-
-def render_markdown(doc: str) -> str:
-    """Render an `InternalDocument` to GFM Markdown."""
-    return _rust.render_markdown(doc)
-
-
-def render_plain(doc: str) -> str:
-    """Render an `InternalDocument` to plain text."""
-    return _rust.render_plain(doc)
 
 
 def sanitize_filename(path: str) -> str:
@@ -1258,21 +1188,6 @@ def calculate_text_confidence(text: str) -> float:
     return _rust.calculate_text_confidence(text)
 
 
-def fix_mojibake(text: str) -> str:
-    """Strip control characters and replacement glyphs that typically arise from mojibake."""
-    return _rust.fix_mojibake(text)
-
-
-def snake_to_camel(val: str) -> str:
-    """Recursively convert snake_case keys in a JSON Value to camelCase."""
-    return _rust.snake_to_camel(val)
-
-
-def camel_to_snake(val: str) -> str:
-    """Recursively convert camelCase keys in a JSON Value to snake_case."""
-    return _rust.camel_to_snake(val)
-
-
 def is_markdown_header(line: str) -> bool:
     """Check whether a line is a markdown ATX header (`# ...` through `###### ...`)."""
     return _rust.is_markdown_header(line)
@@ -1291,11 +1206,6 @@ def create_byte_buffer_pool(pool_size: int, buffer_capacity: int) -> ByteBufferP
 def acquire_string_buffer() -> PooledString:
     """Acquire a string buffer from the global pool."""
     return _rust.acquire_string_buffer()
-
-
-def escape_html_entities(text: str) -> str:
-    """Escape `&`, `<`, and `>` in text destined for markdown/HTML output."""
-    return _rust.escape_html_entities(text)
 
 
 def table_to_markdown(table: list[list[str]]) -> str:

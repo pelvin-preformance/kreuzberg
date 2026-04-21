@@ -89,7 +89,7 @@ impl BatchProcessor {
     ///
     /// let processor = BatchProcessor::new();
     /// ```
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::with_config(BatchProcessorConfig::default())
     }
 
@@ -115,7 +115,7 @@ impl BatchProcessor {
     /// config.string_buffer_capacity = 16384;
     /// let processor = BatchProcessor::with_config(config);
     /// ```
-    pub fn with_config(config: BatchProcessorConfig) -> Self {
+    pub(crate) fn with_config(config: BatchProcessorConfig) -> Self {
         BatchProcessor {
             string_pool: Mutex::new(None),
             byte_pool: Mutex::new(None),
@@ -148,7 +148,7 @@ impl BatchProcessor {
     /// let hint = estimate_pool_size(5_000_000, "application/pdf");
     /// let processor = BatchProcessor::with_pool_hint(&hint);
     /// ```
-    pub fn with_pool_hint(hint: &PoolSizeHint) -> Self {
+    pub(crate) fn with_pool_hint(hint: &PoolSizeHint) -> Self {
         let config = BatchProcessorConfig {
             string_pool_size: hint.string_buffer_count,
             string_buffer_capacity: hint.string_buffer_capacity,
@@ -163,7 +163,7 @@ impl BatchProcessor {
     ///
     /// Creates the pool lazily on first access.
     /// Useful for custom pooling implementations that need direct pool access.
-    pub fn string_pool(&self) -> Arc<StringBufferPool> {
+    pub(crate) fn string_pool(&self) -> Arc<StringBufferPool> {
         if self.string_pool_initialized.load(Ordering::Acquire) {
             return Arc::clone(self.string_pool.lock().as_ref().unwrap());
         }
@@ -185,7 +185,7 @@ impl BatchProcessor {
     ///
     /// Creates the pool lazily on first access.
     /// Useful for custom pooling implementations that need direct pool access.
-    pub fn byte_pool(&self) -> Arc<ByteBufferPool> {
+    pub(crate) fn byte_pool(&self) -> Arc<ByteBufferPool> {
         if self.byte_pool_initialized.load(Ordering::Acquire) {
             return Arc::clone(self.byte_pool.lock().as_ref().unwrap());
         }
@@ -204,7 +204,7 @@ impl BatchProcessor {
     }
 
     /// Get the current configuration.
-    pub fn config(&self) -> &BatchProcessorConfig {
+    pub(crate) fn config(&self) -> &BatchProcessorConfig {
         &self.config
     }
 
@@ -226,7 +226,7 @@ impl BatchProcessor {
     ///
     /// Returns `KreuzbergError` if any file operation fails.
     #[cfg(feature = "tokio-runtime")]
-    pub async fn process_image_files(
+    pub(crate) async fn process_image_files(
         &self,
         paths: Vec<impl AsRef<Path>>,
         extraction_config: &ExtractionConfig,
@@ -258,7 +258,7 @@ impl BatchProcessor {
     ///
     /// Returns `KreuzbergError` if extraction fails.
     #[cfg(feature = "tokio-runtime")]
-    pub async fn process_bytes(
+    pub(crate) async fn process_bytes(
         &self,
         contents: Vec<(&[u8], &str)>,
         extraction_config: &ExtractionConfig,
@@ -278,12 +278,12 @@ impl BatchProcessor {
     }
 
     /// Get the number of pooled string buffers currently available.
-    pub fn string_pool_size(&self) -> usize {
+    pub(crate) fn string_pool_size(&self) -> usize {
         self.string_pool.lock().as_ref().map(|p| p.size()).unwrap_or(0)
     }
 
     /// Get the number of pooled byte buffers currently available.
-    pub fn byte_pool_size(&self) -> usize {
+    pub(crate) fn byte_pool_size(&self) -> usize {
         self.byte_pool.lock().as_ref().map(|p| p.size()).unwrap_or(0)
     }
 
@@ -291,7 +291,7 @@ impl BatchProcessor {
     ///
     /// Useful for memory-constrained environments or to reclaim memory
     /// after processing large batches.
-    pub fn clear_pools(&self) -> Result<()> {
+    pub(crate) fn clear_pools(&self) -> Result<()> {
         let pool_opt = self.string_pool.lock();
         if let Some(pool) = pool_opt.as_ref() {
             pool.clear()

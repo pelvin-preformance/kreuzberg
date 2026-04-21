@@ -24,7 +24,7 @@ pub struct TokenReducer {
 }
 
 impl TokenReducer {
-    pub fn new(config: &TokenReductionConfig, language_hint: Option<&str>) -> Result<Self> {
+    pub(crate) fn new(config: &TokenReductionConfig, language_hint: Option<&str>) -> Result<Self> {
         let config = Arc::new(config.clone());
         let language = language_hint
             .or(config.language_hint.as_deref())
@@ -51,11 +51,11 @@ impl TokenReducer {
     }
 
     /// Get the language code being used for stopwords and semantic analysis.
-    pub fn language(&self) -> &str {
+    pub(crate) fn language(&self) -> &str {
         &self.language
     }
 
-    pub fn reduce(&self, text: &str) -> String {
+    pub(crate) fn reduce(&self, text: &str) -> String {
         if text.is_empty() || matches!(self.config.level, ReductionLevel::Off) {
             return text.to_string();
         }
@@ -77,7 +77,7 @@ impl TokenReducer {
         }
     }
 
-    pub fn batch_reduce(&self, texts: &[String]) -> Vec<String> {
+    pub(crate) fn batch_reduce(&self, texts: &[String]) -> Vec<String> {
         if !self.config.enable_parallel || texts.len() < 2 {
             return texts.iter().map(|text| self.reduce(text)).collect();
         }

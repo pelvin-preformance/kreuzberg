@@ -5971,11 +5971,6 @@ enum LayoutClass: string
 class KreuzbergApi
 {
     public static function isCacheValid(string $cache_path, float $max_age_days): bool { }
-    /**
-     * @param array<string> $parts
-     * @return string
-     */
-    public static function generateCacheKey(array $parts): string { }
     public static function blake3HashBytes(string $data): string { }
     public static function blake3HashFile(string $path): string { }
     public static function getAvailableDiskSpace(string $path): float { }
@@ -6059,13 +6054,10 @@ class KreuzbergApi
     public static function extractEmailContent(string $data, string $mime_type, ?int $fallback_codepage = null): \Kreuzberg\EmailExtractionResult { }
     public static function readExcelFile(string $file_path): \Kreuzberg\ExcelWorkbook { }
     public static function readExcelBytes(string $data, string $file_extension): \Kreuzberg\ExcelWorkbook { }
-    public static function excelToText(\Kreuzberg\ExcelWorkbook $workbook): string { }
-    public static function excelToMarkdown(\Kreuzberg\ExcelWorkbook $workbook): string { }
     public static function extractTextFromBytes(string $bytes): string { }
     public static function extractText(string $bytes): string { }
     public static function detectPageBreaksFromDocx(string $bytes): ?array { }
     public static function detectTablePageNumbers(string $bytes): array { }
-    public static function detectImageFormat(string $data): string { }
     public static function parseXmlSvg(string $xml_bytes, bool $preserve_whitespace): \Kreuzberg\XmlExtractionResult { }
     public static function parseXml(string $xml_bytes, bool $preserve_whitespace): \Kreuzberg\XmlExtractionResult { }
     /**
@@ -6116,22 +6108,12 @@ class KreuzbergApi
     public static function listOcrBackends(): array { }
     public static function clearOcrBackends(): void { }
     public static function listPostProcessors(): array { }
-    public static function getOcrBackendRegistry(): string { }
-    public static function getDocumentExtractorRegistry(): string { }
-    public static function getPostProcessorRegistry(): string { }
-    public static function getValidatorRegistry(): string { }
-    public static function getRendererRegistry(): string { }
     public static function unregisterRenderer(string $name): void { }
     public static function listRenderers(): array { }
     public static function clearRenderers(): void { }
     public static function unregisterValidator(string $name): void { }
     public static function listValidators(): array { }
     public static function clearValidators(): void { }
-    public static function renderDjot(string $doc): string { }
-    public static function renderHtml(string $doc): string { }
-    public static function renderJson(string $doc): string { }
-    public static function renderMarkdown(string $doc): string { }
-    public static function renderPlain(string $doc): string { }
     public static function sanitizeFilename(string $path): string { }
     public static function recordSuccessOnCurrentSpan(): void { }
     public static function sanitizePath(string $path): string { }
@@ -6162,14 +6144,10 @@ class KreuzbergApi
     public static function classifyUri(string $url): \Kreuzberg\UriKind { }
     public static function safeDecode(string $byte_data, ?string $encoding = null): string { }
     public static function calculateTextConfidence(string $text): float { }
-    public static function fixMojibake(string $text): string { }
-    public static function snakeToCamel(string $val): string { }
-    public static function camelToSnake(string $val): string { }
     public static function isMarkdownHeader(string $line): bool { }
     public static function createStringBufferPool(int $pool_size, int $buffer_capacity): \Kreuzberg\StringBufferPool { }
     public static function createByteBufferPool(int $pool_size, int $buffer_capacity): \Kreuzberg\ByteBufferPool { }
     public static function acquireStringBuffer(): \Kreuzberg\PooledString { }
-    public static function escapeHtmlEntities(string $text): string { }
     /**
      * @param array<array<string>> $table
      * @return string

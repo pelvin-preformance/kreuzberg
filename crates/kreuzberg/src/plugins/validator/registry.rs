@@ -60,7 +60,7 @@ use std::sync::Arc;
 /// # Ok::<(), KreuzbergError>(())
 /// # });
 /// ```
-pub fn register_validator(validator: Arc<dyn Validator>) -> crate::Result<()> {
+pub(crate) fn register_validator(validator: Arc<dyn Validator>) -> crate::Result<()> {
     use crate::plugins::registry::get_validator_registry;
 
     let registry = get_validator_registry();

@@ -15,7 +15,7 @@ pub struct ValidatorRegistry {
 
 impl ValidatorRegistry {
     /// Create a new empty validator registry.
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             validators: BTreeMap::new(),
         }
@@ -26,7 +26,7 @@ impl ValidatorRegistry {
     /// # Arguments
     ///
     /// * `validator` - The validator to register
-    pub fn register(&mut self, validator: Arc<dyn Validator>) -> Result<()> {
+    pub(crate) fn register(&mut self, validator: Arc<dyn Validator>) -> Result<()> {
         let name = validator.name().to_string();
         let priority = validator.priority();
 
@@ -65,7 +65,7 @@ impl ValidatorRegistry {
     /// # Returns
     ///
     /// Vector of validators in priority order (highest first).
-    pub fn get_all(&self) -> Vec<Arc<dyn Validator>> {
+    pub(crate) fn get_all(&self) -> Vec<Arc<dyn Validator>> {
         let mut result = Vec::new();
 
         for (_priority, validators) in self.validators.iter().rev() {
@@ -78,7 +78,7 @@ impl ValidatorRegistry {
     }
 
     /// List all registered validator names.
-    pub fn list(&self) -> Vec<String> {
+    pub(crate) fn list(&self) -> Vec<String> {
         let mut names = std::collections::HashSet::new();
         for validators in self.validators.values() {
             names.extend(validators.keys().cloned());
@@ -87,7 +87,7 @@ impl ValidatorRegistry {
     }
 
     /// Remove a validator from the registry.
-    pub fn remove(&mut self, name: &str) -> Result<()> {
+    pub(crate) fn remove(&mut self, name: &str) -> Result<()> {
         let mut validator_to_shutdown: Option<Arc<dyn Validator>> = None;
         let mut found = false;
 
@@ -126,7 +126,7 @@ impl ValidatorRegistry {
     }
 
     /// Shutdown all validators and clear the registry.
-    pub fn shutdown_all(&mut self) -> Result<()> {
+    pub(crate) fn shutdown_all(&mut self) -> Result<()> {
         let names = self.list();
         let count = names.len();
 

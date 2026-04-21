@@ -41,7 +41,7 @@ use crate::{Result, core::ServerConfig};
 /// # Ok(())
 /// # }
 /// ```
-pub fn load_server_config(config_path: Option<&str>) -> Result<ServerConfig> {
+pub(crate) fn load_server_config(config_path: Option<&str>) -> Result<ServerConfig> {
     let mut config = if let Some(path) = config_path.map(std::path::Path::new) {
         ServerConfig::from_file(path)?
     } else {

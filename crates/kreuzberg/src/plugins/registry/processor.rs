@@ -15,7 +15,7 @@ pub struct PostProcessorRegistry {
 
 impl PostProcessorRegistry {
     /// Create a new empty post-processor registry.
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             processors: HashMap::new(),
             name_index: HashMap::new(),
@@ -28,7 +28,7 @@ impl PostProcessorRegistry {
     ///
     /// * `processor` - The post-processor to register
     /// * `priority` - Execution priority (higher = runs first within stage)
-    pub fn register(&mut self, processor: Arc<dyn PostProcessor>, priority: i32) -> Result<()> {
+    pub(crate) fn register(&mut self, processor: Arc<dyn PostProcessor>, priority: i32) -> Result<()> {
         let name = processor.name().to_string();
         let stage = processor.processing_stage();
 
@@ -89,7 +89,7 @@ impl PostProcessorRegistry {
     /// # Returns
     ///
     /// Vector of processors in priority order (highest first).
-    pub fn get_for_stage(&self, stage: ProcessingStage) -> Vec<Arc<dyn PostProcessor>> {
+    pub(crate) fn get_for_stage(&self, stage: ProcessingStage) -> Vec<Arc<dyn PostProcessor>> {
         let mut result = Vec::new();
 
         if let Some(priority_map) = self.processors.get(&stage) {
@@ -104,12 +104,12 @@ impl PostProcessorRegistry {
     }
 
     /// List all registered processor names.
-    pub fn list(&self) -> Vec<String> {
+    pub(crate) fn list(&self) -> Vec<String> {
         self.name_index.keys().cloned().collect()
     }
 
     /// Remove a processor from the registry.
-    pub fn remove(&mut self, name: &str) -> Result<()> {
+    pub(crate) fn remove(&mut self, name: &str) -> Result<()> {
         let (stage, priority) = match self.name_index.remove(name) {
             Some(location) => location,
             None => {
@@ -160,7 +160,7 @@ impl PostProcessorRegistry {
     }
 
     /// Shutdown all processors and clear the registry.
-    pub fn shutdown_all(&mut self) -> Result<()> {
+    pub(crate) fn shutdown_all(&mut self) -> Result<()> {
         let names = self.list();
         let count = names.len();
 

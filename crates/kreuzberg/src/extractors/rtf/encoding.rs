@@ -6,7 +6,7 @@
 ///
 /// Returns None if the character is not a valid hex digit.
 #[inline]
-pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
+pub(crate) fn hex_digit_to_u8(c: u8) -> Option<u8> {
     match c {
         b'0'..=b'9' => Some(c - b'0'),
         b'a'..=b'f' => Some(c - b'a' + 10),
@@ -19,7 +19,7 @@ pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
 ///
 /// Returns the decoded byte if both bytes are valid hex digits.
 #[inline]
-pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
+pub(crate) fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
     let high = hex_digit_to_u8(h1)?;
     let low = hex_digit_to_u8(h2)?;
     Some((high << 4) | low)
@@ -31,7 +31,7 @@ pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
 /// corresponding Unicode characters. For other values, it returns the byte
 /// as a character directly.
 #[inline]
-pub fn decode_windows_1252(byte: u8) -> char {
+pub(crate) fn decode_windows_1252(byte: u8) -> char {
     match byte {
         0x80 => '\u{20AC}', // Euro sign
         0x81 => '?',
@@ -72,7 +72,7 @@ pub fn decode_windows_1252(byte: u8) -> char {
 /// Parse an RTF control word and extract its value.
 ///
 /// Returns a tuple of (control_word, optional_numeric_value).
-pub fn parse_rtf_control_word(chars: &mut std::iter::Peekable<std::str::Chars>) -> (String, Option<i32>) {
+pub(crate) fn parse_rtf_control_word(chars: &mut std::iter::Peekable<std::str::Chars>) -> (String, Option<i32>) {
     let mut word = String::new();
     let mut num_str = String::new();
     let mut is_negative = false;

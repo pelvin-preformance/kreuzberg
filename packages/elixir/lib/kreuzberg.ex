@@ -8,12 +8,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.is_cache_valid(cache_path, max_age_days)
   end
 
-  @doc "Generate a deterministic cache key from configuration parameters."
-  @spec generate_cache_key([String.t()]) :: String.t()
-  def generate_cache_key(parts) do
-    Kreuzberg.Native.generate_cache_key(parts)
-  end
-
   @doc "Hash arbitrary bytes with blake3, returning a 32-char hex string."
   @spec blake3_hash_bytes(binary()) :: String.t()
   def blake3_hash_bytes(data) do
@@ -424,18 +418,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.read_excel_bytes(data, file_extension)
   end
 
-  @doc "Convert an Excel workbook to plain text (space-separated cells, one row per line)."
-  @spec excel_to_text(map()) :: String.t()
-  def excel_to_text(workbook) do
-    Kreuzberg.Native.excel_to_text(workbook)
-  end
-
-  @doc "Function"
-  @spec excel_to_markdown(map()) :: String.t()
-  def excel_to_markdown(workbook) do
-    Kreuzberg.Native.excel_to_markdown(workbook)
-  end
-
   @doc "Extract text from DOCX bytes."
   @spec extract_text_from_bytes(binary()) :: {:ok, String.t()} | {:error, String.t()}
   def extract_text_from_bytes(bytes) do
@@ -458,12 +440,6 @@ defmodule Kreuzberg do
   @spec detect_table_page_numbers(binary()) :: {:ok, [non_neg_integer()]} | {:error, String.t()}
   def detect_table_page_numbers(bytes) do
     Kreuzberg.Native.detect_table_page_numbers(bytes)
-  end
-
-  @doc "Detect image format from raw bytes using magic byte signatures."
-  @spec detect_image_format(binary()) :: String.t()
-  def detect_image_format(data) do
-    Kreuzberg.Native.detect_image_format(data)
   end
 
   @doc "Parse XML with optional SVG mode."
@@ -637,36 +613,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.list_post_processors()
   end
 
-  @doc "Get the global OCR backend registry."
-  @spec get_ocr_backend_registry() :: String.t()
-  def get_ocr_backend_registry do
-    Kreuzberg.Native.get_ocr_backend_registry()
-  end
-
-  @doc "Get the global document extractor registry."
-  @spec get_document_extractor_registry() :: String.t()
-  def get_document_extractor_registry do
-    Kreuzberg.Native.get_document_extractor_registry()
-  end
-
-  @doc "Get the global post-processor registry."
-  @spec get_post_processor_registry() :: String.t()
-  def get_post_processor_registry do
-    Kreuzberg.Native.get_post_processor_registry()
-  end
-
-  @doc "Get the global validator registry."
-  @spec get_validator_registry() :: String.t()
-  def get_validator_registry do
-    Kreuzberg.Native.get_validator_registry()
-  end
-
-  @doc "Get the global renderer registry."
-  @spec get_renderer_registry() :: String.t()
-  def get_renderer_registry do
-    Kreuzberg.Native.get_renderer_registry()
-  end
-
   @doc "Unregister a renderer by name."
   @spec unregister_renderer(String.t()) :: {:ok, nil} | {:error, String.t()}
   def unregister_renderer(name) do
@@ -701,36 +647,6 @@ defmodule Kreuzberg do
   @spec clear_validators() :: {:ok, nil} | {:error, String.t()}
   def clear_validators do
     Kreuzberg.Native.clear_validators()
-  end
-
-  @doc "Render an `InternalDocument` to Djot markup."
-  @spec render_djot(String.t()) :: String.t()
-  def render_djot(doc) do
-    Kreuzberg.Native.render_djot(doc)
-  end
-
-  @doc "Render an `InternalDocument` to HTML5."
-  @spec render_html(String.t()) :: String.t()
-  def render_html(doc) do
-    Kreuzberg.Native.render_html(doc)
-  end
-
-  @doc "Render an `InternalDocument` as a JSON tree string."
-  @spec render_json(String.t()) :: String.t()
-  def render_json(doc) do
-    Kreuzberg.Native.render_json(doc)
-  end
-
-  @doc "Render an `InternalDocument` to GFM Markdown."
-  @spec render_markdown(String.t()) :: String.t()
-  def render_markdown(doc) do
-    Kreuzberg.Native.render_markdown(doc)
-  end
-
-  @doc "Render an `InternalDocument` to plain text."
-  @spec render_plain(String.t()) :: String.t()
-  def render_plain(doc) do
-    Kreuzberg.Native.render_plain(doc)
   end
 
   @doc "Sanitize a file path to return only the filename (no directory)."
@@ -912,24 +828,6 @@ defmodule Kreuzberg do
     Kreuzberg.Native.calculate_text_confidence(text)
   end
 
-  @doc "Strip control characters and replacement glyphs that typically arise from mojibake."
-  @spec fix_mojibake(String.t()) :: String.t()
-  def fix_mojibake(text) do
-    Kreuzberg.Native.fix_mojibake(text)
-  end
-
-  @doc "Recursively convert snake_case keys in a JSON Value to camelCase."
-  @spec snake_to_camel(String.t()) :: String.t()
-  def snake_to_camel(val) do
-    Kreuzberg.Native.snake_to_camel(val)
-  end
-
-  @doc "Recursively convert camelCase keys in a JSON Value to snake_case."
-  @spec camel_to_snake(String.t()) :: String.t()
-  def camel_to_snake(val) do
-    Kreuzberg.Native.camel_to_snake(val)
-  end
-
   @doc "Check whether a line is a markdown ATX header (`# ...` through `###### ...`)."
   @spec is_markdown_header(String.t()) :: boolean()
   def is_markdown_header(line) do
@@ -952,12 +850,6 @@ defmodule Kreuzberg do
   @spec acquire_string_buffer() :: reference()
   def acquire_string_buffer do
     Kreuzberg.Native.acquire_string_buffer()
-  end
-
-  @doc "Escape `&`, `<`, and `>` in text destined for markdown/HTML output."
-  @spec escape_html_entities(String.t()) :: String.t()
-  def escape_html_entities(text) do
-    Kreuzberg.Native.escape_html_entities(text)
   end
 
   @doc "Convert a table grid to markdown format."

@@ -20,23 +20,6 @@ public final class KreuzbergRs {
         }
     }
 
-    public static String generateCacheKey(List<String> parts) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cpartsJson = createObjectMapper().writeValueAsString(parts);
-            var cparts = arena.allocateFrom(cpartsJson);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GENERATE_CACHE_KEY.invoke(cparts);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
     public static String blake3HashBytes(byte[] data) throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var resultPtr = (MemorySegment) NativeLib.KREUZBERG_BLAKE3_HASH_BYTES.invoke(data);
@@ -929,52 +912,6 @@ public final class KreuzbergRs {
         }
     }
 
-    public static String excelToText(ExcelWorkbook workbook) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cworkbookJson = workbook != null ? createObjectMapper().writeValueAsString(workbook) : null;
-            var cworkbookJsonSeg = cworkbookJson != null ? arena.allocateFrom(cworkbookJson) : MemorySegment.NULL;
-            var cworkbook = cworkbookJson != null
-                ? (MemorySegment) NativeLib.KREUZBERG_EXCEL_WORKBOOK_FROM_JSON.invoke(cworkbookJsonSeg)
-                : MemorySegment.NULL;
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_EXCEL_TO_TEXT.invoke(cworkbook);
-            if (!cworkbook.equals(MemorySegment.NULL)) {
-                NativeLib.KREUZBERG_EXCEL_WORKBOOK_FREE.invoke(cworkbook);
-            }
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String excelToMarkdown(ExcelWorkbook workbook) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cworkbookJson = workbook != null ? createObjectMapper().writeValueAsString(workbook) : null;
-            var cworkbookJsonSeg = cworkbookJson != null ? arena.allocateFrom(cworkbookJson) : MemorySegment.NULL;
-            var cworkbook = cworkbookJson != null
-                ? (MemorySegment) NativeLib.KREUZBERG_EXCEL_WORKBOOK_FROM_JSON.invoke(cworkbookJsonSeg)
-                : MemorySegment.NULL;
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_EXCEL_TO_MARKDOWN.invoke(cworkbook);
-            if (!cworkbook.equals(MemorySegment.NULL)) {
-                NativeLib.KREUZBERG_EXCEL_WORKBOOK_FREE.invoke(cworkbook);
-            }
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
     public static String extractTextFromBytes(byte[] bytes) throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var resultPtr = (MemorySegment) NativeLib.KREUZBERG_EXTRACT_TEXT_FROM_BYTES.invoke(bytes);
@@ -1023,21 +960,6 @@ public final class KreuzbergRs {
             String json = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
             NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
             return createObjectMapper().readValue(json, new com.fasterxml.jackson.core.type.TypeReference<java.util.List<long>>() { });
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String detectImageFormat(byte[] data) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_DETECT_IMAGE_FORMAT.invoke(data);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
         } catch (Throwable e) {
             throw new KreuzbergRsException("FFI call failed", e);
         }
@@ -1448,81 +1370,6 @@ public final class KreuzbergRs {
         }
     }
 
-    public static String getOcrBackendRegistry() throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_OCR_BACKEND_REGISTRY.invoke();
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String getDocumentExtractorRegistry() throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_DOCUMENT_EXTRACTOR_REGISTRY.invoke();
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String getPostProcessorRegistry() throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_POST_PROCESSOR_REGISTRY.invoke();
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String getValidatorRegistry() throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_VALIDATOR_REGISTRY.invoke();
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String getRendererRegistry() throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_GET_RENDERER_REGISTRY.invoke();
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
     public static void unregisterRenderer(String name) throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var cname = arena.allocateFrom(name);
@@ -1580,86 +1427,6 @@ public final class KreuzbergRs {
     public static void clearValidators() throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             NativeLib.KREUZBERG_CLEAR_VALIDATORS.invoke();
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String renderDjot(String doc) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cdoc = arena.allocateFrom(doc);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_RENDER_DJOT.invoke(cdoc);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String renderHtml(String doc) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cdoc = arena.allocateFrom(doc);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_RENDER_HTML.invoke(cdoc);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String renderJson(String doc) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cdoc = arena.allocateFrom(doc);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_RENDER_JSON.invoke(cdoc);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String renderMarkdown(String doc) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cdoc = arena.allocateFrom(doc);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_RENDER_MARKDOWN.invoke(cdoc);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String renderPlain(String doc) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cdoc = arena.allocateFrom(doc);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_RENDER_PLAIN.invoke(cdoc);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
         } catch (Throwable e) {
             throw new KreuzbergRsException("FFI call failed", e);
         }
@@ -2109,54 +1876,6 @@ public final class KreuzbergRs {
         }
     }
 
-    public static String fixMojibake(String text) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var ctext = arena.allocateFrom(text);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_FIX_MOJIBAKE.invoke(ctext);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String snakeToCamel(String val) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cval = arena.allocateFrom(val);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_SNAKE_TO_CAMEL.invoke(cval);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String camelToSnake(String val) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var cval = arena.allocateFrom(val);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_CAMEL_TO_SNAKE.invoke(cval);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
     public static boolean isMarkdownHeader(String line) throws KreuzbergRsException {
         try (var arena = Arena.ofConfined()) {
             var cline = arena.allocateFrom(line);
@@ -2201,22 +1920,6 @@ public final class KreuzbergRs {
                 return null;
             }
             return new PooledString(resultPtr);
-        } catch (Throwable e) {
-            throw new KreuzbergRsException("FFI call failed", e);
-        }
-    }
-
-    public static String escapeHtmlEntities(String text) throws KreuzbergRsException {
-        try (var arena = Arena.ofConfined()) {
-            var ctext = arena.allocateFrom(text);
-            var resultPtr = (MemorySegment) NativeLib.KREUZBERG_ESCAPE_HTML_ENTITIES.invoke(ctext);
-            if (resultPtr.equals(MemorySegment.NULL)) {
-                checkLastError();
-                return null;
-            }
-            String result = resultPtr.reinterpret(Long.MAX_VALUE).getString(0);
-            NativeLib.KREUZBERG_FREE_STRING.invoke(resultPtr);
-            return result;
         } catch (Throwable e) {
             throw new KreuzbergRsException("FFI call failed", e);
         }

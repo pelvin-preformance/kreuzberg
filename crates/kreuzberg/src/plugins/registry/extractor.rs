@@ -19,7 +19,7 @@ pub struct DocumentExtractorRegistry {
 
 impl DocumentExtractorRegistry {
     /// Create a new empty extractor registry.
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             extractors: HashMap::new(),
             name_index: HashMap::new(),
@@ -38,7 +38,7 @@ impl DocumentExtractorRegistry {
     ///
     /// - `Ok(())` if registration succeeded
     /// - `Err(...)` if initialization failed
-    pub fn register(&mut self, extractor: Arc<dyn DocumentExtractor>) -> Result<()> {
+    pub(crate) fn register(&mut self, extractor: Arc<dyn DocumentExtractor>) -> Result<()> {
         let name = extractor.name().to_string();
         let priority = extractor.priority();
         let mime_types: Vec<String> = extractor.supported_mime_types().iter().map(|s| s.to_string()).collect();
@@ -101,7 +101,7 @@ impl DocumentExtractorRegistry {
             registry.found = tracing::field::Empty,
         )
     ))]
-    pub fn get(&self, mime_type: &str) -> Result<Arc<dyn DocumentExtractor>> {
+    pub(crate) fn get(&self, mime_type: &str) -> Result<Arc<dyn DocumentExtractor>> {
         if let Some(priority_map) = self.extractors.get(mime_type)
             && let Some((_priority, extractor)) = priority_map.iter().next_back()
         {
@@ -143,12 +143,12 @@ impl DocumentExtractorRegistry {
     }
 
     /// List all registered extractors.
-    pub fn list(&self) -> Vec<String> {
+    pub(crate) fn list(&self) -> Vec<String> {
         self.name_index.keys().cloned().collect()
     }
 
     /// Remove an extractor from the registry.
-    pub fn remove(&mut self, name: &str) -> Result<()> {
+    pub(crate) fn remove(&mut self, name: &str) -> Result<()> {
         let index_entries = match self.name_index.remove(name) {
             Some(entries) => entries,
             None => {
@@ -193,7 +193,7 @@ impl DocumentExtractorRegistry {
     }
 
     /// Shutdown all extractors and clear the registry.
-    pub fn shutdown_all(&mut self) -> Result<()> {
+    pub(crate) fn shutdown_all(&mut self) -> Result<()> {
         let names = self.list();
         let count = names.len();
 

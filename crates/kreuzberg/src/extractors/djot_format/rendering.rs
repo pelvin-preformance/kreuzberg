@@ -6,7 +6,7 @@ use super::attributes::render_attributes;
 use crate::types::{BlockType, FormattedBlock, InlineElement, InlineType};
 
 /// Render a single block to djot markup.
-pub fn render_block_to_djot(block: &FormattedBlock, indent_level: usize) -> String {
+pub(crate) fn render_block_to_djot(block: &FormattedBlock, indent_level: usize) -> String {
     let mut output = String::new();
     let indent = "  ".repeat(indent_level);
 
@@ -219,7 +219,7 @@ pub fn render_block_to_djot(block: &FormattedBlock, indent_level: usize) -> Stri
 }
 
 /// Render a list item with the given marker.
-pub fn render_list_item(item: &FormattedBlock, indent: &str, marker: &str) -> String {
+pub(crate) fn render_list_item(item: &FormattedBlock, indent: &str, marker: &str) -> String {
     let mut output = String::new();
     output.push_str(indent);
     output.push_str(marker);
@@ -232,7 +232,7 @@ pub fn render_list_item(item: &FormattedBlock, indent: &str, marker: &str) -> St
 }
 
 /// Render inline content to djot markup.
-pub fn render_inline_content(elements: &[InlineElement]) -> String {
+pub(crate) fn render_inline_content(elements: &[InlineElement]) -> String {
     let mut output = String::new();
     for elem in elements {
         let attrs_str = elem.attributes.as_ref().map(render_attributes).unwrap_or_default();

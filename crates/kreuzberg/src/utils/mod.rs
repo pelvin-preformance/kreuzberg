@@ -25,16 +25,16 @@ pub use quality::{calculate_quality_score, clean_extracted_text, normalize_space
 #[cfg(feature = "quality")]
 pub use string_utils::{calculate_text_confidence, fix_mojibake, safe_decode};
 
-pub use pool::{
+pub(crate) use pool::{
     ByteBufferPool, Pool, PoolError, PoolGuard, Recyclable, StringBufferPool, create_byte_buffer_pool,
     create_string_buffer_pool,
 };
 
-pub use pool_sizing::{PoolSizeHint, estimate_pool_size};
+pub(crate) use pool_sizing::{PoolSizeHint, estimate_pool_size};
 
 pub use json_utils::{camel_to_snake, snake_to_camel};
 
-pub use xml_utils::xml_tag_name;
+pub(crate) use xml_utils::xml_tag_name;
 
 use std::borrow::Cow;
 

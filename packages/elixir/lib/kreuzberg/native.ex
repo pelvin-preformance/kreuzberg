@@ -14,7 +14,6 @@ defmodule Kreuzberg.Native do
     nif_versions: ["2.16", "2.17"]
 
   def is_cache_valid(_cache_path, _max_age_days), do: :erlang.nif_error(:nif_not_loaded)
-  def generate_cache_key(_parts), do: :erlang.nif_error(:nif_not_loaded)
   def blake3_hash_bytes(_data), do: :erlang.nif_error(:nif_not_loaded)
   def blake3_hash_file(_path), do: :erlang.nif_error(:nif_not_loaded)
   def get_available_disk_space(_path), do: :erlang.nif_error(:nif_not_loaded)
@@ -46,6 +45,10 @@ defmodule Kreuzberg.Native do
   def extract_file_async(_path, _mime_type, _config), do: :erlang.nif_error(:nif_not_loaded)
   def extract_file_sync(_path, _mime_type, _config), do: :erlang.nif_error(:nif_not_loaded)
   def extract_bytes_sync(_content, _mime_type, _config), do: :erlang.nif_error(:nif_not_loaded)
+  def batch_extract_file_sync(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
+  def batch_extract_bytes_sync(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
+  def batch_extract_file_async(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
+  def batch_extract_bytes_async(_items, _config), do: :erlang.nif_error(:nif_not_loaded)
   def is_valid_format_field(_field), do: :erlang.nif_error(:nif_not_loaded)
   def validate_mime_type(_mime_type), do: :erlang.nif_error(:nif_not_loaded)
   def detect_or_validate(_path, _mime_type), do: :erlang.nif_error(:nif_not_loaded)
@@ -75,12 +78,9 @@ defmodule Kreuzberg.Native do
 
   def read_excel_file(_file_path), do: :erlang.nif_error(:nif_not_loaded)
   def read_excel_bytes(_data, _file_extension), do: :erlang.nif_error(:nif_not_loaded)
-  def excel_to_text(_workbook), do: :erlang.nif_error(:nif_not_loaded)
-  def excel_to_markdown(_workbook), do: :erlang.nif_error(:nif_not_loaded)
   def extract_text_from_bytes(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def extract_text(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def detect_table_page_numbers(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-  def detect_image_format(_data), do: :erlang.nif_error(:nif_not_loaded)
   def parse_xml_svg(_xml_bytes, _preserve_whitespace), do: :erlang.nif_error(:nif_not_loaded)
   def parse_xml(_xml_bytes, _preserve_whitespace), do: :erlang.nif_error(:nif_not_loaded)
   def cells_to_text(_cells), do: :erlang.nif_error(:nif_not_loaded)
@@ -105,22 +105,12 @@ defmodule Kreuzberg.Native do
   def list_ocr_backends, do: :erlang.nif_error(:nif_not_loaded)
   def clear_ocr_backends, do: :erlang.nif_error(:nif_not_loaded)
   def list_post_processors, do: :erlang.nif_error(:nif_not_loaded)
-  def get_ocr_backend_registry, do: :erlang.nif_error(:nif_not_loaded)
-  def get_document_extractor_registry, do: :erlang.nif_error(:nif_not_loaded)
-  def get_post_processor_registry, do: :erlang.nif_error(:nif_not_loaded)
-  def get_validator_registry, do: :erlang.nif_error(:nif_not_loaded)
-  def get_renderer_registry, do: :erlang.nif_error(:nif_not_loaded)
   def unregister_renderer(_name), do: :erlang.nif_error(:nif_not_loaded)
   def list_renderers, do: :erlang.nif_error(:nif_not_loaded)
   def clear_renderers, do: :erlang.nif_error(:nif_not_loaded)
   def unregister_validator(_name), do: :erlang.nif_error(:nif_not_loaded)
   def list_validators, do: :erlang.nif_error(:nif_not_loaded)
   def clear_validators, do: :erlang.nif_error(:nif_not_loaded)
-  def render_djot(_doc), do: :erlang.nif_error(:nif_not_loaded)
-  def render_html(_doc), do: :erlang.nif_error(:nif_not_loaded)
-  def render_json(_doc), do: :erlang.nif_error(:nif_not_loaded)
-  def render_markdown(_doc), do: :erlang.nif_error(:nif_not_loaded)
-  def render_plain(_doc), do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_filename(_path), do: :erlang.nif_error(:nif_not_loaded)
   def record_success_on_current_span, do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_path(_path), do: :erlang.nif_error(:nif_not_loaded)
@@ -144,9 +134,6 @@ defmodule Kreuzberg.Native do
   def classify_uri(_url), do: :erlang.nif_error(:nif_not_loaded)
   def safe_decode(_byte_data, _encoding), do: :erlang.nif_error(:nif_not_loaded)
   def calculate_text_confidence(_text), do: :erlang.nif_error(:nif_not_loaded)
-  def fix_mojibake(_text), do: :erlang.nif_error(:nif_not_loaded)
-  def snake_to_camel(_val), do: :erlang.nif_error(:nif_not_loaded)
-  def camel_to_snake(_val), do: :erlang.nif_error(:nif_not_loaded)
   def is_markdown_header(_line), do: :erlang.nif_error(:nif_not_loaded)
 
   def create_string_buffer_pool(_pool_size, _buffer_capacity),
@@ -156,7 +143,6 @@ defmodule Kreuzberg.Native do
     do: :erlang.nif_error(:nif_not_loaded)
 
   def acquire_string_buffer, do: :erlang.nif_error(:nif_not_loaded)
-  def escape_html_entities(_text), do: :erlang.nif_error(:nif_not_loaded)
   def table_to_markdown(_table), do: :erlang.nif_error(:nif_not_loaded)
   def load_server_config(_config_path), do: :erlang.nif_error(:nif_not_loaded)
   def openapi_json, do: :erlang.nif_error(:nif_not_loaded)
@@ -166,13 +152,20 @@ defmodule Kreuzberg.Native do
 
   def serve_default_async, do: :erlang.nif_error(:nif_not_loaded)
   def detect_plain_text_boundaries(_text), do: :erlang.nif_error(:nif_not_loaded)
+  def chunk_text(_text, _config, _page_boundaries), do: :erlang.nif_error(:nif_not_loaded)
+
+  def chunk_text_with_heading_source(_text, _config, _page_boundaries, _heading_source),
+    do: :erlang.nif_error(:nif_not_loaded)
 
   def chunk_text_with_type(_text, _max_characters, _overlap, _trim, _chunker_type),
     do: :erlang.nif_error(:nif_not_loaded)
 
   def chunk_texts_batch(_texts, _config), do: :erlang.nif_error(:nif_not_loaded)
+  def chunk_semantic(_text, _config, _page_boundaries), do: :erlang.nif_error(:nif_not_loaded)
   def normalize(_v), do: :erlang.nif_error(:nif_not_loaded)
   def get_preset(_name), do: :erlang.nif_error(:nif_not_loaded)
+  def warm_model(_model_type, _cache_dir), do: :erlang.nif_error(:nif_not_loaded)
+  def download_model(_model_type, _cache_dir), do: :erlang.nif_error(:nif_not_loaded)
 
   def calculate_smart_dpi(_page_width, _page_height, _target_dpi, _max_dimension, _max_memory_mb),
     do: :erlang.nif_error(:nif_not_loaded)

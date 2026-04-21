@@ -65,9 +65,9 @@ pub mod xml;
 #[cfg(any(feature = "office", feature = "html", feature = "xml"))]
 pub mod markdown;
 
-pub use structured::{JsonExtractionConfig, StructuredDataResult, parse_json, parse_toml, parse_yaml};
-pub use text::parse_text;
-pub use transform::{
+pub(crate) use structured::{JsonExtractionConfig, StructuredDataResult, parse_json, parse_toml, parse_yaml};
+pub(crate) use text::parse_text;
+pub(crate) use transform::{
     ListItemMetadata, ListType, detect_list_items, generate_element_id, transform_extraction_result_to_elements,
     transform_to_document_structure,
 };
@@ -117,7 +117,7 @@ pub use markdown::cells_to_markdown;
 #[cfg(any(feature = "office", feature = "html", feature = "xml"))]
 pub use markdown::cells_to_text;
 
-pub use capacity::{
+pub(crate) use capacity::{
     estimate_content_capacity, estimate_html_markdown_capacity, estimate_presentation_capacity,
     estimate_spreadsheet_capacity, estimate_table_markdown_capacity,
 };

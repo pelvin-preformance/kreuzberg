@@ -32,7 +32,7 @@ pub struct DetectedBoundary {
 ///
 /// Iterates lines and checks each against heuristics for ALL-CAPS headers,
 /// numbered sections, and title lines. Returns boundaries sorted by byte offset.
-pub fn detect_plain_text_boundaries(text: &str) -> Vec<DetectedBoundary> {
+pub(crate) fn detect_plain_text_boundaries(text: &str) -> Vec<DetectedBoundary> {
     let mut boundaries = Vec::new();
     let mut byte_offset: usize = 0;
 

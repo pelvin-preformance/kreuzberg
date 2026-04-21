@@ -8037,13 +8037,6 @@ pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
 }
 
 #[extendr]
-pub fn generate_cache_key(parts: Vec<String>) -> String {
-    let parts_refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
-    let _ = parts;
-        String::from("[unimplemented: generate_cache_key]")
-}
-
-#[extendr]
 pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
     kreuzberg::cache::blake3_hash_bytes(&data).into()
 }
@@ -8386,18 +8379,6 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWo
     kreuzberg::extraction::read_excel_bytes(&data, &file_extension).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
-#[extendr]
-pub fn excel_to_text(workbook: ExcelWorkbook) -> String {
-    let _ = workbook;
-        String::from("[unimplemented: excel_to_text]")
-}
-
-#[extendr]
-pub fn excel_to_markdown(workbook: ExcelWorkbook) -> String {
-    let _ = workbook;
-        String::from("[unimplemented: excel_to_markdown]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String> {
@@ -8420,12 +8401,6 @@ pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> Result<Option<Vec<PageBou
 #[extendr]
 pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<f64>> {
     kreuzberg::extraction::docx::detect_table_page_numbers(&bytes).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn detect_image_format(data: Vec<u8>) -> String {
-    let _ = data;
-        String::from("[unimplemented: detect_image_format]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8585,31 +8560,6 @@ pub fn list_post_processors() -> Result<Vec<String>> {
     kreuzberg::plugins::list_post_processors().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
 }
 
-#[extendr]
-pub fn get_ocr_backend_registry() -> String {
-    String::from("[unimplemented: get_ocr_backend_registry]")
-}
-
-#[extendr]
-pub fn get_document_extractor_registry() -> String {
-    String::from("[unimplemented: get_document_extractor_registry]")
-}
-
-#[extendr]
-pub fn get_post_processor_registry() -> String {
-    String::from("[unimplemented: get_post_processor_registry]")
-}
-
-#[extendr]
-pub fn get_validator_registry() -> String {
-    String::from("[unimplemented: get_validator_registry]")
-}
-
-#[extendr]
-pub fn get_renderer_registry() -> String {
-    String::from("[unimplemented: get_renderer_registry]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn unregister_renderer(name: String) -> Result<()> {
@@ -8643,36 +8593,6 @@ pub fn list_validators() -> Result<Vec<String>> {
 #[extendr]
 pub fn clear_validators() -> Result<()> {
     kreuzberg::plugins::clear_validators().map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn render_djot(doc: String) -> String {
-    let _ = doc;
-        String::from("[unimplemented: render_djot]")
-}
-
-#[extendr]
-pub fn render_html(doc: String) -> String {
-    let _ = doc;
-        String::from("[unimplemented: render_html]")
-}
-
-#[extendr]
-pub fn render_json(doc: String) -> String {
-    let _ = doc;
-        String::from("[unimplemented: render_json]")
-}
-
-#[extendr]
-pub fn render_markdown(doc: String) -> String {
-    let _ = doc;
-        String::from("[unimplemented: render_markdown]")
-}
-
-#[extendr]
-pub fn render_plain(doc: String) -> String {
-    let _ = doc;
-        String::from("[unimplemented: render_plain]")
 }
 
 #[extendr]
@@ -8805,24 +8725,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
 }
 
 #[extendr]
-pub fn fix_mojibake(text: String) -> String {
-    let _ = text;
-        String::from("[unimplemented: fix_mojibake]")
-}
-
-#[extendr]
-pub fn snake_to_camel(val: String) -> String {
-    let _ = val;
-        String::from("[unimplemented: snake_to_camel]")
-}
-
-#[extendr]
-pub fn camel_to_snake(val: String) -> String {
-    let _ = val;
-        String::from("[unimplemented: camel_to_snake]")
-}
-
-#[extendr]
 pub fn is_markdown_header(line: String) -> bool {
     kreuzberg::utils::markdown_utils::is_markdown_header(&line)
 }
@@ -8840,12 +8742,6 @@ pub fn create_byte_buffer_pool(pool_size: f64, buffer_capacity: f64) -> ByteBuff
 #[extendr]
 pub fn acquire_string_buffer() -> PooledString {
     PooledString { inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()) }
-}
-
-#[extendr]
-pub fn escape_html_entities(text: String) -> String {
-    let _ = text;
-        String::from("[unimplemented: escape_html_entities]")
 }
 
 #[extendr]
@@ -9334,7 +9230,6 @@ extendr_module! {
     impl CommonPdfMetadata;
     impl PdfUnifiedExtractionResult;
     fn is_cache_valid;
-    fn generate_cache_key;
     fn blake3_hash_bytes;
     fn blake3_hash_file;
     fn get_available_disk_space;
@@ -9392,13 +9287,10 @@ extendr_module! {
     fn extract_email_content;
     fn read_excel_file;
     fn read_excel_bytes;
-    fn excel_to_text;
-    fn excel_to_markdown;
     fn extract_text_from_bytes;
     fn extract_text;
     fn detect_page_breaks_from_docx;
     fn detect_table_page_numbers;
-    fn detect_image_format;
     fn parse_xml_svg;
     fn parse_xml;
     fn cells_to_text;
@@ -9426,22 +9318,12 @@ extendr_module! {
     fn list_ocr_backends;
     fn clear_ocr_backends;
     fn list_post_processors;
-    fn get_ocr_backend_registry;
-    fn get_document_extractor_registry;
-    fn get_post_processor_registry;
-    fn get_validator_registry;
-    fn get_renderer_registry;
     fn unregister_renderer;
     fn list_renderers;
     fn clear_renderers;
     fn unregister_validator;
     fn list_validators;
     fn clear_validators;
-    fn render_djot;
-    fn render_html;
-    fn render_json;
-    fn render_markdown;
-    fn render_plain;
     fn sanitize_filename;
     fn record_success_on_current_span;
     fn sanitize_path;
@@ -9466,14 +9348,10 @@ extendr_module! {
     fn classify_uri;
     fn safe_decode;
     fn calculate_text_confidence;
-    fn fix_mojibake;
-    fn snake_to_camel;
-    fn camel_to_snake;
     fn is_markdown_header;
     fn create_string_buffer_pool;
     fn create_byte_buffer_pool;
     fn acquire_string_buffer;
-    fn escape_html_entities;
     fn table_to_markdown;
     fn load_server_config;
     fn openapi_json;

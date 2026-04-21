@@ -502,7 +502,7 @@ impl ElementId {
     /// # Errors
     ///
     /// Returns error if the string is not valid.
-    pub fn new(hex_str: impl Into<String>) -> std::result::Result<Self, String> {
+    pub(crate) fn new(hex_str: impl Into<String>) -> std::result::Result<Self, String> {
         let s = hex_str.into();
         if s.is_empty() {
             return Err("ElementId cannot be empty".to_string());

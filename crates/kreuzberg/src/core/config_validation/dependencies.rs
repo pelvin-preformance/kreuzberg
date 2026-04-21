@@ -131,7 +131,7 @@ pub fn validate_host(host: &str) -> Result<()> {
 /// assert!(validate_cors_origin("not-a-url").is_err());
 /// assert!(validate_cors_origin("ftp://example.com").is_err());
 /// ```
-pub fn validate_cors_origin(origin: &str) -> Result<()> {
+pub(crate) fn validate_cors_origin(origin: &str) -> Result<()> {
     let origin = origin.trim();
 
     if origin == "*" {
@@ -175,7 +175,7 @@ pub fn validate_cors_origin(origin: &str) -> Result<()> {
 /// assert!(validate_upload_size(1_000_000).is_ok());
 /// assert!(validate_upload_size(0).is_err());
 /// ```
-pub fn validate_upload_size(size: usize) -> Result<()> {
+pub(crate) fn validate_upload_size(size: usize) -> Result<()> {
     if size > 0 {
         Ok(())
     } else {

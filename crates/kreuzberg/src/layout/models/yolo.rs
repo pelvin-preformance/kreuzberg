@@ -43,7 +43,7 @@ impl YoloModel {
     ///
     /// For square-input models (YOLOv10, DocLayout-YOLO), pass the same value for both dimensions.
     /// For YOLOX (unstructuredio), use width=768, height=1024.
-    pub fn from_file(
+    pub(crate) fn from_file(
         path: &str,
         variant: YoloVariant,
         input_width: u32,

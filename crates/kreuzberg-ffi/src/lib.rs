@@ -6,15 +6,15 @@
     clippy::let_unit_value,
     clippy::needless_borrow,
     clippy::redundant_locals,
-    dropping_references
+    clippy::drop_ref
 )]
 
 use std::cell::RefCell;
 use std::ffi::{c_char, CStr, CString};
 
 thread_local! {
-    static LAST_ERROR_CODE: RefCell<i32> = const { RefCell::new(0) };
-    static LAST_ERROR_CONTEXT: RefCell<Option<CString>> = const { RefCell::new(None) };
+    static LAST_ERROR_CODE: RefCell<i32> = RefCell::new(0);
+    static LAST_ERROR_CONTEXT: RefCell<Option<CString>> = RefCell::new(None);
 }
 
 fn set_last_error(code: i32, message: &str) {
@@ -2081,7 +2081,7 @@ pub unsafe extern "C" fn kreuzberg_layout_detection_config_table_model(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.table_model))
+    Box::into_raw(Box::new(obj.table_model.clone()))
 }
 
 /// Get the `acceleration` field from a `LayoutDetectionConfig`.
@@ -4101,7 +4101,7 @@ pub unsafe extern "C" fn kreuzberg_chunking_config_chunker_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.chunker_type))
+    Box::into_raw(Box::new(obj.chunker_type.clone()))
 }
 
 /// Get the `embedding` field from a `ChunkingConfig`.
@@ -4204,7 +4204,7 @@ pub unsafe extern "C" fn kreuzberg_chunking_config_with_chunker_type(
         set_last_error(1, "Null pointer passed for parameter 'chunker_type'");
         return std::ptr::null_mut();
     }
-    let chunker_type_rs = *unsafe { &*chunker_type };
+    let chunker_type_rs = unsafe { &*chunker_type }.clone();
     let result = obj.with_chunker_type(chunker_type_rs);
     Box::into_raw(Box::new(result))
 }
@@ -4850,7 +4850,7 @@ pub unsafe extern "C" fn kreuzberg_tree_sitter_process_config_content_mode(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.content_mode))
+    Box::into_raw(Box::new(obj.content_mode.clone()))
 }
 
 /// # Safety
@@ -5257,8 +5257,8 @@ pub unsafe extern "C" fn kreuzberg_server_config_max_request_body_mb(this: *cons
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.max_request_body_mb()
+    let result = obj.max_request_body_mb();
+    result
 }
 
 /// Get maximum multipart field size in megabytes (rounded up).
@@ -5283,8 +5283,8 @@ pub unsafe extern "C" fn kreuzberg_server_config_max_multipart_field_mb(this: *c
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.max_multipart_field_mb()
+    let result = obj.max_multipart_field_mb();
+    result
 }
 
 /// Create a `StructuredDataResult` from a JSON string. Returns null on failure.
@@ -5441,8 +5441,8 @@ pub unsafe extern "C" fn kreuzberg_stream_reader_position(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.position()
+    let result = obj.position();
+    result
 }
 
 /// Number of bytes remaining from the current position to the end.
@@ -5460,8 +5460,8 @@ pub unsafe extern "C" fn kreuzberg_stream_reader_remaining(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.remaining()
+    let result = obj.remaining();
+    result
 }
 
 /// Free a `ImageOcrResult` handle.
@@ -7328,8 +7328,8 @@ pub unsafe extern "C" fn kreuzberg_string_growth_validator_current_size(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.current_size()
+    let result = obj.current_size();
+    result
 }
 
 /// Free a `IterationValidator` handle.
@@ -7361,8 +7361,8 @@ pub unsafe extern "C" fn kreuzberg_iteration_validator_current_count(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.current_count()
+    let result = obj.current_count();
+    result
 }
 
 /// Free a `DepthValidator` handle.
@@ -7408,8 +7408,8 @@ pub unsafe extern "C" fn kreuzberg_depth_validator_current_depth(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.current_depth()
+    let result = obj.current_depth();
+    result
 }
 
 /// Free a `EntityValidator` handle.
@@ -7492,8 +7492,8 @@ pub unsafe extern "C" fn kreuzberg_table_validator_current_cells(
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.current_cells()
+    let result = obj.current_cells();
+    result
 }
 
 /// Free a `OcrFallbackDecision` handle.
@@ -7633,7 +7633,7 @@ pub unsafe extern "C" fn kreuzberg_token_reduction_config_level(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.level))
+    Box::into_raw(Box::new(obj.level.clone()))
 }
 
 /// Get the `language_hint` field from a `TokenReductionConfig`.
@@ -7885,7 +7885,7 @@ pub unsafe extern "C" fn kreuzberg_pdf_annotation_annotation_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.annotation_type))
+    Box::into_raw(Box::new(obj.annotation_type.clone()))
 }
 
 /// Get the `content` field from a `PdfAnnotation`.
@@ -8972,8 +8972,8 @@ pub unsafe extern "C" fn kreuzberg_document_structure_len(this: *const kreuzberg
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.len()
+    let result = obj.len();
+    result
 }
 
 /// Check if the document structure is empty.
@@ -9112,7 +9112,7 @@ pub unsafe extern "C" fn kreuzberg_document_relationship_kind(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.kind))
+    Box::into_raw(Box::new(obj.kind.clone()))
 }
 
 /// Create a `DocumentNode` from a JSON string. Returns null on failure.
@@ -9241,7 +9241,7 @@ pub unsafe extern "C" fn kreuzberg_document_node_content_layer(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.content_layer))
+    Box::into_raw(Box::new(obj.content_layer.clone()))
 }
 
 /// Get the `page` field from a `DocumentNode`.
@@ -10447,7 +10447,7 @@ pub unsafe extern "C" fn kreuzberg_chunk_chunk_type(ptr: *const kreuzberg::Chunk
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.chunk_type))
+    Box::into_raw(Box::new(obj.chunk_type.clone()))
 }
 
 /// Get the `embedding` field from a `Chunk`.
@@ -11297,7 +11297,7 @@ pub unsafe extern "C" fn kreuzberg_element_element_type(ptr: *const kreuzberg::E
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.element_type))
+    Box::into_raw(Box::new(obj.element_type.clone()))
 }
 
 /// Get the `text` field from a `Element`.
@@ -12864,7 +12864,7 @@ pub unsafe extern "C" fn kreuzberg_ocr_table_bounding_box(
     }
     let obj = unsafe { &*ptr };
     match &obj.bounding_box {
-        Some(val) => Box::into_raw(Box::new(*val)),
+        Some(val) => Box::into_raw(Box::new(val.clone())),
         None => std::ptr::null_mut(),
     }
 }
@@ -15088,7 +15088,7 @@ pub unsafe extern "C" fn kreuzberg_link_metadata_link_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.link_type))
+    Box::into_raw(Box::new(obj.link_type.clone()))
 }
 
 /// Get the `rel` field from a `LinkMetadata`.
@@ -15247,7 +15247,7 @@ pub unsafe extern "C" fn kreuzberg_image_metadata_type_image_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.image_type))
+    Box::into_raw(Box::new(obj.image_type.clone()))
 }
 
 /// Create a `StructuredData` from a JSON string. Returns null on failure.
@@ -15327,7 +15327,7 @@ pub unsafe extern "C" fn kreuzberg_structured_data_data_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.data_type))
+    Box::into_raw(Box::new(obj.data_type.clone()))
 }
 
 /// Get the `raw_json` field from a `StructuredData`.
@@ -15581,7 +15581,7 @@ pub unsafe extern "C" fn kreuzberg_html_metadata_text_direction(
     }
     let obj = unsafe { &*ptr };
     match &obj.text_direction {
-        Some(val) => Box::into_raw(Box::new(*val)),
+        Some(val) => Box::into_raw(Box::new(val.clone())),
         None => std::ptr::null_mut(),
     }
 }
@@ -15754,7 +15754,7 @@ pub unsafe extern "C" fn kreuzberg_html_metadata_from(
         return std::ptr::null_mut();
     }
     let metadata_rs = unsafe { &*metadata }.clone();
-    let result = metadata_rs;
+    let result = kreuzberg::HtmlMetadata::from(metadata_rs);
     Box::into_raw(Box::new(result))
 }
 
@@ -18035,7 +18035,7 @@ pub unsafe extern "C" fn kreuzberg_ocr_element_level(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.level))
+    Box::into_raw(Box::new(obj.level.clone()))
 }
 
 /// Get the `rotation` field from a `OcrElement`.
@@ -18125,7 +18125,7 @@ pub unsafe extern "C" fn kreuzberg_ocr_element_with_level(
         set_last_error(1, "Null pointer passed for parameter 'level'");
         return std::ptr::null_mut();
     }
-    let level_rs = *unsafe { &*level };
+    let level_rs = unsafe { &*level }.clone();
     let result = obj.with_level(level_rs);
     Box::into_raw(Box::new(result))
 }
@@ -18348,7 +18348,7 @@ pub unsafe extern "C" fn kreuzberg_ocr_element_config_min_level(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.min_level))
+    Box::into_raw(Box::new(obj.min_level.clone()))
 }
 
 /// Get the `min_confidence` field from a `OcrElementConfig`.
@@ -18464,7 +18464,7 @@ pub unsafe extern "C" fn kreuzberg_page_structure_unit_type(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.unit_type))
+    Box::into_raw(Box::new(obj.unit_type.clone()))
 }
 
 /// Get the `boundaries` field from a `PageStructure`.
@@ -19375,7 +19375,7 @@ pub unsafe extern "C" fn kreuzberg_uri_kind(ptr: *const kreuzberg::Uri) -> *mut 
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.kind))
+    Box::into_raw(Box::new(obj.kind.clone()))
 }
 
 /// Create a new hyperlink URI, auto-classifying `mailto:` as Email and `#` as Anchor.
@@ -19664,7 +19664,7 @@ pub unsafe extern "C" fn kreuzberg_pooled_string_as_str(
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
     let result = obj.as_str();
-    let result = result;
+    let result = result.clone();
     match CString::new(result) {
         Ok(cs) => cs.into_raw(),
         Err(_) => std::ptr::null_mut(),
@@ -22941,7 +22941,7 @@ pub unsafe extern "C" fn kreuzberg_keyword_config_algorithm(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.algorithm))
+    Box::into_raw(Box::new(obj.algorithm.clone()))
 }
 
 /// Get the `max_keywords` field from a `KeywordConfig`.
@@ -23304,7 +23304,7 @@ pub unsafe extern "C" fn kreuzberg_keyword_algorithm(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.algorithm))
+    Box::into_raw(Box::new(obj.algorithm.clone()))
 }
 
 /// Get the `positions` field from a `Keyword`.
@@ -23356,7 +23356,7 @@ pub unsafe extern "C" fn kreuzberg_keyword_with_positions(
         set_last_error(1, "Null pointer passed for parameter 'algorithm'");
         return std::ptr::null_mut();
     }
-    let algorithm_rs = *unsafe { &*algorithm };
+    let algorithm_rs = unsafe { &*algorithm }.clone();
     if positions.is_null() {
         set_last_error(1, "Null pointer passed for parameter 'positions'");
         return std::ptr::null_mut();
@@ -23438,7 +23438,7 @@ pub unsafe extern "C" fn kreuzberg_recognized_table_detection_bbox(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.detection_bbox))
+    Box::into_raw(Box::new(obj.detection_bbox.clone()))
 }
 
 /// Get the `cells` field from a `RecognizedTable`.
@@ -24367,8 +24367,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_width(this: *const kreuzberg::BBox) -> 
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.width()
+    let result = obj.width();
+    result
 }
 
 /// # Safety
@@ -24383,8 +24383,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_height(this: *const kreuzberg::BBox) ->
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.height()
+    let result = obj.height();
+    result
 }
 
 /// # Safety
@@ -24399,8 +24399,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_area(this: *const kreuzberg::BBox) -> f
     }
     // SAFETY: null check above guarantees this is a valid pointer.
     let obj = unsafe { &*this };
-    
-    obj.area()
+    let result = obj.area();
+    result
 }
 
 /// Area of intersection with another bounding box.
@@ -24424,8 +24424,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_intersection_area(
         return 0.0;
     }
     let other_rs = unsafe { &*other };
-    
-    obj.intersection_area(&other_rs)
+    let result = obj.intersection_area(&other_rs);
+    result
 }
 
 /// Intersection over Union with another bounding box.
@@ -24446,8 +24446,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_iou(this: *const kreuzberg::BBox, other
         return 0.0;
     }
     let other_rs = unsafe { &*other };
-    
-    obj.iou(&other_rs)
+    let result = obj.iou(&other_rs);
+    result
 }
 
 /// Fraction of `other` that is contained within `self`.
@@ -24472,8 +24472,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_containment_of(
         return 0.0;
     }
     let other_rs = unsafe { &*other };
-    
-    obj.containment_of(&other_rs)
+    let result = obj.containment_of(&other_rs);
+    result
 }
 
 /// Fraction of page area this bbox covers.
@@ -24495,8 +24495,8 @@ pub unsafe extern "C" fn kreuzberg_b_box_page_coverage(
     let obj = unsafe { &*this };
     let page_width_rs = page_width;
     let page_height_rs = page_height;
-    
-    obj.page_coverage(page_width_rs, page_height_rs)
+    let result = obj.page_coverage(page_width_rs, page_height_rs);
+    result
 }
 
 /// Create a `LayoutDetection` from a JSON string. Returns null on failure.
@@ -24576,7 +24576,7 @@ pub unsafe extern "C" fn kreuzberg_layout_detection_class(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.class))
+    Box::into_raw(Box::new(obj.class.clone()))
 }
 
 /// Get the `confidence` field from a `LayoutDetection`.
@@ -24602,7 +24602,7 @@ pub unsafe extern "C" fn kreuzberg_layout_detection_bbox(
         return std::ptr::null_mut();
     }
     let obj = unsafe { &*ptr };
-    Box::into_raw(Box::new(obj.bbox))
+    Box::into_raw(Box::new(obj.bbox.clone()))
 }
 
 /// Sort detections by confidence in descending order.
@@ -27383,35 +27383,6 @@ pub unsafe extern "C" fn kreuzberg_is_cache_valid(cache_path: *const std::ffi::c
     }
 }
 
-/// Generate a deterministic cache key from configuration parameters.
-///
-/// # Algorithm
-///
-/// Uses blake3 (cryptographic, SIMD-accelerated) for collision-resistant cache keys.
-/// Cache keys are generated by:
-/// 1. Sorting key-value pairs by key (for determinism)
-/// 2. Concatenating as "key1=val1&key2=val2&..."
-/// 3. Hashing with blake3 and formatting as 32-character hex (first 128 bits)
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::cache::generate_cache_key;
-///
-/// let parts = [("format", "pdf"), ("ocr", "true"), ("lang", "en")];
-/// let key = generate_cache_key(&parts);
-/// assert_eq!(key.len(), 32);
-/// ```
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_generate_cache_key(_parts: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: generate_cache_key");
-    std::ptr::null_mut()
-}
-
 /// Hash arbitrary bytes with blake3, returning a 32-char hex string.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
@@ -27502,8 +27473,8 @@ pub unsafe extern "C" fn kreuzberg_fast_hash(data: *const u8, data_len: usize) -
         return 0;
     }
     let data_rs = unsafe { std::slice::from_raw_parts(data, data_len) }.to_vec();
-    
-    kreuzberg::cache::fast_hash(&data_rs)
+    let result = kreuzberg::cache::fast_hash(&data_rs);
+    result
 }
 
 /// # Safety
@@ -29351,8 +29322,8 @@ pub unsafe extern "C" fn kreuzberg_estimate_content_capacity(file_size: u64, for
             return 0;
         }
     };
-    
-    kreuzberg::extraction::estimate_content_capacity(file_size_rs, &format_rs)
+    let result = kreuzberg::extraction::estimate_content_capacity(file_size_rs, &format_rs);
+    result
 }
 
 /// Estimate capacity for HTML to Markdown conversion.
@@ -29374,8 +29345,8 @@ pub unsafe extern "C" fn kreuzberg_estimate_content_capacity(file_size: u64, for
 pub unsafe extern "C" fn kreuzberg_estimate_html_markdown_capacity(html_size: u64) -> usize {
     clear_last_error();
     let html_size_rs = html_size;
-    
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size_rs)
+    let result = kreuzberg::extraction::estimate_html_markdown_capacity(html_size_rs);
+    result
 }
 
 /// Estimate capacity for cell extraction from spreadsheets.
@@ -29397,8 +29368,8 @@ pub unsafe extern "C" fn kreuzberg_estimate_html_markdown_capacity(html_size: u6
 pub unsafe extern "C" fn kreuzberg_estimate_spreadsheet_capacity(file_size: u64) -> usize {
     clear_last_error();
     let file_size_rs = file_size;
-    
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size_rs)
+    let result = kreuzberg::extraction::estimate_spreadsheet_capacity(file_size_rs);
+    result
 }
 
 /// Estimate capacity for slide content extraction from presentations.
@@ -29420,8 +29391,8 @@ pub unsafe extern "C" fn kreuzberg_estimate_spreadsheet_capacity(file_size: u64)
 pub unsafe extern "C" fn kreuzberg_estimate_presentation_capacity(file_size: u64) -> usize {
     clear_last_error();
     let file_size_rs = file_size;
-    
-    kreuzberg::extraction::estimate_presentation_capacity(file_size_rs)
+    let result = kreuzberg::extraction::estimate_presentation_capacity(file_size_rs);
+    result
 }
 
 /// Estimate capacity for markdown table generation.
@@ -29445,8 +29416,8 @@ pub unsafe extern "C" fn kreuzberg_estimate_table_markdown_capacity(row_count: u
     clear_last_error();
     let row_count_rs = row_count;
     let col_count_rs = col_count;
-    
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count_rs, col_count_rs)
+    let result = kreuzberg::extraction::estimate_table_markdown_capacity(row_count_rs, col_count_rs);
+    result
 }
 
 /// Parse .eml file content (RFC822 format)
@@ -29624,48 +29595,6 @@ pub unsafe extern "C" fn kreuzberg_read_excel_bytes(
     }
 }
 
-/// Convert an Excel workbook to plain text (space-separated cells, one row per line).
-///
-/// Each sheet is separated by a blank line. Sheet names are included as headers.
-/// This produces text suitable for quality scoring against ground truth.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_excel_to_text(workbook: *const kreuzberg::ExcelWorkbook) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if workbook.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'workbook'");
-        return std::ptr::null_mut();
-    }
-    let workbook_rs = unsafe { &*workbook };
-    let result = kreuzberg::extraction::excel::excel_to_text(&workbook_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_excel_to_markdown(
-    workbook: *const kreuzberg::ExcelWorkbook,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    if workbook.is_null() {
-        set_last_error(1, "Null pointer passed for parameter 'workbook'");
-        return std::ptr::null_mut();
-    }
-    let workbook_rs = unsafe { &*workbook };
-    let result = kreuzberg::extraction::excel_to_markdown(&workbook_rs);
-    match CString::new(result) {
-        Ok(cs) => cs.into_raw(),
-        Err(_) => std::ptr::null_mut(),
-    }
-}
-
 /// Extract text from DOCX bytes.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
@@ -29807,19 +29736,6 @@ pub unsafe extern "C" fn kreuzberg_detect_table_page_numbers(
             std::ptr::null_mut()
         }
     }
-}
-
-/// Detect image format from raw bytes using magic byte signatures.
-///
-/// Returns a format string like "jpeg", "png", etc. Used by both DOCX and PPTX extractors.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_detect_image_format(_data: *const u8, _data_len: usize) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: detect_image_format");
-    std::ptr::null_mut()
 }
 
 /// Parse XML with optional SVG mode.
@@ -30332,7 +30248,10 @@ pub unsafe extern "C" fn kreuzberg_hex_digit_to_u8(c: u8) -> u8 {
     clear_last_error();
     let c_rs = c;
     let result = kreuzberg::extractors::rtf::hex_digit_to_u8(c_rs);
-    result.unwrap_or_default()
+    match result {
+        Some(val) => val,
+        None => 0,
+    }
 }
 
 /// Parse a hex-encoded byte from two bytes.
@@ -30347,7 +30266,10 @@ pub unsafe extern "C" fn kreuzberg_parse_hex_byte(h1: u8, h2: u8) -> u8 {
     let h1_rs = h1;
     let h2_rs = h2;
     let result = kreuzberg::extractors::rtf::parse_hex_byte(h1_rs, h2_rs);
-    result.unwrap_or_default()
+    match result {
+        Some(val) => val,
+        None => 0,
+    }
 }
 
 /// Normalize whitespace in a string.
@@ -30744,61 +30666,6 @@ pub unsafe extern "C" fn kreuzberg_list_post_processors() -> *mut std::ffi::c_ch
     }
 }
 
-/// Get the global OCR backend registry.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_get_ocr_backend_registry() -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: get_ocr_backend_registry");
-    std::ptr::null_mut()
-}
-
-/// Get the global document extractor registry.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_get_document_extractor_registry() -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: get_document_extractor_registry");
-    std::ptr::null_mut()
-}
-
-/// Get the global post-processor registry.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_get_post_processor_registry() -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: get_post_processor_registry");
-    std::ptr::null_mut()
-}
-
-/// Get the global validator registry.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_get_validator_registry() -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: get_validator_registry");
-    std::ptr::null_mut()
-}
-
-/// Get the global renderer registry.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_get_renderer_registry() -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: get_renderer_registry");
-    std::ptr::null_mut()
-}
-
 /// Unregister a renderer by name.
 ///
 /// Removes the renderer from the global registry.
@@ -31018,64 +30885,6 @@ pub unsafe extern "C" fn kreuzberg_clear_validators() -> i32 {
             -1
         }
     }
-}
-
-/// Render an `InternalDocument` to Djot markup.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_djot(_doc: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: render_djot");
-    std::ptr::null_mut()
-}
-
-/// Render an `InternalDocument` to HTML5.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_html(_doc: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: render_html");
-    std::ptr::null_mut()
-}
-
-/// Render an `InternalDocument` as a JSON tree string.
-///
-/// Walks the flat element list and builds a heading-driven section tree.
-/// Returns a JSON string (always valid JSON).
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_json(_doc: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: render_json");
-    std::ptr::null_mut()
-}
-
-/// Render an `InternalDocument` to GFM Markdown.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_markdown(_doc: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: render_markdown");
-    std::ptr::null_mut()
-}
-
-/// Render an `InternalDocument` to plain text.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_render_plain(_doc: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: render_plain");
-    std::ptr::null_mut()
 }
 
 /// Sanitize a file path to return only the filename (no directory).
@@ -31390,6 +31199,102 @@ pub unsafe extern "C" fn kreuzberg_reduce_tokens(
     }
 }
 
+/// Reduces token count for multiple texts efficiently using parallel processing.
+///
+/// This function processes multiple texts in parallel using Rayon, providing
+/// significant performance improvements for batch operations. All texts use the
+/// same configuration and language hint for consistency.
+///
+/// # Arguments
+///
+/// * `texts` - Slice of text references to reduce
+/// * `config` - Configuration specifying reduction level and options
+/// * `language_hint` - Optional ISO 639-3 language code (e.g., "eng", "spa")
+///
+/// # Returns
+///
+/// Returns a vector of reduced texts in the same order as the input.
+///
+/// # Errors
+///
+/// Returns an error if the language hint is invalid or stopwords cannot be loaded.
+///
+/// # Examples
+///
+/// ```rust
+/// use kreuzberg::text::token_reduction::{batch_reduce_tokens, TokenReductionConfig, ReductionLevel};
+///
+/// let texts: Vec<String> = vec![
+///     "This is the first document with some text.".to_string(),
+///     "Here is another document with different content.".to_string(),
+///     "And finally, a third document to process.".to_string(),
+/// ];
+/// let config = TokenReductionConfig::default();
+/// let reduced = batch_reduce_tokens(&texts, &config, Some("eng"))?;
+/// assert_eq!(reduced.len(), 3);
+/// # Ok::<(), kreuzberg::error::KreuzbergError>(())
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_batch_reduce_tokens(
+    texts: *const std::ffi::c_char,
+    config: *const kreuzberg::TokenReductionConfig,
+    language_hint: *const std::ffi::c_char,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    if texts.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'texts'");
+        return std::ptr::null_mut();
+    }
+    let texts_rs_str = match unsafe { CStr::from_ptr(texts) }.to_str() {
+        Ok(s) => s,
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'texts'");
+            return std::ptr::null_mut();
+        }
+    };
+    let texts_rs = match serde_json::from_str::<Vec<String>>(texts_rs_str) {
+        Ok(v) => v,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let language_hint_rs = if language_hint.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(language_hint) }.to_str() {
+            Ok(s) => Some(s.to_string()),
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'language_hint'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let texts_rs_refs: Vec<&str> = texts_rs.iter().map(|s| s.as_str()).collect();
+    let result = kreuzberg::text::batch_reduce_tokens(&texts_rs_refs, &config_rs, language_hint_rs.as_deref());
+    match result {
+        Ok(val) => match serde_json::to_string(&val) {
+            Ok(s) => match CString::new(s) {
+                Ok(cs) => cs.into_raw(),
+                Err(_) => std::ptr::null_mut(),
+            },
+            Err(_) => std::ptr::null_mut(),
+        },
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
 /// Create a bold annotation for the given byte range.
 /// # Safety
 /// Caller must ensure all pointer arguments are valid or null.
@@ -31675,47 +31580,8 @@ pub unsafe extern "C" fn kreuzberg_calculate_text_confidence(text: *const std::f
             return 0.0;
         }
     };
-    
-    kreuzberg::utils::calculate_text_confidence(&text_rs)
-}
-
-/// Strip control characters and replacement glyphs that typically arise from mojibake.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_fix_mojibake(_text: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: fix_mojibake");
-    std::ptr::null_mut()
-}
-
-/// Recursively convert snake_case keys in a JSON Value to camelCase.
-///
-/// This is used by language bindings (Node.js, Go, Java, C#, etc.) to provide
-/// a consistent camelCase API for consumers even though the Rust core uses snake_case.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_snake_to_camel(_val: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: snake_to_camel");
-    std::ptr::null_mut()
-}
-
-/// Recursively convert camelCase keys in a JSON Value to snake_case.
-///
-/// This is the inverse of `snake_to_camel`. Used by WASM bindings to accept
-/// camelCase config from JavaScript while the Rust core expects snake_case.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_camel_to_snake(_val: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: camel_to_snake");
-    std::ptr::null_mut()
+    let result = kreuzberg::utils::calculate_text_confidence(&text_rs);
+    result
 }
 
 /// Check whether a line is a markdown ATX header (`# ...` through `###### ...`).
@@ -31833,24 +31699,6 @@ pub unsafe extern "C" fn kreuzberg_acquire_string_buffer() -> *mut kreuzberg::ut
     clear_last_error();
     let result = kreuzberg::utils::string_pool::acquire_string_buffer();
     Box::into_raw(Box::new(result))
-}
-
-/// Escape `&`, `<`, and `>` in text destined for markdown/HTML output.
-///
-/// Underscores are intentionally **not** escaped. In extracted PDF text they are
-/// literal content (e.g. identifiers like `CTC_ARP_01`), not markdown italic
-/// delimiters.
-///
-/// Uses a single-pass scan: if no special characters are found, returns a
-/// borrowed `Cow` with no allocation.
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_escape_html_entities(_text: *const std::ffi::c_char) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: escape_html_entities");
-    std::ptr::null_mut()
 }
 
 /// Convert a table grid to markdown format.
@@ -32095,6 +31943,167 @@ pub unsafe extern "C" fn kreuzberg_detect_plain_text_boundaries(
     }
 }
 
+/// Split text into chunks with optional page boundary tracking.
+///
+/// This is the primary API function for chunking text. It supports both plain text
+/// and Markdown with configurable chunk size, overlap, and page boundary mapping.
+///
+/// # Arguments
+///
+/// * `text` - The text to split into chunks
+/// * `config` - Chunking configuration (max size, overlap, type)
+/// * `page_boundaries` - Optional page boundary markers for mapping chunks to pages
+///
+/// # Returns
+///
+/// A ChunkingResult containing all chunks and their metadata.
+///
+/// # Examples
+///
+/// ```rust
+/// use kreuzberg::chunking::{chunk_text, ChunkingConfig, ChunkerType};
+///
+/// # fn example() -> kreuzberg::Result<()> {
+/// let config = ChunkingConfig {
+///     max_characters: 500,
+///     overlap: 50,
+///     trim: true,
+///     chunker_type: ChunkerType::Text,
+///     ..Default::default()
+/// };
+/// let result = chunk_text("Long text...", &config, None)?;
+/// assert!(!result.chunks.is_empty());
+/// # Ok(())
+/// # }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_chunk_text(
+    text: *const std::ffi::c_char,
+    config: *const kreuzberg::ChunkingConfig,
+    page_boundaries: *const std::ffi::c_char,
+) -> *mut kreuzberg::chunking::ChunkingResult {
+    clear_last_error();
+    if text.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'text'");
+        return std::ptr::null_mut();
+    }
+    let text_rs = match unsafe { CStr::from_ptr(text) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'text'");
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let page_boundaries_rs = if page_boundaries.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(page_boundaries) }.to_str() {
+            Ok(s) => match serde_json::from_str::<Vec<PageBoundary>>(s) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    set_last_error(2, &format!("Invalid JSON in parameter '{}': {}", "page_boundaries", e));
+                    return std::ptr::null_mut();
+                }
+            },
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'page_boundaries'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let result = kreuzberg::chunking::chunk_text(&text_rs, &config_rs, page_boundaries_rs.as_deref());
+    match result {
+        Ok(val) => Box::into_raw(Box::new(val)),
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Chunk text with an optional separate markdown source for heading context resolution.
+///
+/// When `heading_source` is provided, it is used instead of `text` for building the
+/// heading map. This is needed when `text` is plain text (no markdown headings) but
+/// the original document had headings that were stripped during rendering.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_chunk_text_with_heading_source(
+    text: *const std::ffi::c_char,
+    config: *const kreuzberg::ChunkingConfig,
+    page_boundaries: *const std::ffi::c_char,
+    heading_source: *const std::ffi::c_char,
+) -> *mut kreuzberg::chunking::ChunkingResult {
+    clear_last_error();
+    if text.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'text'");
+        return std::ptr::null_mut();
+    }
+    let text_rs = match unsafe { CStr::from_ptr(text) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'text'");
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let page_boundaries_rs = if page_boundaries.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(page_boundaries) }.to_str() {
+            Ok(s) => match serde_json::from_str::<Vec<PageBoundary>>(s) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    set_last_error(2, &format!("Invalid JSON in parameter '{}': {}", "page_boundaries", e));
+                    return std::ptr::null_mut();
+                }
+            },
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'page_boundaries'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let heading_source_rs = if heading_source.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(heading_source) }.to_str() {
+            Ok(s) => Some(s.to_string()),
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'heading_source'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let result = kreuzberg::chunking::chunk_text_with_heading_source(
+        &text_rs,
+        &config_rs,
+        page_boundaries_rs.as_deref(),
+        heading_source_rs.as_deref(),
+    );
+    match result {
+        Ok(val) => Box::into_raw(Box::new(val)),
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
 /// Chunk text with explicit type specification.
 ///
 /// This is a convenience function that constructs a ChunkingConfig from individual
@@ -32153,9 +32162,147 @@ pub unsafe extern "C" fn kreuzberg_chunk_text_with_type(
         set_last_error(1, "Null pointer passed for parameter 'chunker_type'");
         return std::ptr::null_mut();
     }
-    let chunker_type_rs = *unsafe { &*chunker_type };
+    let chunker_type_rs = unsafe { &*chunker_type }.clone();
     let result =
         kreuzberg::chunking::chunk_text_with_type(&text_rs, max_characters_rs, overlap_rs, trim_rs, chunker_type_rs);
+    match result {
+        Ok(val) => Box::into_raw(Box::new(val)),
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Batch process multiple texts with the same configuration.
+///
+/// This convenience function applies the same chunking configuration to multiple
+/// texts in sequence.
+///
+/// # Arguments
+///
+/// * `texts` - Slice of text strings to chunk
+/// * `config` - Chunking configuration to apply to all texts
+///
+/// # Returns
+///
+/// A vector of ChunkingResult objects, one per input text.
+///
+/// # Errors
+///
+/// Returns an error if chunking any individual text fails.
+///
+/// # Examples
+///
+/// ```rust
+/// use kreuzberg::chunking::{chunk_texts_batch, ChunkingConfig};
+///
+/// # fn example() -> kreuzberg::Result<()> {
+/// let config = ChunkingConfig::default();
+/// let texts: Vec<String> = vec!["First text".to_string(), "Second text".to_string()];
+/// let results = chunk_texts_batch(&texts, &config)?;
+/// assert_eq!(results.len(), 2);
+/// # Ok(())
+/// # }
+/// ```
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_chunk_texts_batch(
+    texts: *const std::ffi::c_char,
+    config: *const kreuzberg::ChunkingConfig,
+) -> *mut std::ffi::c_char {
+    clear_last_error();
+    if texts.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'texts'");
+        return std::ptr::null_mut();
+    }
+    let texts_rs_str = match unsafe { CStr::from_ptr(texts) }.to_str() {
+        Ok(s) => s,
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'texts'");
+            return std::ptr::null_mut();
+        }
+    };
+    let texts_rs = match serde_json::from_str::<Vec<String>>(texts_rs_str) {
+        Ok(v) => v,
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let texts_rs_refs: Vec<&str> = texts_rs.iter().map(|s| s.as_str()).collect();
+    let result = kreuzberg::chunking::chunk_texts_batch(&texts_rs_refs, &config_rs);
+    match result {
+        Ok(val) => match serde_json::to_string(&val) {
+            Ok(s) => match CString::new(s) {
+                Ok(cs) => cs.into_raw(),
+                Err(_) => std::ptr::null_mut(),
+            },
+            Err(_) => std::ptr::null_mut(),
+        },
+        Err(e) => {
+            set_last_error(2, &e.to_string());
+            std::ptr::null_mut()
+        }
+    }
+}
+
+/// Split text into semantically coherent chunks.
+///
+/// Splits text into fine-grained segments, detects structural (and optionally
+/// embedding-based) topic boundaries, then merges segments into chunks that
+/// respect those boundaries and the configured size budget.
+/// # Safety
+/// Caller must ensure all pointer arguments are valid or null.
+/// Returned pointers must be freed with the appropriate free function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kreuzberg_chunk_semantic(
+    text: *const std::ffi::c_char,
+    config: *const kreuzberg::ChunkingConfig,
+    page_boundaries: *const std::ffi::c_char,
+) -> *mut kreuzberg::chunking::ChunkingResult {
+    clear_last_error();
+    if text.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'text'");
+        return std::ptr::null_mut();
+    }
+    let text_rs = match unsafe { CStr::from_ptr(text) }.to_str() {
+        Ok(s) => s.to_string(),
+        Err(_) => {
+            set_last_error(1, "Invalid UTF-8 in parameter 'text'");
+            return std::ptr::null_mut();
+        }
+    };
+    if config.is_null() {
+        set_last_error(1, "Null pointer passed for parameter 'config'");
+        return std::ptr::null_mut();
+    }
+    let config_rs = unsafe { &*config };
+    let page_boundaries_rs = if page_boundaries.is_null() {
+        None
+    } else {
+        match unsafe { CStr::from_ptr(page_boundaries) }.to_str() {
+            Ok(s) => match serde_json::from_str::<Vec<PageBoundary>>(s) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    set_last_error(2, &format!("Invalid JSON in parameter '{}': {}", "page_boundaries", e));
+                    return std::ptr::null_mut();
+                }
+            },
+            Err(_) => {
+                set_last_error(1, "Invalid UTF-8 in parameter 'page_boundaries'");
+                return std::ptr::null_mut();
+            }
+        }
+    };
+    let result = kreuzberg::chunking::semantic::chunk_semantic(&text_rs, &config_rs, page_boundaries_rs.as_deref());
     match result {
         Ok(val) => Box::into_raw(Box::new(val)),
         Err(e) => {
@@ -32262,7 +32409,7 @@ pub unsafe extern "C" fn kreuzberg_warm_model(
             }
         }
     };
-    let result = kreuzberg::warm_model(&model_type_rs, cache_dir_rs);
+    let result = kreuzberg::warm_model(&model_type_rs, cache_dir_rs.map(std::path::PathBuf::from));
     match result {
         Ok(()) => 0,
         Err(e) => {
@@ -32305,7 +32452,7 @@ pub unsafe extern "C" fn kreuzberg_download_model(
             }
         }
     };
-    let result = kreuzberg::download_model(&model_type_rs, cache_dir_rs);
+    let result = kreuzberg::download_model(&model_type_rs, cache_dir_rs.map(std::path::PathBuf::from));
     match result {
         Ok(()) => 0,
         Err(e) => {
@@ -32333,14 +32480,14 @@ pub unsafe extern "C" fn kreuzberg_calculate_smart_dpi(
     let target_dpi_rs = target_dpi;
     let max_dimension_rs = max_dimension;
     let max_memory_mb_rs = max_memory_mb;
-    
-    kreuzberg::image::dpi::calculate_smart_dpi(
+    let result = kreuzberg::image::dpi::calculate_smart_dpi(
         page_width_rs,
         page_height_rs,
         target_dpi_rs,
         max_dimension_rs,
         max_memory_mb_rs,
-    )
+    );
+    result
 }
 
 /// Calculate optimal DPI with min/max constraints
@@ -32363,15 +32510,15 @@ pub unsafe extern "C" fn kreuzberg_calculate_optimal_dpi(
     let max_dimension_rs = max_dimension;
     let min_dpi_rs = min_dpi;
     let max_dpi_rs = max_dpi;
-    
-    kreuzberg::image::calculate_optimal_dpi(
+    let result = kreuzberg::image::calculate_optimal_dpi(
         page_width_rs,
         page_height_rs,
         target_dpi_rs,
         max_dimension_rs,
         min_dpi_rs,
         max_dpi_rs,
-    )
+    );
+    result
 }
 
 /// Detect languages in text using whatlang.
@@ -32835,8 +32982,8 @@ pub unsafe extern "C" fn kreuzberg_initialize_font_cache() -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kreuzberg_cached_font_count() -> usize {
     clear_last_error();
-    
-    kreuzberg::pdf::cached_font_count()
+    let result = kreuzberg::pdf::cached_font_count();
+    result
 }
 
 /// # Safety

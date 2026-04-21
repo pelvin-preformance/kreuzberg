@@ -28,7 +28,7 @@ pub struct NormalizeResult {
 ///
 /// # Returns
 /// * `NormalizeResult` containing processed image data and metadata
-pub fn normalize_image_dpi(
+pub(crate) fn normalize_image_dpi(
     rgb_data: &[u8],
     width: usize,
     height: usize,

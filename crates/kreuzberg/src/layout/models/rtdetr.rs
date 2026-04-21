@@ -34,7 +34,7 @@ pub struct RtDetrModel {
 
 impl RtDetrModel {
     /// Load a Docling RT-DETR ONNX model from a file.
-    pub fn from_file(
+    pub(crate) fn from_file(
         path: &str,
         accel: Option<&crate::core::config::acceleration::AccelerationConfig>,
     ) -> Result<Self, LayoutError> {

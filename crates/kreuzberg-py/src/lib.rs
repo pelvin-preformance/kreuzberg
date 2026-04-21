@@ -9037,14 +9037,7 @@ pub struct NodeContent {
 }
 
 #[pymethods]
-impl NodeContent {
-    #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "NodeContent cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
-    }
-}
+impl NodeContent {}
 
 impl From<NodeContent> for kreuzberg::NodeContent {
     fn from(val: NodeContent) -> Self {
@@ -9152,14 +9145,7 @@ pub struct FormatMetadata {
 }
 
 #[pymethods]
-impl FormatMetadata {
-    #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "FormatMetadata cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
-    }
-}
+impl FormatMetadata {}
 
 impl From<FormatMetadata> for kreuzberg::FormatMetadata {
     fn from(val: FormatMetadata) -> Self {
@@ -9220,14 +9206,7 @@ pub struct OcrBoundingGeometry {
 }
 
 #[pymethods]
-impl OcrBoundingGeometry {
-    #[new]
-    fn new(_py: Python<'_>, _value: &Bound<'_, pyo3::types::PyDict>) -> PyResult<Self> {
-        Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "OcrBoundingGeometry cannot be constructed from Python: the core type contains non-serializable variants",
-        ))
-    }
-}
+impl OcrBoundingGeometry {}
 
 impl From<OcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
     fn from(val: OcrBoundingGeometry) -> Self {
@@ -9353,14 +9332,6 @@ pub enum LayoutClass {
 #[pyo3(signature = (cache_path, max_age_days))]
 pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[pyfunction]
-#[pyo3(signature = (parts))]
-pub fn generate_cache_key(parts: Vec<String>) -> String {
-    let parts_refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
-    let _ = parts;
-    String::from("[unimplemented: generate_cache_key]")
 }
 
 #[pyfunction]
@@ -9612,6 +9583,70 @@ pub fn extract_bytes_sync(content: Vec<u8>, mime_type: String, config: Extractio
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (items, config))]
+pub fn batch_extract_file_sync(items: Vec<String>, config: ExtractionConfig) -> PyResult<Vec<ExtractionResult>> {
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let config_core: kreuzberg::ExtractionConfig =
+        serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    kreuzberg::batch_extract_file_sync(items, &config_core)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (items, config))]
+pub fn batch_extract_bytes_sync(items: Vec<String>, config: ExtractionConfig) -> PyResult<Vec<ExtractionResult>> {
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let config_core: kreuzberg::ExtractionConfig =
+        serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    kreuzberg::batch_extract_bytes_sync(items, &config_core)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (items, config))]
+pub fn batch_extract_file<'py>(
+    py: Python<'py>,
+    items: Vec<String>,
+    config: ExtractionConfig,
+) -> PyResult<Bound<'py, PyAny>> {
+    pyo3_async_runtimes::tokio::future_into_py(py, async move {
+        let config_json =
+            serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+        let config_core: kreuzberg::ExtractionConfig =
+            serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+        let result = kreuzberg::batch_extract_file(items, &config_core)
+            .await
+            .map_err(|e| PyErr::new::<PyRuntimeError, _>(e.to_string()))?;
+        Ok(result)
+    })
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (items, config))]
+pub fn batch_extract_bytes<'py>(
+    py: Python<'py>,
+    items: Vec<String>,
+    config: ExtractionConfig,
+) -> PyResult<Bound<'py, PyAny>> {
+    pyo3_async_runtimes::tokio::future_into_py(py, async move {
+        let config_json =
+            serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+        let config_core: kreuzberg::ExtractionConfig =
+            serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+        let result = kreuzberg::batch_extract_bytes(items, &config_core)
+            .await
+            .map_err(|e| PyErr::new::<PyRuntimeError, _>(e.to_string()))?;
+        Ok(result)
+    })
+}
+
 #[pyfunction]
 #[pyo3(signature = (field))]
 pub fn is_valid_format_field(field: String) -> bool {
@@ -9815,20 +9850,6 @@ pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> PyResult<Excel
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
-#[pyfunction]
-#[pyo3(signature = (workbook))]
-pub fn excel_to_text(workbook: ExcelWorkbook) -> String {
-    let _ = workbook;
-    String::from("[unimplemented: excel_to_text]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (workbook))]
-pub fn excel_to_markdown(workbook: ExcelWorkbook) -> String {
-    let _ = workbook;
-    String::from("[unimplemented: excel_to_markdown]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (bytes))]
@@ -9862,13 +9883,6 @@ pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> PyResult<Option<Vec<PageB
 pub fn detect_table_page_numbers(bytes: Vec<u8>) -> PyResult<Vec<usize>> {
     kreuzberg::extraction::docx::detect_table_page_numbers(&bytes)
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn detect_image_format(data: Vec<u8>) -> String {
-    let _ = data;
-    String::from("[unimplemented: detect_image_format]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10086,36 +10100,6 @@ pub fn list_post_processors() -> PyResult<Vec<String>> {
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn get_ocr_backend_registry() -> String {
-    String::from("[unimplemented: get_ocr_backend_registry]")
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn get_document_extractor_registry() -> String {
-    String::from("[unimplemented: get_document_extractor_registry]")
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn get_post_processor_registry() -> String {
-    String::from("[unimplemented: get_post_processor_registry]")
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn get_validator_registry() -> String {
-    String::from("[unimplemented: get_validator_registry]")
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn get_renderer_registry() -> String {
-    String::from("[unimplemented: get_renderer_registry]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (name))]
@@ -10161,41 +10145,6 @@ pub fn list_validators() -> PyResult<Vec<String>> {
 #[pyo3(signature = ())]
 pub fn clear_validators() -> PyResult<()> {
     kreuzberg::plugins::clear_validators().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (doc))]
-pub fn render_djot(doc: String) -> String {
-    let _ = doc;
-    String::from("[unimplemented: render_djot]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (doc))]
-pub fn render_html(doc: String) -> String {
-    let _ = doc;
-    String::from("[unimplemented: render_html]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (doc))]
-pub fn render_json(doc: String) -> String {
-    let _ = doc;
-    String::from("[unimplemented: render_json]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (doc))]
-pub fn render_markdown(doc: String) -> String {
-    let _ = doc;
-    String::from("[unimplemented: render_markdown]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (doc))]
-pub fn render_plain(doc: String) -> String {
-    let _ = doc;
-    String::from("[unimplemented: render_plain]")
 }
 
 #[pyfunction]
@@ -10262,6 +10211,23 @@ pub fn reduce_tokens(text: String, config: TokenReductionConfig, language_hint: 
         serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
     kreuzberg::text::reduce_tokens(&text, &config_core, language_hint.as_deref())
         .map(|val| val.into())
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (texts, config, language_hint=None))]
+pub fn batch_reduce_tokens(
+    texts: Vec<String>,
+    config: TokenReductionConfig,
+    language_hint: Option<String>,
+) -> PyResult<Vec<String>> {
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let config_core: kreuzberg::TokenReductionConfig =
+        serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    kreuzberg::text::batch_reduce_tokens(&texts_refs, &config_core, language_hint.as_deref())
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
@@ -10350,27 +10316,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
 }
 
 #[pyfunction]
-#[pyo3(signature = (text))]
-pub fn fix_mojibake(text: String) -> String {
-    let _ = text;
-    String::from("[unimplemented: fix_mojibake]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (val))]
-pub fn snake_to_camel(val: String) -> String {
-    let _ = val;
-    String::from("[unimplemented: snake_to_camel]")
-}
-
-#[pyfunction]
-#[pyo3(signature = (val))]
-pub fn camel_to_snake(val: String) -> String {
-    let _ = val;
-    String::from("[unimplemented: camel_to_snake]")
-}
-
-#[pyfunction]
 #[pyo3(signature = (line))]
 pub fn is_markdown_header(line: String) -> bool {
     kreuzberg::utils::markdown_utils::is_markdown_header(&line)
@@ -10390,13 +10335,6 @@ pub fn create_byte_buffer_pool(pool_size: usize, buffer_capacity: usize) -> Byte
     ByteBufferPool {
         inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)),
     }
-}
-
-#[pyfunction]
-#[pyo3(signature = (text))]
-pub fn escape_html_entities(text: String) -> String {
-    let _ = text;
-    String::from("[unimplemented: escape_html_entities]")
 }
 
 #[pyfunction]
@@ -10547,6 +10485,19 @@ pub fn chunk_text_with_type(
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
+#[pyo3(signature = (texts, config))]
+pub fn chunk_texts_batch(texts: Vec<String>, config: ChunkingConfig) -> PyResult<Vec<ChunkingResult>> {
+    let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let config_core: kreuzberg::ChunkingConfig =
+        serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    kreuzberg::chunking::chunk_texts_batch(&texts_refs, &config_core)
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
 #[pyo3(signature = (text, config, page_boundaries=None))]
 pub fn chunk_semantic(
     text: String,
@@ -10665,6 +10616,18 @@ pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> PyResu
 #[pyo3(signature = ())]
 pub fn register_language_detection_processor() -> PyResult<()> {
     kreuzberg::language_detection::register_language_detection_processor()
+        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
+}
+
+#[allow(clippy::missing_errors_doc)]
+#[pyfunction]
+#[pyo3(signature = (text, config))]
+pub fn extract_keywords(text: String, config: KeywordConfig) -> PyResult<Vec<Keyword>> {
+    let config_json =
+        serde_json::to_string(&config).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    let config_core: kreuzberg::KeywordConfig =
+        serde_json::from_str(&config_json).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
+    kreuzberg::extract_keywords(&text, &config_core)
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
@@ -15540,7 +15503,6 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PaddleLanguage>()?;
     m.add_class::<LayoutClass>()?;
     m.add_function(wrap_pyfunction!(is_cache_valid, m)?)?;
-    m.add_function(wrap_pyfunction!(generate_cache_key, m)?)?;
     m.add_function(wrap_pyfunction!(blake3_hash_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(blake3_hash_file, m)?)?;
     m.add_function(wrap_pyfunction!(get_available_disk_space, m)?)?;
@@ -15569,6 +15531,10 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(extract_file, m)?)?;
     m.add_function(wrap_pyfunction!(extract_file_sync, m)?)?;
     m.add_function(wrap_pyfunction!(extract_bytes_sync, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_extract_file_sync, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_extract_bytes_sync, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_extract_file, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_extract_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(is_valid_format_field, m)?)?;
     m.add_function(wrap_pyfunction!(validate_mime_type, m)?)?;
     m.add_function(wrap_pyfunction!(detect_or_validate, m)?)?;
@@ -15594,13 +15560,10 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(extract_email_content, m)?)?;
     m.add_function(wrap_pyfunction!(read_excel_file, m)?)?;
     m.add_function(wrap_pyfunction!(read_excel_bytes, m)?)?;
-    m.add_function(wrap_pyfunction!(excel_to_text, m)?)?;
-    m.add_function(wrap_pyfunction!(excel_to_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(extract_text_from_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(extract_text, m)?)?;
     m.add_function(wrap_pyfunction!(detect_page_breaks_from_docx, m)?)?;
     m.add_function(wrap_pyfunction!(detect_table_page_numbers, m)?)?;
-    m.add_function(wrap_pyfunction!(detect_image_format, m)?)?;
     m.add_function(wrap_pyfunction!(parse_xml_svg, m)?)?;
     m.add_function(wrap_pyfunction!(parse_xml, m)?)?;
     m.add_function(wrap_pyfunction!(cells_to_text, m)?)?;
@@ -15628,22 +15591,12 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(list_ocr_backends, m)?)?;
     m.add_function(wrap_pyfunction!(clear_ocr_backends, m)?)?;
     m.add_function(wrap_pyfunction!(list_post_processors, m)?)?;
-    m.add_function(wrap_pyfunction!(get_ocr_backend_registry, m)?)?;
-    m.add_function(wrap_pyfunction!(get_document_extractor_registry, m)?)?;
-    m.add_function(wrap_pyfunction!(get_post_processor_registry, m)?)?;
-    m.add_function(wrap_pyfunction!(get_validator_registry, m)?)?;
-    m.add_function(wrap_pyfunction!(get_renderer_registry, m)?)?;
     m.add_function(wrap_pyfunction!(unregister_renderer, m)?)?;
     m.add_function(wrap_pyfunction!(list_renderers, m)?)?;
     m.add_function(wrap_pyfunction!(clear_renderers, m)?)?;
     m.add_function(wrap_pyfunction!(unregister_validator, m)?)?;
     m.add_function(wrap_pyfunction!(list_validators, m)?)?;
     m.add_function(wrap_pyfunction!(clear_validators, m)?)?;
-    m.add_function(wrap_pyfunction!(render_djot, m)?)?;
-    m.add_function(wrap_pyfunction!(render_html, m)?)?;
-    m.add_function(wrap_pyfunction!(render_json, m)?)?;
-    m.add_function(wrap_pyfunction!(render_markdown, m)?)?;
-    m.add_function(wrap_pyfunction!(render_plain, m)?)?;
     m.add_function(wrap_pyfunction!(sanitize_filename, m)?)?;
     m.add_function(wrap_pyfunction!(record_success_on_current_span, m)?)?;
     m.add_function(wrap_pyfunction!(sanitize_path, m)?)?;
@@ -15653,6 +15606,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(clean_extracted_text, m)?)?;
     m.add_function(wrap_pyfunction!(normalize_spaces, m)?)?;
     m.add_function(wrap_pyfunction!(reduce_tokens, m)?)?;
+    m.add_function(wrap_pyfunction!(batch_reduce_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(bold, m)?)?;
     m.add_function(wrap_pyfunction!(italic, m)?)?;
     m.add_function(wrap_pyfunction!(underline, m)?)?;
@@ -15667,13 +15621,9 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(classify_uri, m)?)?;
     m.add_function(wrap_pyfunction!(safe_decode, m)?)?;
     m.add_function(wrap_pyfunction!(calculate_text_confidence, m)?)?;
-    m.add_function(wrap_pyfunction!(fix_mojibake, m)?)?;
-    m.add_function(wrap_pyfunction!(snake_to_camel, m)?)?;
-    m.add_function(wrap_pyfunction!(camel_to_snake, m)?)?;
     m.add_function(wrap_pyfunction!(is_markdown_header, m)?)?;
     m.add_function(wrap_pyfunction!(create_string_buffer_pool, m)?)?;
     m.add_function(wrap_pyfunction!(create_byte_buffer_pool, m)?)?;
-    m.add_function(wrap_pyfunction!(escape_html_entities, m)?)?;
     m.add_function(wrap_pyfunction!(table_to_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(load_server_config, m)?)?;
     m.add_function(wrap_pyfunction!(openapi_json, m)?)?;
@@ -15685,6 +15635,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(chunk_text, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_text_with_heading_source, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_text_with_type, m)?)?;
+    m.add_function(wrap_pyfunction!(chunk_texts_batch, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_semantic, m)?)?;
     m.add_function(wrap_pyfunction!(validate_utf8_boundaries, m)?)?;
     m.add_function(wrap_pyfunction!(normalize, m)?)?;
@@ -15696,6 +15647,7 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(calculate_optimal_dpi, m)?)?;
     m.add_function(wrap_pyfunction!(detect_languages, m)?)?;
     m.add_function(wrap_pyfunction!(register_language_detection_processor, m)?)?;
+    m.add_function(wrap_pyfunction!(extract_keywords, m)?)?;
     m.add_function(wrap_pyfunction!(compute_hash, m)?)?;
     m.add_function(wrap_pyfunction!(validate_tesseract_version, m)?)?;
     m.add_function(wrap_pyfunction!(ensure_ort_available, m)?)?;

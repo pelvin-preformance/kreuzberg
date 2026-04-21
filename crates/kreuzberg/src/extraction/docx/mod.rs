@@ -35,7 +35,7 @@ pub const EMUS_PER_INCH: i64 = 914_400;
 pub const EMUS_PER_PIXEL_96DPI: i64 = 9_525;
 
 /// Extract text from DOCX bytes.
-pub fn extract_text(bytes: &[u8]) -> Result<String> {
+pub(crate) fn extract_text(bytes: &[u8]) -> Result<String> {
     parser::extract_text_from_bytes(bytes)
 }
 
@@ -60,7 +60,7 @@ pub fn extract_text(bytes: &[u8]) -> Result<String> {
 ///
 /// # Performance
 /// Performs two passes: one with docx-lite for text extraction and one for page break detection.
-pub fn extract_text_with_page_breaks(bytes: &[u8]) -> Result<(String, Option<Vec<PageBoundary>>)> {
+pub(crate) fn extract_text_with_page_breaks(bytes: &[u8]) -> Result<(String, Option<Vec<PageBoundary>>)> {
     let text = extract_text(bytes)?;
 
     let page_breaks = detect_page_breaks(bytes)?;
@@ -89,7 +89,7 @@ pub fn extract_text_with_page_breaks(bytes: &[u8]) -> Result<(String, Option<Vec
 /// # Limitations
 /// - Only detects explicit page breaks, not reflowed content
 /// - Page numbers are estimates based on detected breaks
-pub fn detect_page_breaks_from_docx(bytes: &[u8]) -> Result<Option<Vec<PageBoundary>>> {
+pub(crate) fn detect_page_breaks_from_docx(bytes: &[u8]) -> Result<Option<Vec<PageBoundary>>> {
     match extract_text_with_page_breaks(bytes) {
         Ok((_, boundaries)) => Ok(boundaries),
         Err(e) => {
@@ -111,7 +111,7 @@ pub fn detect_page_breaks_from_docx(bytes: &[u8]) -> Result<Option<Vec<PageBound
 ///
 /// # Limitations
 /// - Only detects explicit page breaks, not reflowed/automatic pagination.
-pub fn detect_table_page_numbers(bytes: &[u8]) -> Result<Vec<usize>> {
+pub(crate) fn detect_table_page_numbers(bytes: &[u8]) -> Result<Vec<usize>> {
     use zip::ZipArchive;
 
     let cursor = Cursor::new(bytes);

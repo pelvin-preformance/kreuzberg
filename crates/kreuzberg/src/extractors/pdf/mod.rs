@@ -242,7 +242,7 @@ impl Default for PdfExtractor {
 }
 
 impl PdfExtractor {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self
     }
 }

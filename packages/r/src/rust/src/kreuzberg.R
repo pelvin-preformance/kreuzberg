@@ -9,12 +9,6 @@ is_cache_valid <- function(cache_path, max_age_days) {
   .Call("kreuzberg_is_cache_valid", cache_path, max_age_days)
 }
 
-#' Generate a deterministic cache key from configuration parameters.
-#' @export
-generate_cache_key <- function(parts) {
-  .Call("kreuzberg_generate_cache_key", parts)
-}
-
 #' Hash arbitrary bytes with blake3, returning a 32-char hex string.
 #' @export
 blake3_hash_bytes <- function(data) {
@@ -357,18 +351,6 @@ read_excel_bytes <- function(data, file_extension) {
   .Call("kreuzberg_read_excel_bytes", data, file_extension)
 }
 
-#' Convert an Excel workbook to plain text (space-separated cells, one row per line).
-#' @export
-excel_to_text <- function(workbook) {
-  .Call("kreuzberg_excel_to_text", workbook)
-}
-
-#' Function
-#' @export
-excel_to_markdown <- function(workbook) {
-  .Call("kreuzberg_excel_to_markdown", workbook)
-}
-
 #' Extract text from DOCX bytes.
 #' @export
 extract_text_from_bytes <- function(bytes) {
@@ -391,12 +373,6 @@ detect_page_breaks_from_docx <- function(bytes) {
 #' @export
 detect_table_page_numbers <- function(bytes) {
   .Call("kreuzberg_detect_table_page_numbers", bytes)
-}
-
-#' Detect image format from raw bytes using magic byte signatures.
-#' @export
-detect_image_format <- function(data) {
-  .Call("kreuzberg_detect_image_format", data)
 }
 
 #' Parse XML with optional SVG mode.
@@ -561,36 +537,6 @@ list_post_processors <- function() {
   .Call("kreuzberg_list_post_processors")
 }
 
-#' Get the global OCR backend registry.
-#' @export
-get_ocr_backend_registry <- function() {
-  .Call("kreuzberg_get_ocr_backend_registry")
-}
-
-#' Get the global document extractor registry.
-#' @export
-get_document_extractor_registry <- function() {
-  .Call("kreuzberg_get_document_extractor_registry")
-}
-
-#' Get the global post-processor registry.
-#' @export
-get_post_processor_registry <- function() {
-  .Call("kreuzberg_get_post_processor_registry")
-}
-
-#' Get the global validator registry.
-#' @export
-get_validator_registry <- function() {
-  .Call("kreuzberg_get_validator_registry")
-}
-
-#' Get the global renderer registry.
-#' @export
-get_renderer_registry <- function() {
-  .Call("kreuzberg_get_renderer_registry")
-}
-
 #' Unregister a renderer by name.
 #' @export
 unregister_renderer <- function(name) {
@@ -625,36 +571,6 @@ list_validators <- function() {
 #' @export
 clear_validators <- function() {
   .Call("kreuzberg_clear_validators")
-}
-
-#' Render an `InternalDocument` to Djot markup.
-#' @export
-render_djot <- function(doc) {
-  .Call("kreuzberg_render_djot", doc)
-}
-
-#' Render an `InternalDocument` to HTML5.
-#' @export
-render_html <- function(doc) {
-  .Call("kreuzberg_render_html", doc)
-}
-
-#' Render an `InternalDocument` as a JSON tree string.
-#' @export
-render_json <- function(doc) {
-  .Call("kreuzberg_render_json", doc)
-}
-
-#' Render an `InternalDocument` to GFM Markdown.
-#' @export
-render_markdown <- function(doc) {
-  .Call("kreuzberg_render_markdown", doc)
-}
-
-#' Render an `InternalDocument` to plain text.
-#' @export
-render_plain <- function(doc) {
-  .Call("kreuzberg_render_plain", doc)
 }
 
 #' Sanitize a file path to return only the filename (no directory).
@@ -801,24 +717,6 @@ calculate_text_confidence <- function(text) {
   .Call("kreuzberg_calculate_text_confidence", text)
 }
 
-#' Strip control characters and replacement glyphs that typically arise from mojibake.
-#' @export
-fix_mojibake <- function(text) {
-  .Call("kreuzberg_fix_mojibake", text)
-}
-
-#' Recursively convert snake_case keys in a JSON Value to camelCase.
-#' @export
-snake_to_camel <- function(val) {
-  .Call("kreuzberg_snake_to_camel", val)
-}
-
-#' Recursively convert camelCase keys in a JSON Value to snake_case.
-#' @export
-camel_to_snake <- function(val) {
-  .Call("kreuzberg_camel_to_snake", val)
-}
-
 #' Check whether a line is a markdown ATX header (`# ...` through `###### ...`).
 #' @export
 is_markdown_header <- function(line) {
@@ -841,12 +739,6 @@ create_byte_buffer_pool <- function(pool_size, buffer_capacity) {
 #' @export
 acquire_string_buffer <- function() {
   .Call("kreuzberg_acquire_string_buffer")
-}
-
-#' Escape `&`, `<`, and `>` in text destined for markdown/HTML output.
-#' @export
-escape_html_entities <- function(text) {
-  .Call("kreuzberg_escape_html_entities", text)
 }
 
 #' Convert a table grid to markdown format.

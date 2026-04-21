@@ -47,7 +47,7 @@ pub struct InternalDocumentBuilder {
 
 impl InternalDocumentBuilder {
     /// Create a new builder for the given source format.
-    pub fn new(source_format: impl Into<Cow<'static, str>>) -> Self {
+    pub(crate) fn new(source_format: impl Into<Cow<'static, str>>) -> Self {
         Self {
             doc: InternalDocument::new(source_format),
             depth: 0,
@@ -56,37 +56,37 @@ impl InternalDocumentBuilder {
     }
 
     /// Set the source format identifier (e.g. "docx", "html", "pptx").
-    pub fn source_format(&mut self, format: impl Into<Cow<'static, str>>) {
+    pub(crate) fn source_format(&mut self, format: impl Into<Cow<'static, str>>) {
         self.doc.source_format = format.into();
     }
 
     /// Set document-level metadata.
-    pub fn set_metadata(&mut self, metadata: Metadata) {
+    pub(crate) fn set_metadata(&mut self, metadata: Metadata) {
         self.doc.metadata = metadata;
     }
 
     /// Set the MIME type of the source document.
-    pub fn set_mime_type(&mut self, mime_type: impl Into<Cow<'static, str>>) {
+    pub(crate) fn set_mime_type(&mut self, mime_type: impl Into<Cow<'static, str>>) {
         self.doc.mime_type = mime_type.into();
     }
 
     /// Add a non-fatal processing warning.
-    pub fn add_warning(&mut self, warning: ProcessingWarning) {
+    pub(crate) fn add_warning(&mut self, warning: ProcessingWarning) {
         self.doc.processing_warnings.push(warning);
     }
 
     /// Set document-level PDF annotations (links, highlights, notes).
-    pub fn set_pdf_annotations(&mut self, annotations: Vec<PdfAnnotation>) {
+    pub(crate) fn set_pdf_annotations(&mut self, annotations: Vec<PdfAnnotation>) {
         self.doc.annotations = Some(annotations);
     }
 
     /// Push a URI discovered during extraction.
-    pub fn push_uri(&mut self, uri: super::uri::Uri) {
+    pub(crate) fn push_uri(&mut self, uri: super::uri::Uri) {
         self.doc.push_uri(uri);
     }
 
     /// Consume the builder and return the constructed `InternalDocument`.
-    pub fn build(self) -> InternalDocument {
+    pub(crate) fn build(self) -> InternalDocument {
         if self.depth != 0 {
             log::warn!("Unclosed containers: depth is {} at build time", self.depth);
         }
@@ -101,7 +101,7 @@ impl InternalDocumentBuilder {
     ///
     /// Auto-sets depth from the heading level and generates an anchor slug
     /// from the heading text.
-    pub fn push_heading(&mut self, level: u8, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
+    pub(crate) fn push_heading(&mut self, level: u8, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
         let anchor = slugify(text);
         let kind = ElementKind::Heading { level };
         let depth = std::cmp::max(self.depth, level.saturating_sub(1) as u16);
@@ -114,7 +114,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a paragraph element.
-    pub fn push_paragraph(
+    pub(crate) fn push_paragraph(
         &mut self,
         text: &str,
         annotations: Vec<TextAnnotation>,
@@ -129,17 +129,17 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a `ListStart` marker and increment depth.
-    pub fn push_list(&mut self, ordered: bool) {
+    pub(crate) fn push_list(&mut self, ordered: bool) {
         self.push_container_start(ElementKind::ListStart { ordered }, None);
     }
 
     /// Push a `ListEnd` marker and decrement depth.
-    pub fn end_list(&mut self) {
+    pub(crate) fn end_list(&mut self) {
         self.push_container_end(ElementKind::ListEnd);
     }
 
     /// Push a list item element at the current depth.
-    pub fn push_list_item(
+    pub(crate) fn push_list_item(
         &mut self,
         text: &str,
         ordered: bool,
@@ -157,14 +157,14 @@ impl InternalDocumentBuilder {
 
     /// Push a table element. The table data is stored separately in
     /// `InternalDocument::tables` and referenced by index.
-    pub fn push_table(&mut self, table: Table, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
+    pub(crate) fn push_table(&mut self, table: Table, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
         let table_index = self.doc.push_table(table);
         let kind = ElementKind::Table { table_index };
         self.push_simple(kind, "", page, bbox, Vec::new(), None, None)
     }
 
     /// Push a table element from a 2D cell grid, building a `Table` struct automatically.
-    pub fn push_table_from_cells(
+    pub(crate) fn push_table_from_cells(
         &mut self,
         cells: &[Vec<String>],
         page: Option<u32>,
@@ -187,7 +187,7 @@ impl InternalDocumentBuilder {
 
     /// Push an image element. The image data is stored separately in
     /// `InternalDocument::images` and referenced by index.
-    pub fn push_image(
+    pub(crate) fn push_image(
         &mut self,
         description: Option<&str>,
         image: ExtractedImage,
@@ -205,7 +205,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a code block element. Language is stored in attributes.
-    pub fn push_code(
+    pub(crate) fn push_code(
         &mut self,
         text: &str,
         language: Option<&str>,
@@ -221,7 +221,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a math formula element.
-    pub fn push_formula(&mut self, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
+    pub(crate) fn push_formula(&mut self, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
         self.push_simple(ElementKind::Formula, text, page, bbox, Vec::new(), None, None)
     }
 
@@ -234,7 +234,7 @@ impl InternalDocumentBuilder {
     /// Creates a `FootnoteRef` element with `anchor = key` and also records
     /// a `Relationship` with `RelationshipTarget::Key(key)` so the derivation
     /// step can resolve it to the definition.
-    pub fn push_footnote_ref(&mut self, marker: &str, key: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_footnote_ref(&mut self, marker: &str, key: &str, page: Option<u32>) -> u32 {
         let idx = self.push_simple(
             ElementKind::FootnoteRef,
             marker,
@@ -254,7 +254,7 @@ impl InternalDocumentBuilder {
     }
 
     /// Push a footnote definition element with `anchor = key`.
-    pub fn push_footnote_definition(&mut self, text: &str, key: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_footnote_definition(&mut self, text: &str, key: &str, page: Option<u32>) -> u32 {
         self.push_simple(
             ElementKind::FootnoteDefinition,
             text,
@@ -271,7 +271,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a citation / bibliographic reference element.
-    pub fn push_citation(&mut self, text: &str, key: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_citation(&mut self, text: &str, key: &str, page: Option<u32>) -> u32 {
         self.push_simple(ElementKind::Citation, text, page, None, Vec::new(), None, Some(key))
     }
 
@@ -280,12 +280,12 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a `QuoteStart` marker and increment depth.
-    pub fn push_quote_start(&mut self) {
+    pub(crate) fn push_quote_start(&mut self) {
         self.push_container_start(ElementKind::QuoteStart, None);
     }
 
     /// Push a `QuoteEnd` marker and decrement depth.
-    pub fn push_quote_end(&mut self) {
+    pub(crate) fn push_quote_end(&mut self) {
         self.push_container_end(ElementKind::QuoteEnd);
     }
 
@@ -294,7 +294,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a page break marker at depth 0.
-    pub fn push_page_break(&mut self) {
+    pub(crate) fn push_page_break(&mut self) {
         let elem = self.make_element(ElementKind::PageBreak, "", 0, None, None, None);
         self.doc.push_element(elem);
     }
@@ -304,7 +304,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a slide element.
-    pub fn push_slide(&mut self, number: u32, title: Option<&str>, page: Option<u32>) -> u32 {
+    pub(crate) fn push_slide(&mut self, number: u32, title: Option<&str>, page: Option<u32>) -> u32 {
         let kind = ElementKind::Slide { number };
         let text = title.unwrap_or("");
         let attrs = title.map(|t| single_attr("title", t));
@@ -317,7 +317,7 @@ impl InternalDocumentBuilder {
 
     /// Push an admonition / callout element (note, warning, tip, etc.).
     /// Kind and optional title are stored in attributes.
-    pub fn push_admonition(&mut self, kind: &str, title: Option<&str>, page: Option<u32>) -> u32 {
+    pub(crate) fn push_admonition(&mut self, kind: &str, title: Option<&str>, page: Option<u32>) -> u32 {
         let mut attrs = AHashMap::new();
         attrs.insert("kind".to_string(), kind.to_string());
         if let Some(t) = title {
@@ -332,7 +332,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a raw block preserved verbatim. Format is stored in attributes.
-    pub fn push_raw_block(&mut self, format: &str, content: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_raw_block(&mut self, format: &str, content: &str, page: Option<u32>) -> u32 {
         self.push_simple(
             ElementKind::RawBlock,
             content,
@@ -350,7 +350,7 @@ impl InternalDocumentBuilder {
 
     /// Push a structured metadata block (frontmatter, email headers).
     /// Entries are stored in attributes.
-    pub fn push_metadata_block(&mut self, entries: &[(String, String)], page: Option<u32>) -> u32 {
+    pub(crate) fn push_metadata_block(&mut self, entries: &[(String, String)], page: Option<u32>) -> u32 {
         let attrs: AHashMap<String, String> = entries.iter().cloned().collect();
         let text = entries
             .iter()
@@ -373,7 +373,7 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a title element.
-    pub fn push_title(&mut self, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
+    pub(crate) fn push_title(&mut self, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> u32 {
         self.push_simple(ElementKind::Title, text, page, bbox, Vec::new(), None, None)
     }
 
@@ -382,12 +382,12 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a definition term element.
-    pub fn push_definition_term(&mut self, text: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_definition_term(&mut self, text: &str, page: Option<u32>) -> u32 {
         self.push_simple(ElementKind::DefinitionTerm, text, page, None, Vec::new(), None, None)
     }
 
     /// Push a definition description element.
-    pub fn push_definition_description(&mut self, text: &str, page: Option<u32>) -> u32 {
+    pub(crate) fn push_definition_description(&mut self, text: &str, page: Option<u32>) -> u32 {
         self.push_simple(
             ElementKind::DefinitionDescription,
             text,
@@ -405,7 +405,7 @@ impl InternalDocumentBuilder {
 
     /// Push an OCR text element with OCR-specific fields populated.
     #[allow(clippy::too_many_arguments)]
-    pub fn push_ocr_text(
+    pub(crate) fn push_ocr_text(
         &mut self,
         text: &str,
         level: OcrElementLevel,
@@ -428,13 +428,13 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a `GroupStart` marker and increment depth.
-    pub fn push_group_start(&mut self, label: Option<&str>, page: Option<u32>) {
+    pub(crate) fn push_group_start(&mut self, label: Option<&str>, page: Option<u32>) {
         let attrs = label.map(|l| single_attr("label", l));
         self.push_container_start_with_attrs(ElementKind::GroupStart, page, attrs);
     }
 
     /// Push a `GroupEnd` marker and decrement depth.
-    pub fn push_group_end(&mut self) {
+    pub(crate) fn push_group_end(&mut self) {
         self.push_container_end(ElementKind::GroupEnd);
     }
 
@@ -443,40 +443,40 @@ impl InternalDocumentBuilder {
     // ========================================================================
 
     /// Push a relationship between two elements.
-    pub fn push_relationship(&mut self, source: u32, target: RelationshipTarget, kind: RelationshipKind) {
+    pub(crate) fn push_relationship(&mut self, source: u32, target: RelationshipTarget, kind: RelationshipKind) {
         self.doc.push_relationship(Relationship { source, target, kind });
     }
 
     /// Set the anchor on an already-pushed element.
-    pub fn set_anchor(&mut self, index: u32, anchor: impl Into<String>) {
+    pub(crate) fn set_anchor(&mut self, index: u32, anchor: impl Into<String>) {
         if let Some(elem) = self.doc.elements.get_mut(index as usize) {
             elem.anchor = Some(anchor.into());
         }
     }
 
     /// Set the content layer on an already-pushed element.
-    pub fn set_layer(&mut self, index: u32, layer: ContentLayer) {
+    pub(crate) fn set_layer(&mut self, index: u32, layer: ContentLayer) {
         if let Some(elem) = self.doc.elements.get_mut(index as usize) {
             elem.layer = layer;
         }
     }
 
     /// Set attributes on an already-pushed element.
-    pub fn set_attributes(&mut self, index: u32, attributes: AHashMap<String, String>) {
+    pub(crate) fn set_attributes(&mut self, index: u32, attributes: AHashMap<String, String>) {
         if let Some(elem) = self.doc.elements.get_mut(index as usize) {
             elem.attributes = Some(attributes);
         }
     }
 
     /// Set annotations on an already-pushed element.
-    pub fn set_annotations(&mut self, index: u32, annotations: Vec<TextAnnotation>) {
+    pub(crate) fn set_annotations(&mut self, index: u32, annotations: Vec<TextAnnotation>) {
         if let Some(elem) = self.doc.elements.get_mut(index as usize) {
             elem.annotations = annotations;
         }
     }
 
     /// Set the text content of an already-pushed element.
-    pub fn set_text(&mut self, index: u32, text: &str) {
+    pub(crate) fn set_text(&mut self, index: u32, text: &str) {
         if let Some(elem) = self.doc.elements.get_mut(index as usize) {
             elem.text = text.into();
         }
@@ -491,7 +491,7 @@ impl InternalDocumentBuilder {
     /// Useful when the caller needs to construct an element with fields
     /// that the builder's convenience methods don't cover (e.g. an image
     /// element without `ExtractedImage` data).
-    pub fn push_element(&mut self, element: InternalElement) -> u32 {
+    pub(crate) fn push_element(&mut self, element: InternalElement) -> u32 {
         self.node_count += 1;
         self.doc.push_element(element)
     }

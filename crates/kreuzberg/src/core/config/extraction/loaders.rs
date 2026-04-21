@@ -23,7 +23,7 @@ impl ExtractionConfig {
     /// # Errors
     ///
     /// Returns `KreuzbergError::Validation` if file doesn't exist or is invalid TOML.
-    pub fn from_toml_file(path: impl AsRef<Path>) -> Result<Self> {
+    pub(crate) fn from_toml_file(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
         let metadata = std::fs::metadata(path)
@@ -51,7 +51,7 @@ impl ExtractionConfig {
     }
 
     /// Load configuration from a YAML file.
-    pub fn from_yaml_file(path: impl AsRef<Path>) -> Result<Self> {
+    pub(crate) fn from_yaml_file(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
         let metadata = std::fs::metadata(path)
@@ -79,7 +79,7 @@ impl ExtractionConfig {
     }
 
     /// Load configuration from a JSON file.
-    pub fn from_json_file(path: impl AsRef<Path>) -> Result<Self> {
+    pub(crate) fn from_json_file(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
         let metadata = std::fs::metadata(path)
@@ -135,7 +135,7 @@ impl ExtractionConfig {
     /// // Auto-detects YAML format
     /// // let config = ExtractionConfig::from_file("kreuzberg.yaml")?;
     /// ```
-    pub fn from_file(path: impl AsRef<Path>) -> Result<Self> {
+    pub(crate) fn from_file(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
         let metadata = std::fs::metadata(path)
@@ -183,7 +183,7 @@ impl ExtractionConfig {
     ///
     /// - `Some(config)` if found
     /// - `None` if no config file found
-    pub fn discover() -> Result<Option<Self>> {
+    pub(crate) fn discover() -> Result<Option<Self>> {
         let mut current = std::env::current_dir().map_err(KreuzbergError::Io)?;
 
         loop {

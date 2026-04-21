@@ -8418,10 +8418,6 @@ impl KreuzbergApi {
         kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
     }
 
-    pub fn generate_cache_key(parts: Vec<String>) -> String {
-        String::from("[unimplemented: generate_cache_key]")
-    }
-
     pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
         kreuzberg::cache::blake3_hash_bytes(&data)
     }
@@ -8765,16 +8761,6 @@ impl KreuzbergApi {
         Ok(result.into())
     }
 
-    pub fn excel_to_text(workbook: &ExcelWorkbook) -> String {
-        let workbook_core: kreuzberg::ExcelWorkbook = workbook.clone().into();
-        kreuzberg::extraction::excel::excel_to_text(&workbook_core)
-    }
-
-    pub fn excel_to_markdown(workbook: &ExcelWorkbook) -> String {
-        let workbook_core: kreuzberg::ExcelWorkbook = workbook.clone().into();
-        kreuzberg::extraction::excel_to_markdown(&workbook_core)
-    }
-
     pub fn extract_text_from_bytes(bytes: Vec<u8>) -> PhpResult<String> {
         let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes)
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
@@ -8797,10 +8783,6 @@ impl KreuzbergApi {
         let result = kreuzberg::extraction::docx::detect_table_page_numbers(&bytes)
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
         Ok(result.into_iter().map(|v| v as i64).collect())
-    }
-
-    pub fn detect_image_format(data: Vec<u8>) -> String {
-        String::from("[unimplemented: detect_image_format]")
     }
 
     pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> PhpResult<XmlExtractionResult> {
@@ -8960,26 +8942,6 @@ impl KreuzbergApi {
         Ok(result)
     }
 
-    pub fn get_ocr_backend_registry() -> String {
-        String::from("[unimplemented: get_ocr_backend_registry]")
-    }
-
-    pub fn get_document_extractor_registry() -> String {
-        String::from("[unimplemented: get_document_extractor_registry]")
-    }
-
-    pub fn get_post_processor_registry() -> String {
-        String::from("[unimplemented: get_post_processor_registry]")
-    }
-
-    pub fn get_validator_registry() -> String {
-        String::from("[unimplemented: get_validator_registry]")
-    }
-
-    pub fn get_renderer_registry() -> String {
-        String::from("[unimplemented: get_renderer_registry]")
-    }
-
     pub fn unregister_renderer(name: String) -> PhpResult<()> {
         let result = kreuzberg::plugins::unregister_renderer(&name)
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
@@ -9012,26 +8974,6 @@ impl KreuzbergApi {
         let result = kreuzberg::plugins::clear_validators()
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
         Ok(result)
-    }
-
-    pub fn render_djot(doc: String) -> String {
-        String::from("[unimplemented: render_djot]")
-    }
-
-    pub fn render_html(doc: String) -> String {
-        String::from("[unimplemented: render_html]")
-    }
-
-    pub fn render_json(doc: String) -> String {
-        String::from("[unimplemented: render_json]")
-    }
-
-    pub fn render_markdown(doc: String) -> String {
-        String::from("[unimplemented: render_markdown]")
-    }
-
-    pub fn render_plain(doc: String) -> String {
-        String::from("[unimplemented: render_plain]")
     }
 
     pub fn sanitize_filename(path: String) -> String {
@@ -9149,18 +9091,6 @@ impl KreuzbergApi {
         kreuzberg::utils::calculate_text_confidence(&text)
     }
 
-    pub fn fix_mojibake(text: String) -> String {
-        String::from("[unimplemented: fix_mojibake]")
-    }
-
-    pub fn snake_to_camel(val: String) -> String {
-        String::from("[unimplemented: snake_to_camel]")
-    }
-
-    pub fn camel_to_snake(val: String) -> String {
-        String::from("[unimplemented: camel_to_snake]")
-    }
-
     pub fn is_markdown_header(line: String) -> bool {
         kreuzberg::utils::markdown_utils::is_markdown_header(&line)
     }
@@ -9181,10 +9111,6 @@ impl KreuzbergApi {
                 buffer_capacity as usize,
             )),
         }
-    }
-
-    pub fn escape_html_entities(text: String) -> String {
-        String::from("[unimplemented: escape_html_entities]")
     }
 
     pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
@@ -9236,12 +9162,65 @@ impl KreuzbergApi {
         kreuzberg::chunking::classify_chunk(&content, heading_context_core.as_ref()).into()
     }
 
+    pub fn chunk_text(
+        text: String,
+        config: &ChunkingConfig,
+        page_boundaries: Option<Vec<PageBoundary>>,
+    ) -> PhpResult<ChunkingResult> {
+        let config_core: kreuzberg::ChunkingConfig = config.clone().into();
+        let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+            .as_ref()
+            .map(|v| v.iter().map(|x| x.clone().into()).collect());
+        let result =
+            kreuzberg::chunking::chunk_text(&text, &config_core, page_boundaries_core.as_ref().map(|v| &v[..]))
+                .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result.into())
+    }
+
+    pub fn chunk_text_with_heading_source(
+        text: String,
+        config: &ChunkingConfig,
+        page_boundaries: Option<Vec<PageBoundary>>,
+        heading_source: Option<String>,
+    ) -> PhpResult<ChunkingResult> {
+        let config_core: kreuzberg::ChunkingConfig = config.clone().into();
+        let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+            .as_ref()
+            .map(|v| v.iter().map(|x| x.clone().into()).collect());
+        let result = kreuzberg::chunking::chunk_text_with_heading_source(
+            &text,
+            &config_core,
+            page_boundaries_core.as_ref().map(|v| &v[..]),
+            heading_source.as_deref(),
+        )
+        .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result.into())
+    }
+
     pub fn chunk_texts_batch(texts: Vec<String>, config: &ChunkingConfig) -> PhpResult<Vec<ChunkingResult>> {
         let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
         let config_core: kreuzberg::ChunkingConfig = config.clone().into();
         let result = kreuzberg::chunking::chunk_texts_batch(&texts_refs, &config_core)
             .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
         Ok(result.into_iter().map(Into::into).collect())
+    }
+
+    pub fn chunk_semantic(
+        text: String,
+        config: &ChunkingConfig,
+        page_boundaries: Option<Vec<PageBoundary>>,
+    ) -> PhpResult<ChunkingResult> {
+        let config_core: kreuzberg::ChunkingConfig = config.clone().into();
+        let page_boundaries_core: Option<Vec<kreuzberg::PageBoundary>> = page_boundaries
+            .as_ref()
+            .map(|v| v.iter().map(|x| x.clone().into()).collect());
+        let result = kreuzberg::chunking::semantic::chunk_semantic(
+            &text,
+            &config_core,
+            page_boundaries_core.as_ref().map(|v| &v[..]),
+        )
+        .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result.into())
     }
 
     pub fn normalize(v: Vec<f32>) -> Vec<f32> {
@@ -9254,6 +9233,20 @@ impl KreuzbergApi {
 
     pub fn list_presets() -> Vec<String> {
         kreuzberg::list_presets().into_iter().map(Into::into).collect()
+    }
+
+    pub fn warm_model(model_type: String, cache_dir: Option<String>) -> PhpResult<()> {
+        let model_type_core: kreuzberg::EmbeddingModelType = model_type.clone().into();
+        let result = kreuzberg::warm_model(&model_type_core, cache_dir.map(std::path::PathBuf::from))
+            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result)
+    }
+
+    pub fn download_model(model_type: String, cache_dir: Option<String>) -> PhpResult<()> {
+        let model_type_core: kreuzberg::EmbeddingModelType = model_type.clone().into();
+        let result = kreuzberg::download_model(&model_type_core, cache_dir.map(std::path::PathBuf::from))
+            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
+        Ok(result)
     }
 
     pub fn calculate_smart_dpi(

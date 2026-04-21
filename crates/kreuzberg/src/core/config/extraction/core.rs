@@ -342,7 +342,7 @@ impl ExtractionConfig {
     /// let resolved = base.with_file_overrides(&override_config);
     /// assert!(resolved.force_ocr);
     /// ```
-    pub fn with_file_overrides(&self, overrides: &FileExtractionConfig) -> Self {
+    pub(crate) fn with_file_overrides(&self, overrides: &FileExtractionConfig) -> Self {
         // Destructure to ensure compile-time exhaustiveness: adding a field to
         // FileExtractionConfig without handling it here will produce a compile error.
         let FileExtractionConfig {
@@ -460,7 +460,7 @@ impl ExtractionConfig {
     ///   Without this, all elements would incorrectly get `page_number=1`.
     /// - Auto-enabling `extract_pages` when chunking is configured, because the chunker
     ///   needs page boundaries to assign correct page numbers to chunks.
-    pub fn normalized(&self) -> std::borrow::Cow<'_, Self> {
+    pub(crate) fn normalized(&self) -> std::borrow::Cow<'_, Self> {
         let needs_pages = |cfg: &Self| -> bool {
             match &cfg.pages {
                 Some(page_config) => !page_config.extract_pages,
@@ -488,7 +488,7 @@ impl ExtractionConfig {
     /// - VLM backend config is present when backend is "vlm"
     /// - Pipeline stage backends and VLM configs are valid
     /// - Structured extraction schema and LLM model are non-empty
-    pub fn validate(&self) -> Result<(), crate::error::KreuzbergError> {
+    pub(crate) fn validate(&self) -> Result<(), crate::error::KreuzbergError> {
         // Validate OCR config if present
         if let Some(ref ocr) = self.ocr {
             ocr.validate()?;
@@ -508,7 +508,7 @@ impl ExtractionConfig {
     /// Setting `ocr.enabled = false` in configuration is treated as equivalent to
     /// `disable_ocr = true`. This method is the single source of truth for whether
     /// OCR should be skipped.
-    pub fn effective_disable_ocr(&self) -> bool {
+    pub(crate) fn effective_disable_ocr(&self) -> bool {
         self.disable_ocr || self.ocr.as_ref().is_some_and(|o| !o.enabled)
     }
 
@@ -523,7 +523,7 @@ impl ExtractionConfig {
     /// For text-only extractions (no OCR, no image extraction), skipping image
     /// decompression can improve CPU utilization by 5-10% by avoiding wasteful
     /// image I/O and processing when results won't be used.
-    pub fn needs_image_processing(&self) -> bool {
+    pub(crate) fn needs_image_processing(&self) -> bool {
         let ocr_enabled = !self.effective_disable_ocr() && (self.ocr.is_some() || self.force_ocr);
 
         let image_extraction_enabled = self.images.as_ref().map(|i| i.extract_images).unwrap_or(false);

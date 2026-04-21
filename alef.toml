@@ -617,6 +617,26 @@ functions = [
 
     # fmt trait impls — not callable functions
     "fmt",
+
+    # Internal utilities not in official public API (docs.kreuzberg.dev)
+    "camel_to_snake",
+    "snake_to_camel",
+    "escape_html_entities",
+    "fix_mojibake",
+    "detect_image_format",
+    "generate_cache_key",
+    "excel_to_text",
+    "excel_to_markdown",
+    "render_html",
+    "render_markdown",
+    "render_djot",
+    "render_json",
+    "render_plain",
+    "get_document_extractor_registry",
+    "get_ocr_backend_registry",
+    "get_post_processor_registry",
+    "get_renderer_registry",
+    "get_validator_registry",
 ]
 methods = [
     "OcrElement.with_rotation_opt",
@@ -688,16 +708,10 @@ exclude_functions = [
     "run_pipeline_sync",
     "start_mcp_server_http_with_config",
     "acquire_string_buffer",
-    "batch_extract_file",
-    "batch_extract_file_sync",
-    "batch_extract_bytes",
-    "batch_extract_bytes_sync",
     "batch_cleanup_caches",
     "validate_vlm_backend_config",
     "extract_text_from_image_with_ocr",
     "extract_text_from_iwa_files",
-    "batch_reduce_tokens",
-    "chunk_texts_batch",
     "apply_execution_providers",
     "cluster_font_sizes",
     "reextract_raw_images_via_pdfium",
@@ -705,7 +719,6 @@ exclude_functions = [
     "extract_metadata_with_passwords",
     "extract_text_from_pdf_with_passwords",
     "process_images_with_ocr",
-    "extract_keywords",
 ]
 exclude_types = [
     # Arc<Mutex<T>> opaque types — codegen doesn't generate .lock() for methods
@@ -724,20 +737,13 @@ exclude_functions = [
     "start_mcp_server_http_with_config",
     # Returns excluded type PooledString
     "acquire_string_buffer",
-    # Tuple params (Vec<(PathBuf, Option<...>)>) — codegen can't convert
-    "batch_extract_file",
-    "batch_extract_file_sync",
-    "batch_extract_bytes",
-    "batch_extract_bytes_sync",
     # Returns Vec<CacheMetadata> — codegen maps to Vec<String> incorrectly
     "batch_cleanup_caches",
     # Option<&LlmConfig> vs Option<LlmConfig> ref mismatch
     "validate_vlm_backend_config",
-    # Type conversion mismatches (tuple params, Vec<&str> vs &[String], ref mismatches)
+    # Type conversion mismatches (Vec<&str> vs &[String], ref mismatches)
     "extract_text_from_image_with_ocr",
     "extract_text_from_iwa_files",
-    "batch_reduce_tokens",
-    "chunk_texts_batch",
     "apply_execution_providers",
     "cluster_font_sizes",
     "reextract_raw_images_via_pdfium",
@@ -765,17 +771,12 @@ exclude_functions = [
     "render_inline_content",
     "evaluate_per_page_ocr",
     "validate_page_boundaries",
-    "chunk_text",
-    "chunk_text_with_heading_source",
-    "chunk_semantic",
     "validate_utf8_boundaries",
     "assemble_ocr_markdown",
     "reextract_raw_images_via_pdfium",
     # Mismatched types: codegen emits &Vec<&str> but API expects &[String]
     "extract_text_from_iwa_files",
-    "batch_reduce_tokens",
     "classify_chunk",
-    "chunk_texts_batch",
     "extract_text_from_pdf_with_passwords",
     # Option<&LlmConfig> ref mismatch / complex param type mismatches
     "validate_vlm_backend_config",
@@ -818,9 +819,6 @@ exclude_functions = [
     # Functions with Vec<T> parameters that can't be marshalled through NIF boundary
     "validate_page_boundaries",
     "validate_utf8_boundaries",
-    "chunk_text",
-    "chunk_text_with_heading_source",
-    "chunk_semantic",
     "assemble_ocr_markdown",
     "apply_heuristics",
     "greedy_nms",
@@ -831,8 +829,6 @@ exclude_functions = [
     "merge_segments",
     # Functions with problematic type conversions
     "should_trigger_ocr",
-    "warm_model",
-    "download_model",
     "take_or_create_engine",
     "return_engine",
     "take_or_create_tatr",
@@ -867,10 +863,6 @@ exclude_functions = [
     "run_pipeline_sync",
     "start_mcp_server_http_with_config",
     # Tuple params / type conversion mismatches
-    "batch_extract_file",
-    "batch_extract_file_sync",
-    "batch_extract_bytes",
-    "batch_extract_bytes_sync",
     "extract_text_from_image_with_ocr",
     "process_images_with_ocr",
     "evaluate_native_text_for_ocr",
@@ -887,8 +879,6 @@ exclude_types = [
 [php]
 extension_name = "kreuzberg"
 exclude_functions = [
-    # Functions taking Vec<PageBoundary> which ext-php-rs can't convert from PHP arrays
-    "chunk_semantic",
     # Functions taking Vec<NonOpaqueType> which ext-php-rs can't convert from PHP arrays
     "validate_page_boundaries",
     "validate_utf8_boundaries",
@@ -901,15 +891,11 @@ exclude_functions = [
     "elements_to_hocr_words",
     "assign_hierarchy_levels_from_clusters",
     "merge_chars_into_blocks",
-    "chunk_text",
-    "chunk_text_with_heading_source",
     "assemble_ocr_markdown",
     "apply_heuristics",
     "assign_heading_levels_smart",
     # Enum conversion functions (take enums excluded from PHP)
     "chunk_text_with_type",
-    "warm_model",
-    "download_model",
     # Takes OutputFormat enum as a parameter (excluded type, no From<String>)
     "apply_output_format",
     # Returns PooledString which is excluded from PHP bindings
@@ -966,8 +952,6 @@ exclude_functions = [
     # paddle-ocr / layout-detection / embeddings / auto-rotate
     "embed_texts",
     "embed_text",
-    "warm_model",
-    "download_model",
     "detect_layout",
     "detect_orientation",
     "run_ocr_pipeline",
@@ -1030,11 +1014,6 @@ exclude_functions = [
     # MCP server functions (not available in WASM)
     "start_mcp_server_http",
     "start_mcp_server_http_with_config",
-    # Batch functions with tuple params (Vec<(PathBuf, Option<...>)>) — codegen doesn't handle
-    "batch_extract_file",
-    "batch_extract_file_sync",
-    "batch_extract_bytes",
-    "batch_extract_bytes_sync",
     # Vec<&mut PdfImage> mutability mismatch
     "reextract_raw_images_via_pdfium",
 ]

@@ -34,12 +34,12 @@ pub struct Extent {
 
 impl Extent {
     /// Convert width to inches.
-    pub fn width_inches(&self) -> f64 {
+    pub(crate) fn width_inches(&self) -> f64 {
         self.cx as f64 / super::EMUS_PER_INCH as f64
     }
 
     /// Convert height to inches.
-    pub fn height_inches(&self) -> f64 {
+    pub(crate) fn height_inches(&self) -> f64 {
         self.cy as f64 / super::EMUS_PER_INCH as f64
     }
 }
@@ -85,7 +85,7 @@ pub enum WrapType {
 ///
 /// This function reads events until it encounters the closing `</w:drawing>` tag,
 /// parsing the drawing type (inline or anchored), extent, properties, and image references.
-pub fn parse_drawing(reader: &mut Reader<&[u8]>) -> Drawing {
+pub(crate) fn parse_drawing(reader: &mut Reader<&[u8]>) -> Drawing {
     let mut drawing = Drawing {
         drawing_type: DrawingType::Inline,
         extent: None,

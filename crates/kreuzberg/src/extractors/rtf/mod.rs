@@ -42,7 +42,7 @@ pub struct RtfExtractor;
 
 impl RtfExtractor {
     /// Create a new RTF extractor.
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self
     }
 }
