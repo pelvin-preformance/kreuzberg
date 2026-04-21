@@ -12,8 +12,6 @@
 use napi::*;
 use napi_derive::napi;
 use std::collections::HashMap;
-use std::ops::Deref;
-use std::ops::DerefMut;
 use std::sync::Arc;
 
 static WORKER_POOL: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync::LazyLock::new(|| {
@@ -1323,7 +1321,7 @@ pub struct JsMetadata {
     pub abstract_text: Option<String>,
     #[napi(js_name = "outputFormat")]
     pub output_format: Option<String>,
-    pub additional: Option<HashMap<String, String>>,
+    pub additional: Option<String>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -1784,13 +1782,7 @@ pub struct JsTracingLayer {
 }
 
 #[napi]
-impl JsTracingLayer {
-    #[napi]
-    pub fn layer(&self, inner: String) -> String {
-        let _ = inner;
-        String::from("[unimplemented: TracingLayer.layer]")
-    }
-}
+impl JsTracingLayer {}
 
 #[derive(Clone)]
 #[napi]
@@ -2189,11 +2181,6 @@ impl JsTessdataManager {
             .ensure_all_languages()
             .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
         Ok(result as i64)
-    }
-
-    #[napi]
-    pub fn manifest() -> Vec<String> {
-        Vec::new()
     }
 }
 
@@ -3091,54 +3078,9 @@ impl Default for JsLayoutClass {
     }
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "getCacheMetadata")]
-pub fn get_cache_metadata(cache_dir: String) -> Result<String> {
-    let _ = cache_dir;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: get_cache_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "cleanupCache")]
-pub fn cleanup_cache(cache_dir: String, max_age_days: f64, max_size_mb: f64, target_size_ratio: f64) -> Result<String> {
-    let _ = (cache_dir, max_age_days, max_size_mb, target_size_ratio);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: cleanup_cache",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "smartCleanupCache")]
-pub fn smart_cleanup_cache(
-    cache_dir: String,
-    max_age_days: f64,
-    max_size_mb: f64,
-    min_free_space_mb: f64,
-) -> Result<String> {
-    let _ = (cache_dir, max_age_days, max_size_mb, min_free_space_mb);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: smart_cleanup_cache",
-    ))
-}
-
 #[napi(js_name = "isCacheValid")]
 pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearCacheDirectory")]
-pub fn clear_cache_directory(cache_dir: String) -> Result<String> {
-    let _ = cache_dir;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: clear_cache_directory",
-    ))
 }
 
 #[napi(js_name = "generateCacheKey")]
@@ -3200,39 +3142,9 @@ pub fn is_batch_mode() -> bool {
     kreuzberg::core::batch_mode::is_batch_mode()
 }
 
-#[napi(js_name = "resolveThreadBudget")]
-pub fn resolve_thread_budget(config: Option<String>) -> i64 {
-    let _ = config;
-    0
-}
-
 #[napi(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: i64) -> () {
+pub fn init_thread_pools(budget: i64) {
     kreuzberg::core::config::concurrency::init_thread_pools(budget as usize)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "mergeConfigJson")]
-pub fn merge_config_json(base: JsExtractionConfig, override_json: String) -> Result<JsExtractionConfig> {
-    let base_json =
-        serde_json::to_string(&base).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    let base_core: kreuzberg::ExtractionConfig =
-        serde_json::from_str(&base_json).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "buildConfigFromJson")]
-pub fn build_config_from_json(base: JsExtractionConfig, override_json: Option<String>) -> Result<JsExtractionConfig> {
-    let base_json =
-        serde_json::to_string(&base).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    let base_core: kreuzberg::ExtractionConfig =
-        serde_json::from_str(&base_json).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref())
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3340,16 +3252,6 @@ pub fn validate_llm_config_model(model: String) -> Result<()> {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateStructuredExtractionSchema")]
-pub fn validate_structured_extraction_schema(schema: String, llm_model: String) -> Result<()> {
-    let _ = (schema, llm_model);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: validate_structured_extraction_schema",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractBytes")]
 pub async fn extract_bytes(
     content: Vec<u8>,
@@ -3381,12 +3283,6 @@ pub async fn extract_file(
         .await
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "getPoolSizingHint")]
-pub fn get_pool_sizing_hint(file_size: i64, mime_type: String) -> String {
-    let _ = (file_size, mime_type);
-    String::from("[unimplemented: get_pool_sizing_hint]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3424,72 +3320,6 @@ pub fn extract_bytes_sync(
 #[napi(js_name = "isValidFormatField")]
 pub fn is_valid_format_field(field: String) -> bool {
     kreuzberg::is_valid_format_field(&field)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "openFileBytes")]
-pub fn open_file_bytes(path: String) -> Result<String> {
-    let _ = path;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: open_file_bytes",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "readFileAsync")]
-pub async fn read_file_async(path: String) -> Result<Vec<u8>> {
-    let _ = path;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: read_file_async",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "readFileSync")]
-pub fn read_file_sync(path: String) -> Result<Vec<u8>> {
-    let _ = path;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: read_file_sync",
-    ))
-}
-
-#[napi(js_name = "fileExists")]
-pub fn file_exists(path: String) -> bool {
-    let _ = path;
-    false
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateFileExists")]
-pub fn validate_file_exists(path: String) -> Result<()> {
-    let _ = path;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: validate_file_exists",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "findFilesByExtension")]
-pub fn find_files_by_extension(dir: String, extension: String, recursive: bool) -> Result<Vec<String>> {
-    let _ = (dir, extension, recursive);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: find_files_by_extension",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "detectMimeType")]
-pub fn detect_mime_type(path: String, check_exists: bool) -> Result<String> {
-    let _ = (path, check_exists);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: detect_mime_type",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3545,32 +3375,6 @@ pub fn is_page_text_blank(text: String) -> bool {
     kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
 }
 
-#[napi(js_name = "resolveRelationships")]
-pub fn resolve_relationships(doc: String) -> () {
-    let _ = doc;
-    ()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseJson")]
-pub fn parse_json(data: Vec<u8>, config: Option<String>) -> Result<JsStructuredDataResult> {
-    let _ = (data, config);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_json",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseJsonl")]
-pub fn parse_jsonl(data: Vec<u8>, config: Option<String>) -> Result<JsStructuredDataResult> {
-    let _ = (data, config);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_jsonl",
-    ))
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseYaml")]
 pub fn parse_yaml(data: Vec<u8>) -> Result<JsStructuredDataResult> {
@@ -3601,32 +3405,10 @@ pub fn transform_to_document_structure(result: JsExtractionResult) -> JsDocument
     Default::default()
 }
 
-#[napi(js_name = "detectListItems")]
-pub fn detect_list_items(text: String) -> Vec<String> {
-    let _ = text;
-    Vec::new()
-}
-
-#[napi(js_name = "generateElementId")]
-pub fn generate_element_id(text: String, element_type: JsElementType, page_number: Option<i64>) -> String {
-    let _ = (text, element_type, page_number);
-    String::from("[unimplemented: generate_element_id]")
-}
-
 #[napi(js_name = "transformExtractionResultToElements")]
 pub fn transform_extraction_result_to_elements(result: JsExtractionResult) -> Vec<JsElement> {
     let _ = result;
     Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseBodyText")]
-pub fn parse_body_text(data: Vec<u8>, is_compressed: bool) -> Result<Vec<String>> {
-    let _ = (data, is_compressed);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_body_text",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3641,26 +3423,6 @@ pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>> {
 pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::hwp::extract_hwp_text(&bytes)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "loadImageForOcr")]
-pub fn load_image_for_ocr(image_bytes: Vec<u8>) -> Result<String> {
-    let _ = image_bytes;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: load_image_for_ocr",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractImageMetadata")]
-pub fn extract_image_metadata(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_image_metadata",
-    ))
 }
 
 #[napi(js_name = "estimateContentCapacity")]
@@ -3689,146 +3451,6 @@ pub fn estimate_table_markdown_capacity(row_count: i64, col_count: i64) -> i64 {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "decompressGzip")]
-pub fn decompress_gzip(bytes: Vec<u8>, limits: String) -> Result<Vec<u8>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: decompress_gzip",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractGzip")]
-pub fn extract_gzip(bytes: Vec<u8>, limits: String) -> Result<String> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_gzip",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractGzipMetadata")]
-pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveMetadata> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_gzip_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractGzipTextContent")]
-pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_gzip_text_content",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractGzipWithBytes")]
-pub fn extract_gzip_with_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_gzip_with_bytes",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extract7zMetadata")]
-pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveMetadata> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_7z_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extract7zTextContent")]
-pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_7z_text_content",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extract7zFileBytes")]
-pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_7z_file_bytes",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTarMetadata")]
-pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveMetadata> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_tar_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTarTextContent")]
-pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_tar_text_content",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTarFileBytes")]
-pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_tar_file_bytes",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractZipMetadata")]
-pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveMetadata> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_zip_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractZipTextContent")]
-pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_zip_text_content",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractZipFileBytes")]
-pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_zip_file_bytes",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseEmlContent")]
 pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
     kreuzberg::extraction::parse_eml_content(&data)
@@ -3839,7 +3461,7 @@ pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "parseMsgContent")]
 pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v as u32))
+    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3851,7 +3473,7 @@ pub fn extract_email_content(
     mime_type: String,
     fallback_codepage: Option<u32>,
 ) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v as u32))
+    kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v))
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3860,16 +3482,6 @@ pub fn extract_email_content(
 pub fn build_email_text_output(result: JsEmailExtractionResult) -> String {
     let _ = result;
     String::from("[unimplemented: build_email_text_output]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractPstMessages")]
-pub fn extract_pst_messages(pst_data: Vec<u8>) -> Result<String> {
-    let _ = pst_data;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_pst_messages",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3901,138 +3513,10 @@ pub fn excel_to_markdown(workbook: JsExcelWorkbook) -> String {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "convertHtmlToMarkdown")]
-pub fn convert_html_to_markdown(
-    html: String,
-    options: Option<String>,
-    output_format: Option<String>,
-) -> Result<String> {
-    let _ = (html, options, output_format);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: convert_html_to_markdown",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "convertHtmlToMarkdownWithMetadata")]
-pub fn convert_html_to_markdown_with_metadata(
-    html: String,
-    options: Option<String>,
-    output_format: Option<String>,
-) -> Result<String> {
-    let _ = (html, options, output_format);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: convert_html_to_markdown_with_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "convertHtmlToMarkdownWithTables")]
-pub fn convert_html_to_markdown_with_tables(
-    html: String,
-    options: Option<String>,
-    output_format: Option<String>,
-) -> Result<String> {
-    let _ = (html, options, output_format);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: convert_html_to_markdown_with_tables",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractHtmlInlineImages")]
-pub fn extract_html_inline_images(html: String, options: Option<String>) -> Result<Vec<String>> {
-    let _ = (html, options);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_html_inline_images",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractDocText")]
-pub fn extract_doc_text(content: Vec<u8>) -> Result<String> {
-    let _ = content;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_doc_text",
-    ))
-}
-
-#[napi(js_name = "collectAndConvertOmathPara")]
-pub fn collect_and_convert_omath_para(reader: String) -> String {
-    let _ = reader;
-    String::from("[unimplemented: collect_and_convert_omath_para]")
-}
-
-#[napi(js_name = "collectAndConvertOmath")]
-pub fn collect_and_convert_omath(reader: String) -> String {
-    let _ = reader;
-    String::from("[unimplemented: collect_and_convert_omath]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseDocument")]
-pub fn parse_document(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_document",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTextFromBytes")]
 pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "parseSectionProperties")]
-pub fn parse_section_properties(node: String) -> String {
-    let _ = node;
-    String::from("[unimplemented: parse_section_properties]")
-}
-
-#[napi(js_name = "parseSectionPropertiesStreaming")]
-pub fn parse_section_properties_streaming(reader: String) -> String {
-    let _ = reader;
-    String::from("[unimplemented: parse_section_properties_streaming]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseStylesXml")]
-pub fn parse_styles_xml(xml: String) -> Result<String> {
-    let _ = xml;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_styles_xml",
-    ))
-}
-
-#[napi(js_name = "parseRowProperties")]
-pub fn parse_row_properties(reader: String) -> String {
-    let _ = reader;
-    String::from("[unimplemented: parse_row_properties]")
-}
-
-#[napi(js_name = "parseCellProperties")]
-pub fn parse_cell_properties(reader: String) -> String {
-    let _ = reader;
-    String::from("[unimplemented: parse_cell_properties]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseThemeXml")]
-pub fn parse_theme_xml(xml: String) -> Result<String> {
-    let _ = xml;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: parse_theme_xml",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4040,16 +3524,6 @@ pub fn parse_theme_xml(xml: String) -> Result<String> {
 pub fn extract_text(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::docx::extract_text(&bytes)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTextWithPageBreaks")]
-pub fn extract_text_with_page_breaks(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_text_with_page_breaks",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4066,17 +3540,6 @@ pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<i64>> {
     kreuzberg::extraction::docx::detect_table_page_numbers(&bytes)
         .map(|val| val.into_iter().map(|v| v as i64).collect())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "extractOoxmlEmbeddedObjects")]
-pub async fn extract_ooxml_embedded_objects(
-    zip_bytes: Vec<u8>,
-    embeddings_prefix: String,
-    source_label: String,
-    config: JsExtractionConfig,
-) -> String {
-    let _ = (zip_bytes, embeddings_prefix, source_label, config);
-    String::from("[unimplemented: extract_ooxml_embedded_objects]")
 }
 
 #[napi(js_name = "detectImageFormat")]
@@ -4103,46 +3566,6 @@ pub async fn process_images_with_ocr(
         .await
         .map(|val| val.into_iter().map(Into::into).collect())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractPptText")]
-pub fn extract_ppt_text(content: Vec<u8>) -> Result<String> {
-    let _ = content;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_ppt_text",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractPptTextWithOptions")]
-pub fn extract_ppt_text_with_options(content: Vec<u8>, include_master_slides: bool) -> Result<String> {
-    let _ = (content, include_master_slides);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_ppt_text_with_options",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractPptxFromPath")]
-pub fn extract_pptx_from_path(path: String, options: String) -> Result<JsPptxExtractionResult> {
-    let _ = (path, options);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_pptx_from_path",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractPptxFromBytes")]
-pub fn extract_pptx_from_bytes(data: Vec<u8>, options: String) -> Result<JsPptxExtractionResult> {
-    let _ = (data, options);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_pptx_from_bytes",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4177,12 +3600,6 @@ pub fn parse_jotdown_attributes(attrs: String) -> String {
     String::from("[unimplemented: parse_jotdown_attributes]")
 }
 
-#[napi(js_name = "renderAttributes")]
-pub fn render_attributes(attrs: String) -> String {
-    let _ = attrs;
-    String::from("[unimplemented: render_attributes]")
-}
-
 #[napi(js_name = "djotContentToDjot")]
 pub fn djot_content_to_djot(content: JsDjotContent) -> String {
     let _ = content;
@@ -4190,33 +3607,10 @@ pub fn djot_content_to_djot(content: JsDjotContent) -> String {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractionResultToDjot")]
-pub fn extraction_result_to_djot(result: JsExtractionResult) -> Result<String> {
-    let result_json =
-        serde_json::to_string(&result).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    kreuzberg::extractors::djot_format::extraction_result_to_djot(&result_core)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "djotToHtml")]
 pub fn djot_to_html(djot_source: String) -> Result<String> {
     kreuzberg::extractors::djot_format::djot_to_html(&djot_source)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "extractTablesFromEvents")]
-pub fn extract_tables_from_events(events: Vec<String>) -> Vec<String> {
-    let _ = events;
-    Vec::new()
-}
-
-#[napi(js_name = "extractTextFromEvents")]
-pub fn extract_text_from_events(events: Vec<String>) -> String {
-    let _ = events;
-    String::from("[unimplemented: extract_text_from_events]")
 }
 
 #[napi(js_name = "renderBlockToDjot")]
@@ -4235,12 +3629,6 @@ pub fn render_list_item(item: JsFormattedBlock, indent: String, marker: String) 
 pub fn render_inline_content(elements: Vec<JsInlineElement>) -> String {
     let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
     kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core)
-}
-
-#[napi(js_name = "extractFrontmatter")]
-pub fn extract_frontmatter(content: String) -> String {
-    let _ = content;
-    String::from("[unimplemented: extract_frontmatter]")
 }
 
 #[napi(js_name = "extractTitleFromContent")]
@@ -4315,21 +3703,9 @@ pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
     kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
 }
 
-#[napi(js_name = "parseRtfControlWord")]
-pub fn parse_rtf_control_word(chars: String) -> String {
-    let _ = chars;
-    String::from("[unimplemented: parse_rtf_control_word]")
-}
-
 #[napi(js_name = "normalizeWhitespace")]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s)
-}
-
-#[napi(js_name = "extractPictImage")]
-pub fn extract_pict_image(chars: String) -> String {
-    let _ = chars;
-    String::from("[unimplemented: extract_pict_image]")
 }
 
 #[napi(js_name = "parseRtfDatetime")]
@@ -4337,51 +3713,11 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
     kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
 }
 
-#[napi(js_name = "extractRtfMetadata")]
-pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
-    let _ = (rtf_content, extracted_text);
-    Default::default()
-}
-
-#[napi(js_name = "extractRtfFormatting")]
-pub fn extract_rtf_formatting(content: String) -> String {
-    let _ = content;
-    String::from("[unimplemented: extract_rtf_formatting]")
-}
-
-#[napi(js_name = "spansToAnnotations")]
-pub fn spans_to_annotations(para_start: i64, para_end: i64, formatting: String) -> Vec<JsTextAnnotation> {
-    let _ = (para_start, para_end, formatting);
-    Vec::new()
-}
-
-#[napi(js_name = "extractTextFromRtf")]
-pub fn extract_text_from_rtf(content: String, plain: bool) -> String {
-    let _ = (content, plain);
-    String::from("[unimplemented: extract_text_from_rtf]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "registerDefaultExtractors")]
 pub fn register_default_extractors() -> Result<()> {
     kreuzberg::extractors::register_default_extractors()
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "extractPanicMessage")]
-pub fn extract_panic_message(panic_info: String) -> String {
-    let _ = panic_info;
-    String::from("[unimplemented: extract_panic_message]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "registerExtractor")]
-pub fn register_extractor(extractor: String) -> Result<()> {
-    let _ = extractor;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: register_extractor",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4473,25 +3809,6 @@ pub fn clear_renderers() -> Result<()> {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validatePluginsAtStartup")]
-pub fn validate_plugins_at_startup() -> Result<String> {
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: validate_plugins_at_startup",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "registerValidator")]
-pub fn register_validator(validator: String) -> Result<()> {
-    let _ = validator;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: register_validator",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "unregisterValidator")]
 pub fn unregister_validator(name: String) -> Result<()> {
     kreuzberg::plugins::unregister_validator(&name)
@@ -4545,55 +3862,20 @@ pub fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(std::path::Path::new(&path)).into()
 }
 
-#[napi(js_name = "getMetrics")]
-pub fn get_metrics() -> String {
-    String::from("[unimplemented: get_metrics]")
-}
-
 #[napi(js_name = "recordErrorOnCurrentSpan")]
-pub fn record_error_on_current_span(error: String) -> () {
+pub fn record_error_on_current_span(error: String) {
     let _ = error;
-    ()
+    
 }
 
 #[napi(js_name = "recordSuccessOnCurrentSpan")]
-pub fn record_success_on_current_span() -> () {
+pub fn record_success_on_current_span() {
     kreuzberg::telemetry::spans::record_success_on_current_span()
 }
 
 #[napi(js_name = "sanitizePath")]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path))
-}
-
-#[napi(js_name = "extractorSpan")]
-pub fn extractor_span(extractor_name: String, mime_type: String, size_bytes: i64) -> String {
-    let _ = (extractor_name, mime_type, size_bytes);
-    String::from("[unimplemented: extractor_span]")
-}
-
-#[napi(js_name = "pipelineStageSpan")]
-pub fn pipeline_stage_span(stage: String) -> String {
-    let _ = stage;
-    String::from("[unimplemented: pipeline_stage_span]")
-}
-
-#[napi(js_name = "pipelineProcessorSpan")]
-pub fn pipeline_processor_span(stage: String, processor_name: String) -> String {
-    let _ = (stage, processor_name);
-    String::from("[unimplemented: pipeline_processor_span]")
-}
-
-#[napi(js_name = "ocrSpan")]
-pub fn ocr_span(backend: String, language: String) -> String {
-    let _ = (backend, language);
-    String::from("[unimplemented: ocr_span]")
-}
-
-#[napi(js_name = "modelInferenceSpan")]
-pub fn model_inference_span(model_name: String) -> String {
-    let _ = model_name;
-    String::from("[unimplemented: model_inference_span]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -4617,7 +3899,7 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 }
 
 #[napi(js_name = "calculateQualityScore")]
-pub fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
+pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
     let _ = (text, metadata);
     0.0f64
 }
@@ -4643,65 +3925,59 @@ pub fn reduce_tokens(text: String, config: JsTokenReductionConfig, language_hint
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[napi(js_name = "getReductionStatistics")]
-pub fn get_reduction_statistics(original: String, reduced: String) -> String {
-    let _ = (original, reduced);
-    String::from("[unimplemented: get_reduction_statistics]")
-}
-
 #[napi]
 pub fn bold(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::bold(start as u32, end as u32).into()
+    kreuzberg::builder::bold(start, end).into()
 }
 
 #[napi]
 pub fn italic(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::italic(start as u32, end as u32).into()
+    kreuzberg::builder::italic(start, end).into()
 }
 
 #[napi]
 pub fn underline(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::underline(start as u32, end as u32).into()
+    kreuzberg::builder::underline(start, end).into()
 }
 
 #[napi]
 pub fn link(start: u32, end: u32, url: String, title: Option<String>) -> JsTextAnnotation {
-    kreuzberg::builder::link(start as u32, end as u32, &url, title.as_deref()).into()
+    kreuzberg::builder::link(start, end, &url, title.as_deref()).into()
 }
 
 #[napi]
 pub fn code(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::code(start as u32, end as u32).into()
+    kreuzberg::builder::code(start, end).into()
 }
 
 #[napi]
 pub fn strikethrough(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::strikethrough(start as u32, end as u32).into()
+    kreuzberg::builder::strikethrough(start, end).into()
 }
 
 #[napi]
 pub fn subscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::subscript(start as u32, end as u32).into()
+    kreuzberg::builder::subscript(start, end).into()
 }
 
 #[napi]
 pub fn superscript(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::superscript(start as u32, end as u32).into()
+    kreuzberg::builder::superscript(start, end).into()
 }
 
 #[napi(js_name = "fontSize")]
 pub fn font_size(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::font_size(start as u32, end as u32, &value).into()
+    kreuzberg::builder::font_size(start, end, &value).into()
 }
 
 #[napi]
 pub fn color(start: u32, end: u32, value: String) -> JsTextAnnotation {
-    kreuzberg::builder::color(start as u32, end as u32, &value).into()
+    kreuzberg::builder::color(start, end, &value).into()
 }
 
 #[napi]
 pub fn highlight(start: u32, end: u32) -> JsTextAnnotation {
-    kreuzberg::builder::highlight(start as u32, end as u32).into()
+    kreuzberg::builder::highlight(start, end).into()
 }
 
 #[napi(js_name = "classifyUri")]
@@ -4762,46 +4038,10 @@ pub fn create_byte_buffer_pool(pool_size: i64, buffer_capacity: i64) -> JsByteBu
     }
 }
 
-#[napi(js_name = "estimatePoolSize")]
-pub fn estimate_pool_size(file_size: i64, mime_type: String) -> String {
-    let _ = (file_size, mime_type);
-    String::from("[unimplemented: estimate_pool_size]")
-}
-
-#[napi(js_name = "internLanguageCode")]
-pub fn intern_language_code(lang_code: String) -> String {
-    let _ = lang_code;
-    String::from("[unimplemented: intern_language_code]")
-}
-
-#[napi(js_name = "internMimeType")]
-pub fn intern_mime_type(mime_type: String) -> String {
-    let _ = mime_type;
-    String::from("[unimplemented: intern_mime_type]")
-}
-
-#[napi(js_name = "xmlTagName")]
-pub fn xml_tag_name(name: Vec<u8>) -> String {
-    let _ = name;
-    String::from("[unimplemented: xml_tag_name]")
-}
-
 #[napi(js_name = "escapeHtmlEntities")]
 pub fn escape_html_entities(text: String) -> String {
     let _ = text;
     String::from("[unimplemented: escape_html_entities]")
-}
-
-#[napi(js_name = "detectColumns")]
-pub fn detect_columns(words: Vec<String>, column_threshold: u32) -> Vec<u32> {
-    let _ = (words, column_threshold);
-    Vec::new()
-}
-
-#[napi(js_name = "detectRows")]
-pub fn detect_rows(words: Vec<String>, row_threshold_ratio: f64) -> Vec<u32> {
-    let _ = (words, row_threshold_ratio);
-    Vec::new()
 }
 
 #[napi(js_name = "reconstructTable")]
@@ -4851,26 +4091,6 @@ pub fn create_router_with_limits_and_server_config(
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi]
-pub async fn serve(host: String, port: u16) -> Result<()> {
-    let _ = (host, port);
-    Err(napi::Error::new(napi::Status::GenericFailure, "Not implemented: serve"))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "serveWithConfig")]
-pub async fn serve_with_config(host: String, port: u16, config: JsExtractionConfig) -> Result<()> {
-    let config_json =
-        serde_json::to_string(&config).map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    kreuzberg::api::serve_with_config(host, port, config_core)
-        .await
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(())
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "serveWithServerConfig")]
 pub async fn serve_with_server_config(
     extraction_config: JsExtractionConfig,
@@ -4891,41 +4111,6 @@ pub async fn serve_default() -> Result<()> {
         .await
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
     Ok(result)
-}
-
-#[napi(js_name = "mapKreuzbergErrorToMcp")]
-pub fn map_kreuzberg_error_to_mcp(error: String) -> String {
-    let _ = error;
-    String::from("[unimplemented: map_kreuzberg_error_to_mcp]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "startMcpServer")]
-pub async fn start_mcp_server() -> Result<()> {
-    let result = kreuzberg::mcp::start_mcp_server()
-        .await
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "startMcpServerWithConfig")]
-pub async fn start_mcp_server_with_config(config: JsExtractionConfig) -> Result<()> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    let result = kreuzberg::mcp::start_mcp_server_with_config(config_core)
-        .await
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "startMcpServerHttp")]
-pub async fn start_mcp_server_http(host: String, port: u16) -> Result<()> {
-    let _ = (host, port);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: start_mcp_server_http",
-    ))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -5058,28 +4243,12 @@ pub fn chunk_semantic(
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[napi(js_name = "precomputeUtf8Boundaries")]
-pub fn precompute_utf8_boundaries(text: String) -> String {
-    let _ = text;
-    String::from("[unimplemented: precompute_utf8_boundaries]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateUtf8Boundaries")]
 pub fn validate_utf8_boundaries(text: String, boundaries: Vec<JsPageBoundary>) -> Result<()> {
     let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
     kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "renderTemplate")]
-pub fn render_template(template: String, context: String) -> Result<String> {
-    let _ = (template, context);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: render_template",
-    ))
 }
 
 #[napi]
@@ -5150,16 +4319,6 @@ pub fn calculate_optimal_dpi(
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "resizeImage")]
-pub fn resize_image(image: String, new_width: u32, new_height: u32, scale_factor: f64) -> Result<String> {
-    let _ = (image, new_width, new_height, scale_factor);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: resize_image",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "detectLanguages")]
 pub fn detect_languages(text: String, config: JsLanguageDetectionConfig) -> Result<Option<Vec<String>>> {
     let config_json =
@@ -5177,18 +4336,6 @@ pub fn register_language_detection_processor() -> Result<()> {
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[napi(js_name = "getStopwords")]
-pub fn get_stopwords(lang: String) -> Option<String> {
-    let _ = lang;
-    None
-}
-
-#[napi(js_name = "getStopwordsWithFallback")]
-pub fn get_stopwords_with_fallback(language: String, fallback: String) -> Option<String> {
-    let _ = (language, fallback);
-    None
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractKeywords")]
 pub fn extract_keywords(text: String, config: JsKeywordConfig) -> Result<Vec<JsKeyword>> {
@@ -5201,27 +4348,6 @@ pub fn extract_keywords(text: String, config: JsKeywordConfig) -> Result<Vec<JsK
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "textBlockToElement")]
-pub fn text_block_to_element(block: String, page_number: i64) -> Result<Option<JsOcrElement>> {
-    let _ = (block, page_number);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: text_block_to_element",
-    ))
-}
-
-#[napi(js_name = "iteratorWordToElement")]
-pub fn iterator_word_to_element(
-    word: String,
-    block_type: Option<String>,
-    para_info: Option<String>,
-    page_number: Option<i64>,
-) -> JsOcrElement {
-    let _ = (word, block_type, para_info, page_number);
-    Default::default()
-}
-
 #[napi(js_name = "elementToHocrWord")]
 pub fn element_to_hocr_word(element: JsOcrElement) -> String {
     let _ = element;
@@ -5232,12 +4358,6 @@ pub fn element_to_hocr_word(element: JsOcrElement) -> String {
 pub fn elements_to_hocr_words(elements: Vec<JsOcrElement>, min_confidence: f64) -> Vec<String> {
     let _ = (elements, min_confidence);
     Vec::new()
-}
-
-#[napi(js_name = "parseHocrToInternalDocument")]
-pub fn parse_hocr_to_internal_document(hocr_html: String) -> String {
-    let _ = hocr_html;
-    String::from("[unimplemented: parse_hocr_to_internal_document]")
 }
 
 #[napi(js_name = "assembleOcrMarkdown")]
@@ -5263,16 +4383,6 @@ pub fn recognize_page_tables(
     Vec::new()
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractWordsFromTsv")]
-pub fn extract_words_from_tsv(tsv_data: String, min_confidence: f64) -> Result<Vec<String>> {
-    let _ = (tsv_data, min_confidence);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_words_from_tsv",
-    ))
-}
-
 #[napi(js_name = "computeHash")]
 pub fn compute_hash(data: String) -> String {
     kreuzberg::ocr::compute_hash(&data)
@@ -5281,12 +4391,12 @@ pub fn compute_hash(data: String) -> String {
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateTesseractVersion")]
 pub fn validate_tesseract_version(version: u32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version as u32)
+    kreuzberg::ocr::validate_tesseract_version(version)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "ensureOrtAvailable")]
-pub fn ensure_ort_available() -> () {
+pub fn ensure_ort_available() {
     kreuzberg::ort_discovery::ensure_ort_available()
 }
 
@@ -5337,30 +4447,6 @@ pub fn greedy_nms(detections: Vec<JsLayoutDetection>, iou_threshold: f64) -> Vec
         .collect()
 }
 
-#[napi(js_name = "preprocessImagenet")]
-pub fn preprocess_imagenet(img: String, target_size: u32) -> String {
-    let _ = (img, target_size);
-    String::from("[unimplemented: preprocess_imagenet]")
-}
-
-#[napi(js_name = "preprocessImagenetLetterbox")]
-pub fn preprocess_imagenet_letterbox(img: String, target_size: u32) -> String {
-    let _ = (img, target_size);
-    String::from("[unimplemented: preprocess_imagenet_letterbox]")
-}
-
-#[napi(js_name = "preprocessRescale")]
-pub fn preprocess_rescale(img: String, target_size: u32) -> String {
-    let _ = (img, target_size);
-    String::from("[unimplemented: preprocess_rescale]")
-}
-
-#[napi(js_name = "preprocessLetterbox")]
-pub fn preprocess_letterbox(img: String, target_width: u32, target_height: u32) -> String {
-    let _ = (img, target_width, target_height);
-    String::from("[unimplemented: preprocess_letterbox]")
-}
-
 #[napi(js_name = "configFromExtraction")]
 pub fn config_from_extraction(layout_config: JsLayoutDetectionConfig) -> String {
     let _ = layout_config;
@@ -5373,22 +4459,10 @@ pub fn take_or_create_tatr(accel: Option<JsAccelerationConfig>) -> Option<String
     None
 }
 
-#[napi(js_name = "returnTatr")]
-pub fn return_tatr(model: String) -> () {
-    let _ = model;
-    ()
-}
-
 #[napi(js_name = "takeOrCreateSlanet")]
 pub fn take_or_create_slanet(variant: String, accel: Option<JsAccelerationConfig>) -> Option<String> {
     let _ = (variant, accel);
     None
-}
-
-#[napi(js_name = "returnSlanet")]
-pub fn return_slanet(variant: String, model: String) -> () {
-    let _ = (variant, model);
-    ()
 }
 
 #[napi(js_name = "takeOrCreateTableClassifier")]
@@ -5397,49 +4471,10 @@ pub fn take_or_create_table_classifier(accel: Option<JsAccelerationConfig>) -> O
     None
 }
 
-#[napi(js_name = "returnTableClassifier")]
-pub fn return_table_classifier(model: String) -> () {
-    let _ = model;
-    ()
-}
-
-#[napi(js_name = "extractAnnotationsFromDocument")]
-pub fn extract_annotations_from_document(document: String) -> Vec<JsPdfAnnotation> {
-    let _ = document;
-    Vec::new()
-}
-
-#[napi(js_name = "extractBookmarks")]
-pub fn extract_bookmarks(document: String) -> Vec<JsUri> {
-    let _ = document;
-    Vec::new()
-}
-
-#[napi(js_name = "extractEmbeddedFiles")]
-pub fn extract_embedded_files(document: String) -> Vec<JsEmbeddedFile> {
-    let _ = document;
-    Vec::new()
-}
-
-#[napi(js_name = "extractAndProcessEmbeddedFiles")]
-pub async fn extract_and_process_embedded_files(pdf_bytes: Vec<u8>, config: JsExtractionConfig) -> String {
-    let _ = (pdf_bytes, config);
-    String::from("[unimplemented: extract_and_process_embedded_files]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "initializeFontCache")]
 pub fn initialize_font_cache() -> Result<()> {
     kreuzberg::pdf::initialize_font_cache().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "getFontDescriptors")]
-pub fn get_font_descriptors() -> Result<Vec<String>> {
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: get_font_descriptors",
-    ))
 }
 
 #[napi(js_name = "cachedFontCount")]
@@ -5457,36 +4492,10 @@ pub fn assign_heading_levels_smart(
     Vec::new()
 }
 
-#[napi(js_name = "assignHierarchyLevels")]
-pub fn assign_hierarchy_levels(blocks: Vec<String>, kmeans_result: String) -> Vec<JsHierarchyBlock> {
-    let _ = (blocks, kmeans_result);
-    Vec::new()
-}
-
 #[napi(js_name = "assignHierarchyLevelsFromClusters")]
 pub fn assign_hierarchy_levels_from_clusters(blocks: Vec<String>, clusters: Vec<JsFontSizeCluster>) -> Vec<String> {
     let _ = (blocks, clusters);
     Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractCharsWithFonts")]
-pub fn extract_chars_with_fonts(page: String) -> Result<Vec<JsCharData>> {
-    let _ = page;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_chars_with_fonts",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractSegmentsFromPage")]
-pub fn extract_segments_from_page(page: String) -> Result<Vec<String>> {
-    let _ = page;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_segments_from_page",
-    ))
 }
 
 #[napi(js_name = "mergeCharsIntoBlocks")]
@@ -5518,56 +4527,6 @@ pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: Strin
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "detectLayoutForDocument")]
-pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> Result<String> {
-    let _ = (pdf_bytes, engine);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: detect_layout_for_document",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractMetadata")]
-pub fn extract_metadata(pdf_bytes: Vec<u8>) -> Result<String> {
-    let _ = pdf_bytes;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_metadata",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractMetadataWithPassword")]
-pub fn extract_metadata_with_password(pdf_bytes: Vec<u8>, password: Option<String>) -> Result<String> {
-    let _ = (pdf_bytes, password);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_metadata_with_password",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractCommonMetadataFromDocument")]
-pub fn extract_common_metadata_from_document(document: String) -> Result<JsCommonPdfMetadata> {
-    let _ = document;
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_common_metadata_from_document",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "renderPageToImage")]
-pub fn render_page_to_image(pdf_bytes: Vec<u8>, page_index: i64, options: String) -> Result<String> {
-    let _ = (pdf_bytes, page_index, options);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: render_page_to_image",
-    ))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "renderPdfPageToPng")]
 pub fn render_pdf_page_to_png(
     pdf_bytes: Vec<u8>,
@@ -5577,34 +4536,6 @@ pub fn render_pdf_page_to_png(
 ) -> Result<Vec<u8>> {
     kreuzberg::pdf::render_pdf_page_to_png(&pdf_bytes, page_index as usize, dpi, password.as_deref())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractWordsFromPage")]
-pub fn extract_words_from_page(page: String, min_confidence: f64) -> Result<Vec<String>> {
-    let _ = (page, min_confidence);
-    Err(napi::Error::new(
-        napi::Status::GenericFailure,
-        "Not implemented: extract_words_from_page",
-    ))
-}
-
-#[napi(js_name = "segmentToHocrWord")]
-pub fn segment_to_hocr_word(seg: String, page_height: f64) -> String {
-    let _ = (seg, page_height);
-    String::from("[unimplemented: segment_to_hocr_word]")
-}
-
-#[napi(js_name = "splitSegmentToWords")]
-pub fn split_segment_to_words(seg: String, page_height: f64) -> Vec<String> {
-    let _ = (seg, page_height);
-    Vec::new()
-}
-
-#[napi(js_name = "segmentsToWords")]
-pub fn segments_to_words(segments: Vec<String>, page_height: f64) -> Vec<String> {
-    let _ = (segments, page_height);
-    Vec::new()
 }
 
 #[napi(js_name = "postProcessTable")]
@@ -7378,24 +6309,6 @@ impl From<kreuzberg::TextExtractionResult> for JsTextExtractionResult {
     }
 }
 
-impl From<JsPptxExtractionResult> for kreuzberg::PptxExtractionResult {
-    fn from(val: JsPptxExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            metadata: val.metadata.into(),
-            slide_count: val.slide_count as usize,
-            image_count: val.image_count as usize,
-            table_count: val.table_count as usize,
-            images: val.images.into_iter().map(Into::into).collect(),
-            page_structure: val.page_structure.map(Into::into),
-            page_contents: val.page_contents.map(|v| v.into_iter().map(Into::into).collect()),
-            document: val.document.map(Into::into),
-            hyperlinks: Default::default(),
-            office_metadata: val.office_metadata.into_iter().collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::PptxExtractionResult> for JsPptxExtractionResult {
     fn from(val: kreuzberg::PptxExtractionResult) -> Self {
         Self {
@@ -9147,16 +8060,6 @@ impl From<kreuzberg::DetectionResult> for JsDetectionResult {
     }
 }
 
-impl From<JsEmbeddedFile> for kreuzberg::pdf::embedded_files::EmbeddedFile {
-    fn from(val: JsEmbeddedFile) -> Self {
-        Self {
-            name: val.name,
-            data: val.data,
-            mime_type: val.mime_type,
-        }
-    }
-}
-
 impl From<kreuzberg::pdf::embedded_files::EmbeddedFile> for JsEmbeddedFile {
     fn from(val: kreuzberg::pdf::embedded_files::EmbeddedFile) -> Self {
         Self {
@@ -9213,17 +8116,6 @@ impl From<kreuzberg::pdf::CharData> for JsCharData {
             is_bold: val.is_bold,
             is_italic: val.is_italic,
             baseline_y: val.baseline_y as f64,
-        }
-    }
-}
-
-impl From<JsHierarchyBlock> for kreuzberg::pdf::hierarchy::HierarchyBlock {
-    fn from(val: JsHierarchyBlock) -> Self {
-        Self {
-            text: val.text,
-            bbox: Default::default(),
-            font_size: val.font_size as f32,
-            hierarchy_level: Default::default(),
         }
     }
 }
@@ -9293,20 +8185,6 @@ impl From<kreuzberg::pdf::layout_runner::PageTiming> for JsPageTiming {
             inference_ms: val.inference_ms,
             postprocess_ms: val.postprocess_ms,
             mapping_ms: val.mapping_ms,
-        }
-    }
-}
-
-impl From<JsCommonPdfMetadata> for kreuzberg::pdf::metadata::CommonPdfMetadata {
-    fn from(val: JsCommonPdfMetadata) -> Self {
-        Self {
-            title: val.title,
-            subject: val.subject,
-            authors: val.authors,
-            keywords: val.keywords,
-            created_at: val.created_at,
-            modified_at: val.modified_at,
-            created_by: val.created_by,
         }
     }
 }
@@ -9779,7 +8657,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "image" => Self::Image {
                 description: val.description,
-                image_index: val.image_index.map(|v| v as u32),
+                image_index: val.image_index.map(|v| v),
                 src: val.src,
             },
             "code" => Self::Code {
@@ -9800,7 +8678,7 @@ impl From<JsNodeContent> for kreuzberg::NodeContent {
             },
             "pagebreak" => Self::PageBreak,
             "slide" => Self::Slide {
-                number: val.number.map(|v| v as u32).unwrap_or_default(),
+                number: val.number.map(|v| v).unwrap_or_default(),
                 title: val.title,
             },
             "definitionlist" => Self::DefinitionList,
@@ -10777,10 +9655,10 @@ impl From<JsOcrBoundingGeometry> for kreuzberg::OcrBoundingGeometry {
     fn from(val: JsOcrBoundingGeometry) -> Self {
         match val.type_tag.as_str() {
             "rectangle" => Self::Rectangle {
-                left: val.left.map(|v| v as u32).unwrap_or_default(),
-                top: val.top.map(|v| v as u32).unwrap_or_default(),
-                width: val.width.map(|v| v as u32).unwrap_or_default(),
-                height: val.height.map(|v| v as u32).unwrap_or_default(),
+                left: val.left.map(|v| v).unwrap_or_default(),
+                top: val.top.map(|v| v).unwrap_or_default(),
+                width: val.width.map(|v| v).unwrap_or_default(),
+                height: val.height.map(|v| v).unwrap_or_default(),
             },
             "quadrilateral" => Self::Quadrilateral {
                 points: Default::default(),

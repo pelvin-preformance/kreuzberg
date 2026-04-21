@@ -157,6 +157,6 @@ public sealed class Metadata
     /// Uses `Cow<'static, str>` keys so static string keys avoid allocation.
     /// </summary>
     [JsonPropertyName("additional")]
-    public Dictionary<string, object> Additional { get; set; } = new Dictionary<string, object>();
+    public string Additional { get; set; } = "";
 
 }

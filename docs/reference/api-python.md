@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```python
-def extract_gzip_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, str]
+def extract_gzip_text_content(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ def extract_gzip_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str,
 | `bytes` | `bytes` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `dict[str, str]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```python
-def extract_7z_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, str]
+def extract_7z_text_content(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ def extract_7z_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, s
 | `bytes` | `bytes` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `dict[str, str]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```python
-def extract_7z_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, bytes]
+def extract_7z_file_bytes(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ def extract_7z_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, byt
 | `bytes` | `bytes` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `dict[str, bytes]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```python
-def extract_tar_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, str]
+def extract_tar_text_content(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ def extract_tar_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, 
 | `bytes` | `bytes` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `dict[str, str]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```python
-def extract_tar_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, bytes]
+def extract_tar_file_bytes(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ def extract_tar_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, by
 | `bytes` | `bytes` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `dict[str, bytes]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```python
-def extract_zip_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, str]
+def extract_zip_text_content(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ def extract_zip_text_content(bytes: bytes, limits: SecurityLimits) -> dict[str, 
 | `bytes` | `bytes` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `dict[str, str]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```python
-def extract_zip_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, bytes]
+def extract_zip_file_bytes(bytes: bytes, limits: SecurityLimits) -> AHashMap
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ def extract_zip_file_bytes(bytes: bytes, limits: SecurityLimits) -> dict[str, by
 | `bytes` | `bytes` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `dict[str, bytes]`
+**Returns:** `AHashMap`
 
 **Errors:** Raises `Error`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```python
-def extract_rtf_metadata(rtf_content: str, extracted_text: str) -> dict[Str, Value]
+def extract_rtf_metadata(rtf_content: str, extracted_text: str) -> AHashMap
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ def extract_rtf_metadata(rtf_content: str, extracted_text: str) -> dict[Str, Val
 | `rtf_content` | `str` | Yes | The rtf content |
 | `extracted_text` | `str` | Yes | The extracted text |
 
-**Returns:** `dict[Str, Value]`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6042,7 +6042,7 @@ def is_valid_utf8(bytes: bytes) -> bool
 **Signature:**
 
 ```python
-def calculate_quality_score(text: str, metadata: dict[Str, Any] = None) -> float
+def calculate_quality_score(text: str, metadata: AHashMap = None) -> float
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ def calculate_quality_score(text: str, metadata: dict[Str, Any] = None) -> float
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `str` | Yes | The text |
-| `metadata` | `dict[Str, Any] | None` | No | The metadata |
+| `metadata` | `AHashMap | None` | No | The a hash map |
 
 **Returns:** `float`
 
@@ -10954,6 +10954,14 @@ Fraction of page area this bbox covers.
 def page_coverage(self, page_width: float, page_height: float) -> float
 ```
 
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -12980,13 +12988,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `list[HeaderFooter]` | `[]` | Footers |
 | `footnotes` | `list[Note]` | `[]` | Footnotes |
 | `endnotes` | `list[Note]` | `[]` | Endnotes |
-| `numbering_defs` | `dict[tuple[int, int], ListType]` | `{}` | Numbering defs |
+| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `elements` | `list[DocumentElement]` | `[]` | Document elements in their original order. |
 | `style_catalog` | `StyleCatalog | None` | `None` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Theme | None` | `None` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `list[SectionProperties]` | `[]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `list[Drawing]` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `dict[str, str]` | `{}` | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13582,7 +13590,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```python
-def set_attributes(self, index: int, attrs: dict[str, str]) -> None
+def set_attributes(self, index: int, attrs: AHashMap) -> None
 ```
 
 ###### add_child()
@@ -13853,6 +13861,14 @@ def new(hex_str: str) -> ElementId
 
 ```python
 def as_ref(self) -> str
+```
+
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
 ```
 
 
@@ -16813,7 +16829,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```python
-def set_attributes(self, index: int, attributes: dict[str, str]) -> None
+def set_attributes(self, index: int, attributes: AHashMap) -> None
 ```
 
 ###### set_annotations()
@@ -16870,7 +16886,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `BoundingBox | None` | `None` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `list[TextAnnotation]` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `dict[str, str] | None` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `AHashMap | None` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `str | None` | `None` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `OcrBoundingGeometry | None` | `None` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `OcrConfidence | None` | `None` | OCR confidence scores (detection + recognition). |
@@ -16946,7 +16962,7 @@ Set attributes.
 **Signature:**
 
 ```python
-def with_attributes(self, attributes: dict[str, str]) -> InternalElement
+def with_attributes(self, attributes: AHashMap) -> InternalElement
 ```
 
 ###### with_index()
@@ -16995,6 +17011,14 @@ Get the ID as a string slice.
 def as_str(self) -> str
 ```
 
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
+```
+
 ###### as_ref()
 
 **Signature:**
@@ -17031,6 +17055,14 @@ def as_str(self) -> str
 
 ```python
 def as_ref(self) -> str
+```
+
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
 ```
 
 ###### eq()
@@ -18016,6 +18048,14 @@ Sort detections by confidence in descending order.
 def sort_by_confidence_desc(detections: list[LayoutDetection]) -> list[LayoutDetection]
 ```
 
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -18826,7 +18866,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `str | None` | `None` | Document version string (from frontmatter). |
 | `abstract_text` | `str | None` | `None` | Abstract or summary text (from frontmatter). |
 | `output_format` | `str | None` | `None` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `dict[Str, Any]` | `{}` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19188,6 +19228,14 @@ def generate(node_type: str, text: str, page: int, index: int) -> NodeId
 
 ```python
 def as_ref(self) -> str
+```
+
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
 ```
 
 
@@ -22138,6 +22186,14 @@ def deref_mut(self) -> Target
 def drop(self) -> None
 ```
 
+###### fmt()
+
+**Signature:**
+
+```python
+def fmt(self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -24167,7 +24223,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `dict[str, StyleDefinition]` | `{}` | Styles |
+| `styles` | `AHashMap` | — | Styles (a hash map) |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 

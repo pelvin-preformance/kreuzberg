@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```csharp
-public static Dictionary<string, string> ExtractGzipTextContent(byte[] bytes, SecurityLimits limits)
+public static AHashMap ExtractGzipTextContent(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ public static Dictionary<string, string> ExtractGzipTextContent(byte[] bytes, Se
 | `Bytes` | `byte[]` | Yes | The bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Dictionary<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```csharp
-public static Dictionary<string, string> Extract7zTextContent(byte[] bytes, SecurityLimits limits)
+public static AHashMap Extract7zTextContent(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ public static Dictionary<string, string> Extract7zTextContent(byte[] bytes, Secu
 | `Bytes` | `byte[]` | Yes | The 7z archive bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Dictionary<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```csharp
-public static Dictionary<string, byte[]> Extract7zFileBytes(byte[] bytes, SecurityLimits limits)
+public static AHashMap Extract7zFileBytes(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ public static Dictionary<string, byte[]> Extract7zFileBytes(byte[] bytes, Securi
 | `Bytes` | `byte[]` | Yes | The 7z archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Dictionary<string, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```csharp
-public static Dictionary<string, string> ExtractTarTextContent(byte[] bytes, SecurityLimits limits)
+public static AHashMap ExtractTarTextContent(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ public static Dictionary<string, string> ExtractTarTextContent(byte[] bytes, Sec
 | `Bytes` | `byte[]` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Dictionary<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```csharp
-public static Dictionary<string, byte[]> ExtractTarFileBytes(byte[] bytes, SecurityLimits limits)
+public static AHashMap ExtractTarFileBytes(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ public static Dictionary<string, byte[]> ExtractTarFileBytes(byte[] bytes, Secur
 | `Bytes` | `byte[]` | Yes | The TAR archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Dictionary<string, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```csharp
-public static Dictionary<string, string> ExtractZipTextContent(byte[] bytes, SecurityLimits limits)
+public static AHashMap ExtractZipTextContent(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ public static Dictionary<string, string> ExtractZipTextContent(byte[] bytes, Sec
 | `Bytes` | `byte[]` | Yes | The ZIP archive bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Dictionary<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```csharp
-public static Dictionary<string, byte[]> ExtractZipFileBytes(byte[] bytes, SecurityLimits limits)
+public static AHashMap ExtractZipFileBytes(byte[] bytes, SecurityLimits limits)
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ public static Dictionary<string, byte[]> ExtractZipFileBytes(byte[] bytes, Secur
 | `Bytes` | `byte[]` | Yes | The ZIP archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Dictionary<string, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```csharp
-public static Dictionary<Str, Value> ExtractRtfMetadata(string rtfContent, string extractedText)
+public static AHashMap ExtractRtfMetadata(string rtfContent, string extractedText)
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ public static Dictionary<Str, Value> ExtractRtfMetadata(string rtfContent, strin
 | `RtfContent` | `string` | Yes | The rtf content |
 | `ExtractedText` | `string` | Yes | The extracted text |
 
-**Returns:** `Dictionary<Str, Value>`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6042,7 +6042,7 @@ public static bool IsValidUtf8(byte[] bytes)
 **Signature:**
 
 ```csharp
-public static double CalculateQualityScore(string text, Dictionary<Str, object>? metadata = null)
+public static double CalculateQualityScore(string text, AHashMap? metadata = null)
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ public static double CalculateQualityScore(string text, Dictionary<Str, object>?
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Text` | `string` | Yes | The text |
-| `Metadata` | `Dictionary<Str, object>?` | No | The metadata |
+| `Metadata` | `AHashMap?` | No | The a hash map |
 
 **Returns:** `double`
 
@@ -10947,6 +10947,14 @@ Fraction of page area this bbox covers.
 public float PageCoverage(float pageWidth, float pageHeight)
 ```
 
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
+```
+
 
 ---
 
@@ -12956,13 +12964,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `Footers` | `List<HeaderFooter>` | `new List<HeaderFooter>()` | Footers |
 | `Footnotes` | `List<Note>` | `new List<Note>()` | Footnotes |
 | `Endnotes` | `List<Note>` | `new List<Note>()` | Endnotes |
-| `NumberingDefs` | `Dictionary<(long, long), ListType>` | `new Dictionary<(long, long), ListType>()` | Numbering defs |
+| `NumberingDefs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `Elements` | `List<DocumentElement>` | `new List<DocumentElement>()` | Document elements in their original order. |
 | `StyleCatalog` | `StyleCatalog?` | `null` | Parsed style catalog from `word/styles.xml`, if available. |
 | `Theme` | `Theme?` | `null` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `Sections` | `List<SectionProperties>` | `new List<SectionProperties>()` | Section properties parsed from `w:sectPr` elements. |
 | `Drawings` | `List<Drawing>` | `new List<Drawing>()` | Drawing objects parsed from `w:drawing` elements. |
-| `ImageRelationships` | `Dictionary<string, string>` | `new Dictionary<string, string>()` | Image relationships (rId → target path) for image extraction. |
+| `ImageRelationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13554,7 +13562,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```csharp
-public void SetAttributes(uint index, Dictionary<string, string> attrs)
+public void SetAttributes(uint index, AHashMap attrs)
 ```
 
 ###### AddChild()
@@ -13822,6 +13830,14 @@ public ElementId New(string hexStr)
 
 ```csharp
 public string AsRef()
+```
+
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
 ```
 
 
@@ -16759,7 +16775,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```csharp
-public void SetAttributes(uint index, Dictionary<string, string> attributes)
+public void SetAttributes(uint index, AHashMap attributes)
 ```
 
 ###### SetAnnotations()
@@ -16816,7 +16832,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `Bbox` | `BoundingBox?` | `null` | Bounding box in document coordinates. |
 | `Layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `Annotations` | `List<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `Attributes` | `Dictionary<string, string>?` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `Attributes` | `AHashMap?` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `Anchor` | `string?` | `null` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `OcrGeometry` | `OcrBoundingGeometry?` | `null` | OCR bounding geometry (rectangle or quadrilateral). |
 | `OcrConfidence` | `OcrConfidence?` | `null` | OCR confidence scores (detection + recognition). |
@@ -16891,7 +16907,7 @@ Set attributes.
 **Signature:**
 
 ```csharp
-public InternalElement WithAttributes(Dictionary<string, string> attributes)
+public InternalElement WithAttributes(AHashMap attributes)
 ```
 
 ###### WithIndex()
@@ -16939,6 +16955,14 @@ Get the ID as a string slice.
 public string AsStr()
 ```
 
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
+```
+
 ###### AsRef()
 
 **Signature:**
@@ -16975,6 +16999,14 @@ public string AsStr()
 
 ```csharp
 public string AsRef()
+```
+
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
 ```
 
 ###### Eq()
@@ -17944,6 +17976,14 @@ Sort detections by confidence in descending order.
 public List<LayoutDetection> SortByConfidenceDesc(List<LayoutDetection> detections)
 ```
 
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
+```
+
 
 ---
 
@@ -18746,7 +18786,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `DocumentVersion` | `string?` | `null` | Document version string (from frontmatter). |
 | `AbstractText` | `string?` | `null` | Abstract or summary text (from frontmatter). |
 | `OutputFormat` | `string?` | `null` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `Additional` | `Dictionary<Str, object>` | `new Dictionary<Str, object>()` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `Additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19104,6 +19144,14 @@ public NodeId Generate(string nodeType, string text, uint page, uint index)
 
 ```csharp
 public string AsRef()
+```
+
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
 ```
 
 
@@ -22020,6 +22068,14 @@ public Target DerefMut()
 public void Drop()
 ```
 
+###### Fmt()
+
+**Signature:**
+
+```csharp
+public Unknown Fmt(Formatter f)
+```
+
 
 ---
 
@@ -24026,7 +24082,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `Styles` | `Dictionary<string, StyleDefinition>` | `new Dictionary<string, StyleDefinition>()` | Styles |
+| `Styles` | `AHashMap` | — | Styles (a hash map) |
 | `DefaultParagraphProperties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `DefaultRunProperties` | `RunProperties` | — | Default run properties (run properties) |
 

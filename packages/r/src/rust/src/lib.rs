@@ -2,8 +2,7 @@
 // Re-generate with: alef generate
 
 use extendr_api::prelude::*;
-use std::ops::Deref;
-use std::ops::DerefMut;
+use std::sync::Arc;
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccelerationConfig {
@@ -2054,46 +2053,9 @@ impl ServerConfig {
         core_self.max_multipart_field_mb()
     }
 
-    #[allow(clippy::missing_errors_doc)]
-    pub fn apply_env_overrides(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::ServerConfig {
-            host: self.host.clone(),
-            port: self.port,
-            cors_origins: self.cors_origins.clone(),
-            max_request_body_bytes: self.max_request_body_bytes,
-            max_multipart_field_bytes: self.max_multipart_field_bytes,
-        };
-        core_self.apply_env_overrides().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> ServerConfig {
         kreuzberg::ServerConfig::default().into()
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn from_file(path: String) -> Result<ServerConfig> {
-        let _ = path;
-        Err("Not implemented: ServerConfig::from_file".to_string())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn from_toml_file(path: String) -> Result<ServerConfig> {
-        let _ = path;
-        Err("Not implemented: ServerConfig::from_toml_file".to_string())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn from_yaml_file(path: String) -> Result<ServerConfig> {
-        let _ = path;
-        Err("Not implemented: ServerConfig::from_yaml_file".to_string())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn from_json_file(path: String) -> Result<ServerConfig> {
-        let _ = path;
-        Err("Not implemented: ServerConfig::from_json_file".to_string())
     }
 }
 
@@ -2131,53 +2093,18 @@ impl StructuredDataResult {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct StreamReader {
+    inner: Arc<kreuzberg::extraction::hwp::reader::StreamReader>,
 }
 
 impl StreamReader {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn read_u8(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.read_u8().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn read_u16(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.read_u16().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn read_u32(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.read_u32().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn read_bytes(&self, len: f64) -> Result<Self> {
-        let mut core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.read_bytes(len).map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
     pub fn position(&self) -> f64 {
-        let core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.position()
+        self.inner.position()
     }
 
     pub fn remaining(&self) -> f64 {
-        let core_self = kreuzberg::extraction::hwp::reader::StreamReader {
-        };
-        core_self.remaining()
+        self.inner.remaining()
     }
 }
 
@@ -2702,8 +2629,9 @@ pub fn new_pptxappproperties(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct CustomProperties {
+    inner: Arc<kreuzberg::extraction::CustomProperties>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -2818,108 +2746,69 @@ pub fn new_odtproperties(
 }
 
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ZipBombValidator {
+    inner: Arc<kreuzberg::extractors::security::ZipBombValidator>,
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct StringGrowthValidator {
+    inner: Arc<kreuzberg::extractors::security::StringGrowthValidator>,
 }
 
 impl StringGrowthValidator {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn check_append(&self, len: f64) -> Result<Self> {
-        let mut core_self = kreuzberg::extractors::security::StringGrowthValidator {
-        };
-        core_self.check_append(len).map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
     pub fn current_size(&self) -> f64 {
-        let core_self = kreuzberg::extractors::security::StringGrowthValidator {
-        };
-        core_self.current_size()
+        self.inner.current_size()
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct IterationValidator {
+    inner: Arc<kreuzberg::extractors::security::IterationValidator>,
 }
 
 impl IterationValidator {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn check_iteration(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::extractors::security::IterationValidator {
-        };
-        core_self.check_iteration().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
     pub fn current_count(&self) -> f64 {
-        let core_self = kreuzberg::extractors::security::IterationValidator {
-        };
-        core_self.current_count()
+        self.inner.current_count()
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct DepthValidator {
+    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::DepthValidator>>,
 }
 
 impl DepthValidator {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn push(&self) -> Result<Self> {
-        let mut core_self = kreuzberg::extractors::security::DepthValidator {
-        };
-        core_self.push().map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
-    pub fn pop(&self) -> Self {
-        let mut core_self = kreuzberg::extractors::security::DepthValidator {
-        };
-        core_self.pop();
-        core_self.into()
+    pub fn pop(&self) -> () {
+        self.inner.lock().unwrap().pop()
     }
 
     pub fn current_depth(&self) -> f64 {
-        let core_self = kreuzberg::extractors::security::DepthValidator {
-        };
-        core_self.current_depth()
+        self.inner.lock().unwrap().current_depth()
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct EntityValidator {
+    inner: Arc<kreuzberg::extractors::security::EntityValidator>,
 }
 
 impl EntityValidator {
     #[allow(clippy::missing_errors_doc)]
     pub fn validate(&self, content: String) -> Result<()> {
-        let core_self = kreuzberg::extractors::security::EntityValidator {
-        };
-        let result = core_self.validate(&content).map_err(|e| e.to_string())?;
-        Ok(result)
+        self.inner.validate(&content).map_err(|e| e.to_string())?;
+        Ok(())
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TableValidator {
+    inner: Arc<kreuzberg::extractors::security::TableValidator>,
 }
 
 impl TableValidator {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn add_cells(&self, count: f64) -> Result<Self> {
-        let mut core_self = kreuzberg::extractors::security::TableValidator {
-        };
-        core_self.add_cells(count).map_err(|e| e.to_string())?;
-        Ok(core_self.into())
-    }
-
     pub fn current_cells(&self) -> f64 {
-        let core_self = kreuzberg::extractors::security::TableValidator {
-        };
-        core_self.current_cells()
+        self.inner.current_cells()
     }
 }
 
@@ -3245,14 +3134,6 @@ impl DocumentStructure {
         };
         let result = core_self.validate().map_err(|e| e.to_string())?;
         Ok(result)
-    }
-
-    pub fn body_roots(&self) -> String {
-        String::from("[unimplemented: DocumentStructure.body_roots]")
-    }
-
-    pub fn furniture_roots(&self) -> String {
-        String::from("[unimplemented: DocumentStructure.furniture_roots]")
     }
 
     pub fn get(&self, index: i32) -> Option<DocumentNode> {
@@ -4583,7 +4464,7 @@ pub struct Metadata {
     /// arbitrary fields (entity extraction, keyword extraction, etc.).
     /// Fields are merged at the root level during serialization.
     /// Uses `Cow<'static, str>` keys so static string keys avoid allocation.
-    pub additional: HashMap<String, String>,
+    pub additional: String,
 }
 
 impl Metadata {
@@ -4591,7 +4472,7 @@ impl Metadata {
     #[must_use]
     
     pub fn new(
-        additional: Option<HashMap<String, String>>,
+        additional: Option<String>,
         title: Option<String>,
         subject: Option<String>,
         authors: Option<Vec<String>>,
@@ -4639,7 +4520,7 @@ pub fn new_metadata(
     document_version: String = "",
     abstract_text: String = "",
     output_format: String = "",
-    additional: HashMap<String, String> = null
+    additional: String = ""
 ) -> Metadata {
     Metadata {
         title,
@@ -6086,62 +5967,44 @@ impl Uri {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct StringBufferPool {
+    inner: Arc<kreuzberg::utils::StringBufferPool>,
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ByteBufferPool {
+    inner: Arc<kreuzberg::utils::ByteBufferPool>,
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PooledString {
+    inner: Arc<std::sync::Mutex<kreuzberg::utils::string_pool::PooledString>>,
 }
 
 impl PooledString {
-    pub fn buffer_mut(&self) -> Self {
-        let mut core_self = kreuzberg::utils::string_pool::PooledString {
-        };
-        core_self.buffer_mut();
-        core_self.into()
-    }
-
     pub fn as_str(&self) -> String {
-        let core_self = kreuzberg::utils::string_pool::PooledString {
-        };
-        core_self.as_str().to_owned()
+        self.inner.lock().unwrap().as_str().into()
     }
 
-    #[allow(clippy::should_implement_trait)]
-    pub fn deref(&self) -> String {
-        String::from("[unimplemented: PooledString.deref]")
+    pub fn drop(&self) -> () {
+        self.inner.lock().unwrap().drop()
     }
 
-    pub fn deref_mut(&self) -> String {
-        String::from("[unimplemented: PooledString.deref_mut]")
-    }
-
-    pub fn drop(&self) -> Self {
-        let mut core_self = kreuzberg::utils::string_pool::PooledString {
-        };
-        core_self.drop();
-        core_self.into()
+    pub fn fmt(&self, f: String) -> String {
+        let _ = f;
+        String::from("[unimplemented: PooledString.fmt]")
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TracingLayer {
+    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
 }
 
-impl TracingLayer {
-    pub fn layer(&self, inner: String) -> String {
-        let _ = inner;
-        String::from("[unimplemented: TracingLayer.layer]")
-    }
-}
-
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ApiDoc {
+    inner: Arc<kreuzberg::api::openapi::ApiDoc>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6178,8 +6041,9 @@ impl InfoResponse {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct ExtractResponse {
+    inner: Arc<kreuzberg::api::ExtractResponse>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -7033,33 +6897,24 @@ impl RecognizedTable {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct TessdataManager {
+    inner: Arc<kreuzberg::ocr::TessdataManager>,
 }
 
 impl TessdataManager {
     pub fn cache_dir(&self) -> String {
-        let core_self = kreuzberg::ocr::TessdataManager {
-        };
-        core_self.cache_dir().to_owned()
+        self.inner.cache_dir().to_string_lossy().to_string()
     }
 
     pub fn is_language_cached(&self, lang: String) -> bool {
-        let core_self = kreuzberg::ocr::TessdataManager {
-        };
-        core_self.is_language_cached(&lang)
+        self.inner.is_language_cached(&lang)
     }
 
     #[allow(clippy::missing_errors_doc)]
     pub fn ensure_all_languages(&self) -> Result<f64> {
-        let core_self = kreuzberg::ocr::TessdataManager {
-        };
-        let result = core_self.ensure_all_languages().map_err(|e| e.to_string())?;
+        let result = self.inner.ensure_all_languages().map_err(|e| e.to_string())?;
         Ok(result)
-    }
-
-    pub fn manifest() -> Vec<String> {
-        Vec::new()
     }
 }
 
@@ -7443,10 +7298,6 @@ impl BBox {
         core_self.area()
     }
 
-    pub fn center(&self) -> String {
-        String::from("[unimplemented: BBox.center]")
-    }
-
     pub fn intersection_area(&self, other: BBox) -> f64 {
         let other_core: kreuzberg::BBox = other.into();
     let _ = other;
@@ -7474,6 +7325,11 @@ impl BBox {
         };
         core_self.page_coverage(page_width, page_height)
     }
+
+    pub fn fmt(&self, f: String) -> String {
+        let _ = f;
+        String::from("[unimplemented: BBox.fmt]")
+    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -7488,6 +7344,11 @@ impl LayoutDetection {
     
     pub fn new(class: LayoutClass, confidence: f64, bbox: BBox) -> Self {
         Self { class, confidence, bbox }
+    }
+
+    pub fn fmt(&self, f: String) -> String {
+        let _ = f;
+        String::from("[unimplemented: LayoutDetection.fmt]")
     }
 
     pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection> {
@@ -7728,8 +7589,9 @@ impl CommonPdfMetadata {
     }
 }
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone)]
 pub struct PdfUnifiedExtractionResult {
+    inner: Arc<kreuzberg::pdf::text::PdfUnifiedExtractionResult>,
 }
 
 #[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
@@ -8184,37 +8046,9 @@ pub enum LayoutClass {
 }
 
 
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn get_cache_metadata(cache_dir: String) -> Result<String> {
-    let _ = cache_dir;
-        Err("Not implemented: get_cache_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn cleanup_cache(cache_dir: String, max_age_days: f64, max_size_mb: f64, target_size_ratio: f64) -> Result<String> {
-    let _ = (cache_dir, max_age_days, max_size_mb, target_size_ratio);
-        Err("Not implemented: cleanup_cache".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn smart_cleanup_cache(cache_dir: String, max_age_days: f64, max_size_mb: f64, min_free_space_mb: f64) -> Result<String> {
-    let _ = (cache_dir, max_age_days, max_size_mb, min_free_space_mb);
-        Err("Not implemented: smart_cleanup_cache".to_string())
-}
-
 #[extendr]
 pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
     kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_cache_directory(cache_dir: String) -> Result<String> {
-    let _ = cache_dir;
-        Err("Not implemented: clear_cache_directory".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8280,30 +8114,8 @@ pub fn is_batch_mode() -> bool {
 }
 
 #[extendr]
-pub fn resolve_thread_budget(config: Option<String>) -> f64 {
-    let _ = config;
-        0
-}
-
-#[extendr]
 pub fn init_thread_pools(budget: f64) -> () {
     kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn merge_config_json(base: ExtractionConfig, override_json: String) -> Result<ExtractionConfig> {
-    let base_json = serde_json::to_string(&base).map_err(|e| e.to_string())?;
-    let base_core: kreuzberg::ExtractionConfig = serde_json::from_str(&base_json).map_err(|e| e.to_string())?;
-    kreuzberg::core::config::merge::merge_config_json(&base_core, &override_json).map(|val| ExtractionConfig::from(val)).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn build_config_from_json(base: ExtractionConfig, override_json: Option<String>) -> Result<ExtractionConfig> {
-    let base_json = serde_json::to_string(&base).map_err(|e| e.to_string())?;
-    let base_core: kreuzberg::ExtractionConfig = serde_json::from_str(&base_json).map_err(|e| e.to_string())?;
-    kreuzberg::core::config::merge::build_config_from_json(&base_core, override_json.as_deref()).map(|val| ExtractionConfig::from(val)).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8409,13 +8221,6 @@ pub fn validate_vlm_backend_config(backend: String, vlm_config: Option<LlmConfig
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn validate_structured_extraction_schema(schema: String, llm_model: String) -> Result<()> {
-    let _ = (schema, llm_model);
-        Err("Not implemented: validate_structured_extraction_schema".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub async fn extract_bytes(content: Vec<u8>, mime_type: String, config: ExtractionConfig) -> Result<ExtractionResult> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
@@ -8428,12 +8233,6 @@ pub async fn extract_file(path: String, mime_type: Option<String>, config: Optio
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
-}
-
-#[extendr]
-pub fn get_pool_sizing_hint(file_size: f64, mime_type: String) -> String {
-    let _ = (file_size, mime_type);
-        String::from("[unimplemented: get_pool_sizing_hint]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8491,54 +8290,6 @@ pub fn is_valid_format_field(field: String) -> bool {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn open_file_bytes(path: String) -> Result<String> {
-    let _ = path;
-        Err("Not implemented: open_file_bytes".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn read_file_async(path: String) -> Result<Vec<u8>> {
-    let _ = path;
-        Err("Not implemented: read_file_async".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn read_file_sync(path: String) -> Result<Vec<u8>> {
-    let _ = path;
-        Err("Not implemented: read_file_sync".to_string())
-}
-
-#[extendr]
-pub fn file_exists(path: String) -> bool {
-    let _ = path;
-        false
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_file_exists(path: String) -> Result<()> {
-    let _ = path;
-        Err("Not implemented: validate_file_exists".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn find_files_by_extension(dir: String, extension: String, recursive: bool) -> Result<Vec<String>> {
-    let _ = (dir, extension, recursive);
-        Err("Not implemented: find_files_by_extension".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn detect_mime_type(path: String, check_exists: bool) -> Result<String> {
-    let _ = (path, check_exists);
-        Err("Not implemented: detect_mime_type".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn validate_mime_type(mime_type: String) -> Result<String> {
     kreuzberg::validate_mime_type(&mime_type).map(|val| val.into()).map_err(|e| e.to_string())
 }
@@ -8578,37 +8329,9 @@ pub fn apply_output_format(result: ExtractionResult, output_format: String) -> E
         Default::default()
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn run_pipeline_sync(doc: String, config: ExtractionConfig) -> Result<ExtractionResult> {
-    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
-    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
-    kreuzberg::core::pipeline::run_pipeline_sync(doc, &config_core).map(|val| ExtractionResult::from(val)).map_err(|e| e.to_string())
-}
-
 #[extendr]
 pub fn is_page_text_blank(text: String) -> bool {
     kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[extendr]
-pub fn resolve_relationships(doc: String) -> () {
-    let _ = doc;
-        ()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_json(data: Vec<u8>, config: Option<String>) -> Result<StructuredDataResult> {
-    let _ = (data, config);
-        Err("Not implemented: parse_json".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_jsonl(data: Vec<u8>, config: Option<String>) -> Result<StructuredDataResult> {
-    let _ = (data, config);
-        Err("Not implemented: parse_jsonl".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8636,28 +8359,9 @@ pub fn transform_to_document_structure(result: ExtractionResult) -> DocumentStru
 }
 
 #[extendr]
-pub fn detect_list_items(text: String) -> Vec<String> {
-    let _ = text;
-        Vec::new()
-}
-
-#[extendr]
-pub fn generate_element_id(text: String, element_type: ElementType, page_number: Option<f64>) -> String {
-    let _ = (text, element_type, page_number);
-        String::from("[unimplemented: generate_element_id]")
-}
-
-#[extendr]
 pub fn transform_extraction_result_to_elements(result: ExtractionResult) -> Vec<Element> {
     let _ = result;
         Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_body_text(data: Vec<u8>, is_compressed: bool) -> Result<Vec<String>> {
-    let _ = (data, is_compressed);
-        Err("Not implemented: parse_body_text".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8670,20 +8374,6 @@ pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>> {
 #[extendr]
 pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn load_image_for_ocr(image_bytes: Vec<u8>) -> Result<String> {
-    let _ = image_bytes;
-        Err("Not implemented: load_image_for_ocr".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_image_metadata(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-        Err("Not implemented: extract_image_metadata".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8723,104 +8413,6 @@ pub fn estimate_table_markdown_capacity(row_count: f64, col_count: f64) -> f64 {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn decompress_gzip(bytes: Vec<u8>, limits: String) -> Result<Vec<u8>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: decompress_gzip".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_gzip(bytes: Vec<u8>, limits: String) -> Result<String> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_gzip".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadata> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_gzip_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_gzip_text_content".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_gzip_with_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_gzip_with_bytes".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadata> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_7z_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_7z_text_content".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_7z_file_bytes".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadata> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_tar_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_tar_text_content".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_tar_file_bytes".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadata> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_zip_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_zip_text_content".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
-    let _ = (bytes, limits);
-        Err("Not implemented: extract_zip_file_bytes".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn parse_eml_content(data: Vec<u8>) -> Result<EmailExtractionResult> {
     kreuzberg::extraction::parse_eml_content(&data).map(|val| val.into()).map_err(|e| e.to_string())
 }
@@ -8841,13 +8433,6 @@ pub fn extract_email_content(data: Vec<u8>, mime_type: String, fallback_codepage
 pub fn build_email_text_output(result: EmailExtractionResult) -> String {
     let _ = result;
         String::from("[unimplemented: build_email_text_output]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_pst_messages(pst_data: Vec<u8>) -> Result<String> {
-    let _ = pst_data;
-        Err("Not implemented: extract_pst_messages".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8876,113 +8461,14 @@ pub fn excel_to_markdown(workbook: ExcelWorkbook) -> String {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn convert_html_to_markdown(html: String, options: Option<String>, output_format: Option<String>) -> Result<String> {
-    let _ = (html, options, output_format);
-        Err("Not implemented: convert_html_to_markdown".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn convert_html_to_markdown_with_metadata(html: String, options: Option<String>, output_format: Option<String>) -> Result<String> {
-    let _ = (html, options, output_format);
-        Err("Not implemented: convert_html_to_markdown_with_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn convert_html_to_markdown_with_tables(html: String, options: Option<String>, output_format: Option<String>) -> Result<String> {
-    let _ = (html, options, output_format);
-        Err("Not implemented: convert_html_to_markdown_with_tables".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_html_inline_images(html: String, options: Option<String>) -> Result<Vec<String>> {
-    let _ = (html, options);
-        Err("Not implemented: extract_html_inline_images".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_doc_text(content: Vec<u8>) -> Result<String> {
-    let _ = content;
-        Err("Not implemented: extract_doc_text".to_string())
-}
-
-#[extendr]
-pub fn collect_and_convert_omath_para(reader: String) -> String {
-    let _ = reader;
-        String::from("[unimplemented: collect_and_convert_omath_para]")
-}
-
-#[extendr]
-pub fn collect_and_convert_omath(reader: String) -> String {
-    let _ = reader;
-        String::from("[unimplemented: collect_and_convert_omath]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_document(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-        Err("Not implemented: parse_document".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn parse_section_properties(node: String) -> String {
-    let _ = node;
-        String::from("[unimplemented: parse_section_properties]")
-}
-
-#[extendr]
-pub fn parse_section_properties_streaming(reader: String) -> String {
-    let _ = reader;
-        String::from("[unimplemented: parse_section_properties_streaming]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_styles_xml(xml: String) -> Result<String> {
-    let _ = xml;
-        Err("Not implemented: parse_styles_xml".to_string())
-}
-
-#[extendr]
-pub fn parse_row_properties(reader: String) -> String {
-    let _ = reader;
-        String::from("[unimplemented: parse_row_properties]")
-}
-
-#[extendr]
-pub fn parse_cell_properties(reader: String) -> String {
-    let _ = reader;
-        String::from("[unimplemented: parse_cell_properties]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_theme_xml(xml: String) -> Result<String> {
-    let _ = xml;
-        Err("Not implemented: parse_theme_xml".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_text(bytes: Vec<u8>) -> Result<String> {
     kreuzberg::extraction::docx::extract_text(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_with_page_breaks(bytes: Vec<u8>) -> Result<String> {
-    let _ = bytes;
-        Err("Not implemented: extract_text_with_page_breaks".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8995,12 +8481,6 @@ pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> Result<Option<Vec<PageBou
 #[extendr]
 pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<f64>> {
     kreuzberg::extraction::docx::detect_table_page_numbers(&bytes).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub async fn extract_ooxml_embedded_objects(zip_bytes: Vec<u8>, embeddings_prefix: String, source_label: String, config: ExtractionConfig) -> String {
-    let _ = (zip_bytes, embeddings_prefix, source_label, config);
-        String::from("[unimplemented: extract_ooxml_embedded_objects]")
 }
 
 #[extendr]
@@ -9017,34 +8497,6 @@ pub async fn process_images_with_ocr(images: Vec<ExtractedImage>, config: Extrac
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_ppt_text(content: Vec<u8>) -> Result<String> {
-    let _ = content;
-        Err("Not implemented: extract_ppt_text".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_ppt_text_with_options(content: Vec<u8>, include_master_slides: bool) -> Result<String> {
-    let _ = (content, include_master_slides);
-        Err("Not implemented: extract_ppt_text_with_options".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_pptx_from_path(path: String, options: String) -> Result<PptxExtractionResult> {
-    let _ = (path, options);
-        Err("Not implemented: extract_pptx_from_path".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_pptx_from_bytes(data: Vec<u8>, options: String) -> Result<PptxExtractionResult> {
-    let _ = (data, options);
-        Err("Not implemented: extract_pptx_from_bytes".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9076,12 +8528,6 @@ pub fn parse_jotdown_attributes(attrs: String) -> String {
 }
 
 #[extendr]
-pub fn render_attributes(attrs: String) -> String {
-    let _ = attrs;
-        String::from("[unimplemented: render_attributes]")
-}
-
-#[extendr]
 pub fn djot_content_to_djot(content: DjotContent) -> String {
     let _ = content;
         String::from("[unimplemented: djot_content_to_djot]")
@@ -9089,30 +8535,8 @@ pub fn djot_content_to_djot(content: DjotContent) -> String {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extraction_result_to_djot(result: ExtractionResult) -> Result<String> {
-    let result_json = serde_json::to_string(&result).map_err(|e| e.to_string())?;
-    let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json).map_err(|e| e.to_string())?;
-    kreuzberg::extractors::djot_format::extraction_result_to_djot(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn djot_to_html(djot_source: String) -> Result<String> {
     kreuzberg::extractors::djot_format::djot_to_html(&djot_source).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn extract_tables_from_events(events: Vec<String>) -> Vec<String> {
-    let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
-    let _ = events;
-        Vec::new()
-}
-
-#[extendr]
-pub fn extract_text_from_events(events: Vec<String>) -> String {
-    let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
-    let _ = events;
-        String::from("[unimplemented: extract_text_from_events]")
 }
 
 #[extendr]
@@ -9131,12 +8555,6 @@ pub fn render_list_item(item: FormattedBlock, indent: String, marker: String) ->
 pub fn render_inline_content(elements: Vec<InlineElement>) -> String {
     let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
     kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core).into()
-}
-
-#[extendr]
-pub fn extract_frontmatter(content: String) -> String {
-    let _ = content;
-        String::from("[unimplemented: extract_frontmatter]")
 }
 
 #[extendr]
@@ -9212,20 +8630,8 @@ pub fn parse_hex_byte(h1: i32, h2: i32) -> Option<i32> {
 }
 
 #[extendr]
-pub fn parse_rtf_control_word(chars: String) -> String {
-    let _ = chars;
-        String::from("[unimplemented: parse_rtf_control_word]")
-}
-
-#[extendr]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s).into()
-}
-
-#[extendr]
-pub fn extract_pict_image(chars: String) -> String {
-    let _ = chars;
-        String::from("[unimplemented: extract_pict_image]")
 }
 
 #[extendr]
@@ -9233,47 +8639,10 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
     kreuzberg::extractors::rtf::parse_rtf_datetime(&segment).map(Into::into)
 }
 
-#[extendr]
-pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
-    let _ = (rtf_content, extracted_text);
-        Default::default()
-}
-
-#[extendr]
-pub fn extract_rtf_formatting(content: String) -> String {
-    let _ = content;
-        String::from("[unimplemented: extract_rtf_formatting]")
-}
-
-#[extendr]
-pub fn spans_to_annotations(para_start: f64, para_end: f64, formatting: String) -> Vec<TextAnnotation> {
-    let _ = (para_start, para_end, formatting);
-        Vec::new()
-}
-
-#[extendr]
-pub fn extract_text_from_rtf(content: String, plain: bool) -> String {
-    let _ = (content, plain);
-        String::from("[unimplemented: extract_text_from_rtf]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn register_default_extractors() -> Result<()> {
     kreuzberg::extractors::register_default_extractors().map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn extract_panic_message(panic_info: String) -> String {
-    let _ = panic_info;
-        String::from("[unimplemented: extract_panic_message]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn register_extractor(extractor: String) -> Result<()> {
-    let _ = extractor;
-        Err("Not implemented: register_extractor".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9362,19 +8731,6 @@ pub fn clear_renderers() -> Result<()> {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn validate_plugins_at_startup() -> Result<String> {
-    Err("Not implemented: validate_plugins_at_startup".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn register_validator(validator: String) -> Result<()> {
-    let _ = validator;
-        Err("Not implemented: register_validator".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn unregister_validator(name: String) -> Result<()> {
     kreuzberg::plugins::unregister_validator(&name).map_err(|e| e.to_string())
 }
@@ -9427,11 +8783,6 @@ pub fn sanitize_filename(path: String) -> String {
 }
 
 #[extendr]
-pub fn get_metrics() -> String {
-    String::from("[unimplemented: get_metrics]")
-}
-
-#[extendr]
 pub fn record_error_on_current_span(error: String) -> () {
     let _ = error;
         ()
@@ -9445,36 +8796,6 @@ pub fn record_success_on_current_span() -> () {
 #[extendr]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path)).into()
-}
-
-#[extendr]
-pub fn extractor_span(extractor_name: String, mime_type: String, size_bytes: f64) -> String {
-    let _ = (extractor_name, mime_type, size_bytes);
-        String::from("[unimplemented: extractor_span]")
-}
-
-#[extendr]
-pub fn pipeline_stage_span(stage: String) -> String {
-    let _ = stage;
-        String::from("[unimplemented: pipeline_stage_span]")
-}
-
-#[extendr]
-pub fn pipeline_processor_span(stage: String, processor_name: String) -> String {
-    let _ = (stage, processor_name);
-        String::from("[unimplemented: pipeline_processor_span]")
-}
-
-#[extendr]
-pub fn ocr_span(backend: String, language: String) -> String {
-    let _ = (backend, language);
-        String::from("[unimplemented: ocr_span]")
-}
-
-#[extendr]
-pub fn model_inference_span(model_name: String) -> String {
-    let _ = model_name;
-        String::from("[unimplemented: model_inference_span]")
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9495,7 +8816,7 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 }
 
 #[extendr]
-pub fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
+pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
     let _ = (text, metadata);
         0.0f64
 }
@@ -9525,12 +8846,6 @@ pub fn batch_reduce_tokens(texts: Vec<String>, config: TokenReductionConfig, lan
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::TokenReductionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::text::batch_reduce_tokens(&texts_refs, &config_core, language_hint.as_deref()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn get_reduction_statistics(original: String, reduced: String) -> String {
-    let _ = (original, reduced);
-        String::from("[unimplemented: get_reduction_statistics]")
 }
 
 #[extendr]
@@ -9637,52 +8952,14 @@ pub fn create_byte_buffer_pool(pool_size: f64, buffer_capacity: f64) -> ByteBuff
 }
 
 #[extendr]
-pub fn estimate_pool_size(file_size: f64, mime_type: String) -> String {
-    let _ = (file_size, mime_type);
-        String::from("[unimplemented: estimate_pool_size]")
-}
-
-#[extendr]
 pub fn acquire_string_buffer() -> PooledString {
     PooledString { inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()) }
-}
-
-#[extendr]
-pub fn intern_language_code(lang_code: String) -> String {
-    let _ = lang_code;
-        String::from("[unimplemented: intern_language_code]")
-}
-
-#[extendr]
-pub fn intern_mime_type(mime_type: String) -> String {
-    let _ = mime_type;
-        String::from("[unimplemented: intern_mime_type]")
-}
-
-#[extendr]
-pub fn xml_tag_name(name: Vec<u8>) -> String {
-    let _ = name;
-        String::from("[unimplemented: xml_tag_name]")
 }
 
 #[extendr]
 pub fn escape_html_entities(text: String) -> String {
     let _ = text;
         String::from("[unimplemented: escape_html_entities]")
-}
-
-#[extendr]
-pub fn detect_columns(words: Vec<String>, column_threshold: i32) -> Vec<i32> {
-    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-    let _ = (words, column_threshold);
-        Vec::new()
-}
-
-#[extendr]
-pub fn detect_rows(words: Vec<String>, row_threshold_ratio: f64) -> Vec<i32> {
-    let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-    let _ = (words, row_threshold_ratio);
-        Vec::new()
 }
 
 #[extendr]
@@ -9728,21 +9005,6 @@ pub fn create_router_with_limits_and_server_config(config: ExtractionConfig, lim
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub async fn serve(host: String, port: i32) -> Result<()> {
-    let _ = (host, port);
-        Err("Not implemented: serve".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn serve_with_config(host: String, port: i32, config: ExtractionConfig) -> Result<()> {
-    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
-    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub async fn serve_with_server_config(extraction_config: ExtractionConfig, server_config: ServerConfig) -> Result<()> {
     let extraction_config_core: kreuzberg::ExtractionConfig = extraction_config.into();
     let server_config_core: kreuzberg::ServerConfig = server_config.into();
@@ -9752,40 +9014,6 @@ pub async fn serve_with_server_config(extraction_config: ExtractionConfig, serve
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub async fn serve_default() -> Result<()> {
-    todo!("async not supported by backend")
-}
-
-#[extendr]
-pub fn map_kreuzberg_error_to_mcp(error: String) -> String {
-    let _ = error;
-        String::from("[unimplemented: map_kreuzberg_error_to_mcp]")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn start_mcp_server() -> Result<()> {
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn start_mcp_server_with_config(config: ExtractionConfig) -> Result<()> {
-    let config_core: kreuzberg::ExtractionConfig = config.into();
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn start_mcp_server_http(host: String, port: i32) -> Result<()> {
-    let _ = (host, port);
-        Err("Not implemented: start_mcp_server_http".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn start_mcp_server_http_with_config(host: String, port: i32, config: ExtractionConfig) -> Result<()> {
-    let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
-    let config_core: kreuzberg::ExtractionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     todo!("async not supported by backend")
 }
 
@@ -9871,24 +9099,11 @@ pub fn chunk_semantic(text: String, config: ChunkingConfig, page_boundaries: Opt
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
 }
 
-#[extendr]
-pub fn precompute_utf8_boundaries(text: String) -> String {
-    let _ = text;
-        String::from("[unimplemented: precompute_utf8_boundaries]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn validate_utf8_boundaries(text: String, boundaries: Vec<PageBoundary>) -> Result<()> {
     let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
     kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn render_template(template: String, context: String) -> Result<String> {
-    let _ = (template, context);
-        Err("Not implemented: render_template".to_string())
 }
 
 #[extendr]
@@ -9937,13 +9152,6 @@ pub fn calculate_optimal_dpi(page_width: f64, page_height: f64, target_dpi: i32,
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn resize_image(image: String, new_width: i32, new_height: i32, scale_factor: f64) -> Result<String> {
-    let _ = (image, new_width, new_height, scale_factor);
-        Err("Not implemented: resize_image".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> Result<Option<Vec<String>>> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::LanguageDetectionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
@@ -9956,37 +9164,12 @@ pub fn register_language_detection_processor() -> Result<()> {
     kreuzberg::language_detection::register_language_detection_processor().map_err(|e| e.to_string())
 }
 
-#[extendr]
-pub fn get_stopwords(lang: String) -> Option<String> {
-    let _ = lang;
-        None
-}
-
-#[extendr]
-pub fn get_stopwords_with_fallback(language: String, fallback: String) -> Option<String> {
-    let _ = (language, fallback);
-        None
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_keywords(text: String, config: KeywordConfig) -> Result<Vec<Keyword>> {
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::KeywordConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::extract_keywords(&text, &config_core).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn text_block_to_element(block: String, page_number: f64) -> Result<Option<OcrElement>> {
-    let _ = (block, page_number);
-        Err("Not implemented: text_block_to_element".to_string())
-}
-
-#[extendr]
-pub fn iterator_word_to_element(word: String, block_type: Option<String>, para_info: Option<String>, page_number: Option<f64>) -> OcrElement {
-    let _ = (word, block_type, para_info, page_number);
-        Default::default()
 }
 
 #[extendr]
@@ -9999,12 +9182,6 @@ pub fn element_to_hocr_word(element: OcrElement) -> String {
 pub fn elements_to_hocr_words(elements: Vec<OcrElement>, min_confidence: f64) -> Vec<String> {
     let _ = (elements, min_confidence);
         Vec::new()
-}
-
-#[extendr]
-pub fn parse_hocr_to_internal_document(hocr_html: String) -> String {
-    let _ = hocr_html;
-        String::from("[unimplemented: parse_hocr_to_internal_document]")
 }
 
 #[extendr]
@@ -10023,13 +9200,6 @@ pub fn assemble_ocr_markdown(
 pub fn recognize_page_tables(page_image: String, detection: DetectionResult, elements: Vec<OcrElement>, tatr_model: String) -> Vec<RecognizedTable> {
     let _ = (page_image, detection, elements, tatr_model);
         Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_words_from_tsv(tsv_data: String, min_confidence: f64) -> Result<Vec<String>> {
-    let _ = (tsv_data, min_confidence);
-        Err("Not implemented: extract_words_from_tsv".to_string())
 }
 
 #[extendr]
@@ -10092,30 +9262,6 @@ pub fn greedy_nms(detections: Vec<LayoutDetection>, iou_threshold: f64) -> Vec<L
 }
 
 #[extendr]
-pub fn preprocess_imagenet(img: String, target_size: i32) -> String {
-    let _ = (img, target_size);
-        String::from("[unimplemented: preprocess_imagenet]")
-}
-
-#[extendr]
-pub fn preprocess_imagenet_letterbox(img: String, target_size: i32) -> String {
-    let _ = (img, target_size);
-        String::from("[unimplemented: preprocess_imagenet_letterbox]")
-}
-
-#[extendr]
-pub fn preprocess_rescale(img: String, target_size: i32) -> String {
-    let _ = (img, target_size);
-        String::from("[unimplemented: preprocess_rescale]")
-}
-
-#[extendr]
-pub fn preprocess_letterbox(img: String, target_width: i32, target_height: i32) -> String {
-    let _ = (img, target_width, target_height);
-        String::from("[unimplemented: preprocess_letterbox]")
-}
-
-#[extendr]
 pub fn config_from_extraction(layout_config: LayoutDetectionConfig) -> String {
     let _ = layout_config;
         String::from("[unimplemented: config_from_extraction]")
@@ -10128,21 +9274,9 @@ pub fn take_or_create_tatr(accel: Option<AccelerationConfig>) -> Option<String> 
 }
 
 #[extendr]
-pub fn return_tatr(model: String) -> () {
-    let _ = model;
-        ()
-}
-
-#[extendr]
 pub fn take_or_create_slanet(variant: String, accel: Option<AccelerationConfig>) -> Option<String> {
     let _ = (variant, accel);
         None
-}
-
-#[extendr]
-pub fn return_slanet(variant: String, model: String) -> () {
-    let _ = (variant, model);
-        ()
 }
 
 #[extendr]
@@ -10151,46 +9285,10 @@ pub fn take_or_create_table_classifier(accel: Option<AccelerationConfig>) -> Opt
         None
 }
 
-#[extendr]
-pub fn return_table_classifier(model: String) -> () {
-    let _ = model;
-        ()
-}
-
-#[extendr]
-pub fn extract_annotations_from_document(document: String) -> Vec<PdfAnnotation> {
-    let _ = document;
-        Vec::new()
-}
-
-#[extendr]
-pub fn extract_bookmarks(document: String) -> Vec<Uri> {
-    let _ = document;
-        Vec::new()
-}
-
-#[extendr]
-pub fn extract_embedded_files(document: String) -> Vec<EmbeddedFile> {
-    let _ = document;
-        Vec::new()
-}
-
-#[extendr]
-pub async fn extract_and_process_embedded_files(pdf_bytes: Vec<u8>, config: ExtractionConfig) -> String {
-    let _ = (pdf_bytes, config);
-        String::from("[unimplemented: extract_and_process_embedded_files]")
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn initialize_font_cache() -> Result<()> {
     kreuzberg::pdf::initialize_font_cache().map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn get_font_descriptors() -> Result<Vec<String>> {
-    Err("Not implemented: get_font_descriptors".to_string())
 }
 
 #[extendr]
@@ -10212,31 +9310,10 @@ pub fn assign_heading_levels_smart(clusters: Vec<FontSizeCluster>, min_heading_r
 }
 
 #[extendr]
-pub fn assign_hierarchy_levels(blocks: Vec<String>, kmeans_result: String) -> Vec<HierarchyBlock> {
-    let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-    let _ = (blocks, kmeans_result);
-        Vec::new()
-}
-
-#[extendr]
 pub fn assign_hierarchy_levels_from_clusters(blocks: Vec<String>, clusters: Vec<FontSizeCluster>) -> Vec<String> {
     let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
     let _ = (blocks, clusters);
         Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_chars_with_fonts(page: String) -> Result<Vec<CharData>> {
-    let _ = page;
-        Err("Not implemented: extract_chars_with_fonts".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_segments_from_page(page: String) -> Result<Vec<String>> {
-    let _ = page;
-        Err("Not implemented: extract_segments_from_page".to_string())
 }
 
 #[extendr]
@@ -10273,30 +9350,9 @@ pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> Result<String> {
-    let _ = (pdf_bytes, engine);
-        Err("Not implemented: detect_layout_for_document".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn detect_layout_for_images(images: Vec<String>, engine: String) -> Result<Vec<DetectionResult>> {
     let images_refs: Vec<&str> = images.iter().map(|s| s.as_str()).collect();
     kreuzberg::pdf::layout_runner::detect_layout_for_images(&images_refs, &engine).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_metadata(pdf_bytes: Vec<u8>) -> Result<String> {
-    let _ = pdf_bytes;
-        Err("Not implemented: extract_metadata".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_metadata_with_password(pdf_bytes: Vec<u8>, password: Option<String>) -> Result<String> {
-    let _ = (pdf_bytes, password);
-        Err("Not implemented: extract_metadata_with_password".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10308,48 +9364,8 @@ pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_common_metadata_from_document(document: String) -> Result<CommonPdfMetadata> {
-    let _ = document;
-        Err("Not implemented: extract_common_metadata_from_document".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn render_page_to_image(pdf_bytes: Vec<u8>, page_index: f64, options: String) -> Result<String> {
-    let _ = (pdf_bytes, page_index, options);
-        Err("Not implemented: render_page_to_image".to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn render_pdf_page_to_png(pdf_bytes: Vec<u8>, page_index: f64, dpi: Option<i32>, password: Option<String>) -> Result<Vec<u8>> {
     kreuzberg::pdf::render_pdf_page_to_png(&pdf_bytes, page_index, dpi, password.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_words_from_page(page: String, min_confidence: f64) -> Result<Vec<String>> {
-    let _ = (page, min_confidence);
-        Err("Not implemented: extract_words_from_page".to_string())
-}
-
-#[extendr]
-pub fn segment_to_hocr_word(seg: String, page_height: f64) -> String {
-    let _ = (seg, page_height);
-        String::from("[unimplemented: segment_to_hocr_word]")
-}
-
-#[extendr]
-pub fn split_segment_to_words(seg: String, page_height: f64) -> Vec<String> {
-    let _ = (seg, page_height);
-        Vec::new()
-}
-
-#[extendr]
-pub fn segments_to_words(segments: Vec<String>, page_height: f64) -> Vec<String> {
-    let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
-    let _ = (segments, page_height);
-        Vec::new()
 }
 
 #[extendr]
@@ -10587,11 +9603,7 @@ extendr_module! {
     impl PageTiming;
     impl CommonPdfMetadata;
     impl PdfUnifiedExtractionResult;
-    fn get_cache_metadata;
-    fn cleanup_cache;
-    fn smart_cleanup_cache;
     fn is_cache_valid;
-    fn clear_cache_directory;
     fn batch_cleanup_caches;
     fn generate_cache_key;
     fn blake3_hash_bytes;
@@ -10603,10 +9615,7 @@ extendr_module! {
     fn sort_cache_by_access_time;
     fn sanitize_namespace;
     fn is_batch_mode;
-    fn resolve_thread_budget;
     fn init_thread_pools;
-    fn merge_config_json;
-    fn build_config_from_json;
     fn validate_port;
     fn validate_host;
     fn validate_cors_origin;
@@ -10623,10 +9632,8 @@ extendr_module! {
     fn validate_chunking_params;
     fn validate_llm_config_model;
     fn validate_vlm_backend_config;
-    fn validate_structured_extraction_schema;
     fn extract_bytes;
     fn extract_file;
-    fn get_pool_sizing_hint;
     fn extract_file_sync;
     fn extract_bytes_sync;
     fn batch_extract_file_sync;
@@ -10634,13 +9641,6 @@ extendr_module! {
     fn batch_extract_file;
     fn batch_extract_bytes;
     fn is_valid_format_field;
-    fn open_file_bytes;
-    fn read_file_async;
-    fn read_file_sync;
-    fn file_exists;
-    fn validate_file_exists;
-    fn find_files_by_extension;
-    fn detect_mime_type;
     fn validate_mime_type;
     fn detect_or_validate;
     fn detect_mime_type_from_bytes;
@@ -10648,93 +9648,44 @@ extendr_module! {
     fn list_supported_formats;
     fn clear_processor_cache;
     fn apply_output_format;
-    fn run_pipeline_sync;
     fn is_page_text_blank;
-    fn resolve_relationships;
-    fn parse_json;
-    fn parse_jsonl;
     fn parse_yaml;
     fn parse_toml;
     fn parse_text;
     fn transform_to_document_structure;
-    fn detect_list_items;
-    fn generate_element_id;
     fn transform_extraction_result_to_elements;
-    fn parse_body_text;
     fn decompress_stream;
     fn extract_hwp_text;
-    fn load_image_for_ocr;
-    fn extract_image_metadata;
     fn extract_text_from_image_with_ocr;
     fn estimate_content_capacity;
     fn estimate_html_markdown_capacity;
     fn estimate_spreadsheet_capacity;
     fn estimate_presentation_capacity;
     fn estimate_table_markdown_capacity;
-    fn decompress_gzip;
-    fn extract_gzip;
-    fn extract_gzip_metadata;
-    fn extract_gzip_text_content;
-    fn extract_gzip_with_bytes;
-    fn extract_7z_metadata;
-    fn extract_7z_text_content;
-    fn extract_7z_file_bytes;
-    fn extract_tar_metadata;
-    fn extract_tar_text_content;
-    fn extract_tar_file_bytes;
-    fn extract_zip_metadata;
-    fn extract_zip_text_content;
-    fn extract_zip_file_bytes;
     fn parse_eml_content;
     fn parse_msg_content;
     fn extract_email_content;
     fn build_email_text_output;
-    fn extract_pst_messages;
     fn read_excel_file;
     fn read_excel_bytes;
     fn excel_to_text;
     fn excel_to_markdown;
-    fn convert_html_to_markdown;
-    fn convert_html_to_markdown_with_metadata;
-    fn convert_html_to_markdown_with_tables;
-    fn extract_html_inline_images;
-    fn extract_doc_text;
-    fn collect_and_convert_omath_para;
-    fn collect_and_convert_omath;
-    fn parse_document;
     fn extract_text_from_bytes;
-    fn parse_section_properties;
-    fn parse_section_properties_streaming;
-    fn parse_styles_xml;
-    fn parse_row_properties;
-    fn parse_cell_properties;
-    fn parse_theme_xml;
     fn extract_text;
-    fn extract_text_with_page_breaks;
     fn detect_page_breaks_from_docx;
     fn detect_table_page_numbers;
-    fn extract_ooxml_embedded_objects;
     fn detect_image_format;
     fn process_images_with_ocr;
-    fn extract_ppt_text;
-    fn extract_ppt_text_with_options;
-    fn extract_pptx_from_path;
-    fn extract_pptx_from_bytes;
     fn parse_xml_svg;
     fn parse_xml;
     fn cells_to_text;
     fn cells_to_markdown;
     fn parse_jotdown_attributes;
-    fn render_attributes;
     fn djot_content_to_djot;
-    fn extraction_result_to_djot;
     fn djot_to_html;
-    fn extract_tables_from_events;
-    fn extract_text_from_events;
     fn render_block_to_djot;
     fn render_list_item;
     fn render_inline_content;
-    fn extract_frontmatter;
     fn extract_title_from_content;
     fn collect_iwa_paths;
     fn read_iwa_file;
@@ -10747,17 +9698,9 @@ extendr_module! {
     fn evaluate_per_page_ocr;
     fn hex_digit_to_u8;
     fn parse_hex_byte;
-    fn parse_rtf_control_word;
     fn normalize_whitespace;
-    fn extract_pict_image;
     fn parse_rtf_datetime;
-    fn extract_rtf_metadata;
-    fn extract_rtf_formatting;
-    fn spans_to_annotations;
-    fn extract_text_from_rtf;
     fn register_default_extractors;
-    fn extract_panic_message;
-    fn register_extractor;
     fn unregister_extractor;
     fn list_extractors;
     fn clear_extractors;
@@ -10773,8 +9716,6 @@ extendr_module! {
     fn unregister_renderer;
     fn list_renderers;
     fn clear_renderers;
-    fn validate_plugins_at_startup;
-    fn register_validator;
     fn unregister_validator;
     fn list_validators;
     fn clear_validators;
@@ -10784,15 +9725,9 @@ extendr_module! {
     fn render_markdown;
     fn render_plain;
     fn sanitize_filename;
-    fn get_metrics;
     fn record_error_on_current_span;
     fn record_success_on_current_span;
     fn sanitize_path;
-    fn extractor_span;
-    fn pipeline_stage_span;
-    fn pipeline_processor_span;
-    fn ocr_span;
-    fn model_inference_span;
     fn from_utf8;
     fn string_from_utf8;
     fn is_valid_utf8;
@@ -10801,7 +9736,6 @@ extendr_module! {
     fn normalize_spaces;
     fn reduce_tokens;
     fn batch_reduce_tokens;
-    fn get_reduction_statistics;
     fn bold;
     fn italic;
     fn underline;
@@ -10822,14 +9756,8 @@ extendr_module! {
     fn is_markdown_header;
     fn create_string_buffer_pool;
     fn create_byte_buffer_pool;
-    fn estimate_pool_size;
     fn acquire_string_buffer;
-    fn intern_language_code;
-    fn intern_mime_type;
-    fn xml_tag_name;
     fn escape_html_entities;
-    fn detect_columns;
-    fn detect_rows;
     fn reconstruct_table;
     fn table_to_markdown;
     fn load_server_config;
@@ -10837,15 +9765,8 @@ extendr_module! {
     fn create_router;
     fn create_router_with_limits;
     fn create_router_with_limits_and_server_config;
-    fn serve;
-    fn serve_with_config;
     fn serve_with_server_config;
     fn serve_default;
-    fn map_kreuzberg_error_to_mcp;
-    fn start_mcp_server;
-    fn start_mcp_server_with_config;
-    fn start_mcp_server_http;
-    fn start_mcp_server_http_with_config;
     fn validate_page_boundaries;
     fn detect_plain_text_boundaries;
     fn classify_chunk;
@@ -10855,9 +9776,7 @@ extendr_module! {
     fn chunk_texts_batch;
     fn merge_segments;
     fn chunk_semantic;
-    fn precompute_utf8_boundaries;
     fn validate_utf8_boundaries;
-    fn render_template;
     fn normalize;
     fn get_preset;
     fn list_presets;
@@ -10865,20 +9784,13 @@ extendr_module! {
     fn download_model;
     fn calculate_smart_dpi;
     fn calculate_optimal_dpi;
-    fn resize_image;
     fn detect_languages;
     fn register_language_detection_processor;
-    fn get_stopwords;
-    fn get_stopwords_with_fallback;
     fn extract_keywords;
-    fn text_block_to_element;
-    fn iterator_word_to_element;
     fn element_to_hocr_word;
     fn elements_to_hocr_words;
-    fn parse_hocr_to_internal_document;
     fn assemble_ocr_markdown;
     fn recognize_page_tables;
-    fn extract_words_from_tsv;
     fn compute_hash;
     fn validate_tesseract_version;
     fn ensure_ort_available;
@@ -10889,47 +9801,23 @@ extendr_module! {
     fn build_cell_grid;
     fn apply_heuristics;
     fn greedy_nms;
-    fn preprocess_imagenet;
-    fn preprocess_imagenet_letterbox;
-    fn preprocess_rescale;
-    fn preprocess_letterbox;
     fn config_from_extraction;
     fn take_or_create_tatr;
-    fn return_tatr;
     fn take_or_create_slanet;
-    fn return_slanet;
     fn take_or_create_table_classifier;
-    fn return_table_classifier;
-    fn extract_annotations_from_document;
-    fn extract_bookmarks;
-    fn extract_embedded_files;
-    fn extract_and_process_embedded_files;
     fn initialize_font_cache;
-    fn get_font_descriptors;
     fn cached_font_count;
     fn cluster_font_sizes;
     fn assign_heading_levels_smart;
-    fn assign_hierarchy_levels;
     fn assign_hierarchy_levels_from_clusters;
-    fn extract_chars_with_fonts;
-    fn extract_segments_from_page;
     fn merge_chars_into_blocks;
     fn should_trigger_ocr;
     fn extract_images_from_pdf;
     fn extract_images_from_pdf_with_password;
     fn reextract_raw_images_via_pdfium;
-    fn detect_layout_for_document;
     fn detect_layout_for_images;
-    fn extract_metadata;
-    fn extract_metadata_with_password;
     fn extract_metadata_with_passwords;
-    fn extract_common_metadata_from_document;
-    fn render_page_to_image;
     fn render_pdf_page_to_png;
-    fn extract_words_from_page;
-    fn segment_to_hocr_word;
-    fn split_segment_to_words;
-    fn segments_to_words;
     fn post_process_table;
     fn is_well_formed_table;
     fn extract_text_from_pdf;

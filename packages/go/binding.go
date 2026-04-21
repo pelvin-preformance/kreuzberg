@@ -5333,7 +5333,7 @@ type Metadata struct {
     // arbitrary fields (entity extraction, keyword extraction, etc.).
     // Fields are merged at the root level during serialization.
     // Uses `Cow<'static, str>` keys so static string keys avoid allocation.
-    Additional map[string]json.RawMessage `json:"additional,omitempty"`
+    Additional string `json:"additional"`
 }
 
 
@@ -5441,7 +5441,7 @@ func WithMetadataOutputFormat(v string) MetadataOption {
 }
 
 // WithMetadataAdditional sets the additional field.
-func WithMetadataAdditional(v map[string]json.RawMessage) MetadataOption {
+func WithMetadataAdditional(v string) MetadataOption {
     return func(c *Metadata) { c.Additional = v }
 }
 
@@ -5468,7 +5468,7 @@ func NewMetadata(opts ...MetadataOption) *Metadata {
         DocumentVersion: nil,
         AbstractText: nil,
         OutputFormat: nil,
-        Additional: nil,
+        Additional: "",
     }
     for _, opt := range opts {
         opt(c)
@@ -7980,69 +7980,6 @@ func (h *PdfUnifiedExtractionResult) Free() {
 }
 
 
-// GetCacheMetadata calls the FFI function.
-func GetCacheMetadata(cache_dir string) (*string, error) {
-    cCacheDir := C.CString(cache_dir)
-    defer C.free(unsafe.Pointer(cCacheDir))
-
-    ptr := C.kreuzberg_get_cache_metadata(cCacheDir)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// CleanupCache calls the FFI function.
-func CleanupCache(cache_dir string, max_age_days float64, max_size_mb float64, target_size_ratio float64) (*string, error) {
-    cCacheDir := C.CString(cache_dir)
-    defer C.free(unsafe.Pointer(cCacheDir))
-
-    cMaxAgeDays := C.double(float64(max_age_days))
-
-    cMaxSizeMb := C.double(float64(max_size_mb))
-
-    cTargetSizeRatio := C.double(float64(target_size_ratio))
-
-    ptr := C.kreuzberg_cleanup_cache(cCacheDir, cMaxAgeDays, cMaxSizeMb, cTargetSizeRatio)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// SmartCleanupCache calls the FFI function.
-func SmartCleanupCache(cache_dir string, max_age_days float64, max_size_mb float64, min_free_space_mb float64) (*string, error) {
-    cCacheDir := C.CString(cache_dir)
-    defer C.free(unsafe.Pointer(cCacheDir))
-
-    cMaxAgeDays := C.double(float64(max_age_days))
-
-    cMaxSizeMb := C.double(float64(max_size_mb))
-
-    cMinFreeSpaceMb := C.double(float64(min_free_space_mb))
-
-    ptr := C.kreuzberg_smart_cleanup_cache(cCacheDir, cMaxAgeDays, cMaxSizeMb, cMinFreeSpaceMb)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // IsCacheValid calls the FFI function.
 func IsCacheValid(cache_path string, max_age_days float64) *bool {
     cCachePath := C.CString(cache_path)
@@ -8052,23 +7989,6 @@ func IsCacheValid(cache_path string, max_age_days float64) *bool {
 
     ptr := C.kreuzberg_is_cache_valid(cCachePath, cMaxAgeDays)
     return func() *bool { v := ptr != 0; return &v }()
-}
-
-
-// ClearCacheDirectory calls the FFI function.
-func ClearCacheDirectory(cache_dir string) (*string, error) {
-    cCacheDir := C.CString(cache_dir)
-    defer C.free(unsafe.Pointer(cCacheDir))
-
-    ptr := C.kreuzberg_clear_cache_directory(cCacheDir)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -8263,33 +8183,6 @@ func IsBatchMode() *bool {
 }
 
 
-// Resolve the effective thread budget from config or auto-detection.
-//
-// User-set `max_threads` takes priority. Otherwise auto-detects from `num_cpus`,
-// capped at 8 for sane defaults in serverless environments.
-//
-// # Example
-//
-// ```rust
-// use kreuzberg::core::config::ConcurrencyConfig;
-// use kreuzberg::core::config::concurrency::resolve_thread_budget;
-//
-// let config = ConcurrencyConfig { max_threads: Some(4) };
-// assert_eq!(resolve_thread_budget(Some(&config)), 4);
-// assert!(resolve_thread_budget(None) >= 1);
-// ```
-func ResolveThreadBudget(config *string) *uint {
-    var cConfig *C.char
-    if config != nil {
-        cConfig = C.CString(*config)
-        defer C.free(unsafe.Pointer(cConfig))
-    }
-
-    ptr := C.kreuzberg_resolve_thread_budget(cConfig)
-    return func() *uint { v := uint(ptr); return &v }()
-}
-
-
 // Initialize the global Rayon thread pool with the given budget.
 //
 // Safe to call multiple times — only the first call takes effect (subsequent
@@ -8307,105 +8200,6 @@ func InitThreadPools(budget uint) {
     cBudget := C.size_t(uint(budget))
 
     C.kreuzberg_init_thread_pools(cBudget)
-}
-
-
-// Merge extraction configuration using JSON-level field override.
-//
-// Serializes the base config to JSON, merges each field from the override JSON
-// (top-level only), and deserializes back. This correctly handles boolean fields
-// explicitly set to their default values — the override always wins for any field
-// present in `override_json`.
-//
-// Fields **not** present in `override_json` are preserved from `base`.
-//
-// # Errors
-//
-// Returns `Err` if the base config cannot be serialized, or if the merged JSON
-// cannot be deserialized back into `ExtractionConfig` (e.g., wrong field types).
-//
-// # Examples
-//
-// ```rust,ignore
-// use kreuzberg::ExtractionConfig;
-// use serde_json::json;
-//
-// let mut base = ExtractionConfig::default();
-// base.use_cache = true;
-//
-// let overrides = r#"{"force_ocr": true}"#;
-// let merged = kreuzberg::core::config::merge::merge_config_json(&base, overrides).unwrap();
-// assert!(merged.use_cache);   // preserved from base
-// assert!(merged.force_ocr);   // applied from override
-// ```
-func MergeConfigJson(base ExtractionConfig, override_json string) (*ExtractionConfig, error) {
-    jsonBytescBase, err := json.Marshal(base)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcBase := C.CString(string(jsonBytescBase))
-    cBase := C.kreuzberg_extraction_config_from_json(tmpStrcBase)
-    C.free(unsafe.Pointer(tmpStrcBase))
-    defer C.kreuzberg_extraction_config_free(cBase)
-
-    cOverrideJson := C.CString(override_json)
-    defer C.free(unsafe.Pointer(cOverrideJson))
-
-    ptr := C.kreuzberg_merge_config_json(cBase, cOverrideJson)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_extraction_config_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_extraction_config_free(ptr)
-    return func() *ExtractionConfig {
-	jsonPtr := C.kreuzberg_extraction_config_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ExtractionConfig
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Build extraction config by optionally merging JSON overrides into a base config.
-//
-// If `override_json` is `None`, returns a clone of `base`. Otherwise delegates
-// to [`merge_config_json`].
-func BuildConfigFromJson(base ExtractionConfig, override_json *string) (*ExtractionConfig, error) {
-    jsonBytescBase, err := json.Marshal(base)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcBase := C.CString(string(jsonBytescBase))
-    cBase := C.kreuzberg_extraction_config_from_json(tmpStrcBase)
-    C.free(unsafe.Pointer(tmpStrcBase))
-    defer C.kreuzberg_extraction_config_free(cBase)
-
-    var cOverrideJson *C.char
-    if override_json != nil {
-        cOverrideJson = C.CString(*override_json)
-        defer C.free(unsafe.Pointer(cOverrideJson))
-    }
-
-    ptr := C.kreuzberg_build_config_from_json(cBase, cOverrideJson)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_extraction_config_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_extraction_config_free(ptr)
-    return func() *ExtractionConfig {
-	jsonPtr := C.kreuzberg_extraction_config_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ExtractionConfig
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
 }
 
 
@@ -8920,47 +8714,6 @@ func ValidateVlmBackendConfig(backend string, vlm_config *LlmConfig) error {
 }
 
 
-// Validate structured extraction configuration.
-//
-// When structured extraction is enabled, the JSON schema must not be null or empty,
-// and the LLM config must have a non-empty model string.
-//
-// # Arguments
-//
-// * `schema` - The JSON schema value to validate
-// * `llm_model` - The LLM model string from the nested `LlmConfig`
-//
-// # Returns
-//
-// `Ok(())` if the schema is a non-empty object or array and the model is valid,
-// or a `ValidationError` if the schema is null/empty or the model is empty.
-//
-// # Examples
-//
-// ```rust
-// use kreuzberg::core::config_validation::validate_structured_extraction_schema;
-//
-// let valid = serde_json::json!({"type": "object", "properties": {}});
-// assert!(validate_structured_extraction_schema(&valid, "openai/gpt-4o").is_ok());
-//
-// let empty = serde_json::Value::Object(Default::default());
-// assert!(validate_structured_extraction_schema(&empty, "openai/gpt-4o").is_err());
-//
-// let null = serde_json::Value::Null;
-// assert!(validate_structured_extraction_schema(&null, "openai/gpt-4o").is_err());
-//
-// let valid = serde_json::json!({"type": "object", "properties": {}});
-// assert!(validate_structured_extraction_schema(&valid, "").is_err());
-// ```
-func ValidateStructuredExtractionSchema(schema json.RawMessage, llm_model string) error {
-    cLlmModel := C.CString(llm_model)
-    defer C.free(unsafe.Pointer(cLlmModel))
-
-    C.kreuzberg_validate_structured_extraction_schema(cSchema, cLlmModel)
-    return lastError()
-}
-
-
 // Extract content from a byte array.
 //
 // This is the main entry point for in-memory extraction. It performs the following steps:
@@ -9107,19 +8860,6 @@ func ExtractFile(path string, mime_type *string, config ExtractionConfig) (*Extr
 	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
 }(), nil
-}
-
-
-// GetPoolSizingHint calls the FFI function.
-func GetPoolSizingHint(file_size uint64, mime_type string) *string {
-    cFileSize := C.uint64_t(uint64(file_size))
-
-    cMimeType := C.CString(mime_type)
-    defer C.free(unsafe.Pointer(cMimeType))
-
-    ptr := C.kreuzberg_get_pool_sizing_hint(cFileSize, cMimeType)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -9561,202 +9301,6 @@ func IsValidFormatField(field string) *bool {
 }
 
 
-// Open a file and return its bytes with zero-copy for large files.
-//
-// On non-WASM targets, files larger than [`MMAP_THRESHOLD_BYTES`] are
-// memory-mapped so that the file contents are never copied to the heap.
-// The mapping is read-only; the file must not be modified while the returned
-// [`FileBytes`] is alive, which is safe for document extraction.
-//
-// On WASM or for small files, falls back to a plain `std::fs::read`.
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` for any I/O failure.
-func OpenFileBytes(path string) (*string, error) {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    ptr := C.kreuzberg_open_file_bytes(cPath)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Read a file asynchronously.
-//
-// # Arguments
-//
-// * `path` - Path to the file to read
-//
-// # Returns
-//
-// The file contents as bytes.
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
-func ReadFileAsync(path string) (*[]byte, error) {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    ptr := C.kreuzberg_read_file_async(cPath)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return unmarshalBytes(ptr), nil
-}
-
-
-// Read a file synchronously.
-//
-// # Arguments
-//
-// * `path` - Path to the file to read
-//
-// # Returns
-//
-// The file contents as bytes.
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` for I/O errors (these always bubble up).
-func ReadFileSync(path string) (*[]byte, error) {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    ptr := C.kreuzberg_read_file_sync(cPath)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return unmarshalBytes(ptr), nil
-}
-
-
-// Check if a file exists.
-//
-// # Arguments
-//
-// * `path` - Path to check
-//
-// # Returns
-//
-// `true` if the file exists, `false` otherwise.
-func FileExists(path string) *bool {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    ptr := C.kreuzberg_file_exists(cPath)
-    return func() *bool { v := ptr != 0; return &v }()
-}
-
-
-// Validate that a file exists.
-//
-// # Arguments
-//
-// * `path` - Path to validate
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` if file doesn't exist.
-func ValidateFileExists(path string) error {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    C.kreuzberg_validate_file_exists(cPath)
-    return lastError()
-}
-
-
-// Get all files in a directory with a specific extension.
-//
-// # Arguments
-//
-// * `dir` - Directory to search
-// * `extension` - File extension to match (without the dot)
-// * `recursive` - Whether to recursively search subdirectories
-//
-// # Returns
-//
-// Vector of file paths with the specified extension.
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` for I/O errors.
-func FindFilesByExtension(dir string, extension string, recursive bool) (*[]string, error) {
-    cDir := C.CString(dir)
-    defer C.free(unsafe.Pointer(cDir))
-
-    cExtension := C.CString(extension)
-    defer C.free(unsafe.Pointer(cExtension))
-
-    cRecursive := C.uchar(bool(recursive))
-
-    ptr := C.kreuzberg_find_files_by_extension(cDir, cExtension, cRecursive)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Detect MIME type from a file path.
-//
-// Uses file extension to determine MIME type. Falls back to `mime_guess` crate
-// if extension-based detection fails.
-//
-// # Arguments
-//
-// * `path` - Path to the file
-// * `check_exists` - Whether to verify file existence
-//
-// # Returns
-//
-// The detected MIME type string.
-//
-// # Errors
-//
-// Returns `KreuzbergError::Io` if file doesn't exist (when `check_exists` is true).
-// Returns `KreuzbergError::UnsupportedFormat` if MIME type cannot be determined.
-func DetectMimeType(path string, check_exists bool) (*string, error) {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    cCheckExists := C.uchar(bool(check_exists))
-
-    ptr := C.kreuzberg_detect_mime_type(cPath, cCheckExists)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Validate that a MIME type is supported.
 //
 // # Arguments
@@ -9972,64 +9516,6 @@ func ApplyOutputFormat(result ExtractionResult, output_format string) (*Extracti
 }
 
 
-// Run the post-processing pipeline synchronously (WASM-compatible version).
-//
-// This is a synchronous implementation for WASM and non-async contexts.
-// It performs a subset of the full async pipeline, excluding async post-processors
-// and validators.
-//
-// # Arguments
-//
-// * `doc` - The internal document produced by the extractor
-// * `config` - Extraction configuration
-//
-// # Returns
-//
-// The processed extraction result.
-//
-// # Notes
-//
-// This function is only available when the `tokio-runtime` feature is disabled.
-// It handles:
-// - Quality processing (if enabled)
-// - Chunking (if enabled)
-// - Language detection (if enabled)
-//
-// It does NOT handle:
-// - Async post-processors
-// - Async validators
-func RunPipelineSync(doc string, config ExtractionConfig) (*ExtractionResult, error) {
-    cDoc := C.CString(doc)
-    defer C.free(unsafe.Pointer(cDoc))
-
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    ptr := C.kreuzberg_run_pipeline_sync(cDoc, cConfig)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_extraction_result_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_extraction_result_free(ptr)
-    return func() *ExtractionResult {
-	jsonPtr := C.kreuzberg_extraction_result_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ExtractionResult
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
 // Determine if a page's text content indicates a blank page.
 //
 // A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
@@ -10047,103 +9533,6 @@ func IsPageTextBlank(text string) *bool {
 
     ptr := C.kreuzberg_is_page_text_blank(cText)
     return func() *bool { v := ptr != 0; return &v }()
-}
-
-
-// Resolve `RelationshipTarget::Key` entries to `RelationshipTarget::Index`.
-//
-// Builds an anchor index from elements with non-`None` anchors, then resolves
-// each key-based relationship target. Unresolvable keys are logged and skipped
-// (the relationship is left as `Key` — it will be excluded from the final
-// `DocumentStructure` relationships).
-func ResolveRelationships(doc string) {
-    cDoc := C.CString(doc)
-    defer C.free(unsafe.Pointer(cDoc))
-
-    C.kreuzberg_resolve_relationships(cDoc)
-}
-
-
-// ParseJson calls the FFI function.
-func ParseJson(data []byte, config *string) (*StructuredDataResult, error) {
-    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
-    cDataLen := C.uintptr_t(len(data))
-
-    var cConfig *C.char
-    if config != nil {
-        cConfig = C.CString(*config)
-        defer C.free(unsafe.Pointer(cConfig))
-    }
-
-    ptr := C.kreuzberg_parse_json(cData, cDataLen, cConfig)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_structured_data_result_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_structured_data_result_free(ptr)
-    return func() *StructuredDataResult {
-	jsonPtr := C.kreuzberg_structured_data_result_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result StructuredDataResult
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Parse JSONL (newline-delimited JSON) into a structured data result.
-//
-// Each non-empty line is parsed as an independent JSON value. Blank lines
-// and whitespace-only lines are skipped. The output is a pretty-printed
-// JSON array of all parsed objects.
-//
-// # Errors
-//
-// Returns an error if any line contains invalid JSON (with 1-based line number)
-// or if the input is not valid UTF-8.
-//
-// # Example
-//
-// ```rust
-// use kreuzberg::extraction::structured::parse_jsonl;
-//
-// # fn example() -> kreuzberg::Result<()> {
-// let jsonl = b"{\"name\": \"Alice\"}\n{\"name\": \"Bob\"}";
-// let result = parse_jsonl(jsonl, None)?;
-// assert!(result.content.contains("Alice"));
-// assert!(result.content.contains("Bob"));
-// # Ok(())
-// # }
-// ```
-func ParseJsonl(data []byte, config *string) (*StructuredDataResult, error) {
-    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
-    cDataLen := C.uintptr_t(len(data))
-
-    var cConfig *C.char
-    if config != nil {
-        cConfig = C.CString(*config)
-        defer C.free(unsafe.Pointer(cConfig))
-    }
-
-    ptr := C.kreuzberg_parse_jsonl(cData, cDataLen, cConfig)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_structured_data_result_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_structured_data_result_free(ptr)
-    return func() *StructuredDataResult {
-	jsonPtr := C.kreuzberg_structured_data_result_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result StructuredDataResult
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
 }
 
 
@@ -10254,78 +9643,6 @@ func TransformToDocumentStructure(result ExtractionResult) (*DocumentStructure, 
 }
 
 
-// Detect list items in text with support for multiple formats.
-//
-// Identifies bullet points, numbered items, and indented items.
-// Supports formats like:
-// - `- bullet item`
-// - `* bullet item`
-// - `• bullet item`
-// - `1. numbered item`
-// - `a. lettered item`
-// - Indented items with leading whitespace
-//
-// # Arguments
-//
-// * `text` - The text to search for list items
-//
-// # Returns
-//
-// A vector of ListItemMetadata structs describing detected list items
-func DetectListItems(text string) *[]string {
-    cText := C.CString(text)
-    defer C.free(unsafe.Pointer(cText))
-
-    ptr := C.kreuzberg_detect_list_items(cText)
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Generate a unique element ID for semantic content.
-//
-// Creates a deterministic hash-based ID from the element type, text content,
-// and page number. Uses a simple wrapping multiplication algorithm for
-// consistent ID generation without external dependencies.
-//
-// # Arguments
-//
-// * `text` - The element text content
-// * `element_type` - The semantic element type
-// * `page_number` - Optional page number for multi-page documents
-//
-// # Returns
-//
-// An ElementId suitable for referencing this semantic element
-func GenerateElementId(text string, element_type ElementType, page_number *uint) (*string, error) {
-    cText := C.CString(text)
-    defer C.free(unsafe.Pointer(cText))
-
-    jsonBytescElementType, err := json.Marshal(element_type)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcElementType := C.CString(string(jsonBytescElementType))
-    cElementType := C.kreuzberg_element_type_from_json(tmpStrcElementType)
-    C.free(unsafe.Pointer(tmpStrcElementType))
-    defer C.kreuzberg_element_type_free(cElementType)
-
-    var cPageNumber C.size_t = C.size_t(^uint(0))
-    if page_number != nil {
-        cPageNumber = C.size_t(uint(*page_number))
-    }
-
-    ptr := C.kreuzberg_generate_element_id(cText, cElementType, cPageNumber)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Transform an extraction result into semantic elements.
 //
 // This function takes a reference to an ExtractionResult and generates
@@ -10369,30 +9686,6 @@ func TransformExtractionResultToElements(result ExtractionResult) (*[]Element, e
 }
 
 
-// Parse a raw (possibly compressed) BodyText/SectionN stream.
-//
-// Returns the list of sections found. Each section contains zero or more
-// paragraphs that carry the plain-text content.
-func ParseBodyText(data []byte, is_compressed bool) (*[]string, error) {
-    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
-    cDataLen := C.uintptr_t(len(data))
-
-    cIsCompressed := C.uchar(bool(is_compressed))
-
-    ptr := C.kreuzberg_parse_body_text(cData, cDataLen, cIsCompressed)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
 // Decompress a raw-deflate stream from an HWP section.
 //
 // HWP 5.0 compresses sections with raw deflate (no zlib header). Falls back
@@ -10424,49 +9717,6 @@ func ExtractHwpText(bytes []byte) (*string, error) {
     cBytesLen := C.uintptr_t(len(bytes))
 
     ptr := C.kreuzberg_extract_hwp_text(cBytes, cBytesLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Load image bytes for OCR, with JPEG 2000 and JBIG2 fallback support.
-//
-// The standard `image` crate does not support JPEG 2000 or JBIG2 formats.
-// This function detects these formats by magic bytes and uses `hayro-jpeg2000`
-// / `hayro-jbig2` for decoding, falling back to the standard `image` crate
-// for all other formats.
-func LoadImageForOcr(image_bytes []byte) (*string, error) {
-    cImageBytes := (*C.uint8_t)(unsafe.Pointer(&image_bytes[0]))
-    cImageBytesLen := C.uintptr_t(len(image_bytes))
-
-    ptr := C.kreuzberg_load_image_for_ocr(cImageBytes, cImageBytesLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract metadata from image bytes.
-//
-// Extracts dimensions, format, and EXIF data from the image.
-// Attempts to decode using the standard image crate first, then falls back to
-// pure Rust JP2 box parsing for JPEG 2000 formats if the standard decoder fails.
-func ExtractImageMetadata(bytes []byte) (*string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    ptr := C.kreuzberg_extract_image_metadata(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10665,480 +9915,6 @@ func EstimateTableMarkdownCapacity(row_count uint, col_count uint) *uint {
 }
 
 
-// Decompress gzip bytes, returning the raw decompressed data.
-func DecompressGzip(bytes []byte, limits string) (*[]byte, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_decompress_gzip(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return unmarshalBytes(ptr), nil
-}
-
-
-// Extract both metadata and text content from gzip in a single decompression pass.
-//
-// This avoids the overhead of decompressing the data multiple times when both
-// metadata and text content are needed.
-//
-// If the decompressed data is a TAR archive, delegates to TAR extraction functions.
-func ExtractGzip(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_gzip(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract metadata from a gzip-compressed file.
-//
-// Gzip wraps a single stream, so the metadata contains one entry
-// with the original filename (from gzip header) and decompressed size.
-//
-// If the decompressed data is a TAR archive, delegates to TAR extraction.
-func ExtractGzipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_gzip_metadata(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_archive_metadata_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_archive_metadata_free(ptr)
-    return func() *ArchiveMetadata {
-	jsonPtr := C.kreuzberg_archive_metadata_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ArchiveMetadata
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text content from a gzip-compressed file.
-//
-// Decompresses and attempts to read the result as UTF-8 text.
-//
-// If the decompressed data is a TAR archive, delegates to TAR extraction.
-func ExtractGzipTextContent(bytes []byte, limits string) (*map[string]string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_gzip_text_content(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string]string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract metadata, text content, and raw file bytes from gzip in a single pass.
-//
-// Similar to `extract_gzip` but also returns the raw file bytes for recursive extraction.
-// For TAR-within-GZIP, delegates to TAR file bytes extraction.
-func ExtractGzipWithBytes(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_gzip_with_bytes(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract metadata from a 7z archive.
-//
-// # Arguments
-//
-// * `bytes` - The 7z archive bytes
-// * `limits` - Security limits for archive extraction
-//
-// # Returns
-//
-// Returns `ArchiveMetadata` containing:
-// - Format: "7Z"
-// - File list with paths, sizes, and directory flags
-// - Total file count
-// - Total uncompressed size
-//
-// # Errors
-//
-// Returns an error if the 7z archive cannot be read or parsed,
-// or if security limits are exceeded.
-func Extract7zMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_7z_metadata(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_archive_metadata_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_archive_metadata_free(ptr)
-    return func() *ArchiveMetadata {
-	jsonPtr := C.kreuzberg_archive_metadata_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ArchiveMetadata
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text content from files within a 7z archive.
-//
-// Only extracts files with common text extensions: .txt, .md, .json, .xml, .html, .csv, .log, .yaml, .toml
-//
-// # Arguments
-//
-// * `bytes` - The 7z archive bytes
-//
-// # Returns
-//
-// Returns a `HashMap` mapping file paths to their text content.
-// Binary files and files with non-text extensions are excluded.
-//
-// # Errors
-//
-// Returns an error if the 7z archive cannot be read or parsed.
-func Extract7zTextContent(bytes []byte, limits string) (*map[string]string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_7z_text_content(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string]string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract raw file bytes for all non-directory entries in a 7z archive.
-//
-// Returns a `HashMap` mapping file paths to their raw byte content.
-// Respects security limits for file count and total archive size.
-//
-// # Arguments
-//
-// * `bytes` - The 7z archive bytes
-// * `limits` - Security limits for archive extraction
-//
-// # Errors
-//
-// Returns an error if the 7z archive cannot be read or if security limits are exceeded.
-func Extract7zFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_7z_file_bytes(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string][]byte {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string][]byte
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract metadata from a TAR archive.
-//
-// # Arguments
-//
-// * `bytes` - The TAR archive bytes (can be compressed with gzip or bzip2)
-// * `limits` - Security limits for archive extraction
-//
-// # Returns
-//
-// Returns `ArchiveMetadata` containing:
-// - Format: "TAR"
-// - File list with paths, sizes, and directory flags
-// - Total file count
-// - Total uncompressed size
-//
-// # Errors
-//
-// Returns an error if the TAR archive cannot be read or parsed,
-// or if security limits are exceeded.
-func ExtractTarMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_tar_metadata(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_archive_metadata_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_archive_metadata_free(ptr)
-    return func() *ArchiveMetadata {
-	jsonPtr := C.kreuzberg_archive_metadata_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ArchiveMetadata
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text content from files within a TAR archive.
-//
-// Only extracts files with common text extensions: .txt, .md, .json, .xml, .html, .csv, .log, .yaml, .toml
-//
-// # Arguments
-//
-// * `bytes` - The TAR archive bytes (can be compressed with gzip or bzip2)
-//
-// # Returns
-//
-// Returns a `HashMap` mapping file paths to their text content.
-// Binary files and files with non-text extensions are excluded.
-//
-// # Errors
-//
-// Returns an error if the TAR archive cannot be read or parsed.
-func ExtractTarTextContent(bytes []byte, limits string) (*map[string]string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_tar_text_content(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string]string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract raw file bytes for all non-directory entries in a TAR archive.
-//
-// Returns a `HashMap` mapping file paths to their raw byte content.
-// Respects security limits for file count and total archive size.
-//
-// # Arguments
-//
-// * `bytes` - The TAR archive bytes
-// * `limits` - Security limits for archive extraction
-//
-// # Errors
-//
-// Returns an error if the TAR archive cannot be read or if security limits are exceeded.
-func ExtractTarFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_tar_file_bytes(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string][]byte {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string][]byte
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract metadata from a ZIP archive.
-//
-// # Arguments
-//
-// * `bytes` - The ZIP archive bytes
-// * `limits` - Security limits for archive extraction
-//
-// # Returns
-//
-// Returns `ArchiveMetadata` containing:
-// - Format: "ZIP"
-// - File list with paths, sizes, and directory flags
-// - Total file count
-// - Total uncompressed size
-//
-// # Errors
-//
-// Returns an error if the ZIP archive cannot be read or parsed,
-// or if security limits are exceeded.
-func ExtractZipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_zip_metadata(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_archive_metadata_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_archive_metadata_free(ptr)
-    return func() *ArchiveMetadata {
-	jsonPtr := C.kreuzberg_archive_metadata_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result ArchiveMetadata
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text content from files within a ZIP archive.
-//
-// Only extracts files with common text extensions: .txt, .md, .json, .xml, .html, .csv, .log, .yaml, .toml
-//
-// # Arguments
-//
-// * `bytes` - The ZIP archive bytes
-//
-// # Returns
-//
-// Returns a `HashMap` mapping file paths to their text content.
-// Binary files and files with non-text extensions are excluded.
-//
-// # Errors
-//
-// Returns an error if the ZIP archive cannot be read or parsed.
-func ExtractZipTextContent(bytes []byte, limits string) (*map[string]string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_zip_text_content(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string]string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract raw file bytes for all non-directory entries in a ZIP archive.
-//
-// Returns a `HashMap` mapping file paths to their raw byte content.
-// Respects security limits for file count and total archive size.
-//
-// # Arguments
-//
-// * `bytes` - The ZIP archive bytes
-// * `limits` - Security limits for archive extraction
-//
-// # Errors
-//
-// Returns an error if the ZIP archive cannot be read or if security limits are exceeded.
-func ExtractZipFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    cLimits := C.CString(limits)
-    defer C.free(unsafe.Pointer(cLimits))
-
-    ptr := C.kreuzberg_extract_zip_file_bytes(cBytes, cBytesLen, cLimits)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *map[string][]byte {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string][]byte
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
 // Parse .eml file content (RFC822 format)
 func ParseEmlContent(data []byte) (*EmailExtractionResult, error) {
     cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
@@ -11252,39 +10028,6 @@ func BuildEmailTextOutput(result EmailExtractionResult) (*string, error) {
 }
 
 
-// Extract all email messages from a PST file.
-//
-// Opens the PST file and traverses the full folder hierarchy, extracting
-// every message including subject, sender, recipients, and body text.
-//
-// # Arguments
-//
-// * `pst_data` - Raw bytes of the PST file
-//
-// # Returns
-//
-// A vector of `EmailExtractionResult`, one per message found.
-//
-// # Errors
-//
-// Returns an error if the PST data cannot be written to a temporary file,
-// or if the PST format is invalid.
-func ExtractPstMessages(pst_data []byte) (*string, error) {
-    cPstData := (*C.uint8_t)(unsafe.Pointer(&pst_data[0]))
-    cPstDataLen := C.uintptr_t(len(pst_data))
-
-    ptr := C.kreuzberg_extract_pst_messages(cPstData, cPstDataLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // ReadExcelFile calls the FFI function.
 func ReadExcelFile(file_path string) (*ExcelWorkbook, error) {
     cFilePath := C.CString(file_path)
@@ -11373,235 +10116,6 @@ func ExcelToMarkdown(workbook ExcelWorkbook) (*string, error) {
 }
 
 
-// Convert HTML with optional configuration and output format.
-//
-// Uses sensible defaults if no configuration is provided:
-// - `extract_metadata = true` (parse YAML frontmatter)
-// - `include_document_structure = true` (populate document tree)
-// - `preprocessing.enabled = false` (disable HTML preprocessing)
-//
-// Supports both markdown and djot output based on the output_format parameter.
-// Defaults to Markdown for backward compatibility.
-//
-// # WASM Limitations
-//
-// In WASM builds, HTML files larger than 2MB will be rejected with an error
-// to prevent stack overflow. For larger files, use the native library.
-//
-// # Arguments
-//
-// * `html` - The HTML string to convert
-// * `options` - Optional conversion options; defaults will be used if None
-// * `output_format` - Optional output format; defaults to Markdown if None
-//
-// # Returns
-//
-// A markdown or djot string, or an error if conversion fails
-func ConvertHtmlToMarkdown(html string, options *string, output_format *string) (*string, error) {
-    cHtml := C.CString(html)
-    defer C.free(unsafe.Pointer(cHtml))
-
-    var cOptions *C.char
-    if options != nil {
-        cOptions = C.CString(*options)
-        defer C.free(unsafe.Pointer(cOptions))
-    }
-
-    var cOutputFormat *C.char
-    if output_format != nil {
-        cOutputFormat = C.CString(*output_format)
-        defer C.free(unsafe.Pointer(cOutputFormat))
-    }
-
-    ptr := C.kreuzberg_convert_html_to_markdown(cHtml, cOptions, cOutputFormat)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Convert HTML with direct metadata extraction and output format support.
-//
-// Extracts metadata directly from HTML using the metadata extraction
-// capabilities of the `html-to-markdown-rs` library, without relying
-// on YAML frontmatter in the converted markdown.
-//
-// Supports both markdown and djot output based on the output_format parameter.
-// Defaults to Markdown for backward compatibility.
-//
-// # WASM Limitations
-//
-// In WASM builds, HTML files larger than 2MB will be rejected with an error
-// to prevent stack overflow. For larger files, use the native library.
-//
-// # Arguments
-//
-// * `html` - The HTML string to convert
-// * `options` - Optional conversion options; defaults will be used if None
-// * `output_format` - Optional output format; defaults to Markdown if None
-//
-// # Returns
-//
-// A tuple of (markdown/djot content, optional metadata), or an error if conversion fails
-func ConvertHtmlToMarkdownWithMetadata(html string, options *string, output_format *string) (*string, error) {
-    cHtml := C.CString(html)
-    defer C.free(unsafe.Pointer(cHtml))
-
-    var cOptions *C.char
-    if options != nil {
-        cOptions = C.CString(*options)
-        defer C.free(unsafe.Pointer(cOptions))
-    }
-
-    var cOutputFormat *C.char
-    if output_format != nil {
-        cOutputFormat = C.CString(*output_format)
-        defer C.free(unsafe.Pointer(cOutputFormat))
-    }
-
-    ptr := C.kreuzberg_convert_html_to_markdown_with_metadata(cHtml, cOptions, cOutputFormat)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Convert HTML to markdown/djot/plain with metadata, structured tables, and document structure.
-//
-// Performs a single unified `convert()` call with `include_document_structure: true`,
-// `extract_metadata: true`, and `extract_images: true` to capture content, metadata,
-// structured table data, and the full semantic document tree in one pass.
-//
-// Returns `(content, optional_metadata, tables, optional_document_structure)`.
-func ConvertHtmlToMarkdownWithTables(html string, options *string, output_format *string) (*string, error) {
-    cHtml := C.CString(html)
-    defer C.free(unsafe.Pointer(cHtml))
-
-    var cOptions *C.char
-    if options != nil {
-        cOptions = C.CString(*options)
-        defer C.free(unsafe.Pointer(cOptions))
-    }
-
-    var cOutputFormat *C.char
-    if output_format != nil {
-        cOutputFormat = C.CString(*output_format)
-        defer C.free(unsafe.Pointer(cOutputFormat))
-    }
-
-    ptr := C.kreuzberg_convert_html_to_markdown_with_tables(cHtml, cOptions, cOutputFormat)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract inline images (data URIs and SVGs) from HTML.
-//
-// Uses a single `convert()` call with `extract_images = true` to collect
-// inline images embedded in the HTML document. Uses plain text output format
-// for minimal conversion overhead since only images are needed.
-// Returns an empty vector when no images are found.
-func ExtractHtmlInlineImages(html string, options *string) (*[]string, error) {
-    cHtml := C.CString(html)
-    defer C.free(unsafe.Pointer(cHtml))
-
-    var cOptions *C.char
-    if options != nil {
-        cOptions = C.CString(*options)
-        defer C.free(unsafe.Pointer(cOptions))
-    }
-
-    ptr := C.kreuzberg_extract_html_inline_images(cHtml, cOptions)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text from DOC bytes.
-//
-// Parses the OLE/CFB compound document, reads the FIB (File Information Block),
-// and extracts text from the piece table.
-func ExtractDocText(content []byte) (*string, error) {
-    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
-    cContentLen := C.uintptr_t(len(content))
-
-    ptr := C.kreuzberg_extract_doc_text(cContent, cContentLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Collect an `m:oMathPara` subtree and convert to LaTeX (display math).
-// The reader should be positioned right after the `<m:oMathPara>` start tag.
-func CollectAndConvertOmathPara(reader string) *string {
-    cReader := C.CString(reader)
-    defer C.free(unsafe.Pointer(cReader))
-
-    ptr := C.kreuzberg_collect_and_convert_omath_para(cReader)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Collect an `m:oMath` subtree and convert to LaTeX (inline math).
-// The reader should be positioned right after the `<m:oMath>` start tag.
-func CollectAndConvertOmath(reader string) *string {
-    cReader := C.CString(reader)
-    defer C.free(unsafe.Pointer(cReader))
-
-    ptr := C.kreuzberg_collect_and_convert_omath(cReader)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Parse a DOCX document from bytes and return the structured document.
-func ParseDocument(bytes []byte) (*string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    ptr := C.kreuzberg_parse_document(cBytes, cBytesLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Extract text from DOCX bytes.
 func ExtractTextFromBytes(bytes []byte) (*string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
@@ -11619,149 +10133,12 @@ func ExtractTextFromBytes(bytes []byte) (*string, error) {
 }
 
 
-// Parse a `w:sectPr` XML element (roxmltree node) into `SectionProperties`.
-func ParseSectionProperties(node string) *string {
-    cNode := C.CString(node)
-    defer C.free(unsafe.Pointer(cNode))
-
-    ptr := C.kreuzberg_parse_section_properties(cNode)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Parse section properties from a quick_xml event stream.
-//
-// Reads events from the reader until `</w:sectPr>` is encountered,
-// extracting the same properties as the roxmltree parser.
-//
-// **Important:** This function advances the reader past the closing `</w:sectPr>` tag.
-// The caller must not attempt to process the `w:sectPr` end event again.
-func ParseSectionPropertiesStreaming(reader string) *string {
-    cReader := C.CString(reader)
-    defer C.free(unsafe.Pointer(cReader))
-
-    ptr := C.kreuzberg_parse_section_properties_streaming(cReader)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Parse `word/styles.xml` content into a `StyleCatalog`.
-//
-// Uses `roxmltree` for tree-based XML parsing, consistent with the
-// office metadata parsing approach used elsewhere in the codebase.
-func ParseStylesXml(xml string) (*string, error) {
-    cXml := C.CString(xml)
-    defer C.free(unsafe.Pointer(cXml))
-
-    ptr := C.kreuzberg_parse_styles_xml(cXml)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Parse row-level properties from streaming XML reader.
-//
-// Expects the reader to be positioned just after the `<w:trPr>` start tag.
-func ParseRowProperties(reader string) *string {
-    cReader := C.CString(reader)
-    defer C.free(unsafe.Pointer(cReader))
-
-    ptr := C.kreuzberg_parse_row_properties(cReader)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Parse cell-level properties from streaming XML reader.
-//
-// Expects the reader to be positioned just after the `<w:tcPr>` start tag.
-func ParseCellProperties(reader string) *string {
-    cReader := C.CString(reader)
-    defer C.free(unsafe.Pointer(cReader))
-
-    ptr := C.kreuzberg_parse_cell_properties(cReader)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Parse `word/theme/theme1.xml` content into a `Theme`.
-//
-// Uses `roxmltree` for tree-based XML parsing of DrawingML theme elements.
-//
-// # Arguments
-// * `xml` - The theme XML content as a string
-//
-// # Returns
-// * `Ok(Theme)` - The parsed theme
-// * `Err(KreuzbergError)` - If parsing fails
-func ParseThemeXml(xml string) (*string, error) {
-    cXml := C.CString(xml)
-    defer C.free(unsafe.Pointer(cXml))
-
-    ptr := C.kreuzberg_parse_theme_xml(cXml)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Extract text from DOCX bytes.
 func ExtractText(bytes []byte) (*string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
     ptr := C.kreuzberg_extract_text(cBytes, cBytesLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract text and page boundaries from DOCX bytes.
-//
-// Detects explicit page breaks (`<w:br w:type="page"/>`) in the document XML and maps them to
-// character offsets in the extracted text. This is a best-effort approach that only detects
-// explicit page breaks, not automatic pagination.
-//
-// # Arguments
-// * `bytes` - The DOCX file contents as bytes
-//
-// # Returns
-// * `Ok((String, Option<Vec<PageBoundary>>))` - Extracted text and optional page boundaries
-// * `Err(KreuzbergError)` - If extraction fails
-//
-// # Limitations
-// - Only detects explicit page breaks, not reflowed content
-// - Page numbers are estimates, not guaranteed accurate
-// - Word's pagination may differ from detected breaks
-// - No page dimensions available (would require layout engine)
-//
-// # Performance
-// Performs two passes: one with docx-lite for text extraction and one for page break detection.
-func ExtractTextWithPageBreaks(bytes []byte) (*string, error) {
-    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
-    cBytesLen := C.uintptr_t(len(bytes))
-
-    ptr := C.kreuzberg_extract_text_with_page_breaks(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11836,40 +10213,6 @@ func DetectTablePageNumbers(bytes []byte) (*[]uint, error) {
 }
 
 
-// Extract embedded objects from an OOXML ZIP archive and recursively process them.
-//
-// Scans the given `embeddings_prefix` directory (e.g. `word/embeddings/` or
-// `ppt/embeddings/`) inside the ZIP archive for embedded files. Known formats
-// (.xlsx, .pdf, .docx, .pptx, etc.) are recursively extracted. OLE compound
-// files (oleObject*.bin) are skipped with a warning unless their format can be
-// identified.
-//
-// Returns `(children, warnings)` suitable for attaching to `InternalDocument`.
-func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, source_label string, config ExtractionConfig) (*string, error) {
-    cZipBytes := (*C.uint8_t)(unsafe.Pointer(&zip_bytes[0]))
-    cZipBytesLen := C.uintptr_t(len(zip_bytes))
-
-    cEmbeddingsPrefix := C.CString(embeddings_prefix)
-    defer C.free(unsafe.Pointer(cEmbeddingsPrefix))
-
-    cSourceLabel := C.CString(source_label)
-    defer C.free(unsafe.Pointer(cSourceLabel))
-
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    ptr := C.kreuzberg_extract_ooxml_embedded_objects(cZipBytes, cZipBytesLen, cEmbeddingsPrefix, cSourceLabel, cConfig)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Detect image format from raw bytes using magic byte signatures.
 //
 // Returns a format string like "jpeg", "png", etc. Used by both DOCX and PPTX extractors.
@@ -11928,123 +10271,6 @@ func ProcessImagesWithOcr(images []ExtractedImage, config ExtractionConfig) (*[]
 	defer C.kreuzberg_free_string(ptr)
 	var result []ExtractedImage
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text from PPT bytes.
-//
-// Parses the OLE/CFB compound document, reads the "PowerPoint Document" stream,
-// and extracts text from TextCharsAtom and TextBytesAtom records.
-//
-// When `include_master_slides` is `true`, master slide content (placeholder text
-// like "Click to edit Master title style") is included instead of being skipped.
-func ExtractPptText(content []byte) (*string, error) {
-    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
-    cContentLen := C.uintptr_t(len(content))
-
-    ptr := C.kreuzberg_extract_ppt_text(cContent, cContentLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract text from PPT bytes with configurable master slide inclusion.
-//
-// When `include_master_slides` is `true`, `RT_MAIN_MASTER` containers are not
-// skipped, so master slide placeholder text is included in the output.
-func ExtractPptTextWithOptions(content []byte, include_master_slides bool) (*string, error) {
-    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
-    cContentLen := C.uintptr_t(len(content))
-
-    cIncludeMasterSlides := C.uchar(bool(include_master_slides))
-
-    ptr := C.kreuzberg_extract_ppt_text_with_options(cContent, cContentLen, cIncludeMasterSlides)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract PPTX content from a file path.
-//
-// # Arguments
-//
-// * `path` - Path to the PPTX file
-// * `options` - Extraction options controlling image extraction, formatting, etc.
-//
-// # Returns
-//
-// A `PptxExtractionResult` containing extracted content, metadata, and images.
-func ExtractPptxFromPath(path string, options string) (*PptxExtractionResult, error) {
-    cPath := C.CString(path)
-    defer C.free(unsafe.Pointer(cPath))
-
-    cOptions := C.CString(options)
-    defer C.free(unsafe.Pointer(cOptions))
-
-    ptr := C.kreuzberg_extract_pptx_from_path(cPath, cOptions)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_pptx_extraction_result_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_pptx_extraction_result_free(ptr)
-    return func() *PptxExtractionResult {
-	jsonPtr := C.kreuzberg_pptx_extraction_result_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result PptxExtractionResult
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract PPTX content from a byte buffer.
-//
-// # Arguments
-//
-// * `data` - Raw PPTX file bytes
-// * `options` - Extraction options controlling image extraction, formatting, etc.
-//
-// # Returns
-//
-// A `PptxExtractionResult` containing extracted content, metadata, and images.
-func ExtractPptxFromBytes(data []byte, options string) (*PptxExtractionResult, error) {
-    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
-    cDataLen := C.uintptr_t(len(data))
-
-    cOptions := C.CString(options)
-    defer C.free(unsafe.Pointer(cOptions))
-
-    ptr := C.kreuzberg_extract_pptx_from_bytes(cData, cDataLen, cOptions)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_pptx_extraction_result_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_pptx_extraction_result_free(ptr)
-    return func() *PptxExtractionResult {
-	jsonPtr := C.kreuzberg_pptx_extraction_result_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result PptxExtractionResult
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
 	return &result
 }(), nil
 }
@@ -12198,20 +10424,6 @@ func ParseJotdownAttributes(attrs string) *string {
 }
 
 
-// Render attributes to djot attribute syntax.
-//
-// Converts Kreuzberg's Attributes struct back to djot attribute syntax:
-// {.class #id key="value"}
-func RenderAttributes(attrs string) *string {
-    cAttrs := C.CString(attrs)
-    defer C.free(unsafe.Pointer(cAttrs))
-
-    ptr := C.kreuzberg_render_attributes(cAttrs)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Convert DjotContent back to djot markup.
 //
 // This function takes a `DjotContent` structure and generates valid djot markup
@@ -12251,48 +10463,6 @@ func DjotContentToDjot(content DjotContent) (*string, error) {
 }
 
 
-// Convert any ExtractionResult to djot format.
-//
-// This function converts an `ExtractionResult` to djot markup:
-// - If `djot_content` is `Some`, uses `djot_content_to_djot` for full fidelity conversion
-// - Otherwise, wraps the plain text content in paragraphs
-//
-// # Arguments
-//
-// * `result` - The ExtractionResult to convert
-//
-// # Returns
-//
-// A `Result` containing the djot markup string
-//
-// # Example
-//
-// ```ignore
-// let result = extractor.extract_bytes(bytes, "text/plain", &config).await?;
-// let djot_markup = extraction_result_to_djot(&result)?;
-// ```
-func ExtractionResultToDjot(result ExtractionResult) (*string, error) {
-    jsonBytescResult, err := json.Marshal(result)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcResult := C.CString(string(jsonBytescResult))
-    cResult := C.kreuzberg_extraction_result_from_json(tmpStrcResult)
-    C.free(unsafe.Pointer(tmpStrcResult))
-    defer C.kreuzberg_extraction_result_free(cResult)
-
-    ptr := C.kreuzberg_extraction_result_to_djot(cResult)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Render djot content to HTML.
 //
 // This function takes djot source text and renders it to HTML using jotdown's
@@ -12326,50 +10496,6 @@ func DjotToHtml(djot_source string) (*string, error) {
         }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract tables from Djot events.
-//
-// Parses table events and extracts table data as a Vec<Vec<String>>,
-// converting each table to markdown representation for storage.
-func ExtractTablesFromEvents(events []string) (*[]string, error) {
-    jsonBytescEvents, err := json.Marshal(events)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cEvents := C.CString(string(jsonBytescEvents))
-    defer C.free(unsafe.Pointer(cEvents))
-
-    ptr := C.kreuzberg_extract_tables_from_events(cEvents)
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract plain text from Djot events.
-//
-// Processes djot events and extracts plain text content, handling:
-// - Text content
-// - Line breaks (soft, hard, blank)
-// - Smart punctuation (quotes, dashes, ellipsis)
-// - Special symbols and footnote references
-func ExtractTextFromEvents(events []string) (*string, error) {
-    jsonBytescEvents, err := json.Marshal(events)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cEvents := C.CString(string(jsonBytescEvents))
-    defer C.free(unsafe.Pointer(cEvents))
-
-    ptr := C.kreuzberg_extract_text_from_events(cEvents)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
@@ -12429,34 +10555,6 @@ func RenderInlineContent(elements []InlineElement) (*string, error) {
     ptr := C.kreuzberg_render_inline_content(cElements)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract YAML frontmatter from document content.
-//
-// Frontmatter is expected to be delimited by `---` or `...` at the start of the document.
-// This implementation properly handles edge cases:
-// - `---` appearing within YAML strings or arrays
-// - Both `---` and `...` as end delimiters (YAML spec compliant)
-// - Multiline YAML values containing dashes
-//
-// Returns a tuple of (parsed YAML value, remaining content after frontmatter).
-//
-// # Examples
-//
-// ```rust,ignore
-// let content = "---\ntitle: Test\n---\n\n# Content";
-// let (yaml, remaining) = extract_frontmatter(content);
-// assert!(yaml.is_some());
-// assert!(remaining.contains("# Content"));
-// ```
-func ExtractFrontmatter(content string) *string {
-    cContent := C.CString(content)
-    defer C.free(unsafe.Pointer(cContent))
-
-    ptr := C.kreuzberg_extract_frontmatter(cContent)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -12751,19 +10849,6 @@ func ParseHexByte(h1 uint8, h2 uint8) *uint8 {
 }
 
 
-// Parse an RTF control word and extract its value.
-//
-// Returns a tuple of (control_word, optional_numeric_value).
-func ParseRtfControlWord(chars string) *string {
-    cChars := C.CString(chars)
-    defer C.free(unsafe.Pointer(cChars))
-
-    ptr := C.kreuzberg_parse_rtf_control_word(cChars)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Normalize whitespace in a string.
 //
 // - Collapses multiple consecutive spaces/tabs into a single space
@@ -12781,108 +10866,12 @@ func NormalizeWhitespace(s string) *string {
 }
 
 
-// Extract image metadata and binary data from within a `\pict` group.
-//
-// Parses the image type (`\jpegblip`, `\pngblip`, etc.), dimensions, and
-// collects the hex-encoded image data that follows the control words.
-// Returns the parsed image and a metadata string for text representation.
-func ExtractPictImage(chars string) *string {
-    cChars := C.CString(chars)
-    defer C.free(unsafe.Pointer(cChars))
-
-    ptr := C.kreuzberg_extract_pict_image(cChars)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format.
 func ParseRtfDatetime(segment string) *string {
     cSegment := C.CString(segment)
     defer C.free(unsafe.Pointer(cSegment))
 
     ptr := C.kreuzberg_parse_rtf_datetime(cSegment)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Extract metadata from the RTF `\\info` block and augment with computed statistics.
-func ExtractRtfMetadata(rtf_content string, extracted_text string) *map[string]string {
-    cRtfContent := C.CString(rtf_content)
-    defer C.free(unsafe.Pointer(cRtfContent))
-
-    cExtractedText := C.CString(extracted_text)
-    defer C.free(unsafe.Pointer(cExtractedText))
-
-    ptr := C.kreuzberg_extract_rtf_metadata(cRtfContent, cExtractedText)
-    return func() *map[string]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result map[string]string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Extract formatting metadata from RTF content.
-//
-// This performs a lightweight pass over the RTF to extract:
-// - Bold/italic/underline formatting state changes
-// - Color table and color references
-// - Header/footer text
-// - Hyperlink field instructions
-func ExtractRtfFormatting(content string) *string {
-    cContent := C.CString(content)
-    defer C.free(unsafe.Pointer(cContent))
-
-    ptr := C.kreuzberg_extract_rtf_formatting(cContent)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Convert RTF formatting spans into `TextAnnotation` vectors for a paragraph.
-//
-// Given the byte range of a paragraph within the full extracted text,
-// produces annotations from the formatting spans that overlap.
-func SpansToAnnotations(para_start uint, para_end uint, formatting string) *[]TextAnnotation {
-    cParaStart := C.size_t(uint(para_start))
-
-    cParaEnd := C.size_t(uint(para_end))
-
-    cFormatting := C.CString(formatting)
-    defer C.free(unsafe.Pointer(cFormatting))
-
-    ptr := C.kreuzberg_spans_to_annotations(cParaStart, cParaEnd, cFormatting)
-    return func() *[]TextAnnotation {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []TextAnnotation
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Extract text and image metadata from RTF document.
-//
-// This function extracts plain text from an RTF document by:
-// 1. Tracking group nesting depth with a state stack
-// 2. Skipping known destination groups (fonttbl, stylesheet, info, etc.)
-// 3. Skipping `{\*\...}` ignorable destination groups
-// 4. Converting encoded characters to Unicode
-// 5. Extracting text while skipping formatting groups
-// 6. Detecting and extracting image metadata (\pict sections)
-// 7. Normalizing whitespace
-func ExtractTextFromRtf(content string, plain bool) *string {
-    cContent := C.CString(content)
-    defer C.free(unsafe.Pointer(cContent))
-
-    cPlain := C.uchar(bool(plain))
-
-    ptr := C.kreuzberg_extract_text_from_rtf(cContent, cPlain)
-    defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
 
@@ -12907,100 +10896,6 @@ func ExtractTextFromRtf(content string, plain bool) *string {
 // ```
 func RegisterDefaultExtractors() error {
     C.kreuzberg_register_default_extractors()
-    return lastError()
-}
-
-
-// Extracts a human-readable message from a panic payload.
-//
-// Attempts to downcast the panic payload to common types (String, &str)
-// to extract a meaningful error message.
-//
-// Message is truncated to 4KB to prevent DoS attacks via extremely large panic messages.
-//
-// # Arguments
-//
-// * `panic_info` - The panic payload from catch_unwind
-//
-// # Returns
-//
-// A string representation of the panic message (truncated if necessary)
-func ExtractPanicMessage(panic_info string) *string {
-    cPanicInfo := C.CString(panic_info)
-    defer C.free(unsafe.Pointer(cPanicInfo))
-
-    ptr := C.kreuzberg_extract_panic_message(cPanicInfo)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Register a document extractor with the global registry.
-//
-// The extractor will be registered for all MIME types it supports and will be
-// available for document extraction. The extractor's `name()` method is used as
-// the registration name.
-//
-// # Arguments
-//
-// * `extractor` - The extractor implementation wrapped in Arc
-//
-// # Returns
-//
-// - `Ok(())` if registration succeeded
-// - `Err(...)` if validation failed or initialization failed
-//
-// # Errors
-//
-// - `KreuzbergError::Validation` - Invalid extractor name (empty or contains whitespace)
-// - Any error from the extractor's `initialize()` method
-//
-// # Example
-//
-// ```rust
-// use kreuzberg::plugins::{Plugin, DocumentExtractor, register_extractor};
-// use kreuzberg::{Result, ExtractionConfig};
-// use kreuzberg::types::{ExtractionResult, Metadata};
-// use async_trait::async_trait;
-// use std::sync::Arc;
-// use std::path::Path;
-//
-// struct CustomExtractor;
-//
-// impl Plugin for CustomExtractor {
-// fn name(&self) -> &str { "custom-extractor" }
-// fn version(&self) -> String { "1.0.0".to_string() }
-// fn initialize(&self) -> Result<()> { Ok(()) }
-// fn shutdown(&self) -> Result<()> { Ok(()) }
-// }
-//
-// #[async_trait]
-// impl DocumentExtractor for CustomExtractor {
-// async fn extract_bytes(&self, content: &[u8], mime_type: &str, _: &ExtractionConfig)
-// -> Result<ExtractionResult> {
-// Ok(ExtractionResult {
-// content: String::from_utf8_lossy(content).to_string(),
-// mime_type: mime_type.to_string().into(),
-// ..Default::default()
-// })
-// }
-//
-// fn supported_mime_types(&self) -> &[&str] {
-// &["text/custom"]
-// }
-// }
-//
-// # tokio_test::block_on(async {
-// let extractor = Arc::new(CustomExtractor);
-// register_extractor(extractor)?;
-// # Ok::<(), kreuzberg::KreuzbergError>(())
-// # });
-// ```
-func RegisterExtractor(extractor string) error {
-    cExtractor := C.CString(extractor)
-    defer C.free(unsafe.Pointer(cExtractor))
-
-    C.kreuzberg_register_extractor(cExtractor)
     return lastError()
 }
 
@@ -13330,113 +11225,6 @@ func ClearRenderers() error {
 }
 
 
-// Validate plugin registries at startup and emit diagnostic logs.
-//
-// This function is designed to be called when the API server starts
-// to help diagnose configuration issues early. It checks:
-//
-// - Whether OCR backends are registered (warns if none)
-// - Whether document extractors are registered (warns if none)
-// - Environment variables that might affect plugin initialization
-// - File permission issues in containerized environments
-//
-// For Kubernetes deployments, this logs information that helps with
-// troubleshooting in the container logs.
-//
-// # Returns
-//
-// - `Ok(PluginHealthStatus)` with diagnostic information
-// - `Err(KreuzbergError)` if critical issues are detected (currently always succeeds)
-//
-// # Example
-//
-// ```no_run
-// use kreuzberg::plugins::startup_validation::validate_plugins_at_startup;
-//
-// #[tokio::main]
-// async fn main() -> kreuzberg::Result<()> {
-// let status = validate_plugins_at_startup()?;
-// println!("Plugins ready: {} backends registered", status.ocr_backends_count);
-// Ok(())
-// }
-// ```
-func ValidatePluginsAtStartup() (*string, error) {
-    ptr := C.kreuzberg_validate_plugins_at_startup()
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Register a validator with the global registry.
-//
-// The validator will be registered with its default priority and will be called
-// during extraction validation. The validator's `name()` method is used as the
-// registration name.
-//
-// # Arguments
-//
-// * `validator` - The validator implementation wrapped in Arc
-//
-// # Returns
-//
-// - `Ok(())` if registration succeeded
-// - `Err(...)` if validation failed or initialization failed
-//
-// # Errors
-//
-// - `KreuzbergError::Validation` - Invalid validator name (empty or contains whitespace)
-// - Any error from the validator's `initialize()` method
-//
-// # Example
-//
-// ```rust
-// use kreuzberg::plugins::{Plugin, Validator, register_validator};
-// use kreuzberg::{Result, ExtractionResult, ExtractionConfig, KreuzbergError};
-// use async_trait::async_trait;
-// use std::sync::Arc;
-//
-// struct MinLengthValidator { min_length: usize }
-//
-// impl Plugin for MinLengthValidator {
-// fn name(&self) -> &str { "min-length" }
-// fn version(&self) -> String { "1.0.0".to_string() }
-// fn initialize(&self) -> Result<()> { Ok(()) }
-// fn shutdown(&self) -> Result<()> { Ok(()) }
-// }
-//
-// #[async_trait]
-// impl Validator for MinLengthValidator {
-// async fn validate(&self, result: &ExtractionResult, _: &ExtractionConfig) -> Result<()> {
-// if result.content.len() < self.min_length {
-// return Err(KreuzbergError::validation(
-// format!("Content too short: {} < {}", result.content.len(), self.min_length)
-// ));
-// }
-// Ok(())
-// }
-// }
-//
-// # tokio_test::block_on(async {
-// let validator = Arc::new(MinLengthValidator { min_length: 10 });
-// register_validator(validator)?;
-// # Ok::<(), KreuzbergError>(())
-// # });
-// ```
-func RegisterValidator(validator string) error {
-    cValidator := C.CString(validator)
-    defer C.free(unsafe.Pointer(cValidator))
-
-    C.kreuzberg_register_validator(cValidator)
-    return lastError()
-}
-
-
 // Unregister a validator by name.
 //
 // Removes the validator from the global registry and calls its `shutdown()` method.
@@ -13601,16 +11389,6 @@ func SanitizeFilename(path string) *string {
 }
 
 
-// Get the global extraction metrics, initialising on first call.
-//
-// Uses the global [`opentelemetry::global::meter`] to create instruments.
-func GetMetrics() *string {
-    ptr := C.kreuzberg_get_metrics()
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Record an error on the current span using semantic conventions.
 //
 // Sets `otel.status_code = "ERROR"`, `kreuzberg.error.type`, and `error.message`.
@@ -13637,76 +11415,6 @@ func SanitizePath(path string) *string {
     defer C.free(unsafe.Pointer(cPath))
 
     ptr := C.kreuzberg_sanitize_path(cPath)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Create an extractor-level span with semantic convention fields.
-//
-// Returns a `tracing::Span` with all `kreuzberg.extractor.*` and
-// `kreuzberg.document.*` fields pre-allocated (set to `Empty` for
-// lazy recording).
-func ExtractorSpan(extractor_name string, mime_type string, size_bytes uint) *string {
-    cExtractorName := C.CString(extractor_name)
-    defer C.free(unsafe.Pointer(cExtractorName))
-
-    cMimeType := C.CString(mime_type)
-    defer C.free(unsafe.Pointer(cMimeType))
-
-    cSizeBytes := C.size_t(uint(size_bytes))
-
-    ptr := C.kreuzberg_extractor_span(cExtractorName, cMimeType, cSizeBytes)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Create a pipeline stage span.
-func PipelineStageSpan(stage string) *string {
-    cStage := C.CString(stage)
-    defer C.free(unsafe.Pointer(cStage))
-
-    ptr := C.kreuzberg_pipeline_stage_span(cStage)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Create a pipeline processor span.
-func PipelineProcessorSpan(stage string, processor_name string) *string {
-    cStage := C.CString(stage)
-    defer C.free(unsafe.Pointer(cStage))
-
-    cProcessorName := C.CString(processor_name)
-    defer C.free(unsafe.Pointer(cProcessorName))
-
-    ptr := C.kreuzberg_pipeline_processor_span(cStage, cProcessorName)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Create an OCR operation span.
-func OcrSpan(backend string, language string) *string {
-    cBackend := C.CString(backend)
-    defer C.free(unsafe.Pointer(cBackend))
-
-    cLanguage := C.CString(language)
-    defer C.free(unsafe.Pointer(cLanguage))
-
-    ptr := C.kreuzberg_ocr_span(cBackend, cLanguage)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Create a model inference span.
-func ModelInferenceSpan(model_name string) *string {
-    cModelName := C.CString(model_name)
-    defer C.free(unsafe.Pointer(cModelName))
-
-    ptr := C.kreuzberg_model_inference_span(cModelName)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -13805,19 +11513,18 @@ func IsValidUtf8(bytes []byte) *bool {
 
 
 // CalculateQualityScore calls the FFI function.
-func CalculateQualityScore(text string, metadata *map[string]json.RawMessage) (*float64, error) {
+func CalculateQualityScore(text string, metadata *string) *float64 {
     cText := C.CString(text)
     defer C.free(unsafe.Pointer(cText))
 
-    jsonBytescMetadata, err := json.Marshal(metadata)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
+    var cMetadata *C.char
+    if metadata != nil {
+        cMetadata = C.CString(*metadata)
+        defer C.free(unsafe.Pointer(cMetadata))
     }
-    cMetadata := C.CString(string(jsonBytescMetadata))
-    defer C.free(unsafe.Pointer(cMetadata))
 
     ptr := C.kreuzberg_calculate_quality_score(cText, cMetadata)
-    return func() *float64 { v := float64(ptr); return &v }(), nil
+    return func() *float64 { v := float64(ptr); return &v }()
 }
 
 
@@ -13974,56 +11681,6 @@ func BatchReduceTokens(texts []string, config TokenReductionConfig, language_hin
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
 }(), nil
-}
-
-
-// Calculates detailed statistics comparing original and reduced text.
-//
-// Provides comprehensive metrics including reduction percentages and absolute
-// counts for both characters and tokens. Useful for analyzing the effectiveness
-// of token reduction and monitoring compression ratios.
-//
-// # Arguments
-//
-// * `original` - The original text before reduction
-// * `reduced` - The reduced text after applying token reduction
-//
-// # Returns
-//
-// Returns a tuple with the following statistics (in order):
-// 1. `char_reduction` (f64) - Character reduction ratio (0.0 to 1.0)
-// 2. `token_reduction` (f64) - Token reduction ratio (0.0 to 1.0)
-// 3. `original_chars` (usize) - Original character count
-// 4. `reduced_chars` (usize) - Reduced character count
-// 5. `original_tokens` (usize) - Original token count (whitespace-delimited)
-// 6. `reduced_tokens` (usize) - Reduced token count (whitespace-delimited)
-//
-// # Examples
-//
-// ```rust
-// use kreuzberg::text::token_reduction::{reduce_tokens, get_reduction_statistics, TokenReductionConfig, ReductionLevel};
-//
-// let original = "This is a simple example text with some stopwords and redundancy.";
-// let config = TokenReductionConfig::default();
-// let reduced = reduce_tokens(original, &config, Some("eng"))?;
-//
-// let (char_ratio, token_ratio, orig_chars, red_chars, orig_tokens, red_tokens) =
-// get_reduction_statistics(original, &reduced);
-//
-// println!("Reduced {:.1}% of characters ({} -> {})", char_ratio * 100.0, orig_chars, red_chars);
-// println!("Reduced {:.1}% of tokens ({} -> {})", token_ratio * 100.0, orig_tokens, red_tokens);
-// # Ok::<(), kreuzberg::error::KreuzbergError>(())
-// ```
-func GetReductionStatistics(original string, reduced string) *string {
-    cOriginal := C.CString(original)
-    defer C.free(unsafe.Pointer(cOriginal))
-
-    cReduced := C.CString(reduced)
-    defer C.free(unsafe.Pointer(cReduced))
-
-    ptr := C.kreuzberg_get_reduction_statistics(cOriginal, cReduced)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -14416,42 +12073,6 @@ func CreateByteBufferPool(pool_size uint, buffer_capacity uint) *ByteBufferPool 
 }
 
 
-// Estimate optimal pool sizing based on file size and document type.
-//
-// This function uses the file size and MIME type to estimate how many
-// buffers and what capacity they should have. The estimates are conservative
-// to avoid starving large document processing.
-//
-// # Arguments
-//
-// * `file_size` - Size of the file in bytes
-// * `mime_type` - MIME type of the document (e.g., "application/pdf")
-//
-// # Returns
-//
-// A `PoolSizeHint` with recommended pool configuration
-//
-// # Example
-//
-// ```rust,ignore
-// use kreuzberg::utils::pool_sizing::estimate_pool_size;
-//
-// let hint = estimate_pool_size(5_000_000, "application/pdf");
-// // PDF at 5MB gets 10 string buffers (base 6 + 4 for size)
-// // of 65KB each (for 1-10MB files)
-// ```
-func EstimatePoolSize(file_size uint64, mime_type string) *string {
-    cFileSize := C.uint64_t(uint64(file_size))
-
-    cMimeType := C.CString(mime_type)
-    defer C.free(unsafe.Pointer(cMimeType))
-
-    ptr := C.kreuzberg_estimate_pool_size(cFileSize, cMimeType)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Acquire a string buffer from the global pool.
 //
 // The returned buffer is automatically returned to the pool when dropped.
@@ -14466,78 +12087,6 @@ func EstimatePoolSize(file_size uint64, mime_type string) *string {
 func AcquireStringBuffer() *PooledString {
     ptr := C.kreuzberg_acquire_string_buffer()
     return &PooledString{ptr: unsafe.Pointer(ptr)}
-}
-
-
-// Get or intern a language code string.
-//
-// Returns an `InternedString` that is guaranteed to be deduplicated with any other
-// intern call for the same language code.
-//
-// # Arguments
-//
-// * `lang_code` - The language code to intern (e.g., "en", "es", "fr")
-//
-// # Returns
-//
-// An `InternedString` pointing to the deduplicated string
-//
-// # Example
-//
-// ```rust,ignore
-// let en1 = intern_language_code("en");
-// let en2 = intern_language_code("en");
-// assert_eq!(en1, en2); // Same pointer
-// ```
-func InternLanguageCode(lang_code string) *string {
-    cLangCode := C.CString(lang_code)
-    defer C.free(unsafe.Pointer(cLangCode))
-
-    ptr := C.kreuzberg_intern_language_code(cLangCode)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Get or intern a MIME type string.
-//
-// Returns an `InternedString` that is guaranteed to be deduplicated with any other
-// intern call for the same MIME type. This reduces memory usage and allows
-// fast pointer-based comparisons.
-//
-// # Arguments
-//
-// * `mime_type` - The MIME type string to intern
-//
-// # Returns
-//
-// An `InternedString` pointing to the deduplicated string
-//
-// # Example
-//
-// ```rust,ignore
-// let pdf1 = intern_mime_type("application/pdf");
-// let pdf2 = intern_mime_type("application/pdf");
-// assert_eq!(pdf1, pdf2); // Same pointer
-// ```
-func InternMimeType(mime_type string) *string {
-    cMimeType := C.CString(mime_type)
-    defer C.free(unsafe.Pointer(cMimeType))
-
-    ptr := C.kreuzberg_intern_mime_type(cMimeType)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Converts XML tag name bytes to a string, avoiding allocation when possible.
-func XmlTagName(name []byte) *string {
-    cName := (*C.uint8_t)(unsafe.Pointer(&name[0]))
-    cNameLen := C.uintptr_t(len(name))
-
-    ptr := C.kreuzberg_xml_tag_name(cName, cNameLen)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -14556,57 +12105,6 @@ func EscapeHtmlEntities(text string) *string {
     ptr := C.kreuzberg_escape_html_entities(cText)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Detect column positions from word x-coordinates.
-//
-// Groups words by approximate x-position (within `column_threshold` pixels)
-// and returns the median x-position for each detected column, sorted left to right.
-func DetectColumns(words []string, column_threshold uint32) (*[]uint32, error) {
-    jsonBytescWords, err := json.Marshal(words)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cWords := C.CString(string(jsonBytescWords))
-    defer C.free(unsafe.Pointer(cWords))
-
-    cColumnThreshold := C.uint32_t(uint32(column_threshold))
-
-    ptr := C.kreuzberg_detect_columns(cWords, cColumnThreshold)
-    return func() *[]uint32 {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []uint32
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Detect row positions from word y-coordinates.
-//
-// Groups words by their vertical center position and returns the median
-// y-position for each detected row. The `row_threshold_ratio` is multiplied
-// by the median word height to determine the grouping threshold.
-func DetectRows(words []string, row_threshold_ratio float64) (*[]uint32, error) {
-    jsonBytescWords, err := json.Marshal(words)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cWords := C.CString(string(jsonBytescWords))
-    defer C.free(unsafe.Pointer(cWords))
-
-    cRowThresholdRatio := C.double(float64(row_threshold_ratio))
-
-    ptr := C.kreuzberg_detect_rows(cWords, cRowThresholdRatio)
-    return func() *[]uint32 {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []uint32
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
 }
 
 
@@ -14890,112 +12388,6 @@ func CreateRouterWithLimitsAndServerConfig(config ExtractionConfig, limits strin
 }
 
 
-// Start the API server with config file discovery.
-//
-// Searches for kreuzberg.toml/yaml/json in current and parent directories.
-// If no config file is found, uses default configuration.
-//
-// # Arguments
-//
-// * `host` - IP address to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-// * `port` - Port number to bind to (e.g., 8000)
-//
-// # Examples
-//
-// ```no_run
-// use kreuzberg::api::serve;
-//
-// #[tokio::main]
-// async fn main() -> kreuzberg::Result<()> {
-// // Local development
-// serve("127.0.0.1", 8000).await?;
-// Ok(())
-// }
-// ```
-//
-// ```no_run
-// use kreuzberg::api::serve;
-//
-// #[tokio::main]
-// async fn main() -> kreuzberg::Result<()> {
-// // Docker/production (listen on all interfaces)
-// serve("0.0.0.0", 8000).await?;
-// Ok(())
-// }
-// ```
-//
-// # Environment Variables
-//
-// ```bash
-// # Python/Docker usage
-// export KREUZBERG_HOST=0.0.0.0
-// export KREUZBERG_PORT=8000
-//
-// # CORS configuration (IMPORTANT for production security)
-// # Default: allows all origins (permits CSRF attacks)
-// # Production: set to comma-separated list of allowed origins
-// export KREUZBERG_CORS_ORIGINS="https://app.example.com,https://api.example.com"
-//
-// # Upload size limits (default: 100 MB)
-// # Modern approach (in bytes):
-// export KREUZBERG_MAX_REQUEST_BODY_BYTES=104857600       # 100 MB
-// export KREUZBERG_MAX_MULTIPART_FIELD_BYTES=104857600    # 100 MB per file
-//
-// python -m kreuzberg.api
-// ```
-func Serve(host string, port uint16) error {
-    cHost := C.CString(host)
-    defer C.free(unsafe.Pointer(cHost))
-
-    cPort := C.uint16_t(uint16(port))
-
-    C.kreuzberg_serve(cHost, cPort)
-    return lastError()
-}
-
-
-// Start the API server with explicit config.
-//
-// Uses default size limits (100 MB). For custom limits, use `serve_with_config_and_limits`.
-//
-// # Arguments
-//
-// * `host` - IP address to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-// * `port` - Port number to bind to (e.g., 8000)
-// * `config` - Default extraction configuration for all requests
-//
-// # Examples
-//
-// ```no_run
-// use kreuzberg::{ExtractionConfig, api::serve_with_config};
-//
-// #[tokio::main]
-// async fn main() -> kreuzberg::Result<()> {
-// let config = ExtractionConfig::from_toml_file("config/kreuzberg.toml")?;
-// serve_with_config("127.0.0.1", 8000, config).await?;
-// Ok(())
-// }
-// ```
-func ServeWithConfig(host string, port uint16, config ExtractionConfig) error {
-    cHost := C.CString(host)
-    defer C.free(unsafe.Pointer(cHost))
-
-    cPort := C.uint16_t(uint16(port))
-
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    C.kreuzberg_serve_with_config(cHost, cPort, cConfig)
-    return lastError()
-}
-
-
 // Start the API server with explicit extraction config and server config.
 //
 // This function accepts a fully-configured ServerConfig, including CORS origins,
@@ -15057,147 +12449,6 @@ func ServeWithServerConfig(extraction_config ExtractionConfig, server_config Ser
 // Validates plugins at startup to help diagnose configuration issues.
 func ServeDefault() error {
     C.kreuzberg_serve_default()
-    return lastError()
-}
-
-
-// Map Kreuzberg errors to MCP error responses with appropriate error codes.
-//
-// This function ensures different error types are properly differentiated in MCP responses:
-// - `Validation` errors → `INVALID_PARAMS` (-32602)
-// - `UnsupportedFormat` errors → `INVALID_PARAMS` (-32602)
-// - `Parsing` errors → `PARSE_ERROR` (-32700)
-// - `Io` errors → `INTERNAL_ERROR` (-32603) with context preserved
-// - `Cancelled` errors → `REQUEST_CANCELLED` (-32800)
-// - All other errors → `INTERNAL_ERROR` (-32603)
-//
-// The error message and source chain are preserved to aid debugging.
-func MapKreuzbergErrorToMcp(error string) *string {
-    cError := C.CString(error)
-    defer C.free(unsafe.Pointer(cError))
-
-    ptr := C.kreuzberg_map_kreuzberg_error_to_mcp(cError)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Start the Kreuzberg MCP server.
-//
-// This function initializes and runs the MCP server using stdio transport.
-// It will block until the server is shut down.
-//
-// # Errors
-//
-// Returns an error if the server fails to start or encounters a fatal error.
-//
-// # Example
-//
-// ```rust,no_run
-// use kreuzberg::mcp::start_mcp_server;
-//
-// #[tokio::main]
-// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-// start_mcp_server().await?;
-// Ok(())
-// }
-// ```
-func StartMcpServer() error {
-    C.kreuzberg_start_mcp_server()
-    return lastError()
-}
-
-
-// Start MCP server with custom extraction config.
-//
-// This variant allows specifying a custom extraction configuration
-// (e.g., loaded from a file) instead of using defaults.
-func StartMcpServerWithConfig(config ExtractionConfig) error {
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    C.kreuzberg_start_mcp_server_with_config(cConfig)
-    return lastError()
-}
-
-
-// Start MCP server with HTTP Stream transport.
-//
-// Uses rmcp's built-in StreamableHttpService for HTTP/SSE support per MCP spec.
-//
-// # Arguments
-//
-// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-// * `port` - Port number (e.g., 8001)
-//
-// # Example
-//
-// ```no_run
-// use kreuzberg::mcp::start_mcp_server_http;
-//
-// #[tokio::main]
-// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-// start_mcp_server_http("127.0.0.1", 8001).await?;
-// Ok(())
-// }
-// ```
-func StartMcpServerHttp(host string, port uint16) error {
-    cHost := C.CString(host)
-    defer C.free(unsafe.Pointer(cHost))
-
-    cPort := C.uint16_t(uint16(port))
-
-    C.kreuzberg_start_mcp_server_http(cHost, cPort)
-    return lastError()
-}
-
-
-// Start MCP HTTP server with custom extraction config.
-//
-// This variant allows specifying a custom extraction configuration
-// while using HTTP Stream transport.
-//
-// # Arguments
-//
-// * `host` - Host to bind to (e.g., "127.0.0.1" or "0.0.0.0")
-// * `port` - Port number (e.g., 8001)
-// * `config` - Custom extraction configuration
-//
-// # Example
-//
-// ```no_run
-// use kreuzberg::mcp::start_mcp_server_http_with_config;
-// use kreuzberg::ExtractionConfig;
-//
-// #[tokio::main]
-// async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-// let config = ExtractionConfig::default();
-// start_mcp_server_http_with_config("127.0.0.1", 8001, config).await?;
-// Ok(())
-// }
-// ```
-func StartMcpServerHttpWithConfig(host string, port uint16, config ExtractionConfig) error {
-    cHost := C.CString(host)
-    defer C.free(unsafe.Pointer(cHost))
-
-    cPort := C.uint16_t(uint16(port))
-
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    C.kreuzberg_start_mcp_server_http_with_config(cHost, cPort, cConfig)
     return lastError()
 }
 
@@ -15643,40 +12894,6 @@ func ChunkSemantic(text string, config ChunkingConfig, page_boundaries *[]PageBo
 }
 
 
-// Pre-computes valid UTF-8 character boundaries for a text string.
-//
-// This function performs a single O(n) pass through the text to identify all valid
-// UTF-8 character boundaries, storing them in a BitVec for O(1) lookups.
-//
-// # Arguments
-//
-// * `text` - The text to analyze
-//
-// # Returns
-//
-// A BitVec where each bit represents whether a byte offset is a valid UTF-8 character boundary.
-// The BitVec has length `text.len() + 1` (includes the end position).
-//
-// # Examples
-//
-// ```ignore
-// let text = "Hello 👋";
-// let boundaries = precompute_utf8_boundaries(text);
-// assert!(boundaries[0]);      // Start is always valid
-// assert!(boundaries[6]);      // 'H' + "ello " = 6 bytes
-// assert!(!boundaries[7]);     // Middle of emoji (first byte of 4-byte sequence)
-// assert!(boundaries[10]);     // After emoji (valid boundary)
-// ```
-func PrecomputeUtf8Boundaries(text string) *string {
-    cText := C.CString(text)
-    defer C.free(unsafe.Pointer(cText))
-
-    ptr := C.kreuzberg_precompute_utf8_boundaries(cText)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Validates that byte offsets in page boundaries fall on valid UTF-8 character boundaries.
 //
 // This function ensures that all page boundary positions are at valid UTF-8 character
@@ -15725,26 +12942,6 @@ func ValidateUtf8Boundaries(text string, boundaries []PageBoundary) error {
 
     C.kreuzberg_validate_utf8_boundaries(cText, cBoundaries)
     return lastError()
-}
-
-
-// Render a Jinja2 template with the given context variables.
-func RenderTemplate(template string, context string) (*string, error) {
-    cTemplate := C.CString(template)
-    defer C.free(unsafe.Pointer(cTemplate))
-
-    cContext := C.CString(context)
-    defer C.free(unsafe.Pointer(cContext))
-
-    ptr := C.kreuzberg_render_template(cTemplate, cContext)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -15886,29 +13083,6 @@ func CalculateOptimalDpi(page_width float64, page_height float64, target_dpi int
 }
 
 
-// Resize an image using fast_image_resize with appropriate algorithm based on scale factor
-func ResizeImage(image string, new_width uint32, new_height uint32, scale_factor float64) (*string, error) {
-    cImage := C.CString(image)
-    defer C.free(unsafe.Pointer(cImage))
-
-    cNewWidth := C.uint32_t(uint32(new_width))
-
-    cNewHeight := C.uint32_t(uint32(new_height))
-
-    cScaleFactor := C.double(float64(scale_factor))
-
-    ptr := C.kreuzberg_resize_image(cImage, cNewWidth, cNewHeight, cScaleFactor)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Detect languages in text using whatlang.
 //
 // Returns a list of detected language codes (ISO 639-3 format).
@@ -15971,164 +13145,6 @@ func DetectLanguages(text string, config LanguageDetectionConfig) (*[]string, er
 func RegisterLanguageDetectionProcessor() error {
     C.kreuzberg_register_language_detection_processor()
     return lastError()
-}
-
-
-// Get stopwords for a language with normalization.
-//
-// This function provides a user-friendly interface to the stopwords registry with:
-// - **Case-insensitive lookup**: "EN", "en", "En" all work
-// - **Locale normalization**: "en-US", "en_GB", "es-ES" extract to "en", "es"
-// - **Consistent behavior**: Returns `None` for unsupported languages
-//
-// # Language Code Format
-//
-// Accepts multiple formats:
-// - ISO 639-1 two-letter codes: `"en"`, `"es"`, `"de"`, etc.
-// - Uppercase variants: `"EN"`, `"ES"`, `"DE"`
-// - Locale codes with hyphen: `"en-US"`, `"es-ES"`, `"pt-BR"`
-// - Locale codes with underscore: `"en_US"`, `"es_ES"`, `"pt_BR"`
-//
-// All formats are normalized to lowercase two-letter ISO 639-1 codes.
-//
-// # Returns
-//
-// - `Some(&HashSet<String>)` if the language is supported (64 languages available)
-// - `None` if the language is not supported
-//
-// # Examples
-//
-// ```rust
-// use kreuzberg::stopwords::get_stopwords;
-//
-// // Simple language codes
-// if let Some(en) = get_stopwords("en") {
-// assert!(en.contains("the"));
-// }
-//
-// // Case-insensitive
-// assert!(get_stopwords("EN").is_some());
-// assert!(get_stopwords("En").is_some());
-// assert!(get_stopwords("eN").is_some());
-//
-// // Locale codes normalized to language code
-// if let (Some(en_us), Some(en_gb), Some(en_lowercase)) =
-// (get_stopwords("en-US"), get_stopwords("en_GB"), get_stopwords("en"))
-// {
-// // All point to the same stopwords set
-// assert_eq!(en_us.len(), en_gb.len());
-// assert_eq!(en_us.len(), en_lowercase.len());
-// }
-//
-// // Spanish with various formats
-// assert!(get_stopwords("es").is_some());
-// assert!(get_stopwords("ES").is_some());
-// assert!(get_stopwords("es-ES").is_some());
-// assert!(get_stopwords("es_MX").is_some());
-//
-// // Unsupported language returns None
-// assert!(get_stopwords("xx").is_none());
-// assert!(get_stopwords("zzzz").is_none());
-// ```
-//
-// # Performance
-//
-// This function performs two operations:
-// 1. String normalization (lowercase + truncate) - O(1) for typical language codes
-// 2. HashMap lookup in STOPWORDS - O(1) average case
-//
-// Total overhead is negligible (~10-50ns on modern CPUs).
-func GetStopwords(lang string) *string {
-    cLang := C.CString(lang)
-    defer C.free(unsafe.Pointer(cLang))
-
-    ptr := C.kreuzberg_get_stopwords(cLang)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Get stopwords for a language with fallback support.
-//
-// This function attempts to retrieve stopwords for the primary language,
-// and if not available, falls back to a secondary language. This is useful
-// for handling scenarios where:
-// - A detected language isn't supported
-// - You want to use English as a fallback for unknown languages
-// - You need graceful degradation for multilingual content
-//
-// Both language codes support the same normalization as [`get_stopwords()`]:
-// - Case-insensitive lookup (EN, en, En all work)
-// - Locale codes normalized (en-US, en_GB extract to "en")
-//
-// # Arguments
-//
-// * `language` - Primary language code to try first
-// * `fallback` - Fallback language code to use if primary not available
-//
-// # Returns
-//
-// - `Some(&HashSet<String>)` if either language is supported
-// - `None` if neither language is supported
-//
-// # Examples
-//
-// ```rust
-// use kreuzberg::stopwords::get_stopwords_with_fallback;
-//
-// // Detected language is Esperanto, fallback to English
-// if let Some(stopwords) = get_stopwords_with_fallback("eo", "en") {
-// // Will use Esperanto stopwords (supported)
-// assert!(stopwords.contains("la"));
-// }
-//
-// // Unsupported language, fallback to English
-// if let Some(stopwords) = get_stopwords_with_fallback("xx", "en") {
-// // Will use English stopwords (fallback)
-// assert!(stopwords.contains("the"));
-// }
-//
-// // Case-insensitive and locale-aware
-// let result = get_stopwords_with_fallback("es-MX", "EN-US");
-// assert!(result.is_some());
-//
-// // Both unsupported returns None
-// assert!(get_stopwords_with_fallback("xx", "zz").is_none());
-// ```
-//
-// # Common Patterns
-//
-// ```rust
-// use kreuzberg::stopwords::get_stopwords_with_fallback;
-//
-// // English fallback for unknown languages
-// let detected_lang = "xyz"; // Unknown language
-// let stopwords = get_stopwords_with_fallback(detected_lang, "en")
-// .expect("English fallback should always be available");
-//
-// // Multi-language content with English fallback
-// for lang in ["de", "fr", "unknown", "es"] {
-// if let Some(stopwords) = get_stopwords_with_fallback(lang, "en") {
-// println!("Using stopwords for: {}", lang);
-// }
-// }
-// ```
-//
-// # Performance
-//
-// This function performs at most two HashMap lookups:
-// 1. Try primary language (O(1) average case)
-// 2. If None, try fallback language (O(1) average case)
-//
-// Total overhead is negligible (~10-100ns on modern CPUs).
-func GetStopwordsWithFallback(language string, fallback string) *string {
-    cLanguage := C.CString(language)
-    defer C.free(unsafe.Pointer(cLanguage))
-
-    cFallback := C.CString(fallback)
-    defer C.free(unsafe.Pointer(cFallback))
-
-    ptr := C.kreuzberg_get_stopwords_with_fallback(cLanguage, cFallback)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -16195,97 +13211,6 @@ func ExtractKeywords(text string, config KeywordConfig) (*[]Keyword, error) {
 }
 
 
-// Convert a PaddleOCR TextBlock to a unified OcrElement.
-//
-// Preserves all spatial information including:
-// - 4-point quadrilateral bounding box
-// - Detection and recognition confidence scores
-// - Rotation angle and confidence
-//
-// # Arguments
-//
-// * `block` - PaddleOCR TextBlock containing OCR results
-// * `page_number` - 1-indexed page number
-//
-// # Returns
-//
-// A fully populated `OcrElement` with all available metadata.
-//
-// # Errors
-//
-// Returns an error if:
-// - `box_points` has fewer than 4 points (malformed detection)
-// - `angle_index` is outside the valid range (0-3)
-//
-// Returns `Ok(None)` if the detection is filtered out due to low `box_score`.
-func TextBlockToElement(block string, page_number uint) (*OcrElement, error) {
-    cBlock := C.CString(block)
-    defer C.free(unsafe.Pointer(cBlock))
-
-    cPageNumber := C.size_t(uint(page_number))
-
-    ptr := C.kreuzberg_text_block_to_element(cBlock, cPageNumber)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *OcrElement {
-	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result OcrElement
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata.
-//
-// Unlike `tsv_row_to_element` which only has text, bbox, and confidence,
-// this populates font attributes (bold, italic, monospace, pointsize) and
-// block/paragraph context from the Tesseract layout analysis.
-//
-// # Arguments
-//
-// * `word` - WordData from the Tesseract result iterator
-// * `block_type` - Optional block type from Tesseract layout analysis
-// * `para_info` - Optional paragraph metadata (justification, list item flag)
-// * `page_number` - 1-indexed page number
-//
-// # Returns
-//
-// An `OcrElement` at `Word` level with all available font and layout metadata.
-func IteratorWordToElement(word string, block_type *string, para_info *string, page_number uint) *OcrElement {
-    cWord := C.CString(word)
-    defer C.free(unsafe.Pointer(cWord))
-
-    var cBlockType *C.char
-    if block_type != nil {
-        cBlockType = C.CString(*block_type)
-        defer C.free(unsafe.Pointer(cBlockType))
-    }
-
-    var cParaInfo *C.char
-    if para_info != nil {
-        cParaInfo = C.CString(*para_info)
-        defer C.free(unsafe.Pointer(cParaInfo))
-    }
-
-    cPageNumber := C.size_t(uint(page_number))
-
-    ptr := C.kreuzberg_iterator_word_to_element(cWord, cBlockType, cParaInfo, cPageNumber)
-    defer C.kreuzberg_ocr_element_free(ptr)
-    return func() *OcrElement {
-	jsonPtr := C.kreuzberg_ocr_element_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result OcrElement
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
 // Convert an OcrElement to an HocrWord for table reconstruction.
 //
 // This enables reuse of the existing table detection algorithms from
@@ -16345,36 +13270,6 @@ func ElementsToHocrWords(elements []OcrElement, min_confidence float64) (*[]stri
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
 }(), nil
-}
-
-
-// Parse hOCR HTML into an [`InternalDocument`] with full spatial and confidence metadata.
-//
-// This is the primary entry point. It replaces the older `convert_hocr_to_markdown` path
-// by producing structured [`InternalElement`]s directly, preserving OCR geometry and
-// confidence that the markdown conversion discards.
-//
-// # Arguments
-//
-// * `hocr_html` — raw hOCR output from Tesseract (or compatible engine).
-//
-// # Output mapping
-//
-// | hOCR element   | kreuzberg element                             |
-// |---------------|-----------------------------------------------|
-// | `ocr_page`    | `PageBreak` between consecutive pages         |
-// | `ocr_par`     | `OcrText { level: Block }` with union bbox    |
-// | `ocr_line`    | newline separator within a paragraph          |
-// | `ocrx_word`   | word text, bbox, `x_wconf` → `OcrConfidence` |
-//
-// Page numbers come from the `ppageno` title property (converted to 1-indexed).
-func ParseHocrToInternalDocument(hocr_html string) *string {
-    cHocrHtml := C.CString(hocr_html)
-    defer C.free(unsafe.Pointer(cHocrHtml))
-
-    ptr := C.kreuzberg_parse_hocr_to_internal_document(cHocrHtml)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
 }
 
 
@@ -16452,30 +13347,6 @@ func RecognizePageTables(page_image string, detection DetectionResult, elements 
 	if ptr == nil { return nil }
 	defer C.kreuzberg_free_string(ptr)
 	var result []RecognizedTable
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract words from Tesseract TSV output and convert to HocrWord format.
-//
-// This parses Tesseract's TSV format (level, page_num, block_num, ...) and
-// converts it to the HocrWord format used for table reconstruction.
-func ExtractWordsFromTsv(tsv_data string, min_confidence float64) (*[]string, error) {
-    cTsvData := C.CString(tsv_data)
-    defer C.free(unsafe.Pointer(cTsvData))
-
-    cMinConfidence := C.double(float64(min_confidence))
-
-    ptr := C.kreuzberg_extract_words_from_tsv(cTsvData, cMinConfidence)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
 }(), nil
@@ -16685,84 +13556,6 @@ func GreedyNms(detections []LayoutDetection, iou_threshold float32) (*[]LayoutDe
 }
 
 
-// Preprocess an image for models using ImageNet normalization (e.g., RT-DETR).
-//
-// Pipeline: resize to target_size x target_size (bilinear) -> rescale /255 -> ImageNet normalize -> NCHW f32.
-//
-// Uses a single vectorized pass over contiguous pixel data for maximum throughput.
-func PreprocessImagenet(img string, target_size uint32) *string {
-    cImg := C.CString(img)
-    defer C.free(unsafe.Pointer(cImg))
-
-    cTargetSize := C.uint32_t(uint32(target_size))
-
-    ptr := C.kreuzberg_preprocess_imagenet(cImg, cTargetSize)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Preprocess with aspect-preserving letterbox and ImageNet normalization.
-//
-// Pipeline: letterbox-resize to target_size × target_size (Lanczos3, aspect-preserving)
-// → rescale /255 → ImageNet normalize → NCHW f32.
-//
-// Unlike `preprocess_imagenet` which squashes the image to a square (distorting
-// aspect ratio), this preserves the original proportions and pads with the ImageNet
-// mean color. This produces more accurate detection coordinates because the model
-// sees undistorted geometry.
-//
-// Returns `(tensor, scale, pad_x, pad_y)`:
-// - `scale`: resize factor applied (for mapping detections back)
-// - `pad_x`, `pad_y`: top-left offset of the resized image within the padded square
-func PreprocessImagenetLetterbox(img string, target_size uint32) *string {
-    cImg := C.CString(img)
-    defer C.free(unsafe.Pointer(cImg))
-
-    cTargetSize := C.uint32_t(uint32(target_size))
-
-    ptr := C.kreuzberg_preprocess_imagenet_letterbox(cImg, cTargetSize)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Preprocess with rescale only (no ImageNet normalization).
-//
-// Pipeline: resize to target_size x target_size -> rescale /255 -> NCHW f32.
-func PreprocessRescale(img string, target_size uint32) *string {
-    cImg := C.CString(img)
-    defer C.free(unsafe.Pointer(cImg))
-
-    cTargetSize := C.uint32_t(uint32(target_size))
-
-    ptr := C.kreuzberg_preprocess_rescale(cImg, cTargetSize)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Letterbox preprocessing for YOLOX-style models.
-//
-// Resizes the image to fit within (target_width x target_height) while maintaining
-// aspect ratio, padding the remaining area with value 114.0 (raw pixel value).
-// No normalization — values are 0-255 as YOLOX expects.
-//
-// Returns the NCHW tensor and the scale ratio (for rescaling detections back).
-func PreprocessLetterbox(img string, target_width uint32, target_height uint32) *string {
-    cImg := C.CString(img)
-    defer C.free(unsafe.Pointer(cImg))
-
-    cTargetWidth := C.uint32_t(uint32(target_width))
-
-    cTargetHeight := C.uint32_t(uint32(target_height))
-
-    ptr := C.kreuzberg_preprocess_letterbox(cImg, cTargetWidth, cTargetHeight)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Convert a [`LayoutDetectionConfig`] into a [`LayoutEngineConfig`].
 func ConfigFromExtraction(layout_config LayoutDetectionConfig) (*string, error) {
     jsonBytescLayoutConfig, err := json.Marshal(layout_config)
@@ -16800,15 +13593,6 @@ func TakeOrCreateTatr(accel *AccelerationConfig) (*string, error) {
 }
 
 
-// Return a TATR model to the global cache for reuse.
-func ReturnTatr(model string) {
-    cModel := C.CString(model)
-    defer C.free(unsafe.Pointer(cModel))
-
-    C.kreuzberg_return_tatr(cModel)
-}
-
-
 // Take a cached SLANeXT model for the given variant, or create a new one.
 func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) (*string, error) {
     cVariant := C.CString(variant)
@@ -16828,18 +13612,6 @@ func TakeOrCreateSlanet(variant string, accel *AccelerationConfig) (*string, err
 }
 
 
-// Return a SLANeXT model to the global cache for reuse.
-func ReturnSlanet(variant string, model string) {
-    cVariant := C.CString(variant)
-    defer C.free(unsafe.Pointer(cVariant))
-
-    cModel := C.CString(model)
-    defer C.free(unsafe.Pointer(cModel))
-
-    C.kreuzberg_return_slanet(cVariant, cModel)
-}
-
-
 // Take a cached table classifier, or create a new one.
 func TakeOrCreateTableClassifier(accel *AccelerationConfig) (*string, error) {
     jsonBytescAccel, err := json.Marshal(accel)
@@ -16852,106 +13624,6 @@ func TakeOrCreateTableClassifier(accel *AccelerationConfig) (*string, error) {
     defer C.kreuzberg_acceleration_config_free(cAccel)
 
     ptr := C.kreuzberg_take_or_create_table_classifier(cAccel)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Return a table classifier to the global cache for reuse.
-func ReturnTableClassifier(model string) {
-    cModel := C.CString(model)
-    defer C.free(unsafe.Pointer(cModel))
-
-    C.kreuzberg_return_table_classifier(cModel)
-}
-
-
-// Extract annotations from all pages of a PDF document.
-//
-// Iterates over every page and every annotation on each page, mapping
-// pdfium annotation subtypes to [`PdfAnnotationType`] and collecting
-// content text and bounding boxes where available.
-//
-// Annotations that cannot be read are silently skipped.
-//
-// # Arguments
-//
-// * `document` - A reference to the loaded pdfium `PdfDocument`.
-//
-// # Returns
-//
-// A `Vec<PdfAnnotation>` containing all successfully extracted annotations.
-func ExtractAnnotationsFromDocument(document string) *[]PdfAnnotation {
-    cDocument := C.CString(document)
-    defer C.free(unsafe.Pointer(cDocument))
-
-    ptr := C.kreuzberg_extract_annotations_from_document(cDocument)
-    return func() *[]PdfAnnotation {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []PdfAnnotation
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Extract bookmarks (outlines) from a PDF document loaded via lopdf.
-//
-// Walks the `/Outlines` tree in the document catalog, collecting each bookmark's
-// title and destination. Returns an empty `Vec` if the document has no outlines.
-func ExtractBookmarks(document string) *[]Uri {
-    cDocument := C.CString(document)
-    defer C.free(unsafe.Pointer(cDocument))
-
-    ptr := C.kreuzberg_extract_bookmarks(cDocument)
-    return func() *[]Uri {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []Uri
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Extract embedded file descriptors from a PDF document loaded via lopdf.
-//
-// Walks the `/Names` → `/EmbeddedFiles` name tree in the catalog.
-// Returns an empty `Vec` if the document has no embedded files.
-func ExtractEmbeddedFiles(document string) *[]EmbeddedFile {
-    cDocument := C.CString(document)
-    defer C.free(unsafe.Pointer(cDocument))
-
-    ptr := C.kreuzberg_extract_embedded_files(cDocument)
-    return func() *[]EmbeddedFile {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []EmbeddedFile
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Extract embedded files from PDF bytes and recursively process them.
-//
-// Returns `(children, warnings)`. The children are `ArchiveEntry` values
-// suitable for attaching to `InternalDocument.children`.
-func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) (*string, error) {
-    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
-    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
-
-    jsonBytescConfig, err := json.Marshal(config)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    tmpStrcConfig := C.CString(string(jsonBytescConfig))
-    cConfig := C.kreuzberg_extraction_config_from_json(tmpStrcConfig)
-    C.free(unsafe.Pointer(tmpStrcConfig))
-    defer C.kreuzberg_extraction_config_free(cConfig)
-
-    ptr := C.kreuzberg_extract_and_process_embedded_files(cPdfBytes, cPdfBytesLen, cConfig)
-    defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
@@ -16972,34 +13644,6 @@ func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) (
 func InitializeFontCache() error {
     C.kreuzberg_initialize_font_cache()
     return lastError()
-}
-
-
-// Get cached font descriptors for Pdfium configuration.
-//
-// Ensures the font cache is initialized, then returns font descriptors
-// derived from the cached fonts. This call is fast after the first invocation.
-//
-// # Returns
-//
-// A Vec of FontDescriptor objects suitable for `PdfiumConfig::set_font_provider()`.
-//
-// # Performance
-//
-// - First call: ~50-100ms (includes font discovery)
-// - Subsequent calls: < 1ms (reads from cache)
-func GetFontDescriptors() (*[]string, error) {
-    ptr := C.kreuzberg_get_font_descriptors()
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
 }
 
 
@@ -17123,77 +13767,6 @@ func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio floa
 }
 
 
-// Assign hierarchy levels to text blocks based on KMeans clustering results.
-//
-// Maps cluster indices to HTML heading levels (H1-H6) and body text:
-// - Cluster 0 → H1 (top-level heading)
-// - Cluster 1 → H2 (secondary heading)
-// - Cluster 2 → H3 (tertiary heading)
-// - Cluster 3 → H4 (quaternary heading)
-// - Cluster 4 → H5 (quinary heading)
-// - Cluster 5 → H6 (senary heading)
-// - Cluster 6+ → Body (body text)
-//
-// # Arguments
-//
-// * `blocks` - Slice of TextBlock objects to assign hierarchy levels to
-// * `kmeans_result` - KMeansResult containing cluster labels for each block
-//
-// # Returns
-//
-// Vector of tuples containing (original block info, hierarchy level)
-//
-// # Example
-//
-// ```rust,no_run
-// # #[cfg(feature = "pdf")]
-// # {
-// use kreuzberg::pdf::hierarchy::{TextBlock, BoundingBox, HierarchyLevel, assign_hierarchy_levels, KMeansResult};
-//
-// let blocks = vec![
-// TextBlock {
-// text: "Title".to_string(),
-// bbox: BoundingBox { left: 0.0, top: 0.0, right: 100.0, bottom: 24.0 },
-// font_size: 24.0,
-// },
-// TextBlock {
-// text: "Body".to_string(),
-// bbox: BoundingBox { left: 0.0, top: 30.0, right: 100.0, bottom: 42.0 },
-// font_size: 12.0,
-// },
-// ];
-//
-// let kmeans_result = KMeansResult {
-// labels: vec![0, 6],
-// };
-//
-// let results = assign_hierarchy_levels(&blocks, &kmeans_result);
-// assert_eq!(results[0].hierarchy_level, HierarchyLevel::H1);
-// assert_eq!(results[1].hierarchy_level, HierarchyLevel::Body);
-// # }
-// ```
-func AssignHierarchyLevels(blocks []string, kmeans_result string) (*[]HierarchyBlock, error) {
-    jsonBytescBlocks, err := json.Marshal(blocks)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cBlocks := C.CString(string(jsonBytescBlocks))
-    defer C.free(unsafe.Pointer(cBlocks))
-
-    cKmeansResult := C.CString(kmeans_result)
-    defer C.free(unsafe.Pointer(cKmeansResult))
-
-    ptr := C.kreuzberg_assign_hierarchy_levels(cBlocks, cKmeansResult)
-    return func() *[]HierarchyBlock {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []HierarchyBlock
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
 // Assign hierarchy levels to text blocks based on font size clusters.
 //
 // Maps font size clusters to heading levels (H1-H6) and body text.
@@ -17225,84 +13798,6 @@ func AssignHierarchyLevelsFromClusters(blocks []string, clusters []FontSizeClust
     defer C.free(unsafe.Pointer(cClusters))
 
     ptr := C.kreuzberg_assign_hierarchy_levels_from_clusters(cBlocks, cClusters)
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract characters with fonts from a PDF page.
-//
-// Iterates through all characters on a page, extracting text, position,
-// and font size information. Characters are returned in page order.
-//
-// # Arguments
-//
-// * `page` - PDF page to extract characters from
-//
-// # Returns
-//
-// Vector of CharData objects containing text and positioning information.
-//
-// # Example
-//
-// ```rust,no_run
-// # #[cfg(feature = "pdf")]
-// # {
-// use kreuzberg::pdf::hierarchy::extract_chars_with_fonts;
-// use pdfium_render::prelude::*;
-//
-// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-// let pdfium = Pdfium::default();
-// let document = pdfium.load_pdf_from_file("example.pdf", None)?;
-// let page = document.pages().get(0)?;
-// let chars = extract_chars_with_fonts(&page)?;
-// # Ok(())
-// # }
-// # }
-// ```
-func ExtractCharsWithFonts(page string) (*[]CharData, error) {
-    cPage := C.CString(page)
-    defer C.free(unsafe.Pointer(cPage))
-
-    ptr := C.kreuzberg_extract_chars_with_fonts(cPage)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]CharData {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []CharData
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Extract text segments from a PDF page using pdfium's segment merging.
-//
-// Instead of extracting individual characters and reconstructing words from gap heuristics,
-// this function uses pdfium's `PdfPageTextSegments` which automatically merge characters
-// sharing the same baseline and font settings into contiguous text runs.
-//
-// Font metadata (bold, italic, font size) is sampled from the first character of each segment.
-//
-// # Performance
-//
-// Typically 10-50x fewer items than character-level extraction, with far fewer FFI calls
-// per item (one segment.text() + one segment.chars() sample vs N chars with 4+ FFI calls each).
-func ExtractSegmentsFromPage(page string) (*[]string, error) {
-    cPage := C.CString(page)
-    defer C.free(unsafe.Pointer(cPage))
-
-    ptr := C.kreuzberg_extract_segments_from_page(cPage)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
     return func() *[]string {
 	if ptr == nil { return nil }
 	defer C.kreuzberg_free_string(ptr)
@@ -17459,29 +13954,6 @@ func ReextractRawImagesViaPdfium(pdf_bytes []byte, images []PdfImage) (*uint32, 
 }
 
 
-// Run layout detection on all pages of a PDF document.
-//
-// Under the hood, this uses batched layout detection to prevent holding too many
-// full-resolution page images in memory simultaneously before detection.
-func DetectLayoutForDocument(pdf_bytes []byte, engine string) (*string, error) {
-    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
-    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
-
-    cEngine := C.CString(engine)
-    defer C.free(unsafe.Pointer(cEngine))
-
-    ptr := C.kreuzberg_detect_layout_for_document(cPdfBytes, cPdfBytesLen, cEngine)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Run layout detection on pre-rendered images.
 //
 // Returns pixel-space [`DetectionResult`]s — no PDF coordinate conversion.
@@ -17512,50 +13984,6 @@ func DetectLayoutForImages(images []string, engine string) (*[]DetectionResult, 
 }
 
 
-// Extract PDF-specific metadata from raw bytes.
-//
-// Returns only PDF-specific metadata (version, producer, encryption status, dimensions).
-func ExtractMetadata(pdf_bytes []byte) (*string, error) {
-    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
-    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
-
-    ptr := C.kreuzberg_extract_metadata(cPdfBytes, cPdfBytesLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract PDF-specific metadata from raw bytes with optional password.
-//
-// Returns only PDF-specific metadata (version, producer, encryption status, dimensions).
-func ExtractMetadataWithPassword(pdf_bytes []byte, password *string) (*string, error) {
-    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
-    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
-
-    var cPassword *C.char
-    if password != nil {
-        cPassword = C.CString(*password)
-        defer C.free(unsafe.Pointer(cPassword))
-    }
-
-    ptr := C.kreuzberg_extract_metadata_with_password(cPdfBytes, cPdfBytesLen, cPassword)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // ExtractMetadataWithPasswords calls the FFI function.
 func ExtractMetadataWithPasswords(pdf_bytes []byte, passwords []string) (*string, error) {
     cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
@@ -17569,59 +13997,6 @@ func ExtractMetadataWithPasswords(pdf_bytes []byte, passwords []string) (*string
     defer C.free(unsafe.Pointer(cPasswords))
 
     ptr := C.kreuzberg_extract_metadata_with_passwords(cPdfBytes, cPdfBytesLen, cPasswords)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Extract common metadata from a PDF document.
-//
-// Returns common fields (title, authors, keywords, dates) that are now stored
-// in the base `Metadata` struct instead of format-specific metadata.
-//
-// This function uses batch fetching with caching to optimize metadata extraction
-// by reducing repeated dictionary lookups. All metadata tags are fetched once and
-// cached in a single pass.
-func ExtractCommonMetadataFromDocument(document string) (*CommonPdfMetadata, error) {
-    cDocument := C.CString(document)
-    defer C.free(unsafe.Pointer(cDocument))
-
-    ptr := C.kreuzberg_extract_common_metadata_from_document(cDocument)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_common_pdf_metadata_free(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_common_pdf_metadata_free(ptr)
-    return func() *CommonPdfMetadata {
-	jsonPtr := C.kreuzberg_common_pdf_metadata_to_json(ptr)
-	if jsonPtr == nil { return nil }
-	defer C.kreuzberg_free_string(jsonPtr)
-	var result CommonPdfMetadata
-	if err := json.Unmarshal([]byte(C.GoString(jsonPtr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// RenderPageToImage calls the FFI function.
-func RenderPageToImage(pdf_bytes []byte, page_index uint, options string) (*string, error) {
-    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
-    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
-
-    cPageIndex := C.size_t(uint(page_index))
-
-    cOptions := C.CString(options)
-    defer C.free(unsafe.Pointer(cOptions))
-
-    ptr := C.kreuzberg_render_page_to_image(cPdfBytes, cPdfBytesLen, cPageIndex, cOptions)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17678,127 +14053,6 @@ func RenderPdfPageToPng(pdf_bytes []byte, page_index uint, dpi *int32, password 
     }
     defer C.kreuzberg_free_string(ptr)
     return unmarshalBytes(ptr), nil
-}
-
-
-// Extract words with positions from PDF page for table detection.
-//
-// Groups adjacent characters into words based on spacing heuristics,
-// then converts to HocrWord format for table reconstruction.
-//
-// # Arguments
-//
-// * `page` - PDF page to extract words from
-// * `min_confidence` - Minimum confidence threshold (0.0-100.0). PDF text has high confidence (95.0).
-//
-// # Returns
-//
-// Vector of HocrWord objects with text and bounding box information.
-//
-// # Note
-// This function requires the "ocr" feature to be enabled. Without it, returns an error.
-//
-// # Example
-//
-// ```rust,no_run
-// # #[cfg(feature = "ocr")]
-// # {
-// use kreuzberg::pdf::table::extract_words_from_page;
-// use pdfium_render::prelude::*;
-//
-// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-// let pdfium = Pdfium::default();
-// let document = pdfium.load_pdf_from_file("example.pdf", None)?;
-// let page = document.pages().get(0)?;
-// let words = extract_words_from_page(&page, 90.0)?;
-// # Ok(())
-// # }
-// # }
-// ```
-func ExtractWordsFromPage(page string, min_confidence float64) (*[]string, error) {
-    cPage := C.CString(page)
-    defer C.free(unsafe.Pointer(cPage))
-
-    cMinConfidence := C.double(float64(min_confidence))
-
-    ptr := C.kreuzberg_extract_words_from_page(cPage, cMinConfidence)
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
-}
-
-
-// Convert a PDF `SegmentData` to an `HocrWord` for table reconstruction.
-//
-// `SegmentData` uses PDF coordinates (y=0 at bottom, increases upward).
-// `HocrWord` uses image coordinates (y=0 at top, increases downward).
-func SegmentToHocrWord(seg string, page_height float32) *string {
-    cSeg := C.CString(seg)
-    defer C.free(unsafe.Pointer(cSeg))
-
-    cPageHeight := C.float(float32(page_height))
-
-    ptr := C.kreuzberg_segment_to_hocr_word(cSeg, cPageHeight)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Split a `SegmentData` into word-level `HocrWord`s for table reconstruction.
-//
-// Pdfium segments can contain multiple whitespace-separated words (merged by
-// shared baseline + font). For table cell matching, each word needs its own
-// bounding box so it can be assigned to the correct column/cell.
-//
-// Single-word segments use `segment_to_hocr_word` directly (fast path).
-// Multi-word segments get proportional bbox estimation per word based on
-// byte offset within the segment text.
-func SplitSegmentToWords(seg string, page_height float32) *[]string {
-    cSeg := C.CString(seg)
-    defer C.free(unsafe.Pointer(cSeg))
-
-    cPageHeight := C.float(float32(page_height))
-
-    ptr := C.kreuzberg_split_segment_to_words(cSeg, cPageHeight)
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
-}
-
-
-// Convert a page's segments to word-level `HocrWord`s for table extraction.
-//
-// Splits multi-word segments into individual words with proportional bounding
-// boxes, ensuring each word can be independently matched to table cells.
-func SegmentsToWords(segments []string, page_height float32) (*[]string, error) {
-    jsonBytescSegments, err := json.Marshal(segments)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal: %w", err)
-    }
-    cSegments := C.CString(string(jsonBytescSegments))
-    defer C.free(unsafe.Pointer(cSegments))
-
-    cPageHeight := C.float(float32(page_height))
-
-    ptr := C.kreuzberg_segments_to_words(cSegments, cPageHeight)
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}(), nil
 }
 
 
@@ -18506,102 +14760,6 @@ func (r *ServerConfig) MaxMultipartFieldMb() (*uint, error) {
 }
 
 
-// Apply environment variable overrides to the configuration.
-//
-// Reads the following environment variables and overrides config values if set:
-//
-// - `KREUZBERG_HOST` - Server host address
-// - `KREUZBERG_PORT` - Server port number (parsed as u16)
-// - `KREUZBERG_CORS_ORIGINS` - Comma-separated list of allowed origins
-// - `KREUZBERG_MAX_REQUEST_BODY_BYTES` - Max request body size in bytes
-// - `KREUZBERG_MAX_MULTIPART_FIELD_BYTES` - Max multipart field size in bytes
-//
-// # Errors
-//
-// Returns `KreuzbergError::Validation` if:
-// - `KREUZBERG_PORT` cannot be parsed as u16
-// - `KREUZBERG_MAX_REQUEST_BODY_BYTES` cannot be parsed as usize
-// - `KREUZBERG_MAX_MULTIPART_FIELD_BYTES` cannot be parsed as usize
-//
-// # Example
-//
-// ```rust,no_run
-// use kreuzberg::core::ServerConfig;
-//
-// # fn example() -> kreuzberg::Result<()> {
-// unsafe {
-// std::env::set_var("KREUZBERG_HOST", "0.0.0.0");
-// std::env::set_var("KREUZBERG_PORT", "3000");
-// }
-//
-// let mut config = ServerConfig::default();
-// config.apply_env_overrides()?;
-//
-// assert_eq!(config.host, "0.0.0.0");
-// assert_eq!(config.port, 3000);
-// # Ok(())
-// # }
-// ```
-func (r *ServerConfig) ApplyEnvOverrides() error {
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_server_config_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_server_config_free(cRecv)
-    C.kreuzberg_server_config_apply_env_overrides (cRecv)
-    return lastError()
-}
-
-
-// ReadU8 is a method.
-func (r *StreamReader) ReadU8() (*uint8, error) {
-    ptr := C.kreuzberg_stream_reader_read_u8 ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)))
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *uint8 { v := uint8(ptr); return &v }(), nil
-}
-
-
-// ReadU16 is a method.
-func (r *StreamReader) ReadU16() (*uint16, error) {
-    ptr := C.kreuzberg_stream_reader_read_u16 ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)))
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *uint16 { v := uint16(ptr); return &v }(), nil
-}
-
-
-// ReadU32 is a method.
-func (r *StreamReader) ReadU32() (*uint32, error) {
-    ptr := C.kreuzberg_stream_reader_read_u32 ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)))
-    if err := lastError(); err != nil {
-        return nil, err
-    }
-    return func() *uint32 { v := uint32(ptr); return &v }(), nil
-}
-
-
-// ReadBytes is a method.
-func (r *StreamReader) ReadBytes(len uint) (*[]byte, error) {
-    cLen := C.size_t(uint(len))
-
-    ptr := C.kreuzberg_stream_reader_read_bytes ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)), cLen)
-    if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
-        return nil, err
-    }
-    defer C.kreuzberg_free_string(ptr)
-    return unmarshalBytes(ptr), nil
-}
-
-
 // Current byte position within the stream.
 func (r *StreamReader) Position() *uint64 {
     ptr := C.kreuzberg_stream_reader_position ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)))
@@ -18616,19 +14774,6 @@ func (r *StreamReader) Remaining() *uint {
 }
 
 
-// Validate and update size after appending.
-//
-// # Returns
-// * `Ok(())` if size is within limits
-// * `Err(SecurityError)` if size exceeds limit
-func (r *StringGrowthValidator) CheckAppend(len uint) error {
-    cLen := C.size_t(uint(len))
-
-    C.kreuzberg_string_growth_validator_check_append ((*C.KREUZBERGStringGrowthValidator)(unsafe.Pointer(r.ptr)), cLen)
-    return lastError()
-}
-
-
 // Get current size.
 func (r *StringGrowthValidator) CurrentSize() *uint {
     ptr := C.kreuzberg_string_growth_validator_current_size ((*C.KREUZBERGStringGrowthValidator)(unsafe.Pointer(r.ptr)))
@@ -18636,32 +14781,10 @@ func (r *StringGrowthValidator) CurrentSize() *uint {
 }
 
 
-// Validate and increment iteration count.
-//
-// # Returns
-// * `Ok(())` if count is within limits
-// * `Err(SecurityError)` if count exceeds limit
-func (r *IterationValidator) CheckIteration() error {
-    C.kreuzberg_iteration_validator_check_iteration ((*C.KREUZBERGIterationValidator)(unsafe.Pointer(r.ptr)))
-    return lastError()
-}
-
-
 // Get current iteration count.
 func (r *IterationValidator) CurrentCount() *uint {
     ptr := C.kreuzberg_iteration_validator_current_count ((*C.KREUZBERGIterationValidator)(unsafe.Pointer(r.ptr)))
     return func() *uint { v := uint(ptr); return &v }()
-}
-
-
-// Push a level (increase depth).
-//
-// # Returns
-// * `Ok(())` if depth is within limits
-// * `Err(SecurityError)` if depth exceeds limit
-func (r *DepthValidator) Push() error {
-    C.kreuzberg_depth_validator_push ((*C.KREUZBERGDepthValidator)(unsafe.Pointer(r.ptr)))
-    return lastError()
 }
 
 
@@ -18688,19 +14811,6 @@ func (r *EntityValidator) Validate(content string) error {
     defer C.free(unsafe.Pointer(cContent))
 
     C.kreuzberg_entity_validator_validate ((*C.KREUZBERGEntityValidator)(unsafe.Pointer(r.ptr)), cContent)
-    return lastError()
-}
-
-
-// Add cells to table and validate.
-//
-// # Returns
-// * `Ok(())` if cell count is within limits
-// * `Err(SecurityError)` if cell count exceeds limit
-func (r *TableValidator) AddCells(count uint) error {
-    cCount := C.size_t(uint(count))
-
-    C.kreuzberg_table_validator_add_cells ((*C.KREUZBERGTableValidator)(unsafe.Pointer(r.ptr)), cCount)
     return lastError()
 }
 
@@ -18778,38 +14888,6 @@ func (r *DocumentStructure) Validate() error {
     defer C.kreuzberg_document_structure_free(cRecv)
     C.kreuzberg_document_structure_validate (cRecv)
     return lastError()
-}
-
-
-// Iterate over root-level body nodes (content_layer == Body, parent == None).
-func (r *DocumentStructure) BodyRoots() (*string, error) {
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_document_structure_free(cRecv)
-    ptr := C.kreuzberg_document_structure_body_roots (cRecv)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
-// Iterate over root-level furniture nodes (non-Body content_layer, parent == None).
-func (r *DocumentStructure) FurnitureRoots() (*string, error) {
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_document_structure_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_document_structure_free(cRecv)
-    ptr := C.kreuzberg_document_structure_furniture_roots (cRecv)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
 
 
@@ -19048,33 +15126,9 @@ func (r *Uri) WithPage(page uint32) (*Uri, error) {
 }
 
 
-// Get mutable access to the underlying string buffer.
-func (r *PooledString) BufferMut() *string {
-    ptr := C.kreuzberg_pooled_string_buffer_mut ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)))
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Get immutable access to the underlying string buffer.
 func (r *PooledString) AsStr() *string {
     ptr := C.kreuzberg_pooled_string_as_str ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)))
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// Deref is a method.
-func (r *PooledString) Deref() *string {
-    ptr := C.kreuzberg_pooled_string_deref ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)))
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
-// DerefMut is a method.
-func (r *PooledString) DerefMut() *string {
-    ptr := C.kreuzberg_pooled_string_deref_mut ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)))
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -19086,12 +15140,12 @@ func (r *PooledString) Drop() {
 }
 
 
-// Layer is a method.
-func (r *TracingLayer) Layer(inner string) *string {
-    cInner := C.CString(inner)
-    defer C.free(unsafe.Pointer(cInner))
+// Fmt is a method.
+func (r *PooledString) Fmt(f string) *string {
+    cF := C.CString(f)
+    defer C.free(unsafe.Pointer(cF))
 
-    ptr := C.kreuzberg_tracing_layer_layer ((*C.KREUZBERGTracingLayer)(unsafe.Pointer(r.ptr)), cInner)
+    ptr := C.kreuzberg_pooled_string_fmt ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)), cF)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -19279,21 +15333,6 @@ func (r *TessdataManager) IsLanguageCached(lang string) *bool {
 
     ptr := C.kreuzberg_tessdata_manager_is_language_cached ((*C.KREUZBERGTessdataManager)(unsafe.Pointer(r.ptr)), cLang)
     return func() *bool { v := ptr != 0; return &v }()
-}
-
-
-// Returns the manifest of all tessdata files.
-//
-// Paths are relative to the cache root (prefixed with "tessdata/").
-func TessdataManagerManifest() *[]string {
-    ptr := C.kreuzberg_tessdata_manager_manifest()
-    return func() *[]string {
-	if ptr == nil { return nil }
-	defer C.kreuzberg_free_string(ptr)
-	var result []string
-	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
-	return &result
-}()
 }
 
 
@@ -19696,22 +15735,6 @@ func (r *BBox) Area() (*float32, error) {
 }
 
 
-// Center is a method.
-func (r *BBox) Center() (*string, error) {
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_b_box_free(cRecv)
-    ptr := C.kreuzberg_b_box_center (cRecv)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Area of intersection with another bounding box.
 func (r *BBox) IntersectionArea(other BBox) (*float32, error) {
     jsonBytescOther, err := json.Marshal(other)
@@ -19804,6 +15827,25 @@ func (r *BBox) PageCoverage(page_width float32, page_height float32) (*float32, 
 }
 
 
+// Fmt is a method.
+func (r *BBox) Fmt(f string) (*string, error) {
+    cF := C.CString(f)
+    defer C.free(unsafe.Pointer(cF))
+
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_b_box_free(cRecv)
+    ptr := C.kreuzberg_b_box_fmt (cRecv, cF)
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
+}
+
+
 // Sort detections by confidence in descending order.
 func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) (*[]LayoutDetection, error) {
     jsonBytescDetections, err := json.Marshal(detections)
@@ -19821,4 +15863,23 @@ func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) (*[]Layou
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
 }(), nil
+}
+
+
+// Fmt is a method.
+func (r *LayoutDetection) Fmt(f string) (*string, error) {
+    cF := C.CString(f)
+    defer C.free(unsafe.Pointer(cF))
+
+    jsonBytesRecv, err := json.Marshal(r)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
+    }
+    tmpStrRecv := C.CString(string(jsonBytesRecv))
+    cRecv := C.kreuzberg_layout_detection_from_json(tmpStrRecv)
+    C.free(unsafe.Pointer(tmpStrRecv))
+    defer C.kreuzberg_layout_detection_free(cRecv)
+    ptr := C.kreuzberg_layout_detection_fmt (cRecv, cF)
+    defer C.kreuzberg_free_string(ptr)
+    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }

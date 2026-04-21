@@ -2,7 +2,6 @@
 package dev.kreuzberg;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -54,7 +53,7 @@ public record Metadata(
     /** Output format identifier (e.g., "markdown", "html", "text"). */
     @JsonProperty("output_format") Optional<String> outputFormat,
     /** Additional custom fields from postprocessors. */
-    Map<String, Object> additional
+    String additional
 ) {
     public static MetadataBuilder builder() {
         return new MetadataBuilder();

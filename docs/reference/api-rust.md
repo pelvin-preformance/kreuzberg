@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```rust
-pub fn extract_gzip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, String>, Error>
+pub fn extract_gzip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ pub fn extract_gzip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result
 | `bytes` | `Vec<u8>` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `HashMap<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```rust
-pub fn extract_7z_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, String>, Error>
+pub fn extract_7z_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ pub fn extract_7z_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<H
 | `bytes` | `Vec<u8>` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `HashMap<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```rust
-pub fn extract_7z_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, Vec<u8>>, Error>
+pub fn extract_7z_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ pub fn extract_7z_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<Has
 | `bytes` | `Vec<u8>` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `HashMap<String, Vec<u8>>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```rust
-pub fn extract_tar_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, String>, Error>
+pub fn extract_tar_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ pub fn extract_tar_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<
 | `bytes` | `Vec<u8>` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `HashMap<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```rust
-pub fn extract_tar_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, Vec<u8>>, Error>
+pub fn extract_tar_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ pub fn extract_tar_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<Ha
 | `bytes` | `Vec<u8>` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `HashMap<String, Vec<u8>>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```rust
-pub fn extract_zip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, String>, Error>
+pub fn extract_zip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ pub fn extract_zip_text_content(bytes: &[u8], limits: SecurityLimits) -> Result<
 | `bytes` | `Vec<u8>` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `HashMap<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```rust
-pub fn extract_zip_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<HashMap<String, Vec<u8>>, Error>
+pub fn extract_zip_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<AHashMap, Error>
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ pub fn extract_zip_file_bytes(bytes: &[u8], limits: SecurityLimits) -> Result<Ha
 | `bytes` | `Vec<u8>` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `HashMap<String, Vec<u8>>`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `Err(Error)`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```rust
-pub fn extract_rtf_metadata(rtf_content: &str, extracted_text: &str) -> HashMap<Str, Value>
+pub fn extract_rtf_metadata(rtf_content: &str, extracted_text: &str) -> AHashMap
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ pub fn extract_rtf_metadata(rtf_content: &str, extracted_text: &str) -> HashMap<
 | `rtf_content` | `String` | Yes | The rtf content |
 | `extracted_text` | `String` | Yes | The extracted text |
 
-**Returns:** `HashMap<Str, Value>`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6042,7 +6042,7 @@ pub fn is_valid_utf8(bytes: &[u8]) -> bool
 **Signature:**
 
 ```rust
-pub fn calculate_quality_score(text: &str, metadata: Option<HashMap<Str, serde_json::Value>>) -> f64
+pub fn calculate_quality_score(text: &str, metadata: Option<AHashMap>) -> f64
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ pub fn calculate_quality_score(text: &str, metadata: Option<HashMap<Str, serde_j
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `String` | Yes | The text |
-| `metadata` | `Option<HashMap<Str, serde_json::Value>>` | No | The metadata |
+| `metadata` | `Option<AHashMap>` | No | The a hash map |
 
 **Returns:** `f64`
 
@@ -10947,6 +10947,14 @@ Fraction of page area this bbox covers.
 pub fn page_coverage(&self, page_width: f32, page_height: f32) -> f32
 ```
 
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -12956,13 +12964,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `Vec<HeaderFooter>` | `vec![]` | Footers |
 | `footnotes` | `Vec<Note>` | `vec![]` | Footnotes |
 | `endnotes` | `Vec<Note>` | `vec![]` | Endnotes |
-| `numbering_defs` | `HashMap<(i64, i64), ListType>` | `HashMap::new()` | Numbering defs |
+| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `elements` | `Vec<DocumentElement>` | `vec![]` | Document elements in their original order. |
 | `style_catalog` | `Option<StyleCatalog>` | `Default::default()` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Option<Theme>` | `Default::default()` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `Vec<SectionProperties>` | `vec![]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `Vec<Drawing>` | `vec![]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `HashMap<String, String>` | `HashMap::new()` | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13554,7 +13562,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```rust
-pub fn set_attributes(&self, index: u32, attrs: HashMap<String, String>)
+pub fn set_attributes(&self, index: u32, attrs: AHashMap)
 ```
 
 ###### add_child()
@@ -13822,6 +13830,14 @@ pub fn new(hex_str: String) -> ElementId
 
 ```rust
 pub fn as_ref(&self) -> String
+```
+
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
 ```
 
 
@@ -16759,7 +16775,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```rust
-pub fn set_attributes(&self, index: u32, attributes: HashMap<String, String>)
+pub fn set_attributes(&self, index: u32, attributes: AHashMap)
 ```
 
 ###### set_annotations()
@@ -16816,7 +16832,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `Option<BoundingBox>` | `None` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `Vec<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `Option<HashMap<String, String>>` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `Option<AHashMap>` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `Option<String>` | `None` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `Option<OcrBoundingGeometry>` | `None` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `Option<OcrConfidence>` | `None` | OCR confidence scores (detection + recognition). |
@@ -16891,7 +16907,7 @@ Set attributes.
 **Signature:**
 
 ```rust
-pub fn with_attributes(&self, attributes: HashMap<String, String>) -> InternalElement
+pub fn with_attributes(&self, attributes: AHashMap) -> InternalElement
 ```
 
 ###### with_index()
@@ -16939,6 +16955,14 @@ Get the ID as a string slice.
 pub fn as_str(&self) -> String
 ```
 
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
+```
+
 ###### as_ref()
 
 **Signature:**
@@ -16975,6 +16999,14 @@ pub fn as_str(&self) -> String
 
 ```rust
 pub fn as_ref(&self) -> String
+```
+
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
 ```
 
 ###### eq()
@@ -17944,6 +17976,14 @@ Sort detections by confidence in descending order.
 pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection>
 ```
 
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -18746,7 +18786,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `Option<String>` | `Default::default()` | Document version string (from frontmatter). |
 | `abstract_text` | `Option<String>` | `Default::default()` | Abstract or summary text (from frontmatter). |
 | `output_format` | `Option<String>` | `Default::default()` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `HashMap<Str, serde_json::Value>` | `HashMap::new()` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19104,6 +19144,14 @@ pub fn generate(node_type: String, text: String, page: Option<u32>, index: u32) 
 
 ```rust
 pub fn as_ref(&self) -> String
+```
+
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
 ```
 
 
@@ -22020,6 +22068,14 @@ pub fn deref_mut(&self) -> Target
 pub fn drop(&self)
 ```
 
+###### fmt()
+
+**Signature:**
+
+```rust
+pub fn fmt(&self, f: Formatter) -> Unknown
+```
+
 
 ---
 
@@ -24026,7 +24082,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `HashMap<String, StyleDefinition>` | `HashMap::new()` | Styles |
+| `styles` | `AHashMap` | — | Styles (a hash map) |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 

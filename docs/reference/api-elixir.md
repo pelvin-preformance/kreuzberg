@@ -2687,7 +2687,7 @@ def extract_gzip_text_content(bytes, limits)
 | `bytes` | `binary()` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -2789,7 +2789,7 @@ def extract_7z_text_content(bytes, limits)
 | `bytes` | `binary()` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -2821,7 +2821,7 @@ def extract_7z_file_bytes(bytes, limits)
 | `bytes` | `binary()` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -2895,7 +2895,7 @@ def extract_tar_text_content(bytes, limits)
 | `bytes` | `binary()` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -2927,7 +2927,7 @@ def extract_tar_file_bytes(bytes, limits)
 | `bytes` | `binary()` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -3001,7 +3001,7 @@ def extract_zip_text_content(bytes, limits)
 | `bytes` | `binary()` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -3033,7 +3033,7 @@ def extract_zip_file_bytes(bytes, limits)
 | `bytes` | `binary()` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 **Errors:** Returns `{:error, reason}`
 
@@ -5048,7 +5048,7 @@ def extract_rtf_metadata(rtf_content, extracted_text)
 | `rtf_content` | `String.t()` | Yes | The rtf content |
 | `extracted_text` | `String.t()` | Yes | The extracted text |
 
-**Returns:** `map()`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6271,7 +6271,7 @@ def calculate_quality_score(text, metadata)
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `String.t()` | Yes | The text |
-| `metadata` | `map() | nil` | No | The metadata |
+| `metadata` | `AHashMap | nil` | No | The a hash map |
 
 **Returns:** `float()`
 
@@ -11332,6 +11332,14 @@ Fraction of page area this bbox covers.
 def page_coverage(page_width, page_height)
 ```
 
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
+```
+
 
 ---
 
@@ -13341,13 +13349,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `list(HeaderFooter)` | `[]` | Footers |
 | `footnotes` | `list(Note)` | `[]` | Footnotes |
 | `endnotes` | `list(Note)` | `[]` | Endnotes |
-| `numbering_defs` | `map()` | `%{}` | Numbering defs |
+| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `elements` | `list(DocumentElement)` | `[]` | Document elements in their original order. |
 | `style_catalog` | `StyleCatalog | nil` | `nil` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Theme | nil` | `nil` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `list(SectionProperties)` | `[]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `list(Drawing)` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `map()` | `%{}` | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Functions
 
@@ -14207,6 +14215,14 @@ def new(hex_str)
 
 ```elixir
 def as_ref()
+```
+
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
 ```
 
 
@@ -17201,7 +17217,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `BoundingBox | nil` | `nil` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `list(TextAnnotation)` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `map() | nil` | `nil` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `AHashMap | nil` | `nil` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `String.t() | nil` | `nil` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `OcrBoundingGeometry | nil` | `nil` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `OcrConfidence | nil` | `nil` | OCR confidence scores (detection + recognition). |
@@ -17324,6 +17340,14 @@ Get the ID as a string slice.
 def as_str()
 ```
 
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
+```
+
 ###### as_ref()
 
 **Signature:**
@@ -17360,6 +17384,14 @@ def as_str()
 
 ```elixir
 def as_ref()
+```
+
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
 ```
 
 ###### eq()
@@ -18329,6 +18361,14 @@ Sort detections by confidence in descending order.
 def sort_by_confidence_desc(detections)
 ```
 
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
+```
+
 
 ---
 
@@ -19131,7 +19171,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `String.t() | nil` | `nil` | Document version string (from frontmatter). |
 | `abstract_text` | `String.t() | nil` | `nil` | Abstract or summary text (from frontmatter). |
 | `output_format` | `String.t() | nil` | `nil` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `map()` | `%{}` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19489,6 +19529,14 @@ def generate(node_type, text, page, index)
 
 ```elixir
 def as_ref()
+```
+
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
 ```
 
 
@@ -22405,6 +22453,14 @@ def deref_mut()
 def drop()
 ```
 
+###### fmt()
+
+**Signature:**
+
+```elixir
+def fmt(f)
+```
+
 
 ---
 
@@ -24411,7 +24467,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `map()` | `%{}` | Styles |
+| `styles` | `AHashMap` | — | Styles (a hash map) |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 

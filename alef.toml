@@ -442,72 +442,9 @@ functions = [
     "generate_embeddings_for_chunks", # requires &mut [T], not Vec<T>
     "cosine_similarity",              # returns f64, not i64
     "preset_chunk_size",              # returns usize, not i64
-]
-methods = [
-    "OcrElement.with_rotation_opt",
-    "VlmOcrBackend.backend_type",
-    "ApiError.validation",
-    "ApiError.unprocessable",
-    "ApiError.internal",
-    "ApiError.bad_gateway",
-    "ApiError.from",
 
-    # Returns PathBuf — can't convert to String across FFI
-    "PaddleOcrConfig.resolve_cache_dir",
-]
-
-# ---------------------------------------------------------------------------
-# Output directories
-# ---------------------------------------------------------------------------
-
-[output]
-python = "crates/kreuzberg-py/src/"
-node = "crates/kreuzberg-node/src/"
-ruby = "packages/ruby/ext/kreuzberg_rb/src/"
-php = "crates/kreuzberg-php/src/"
-ffi = "crates/kreuzberg-ffi/src/"
-go = "packages/go/"
-elixir = "packages/elixir/native/kreuzberg_nif/src/"
-wasm = "crates/kreuzberg-wasm/src/"
-java = "packages/java/src/main/java/dev/kreuzberg/"
-csharp = "packages/csharp/src/"
-r = "packages/r/src/rust/src/"
-
-# ---------------------------------------------------------------------------
-# Language-specific configuration
-# ---------------------------------------------------------------------------
-
-[python]
-module_name = "_kreuzberg"
-exclude_functions = [
-    # Functions with complex type conversions (Vec<&str>, &mut [T])
-    "detect_topic_boundaries",
-    "generate_embeddings_for_chunks",
-    # cfg-gated / unavailable functions
-    "run_pipeline_sync",
-    "start_mcp_server_http_with_config",
-    # Returns excluded type PooledString
-    "acquire_string_buffer",
-    # Tuple params / type conversion mismatches
-    "batch_extract_file",
-    "batch_extract_file_sync",
-    "batch_extract_bytes",
-    "batch_extract_bytes_sync",
-    "batch_cleanup_caches",
-    "validate_vlm_backend_config",
-    "extract_text_from_image_with_ocr",
-    "extract_text_from_iwa_files",
-    "batch_reduce_tokens",
-    "chunk_texts_batch",
-    "apply_execution_providers",
-    "cluster_font_sizes",
-    "reextract_raw_images_via_pdfium",
-    "detect_layout_for_images",
-    "extract_metadata_with_passwords",
-    "extract_text_from_pdf_with_passwords",
-    "process_images_with_ocr",
-    "extract_keywords",
-    # Internal implementation functions — not part of public API
+    # Internal implementation functions — not part of the public API.
+    # These are pub in submodules for intra-crate use but not re-exported from lib.rs.
     "cleanup_cache",
     "clear_cache_directory",
     "smart_cleanup_cache",
@@ -567,11 +504,161 @@ exclude_functions = [
     "render_template",
     "resize_image",
     "serve",
-    "start_mcp_server_http",
     "text_block_to_element",
     "validate_file_exists",
     "validate_plugins_at_startup",
     "validate_structured_extraction_schema",
+
+    # Additional internal functions found across all bindings
+    "assign_hierarchy_levels",
+    "build_config_from_json",
+    "collect_and_convert_omath",
+    "collect_and_convert_omath_para",
+    "detect_columns",
+    "detect_list_items",
+    "detect_rows",
+    "estimate_pool_size",
+    "extract_annotations_from_document",
+    "extract_bookmarks",
+    "extract_embedded_files",
+    "extract_frontmatter",
+    "extract_panic_message",
+    "extract_pict_image",
+    "extract_rtf_formatting",
+    "extract_rtf_metadata",
+    "extract_tables_from_events",
+    "extract_text_from_events",
+    "extract_text_from_rtf",
+    "extraction_result_to_djot",
+    "extractor_span",
+    "file_exists",
+    "generate_element_id",
+    "get_metrics",
+    "get_pool_sizing_hint",
+    "get_reduction_statistics",
+    "get_stopwords",
+    "get_stopwords_with_fallback",
+    "intern_language_code",
+    "intern_mime_type",
+    "iterator_word_to_element",
+    "map_kreuzberg_error_to_mcp",
+    "merge_config_json",
+    "model_inference_span",
+    "ocr_span",
+    "parse_cell_properties",
+    "parse_hocr_to_internal_document",
+    "parse_row_properties",
+    "parse_rtf_control_word",
+    "parse_section_properties",
+    "parse_section_properties_streaming",
+    "pipeline_processor_span",
+    "pipeline_stage_span",
+    "precompute_utf8_boundaries",
+    "preprocess_imagenet",
+    "preprocess_imagenet_letterbox",
+    "preprocess_letterbox",
+    "preprocess_rescale",
+    "render_attributes",
+    "resolve_relationships",
+    "resolve_thread_budget",
+    "return_slanet",
+    "return_table_classifier",
+    "return_tatr",
+    "segment_to_hocr_word",
+    "segments_to_words",
+    "serve_with_config",
+    "start_mcp_server_http",
+    "start_mcp_server_http_with_config",
+    "start_mcp_server",
+    "start_mcp_server_with_config",
+    "run_pipeline_sync",
+    "spans_to_annotations",
+    "split_segment_to_words",
+    "xml_tag_name",
+]
+methods = [
+    "OcrElement.with_rotation_opt",
+    "VlmOcrBackend.backend_type",
+    "ApiError.validation",
+    "ApiError.unprocessable",
+    "ApiError.internal",
+    "ApiError.bad_gateway",
+    "ApiError.from",
+
+    # Returns PathBuf — can't convert to String across FFI
+    "PaddleOcrConfig.resolve_cache_dir",
+
+    # Internal struct methods — not public API
+    "ServerConfig.from_file",
+    "ServerConfig.from_json_file",
+    "ServerConfig.from_toml_file",
+    "ServerConfig.from_yaml_file",
+    "ServerConfig.apply_env_overrides",
+    "DocumentStructure.body_roots",
+    "DocumentStructure.furniture_roots",
+    "BBox.center",
+    "PooledString.deref",
+    "PooledString.deref_mut",
+    "PooledString.buffer_mut",
+    "TessdataManager.manifest",
+    "TracingLayer.layer",
+    "StreamReader.read_bytes",
+    "StreamReader.read_u8",
+    "StreamReader.read_u16",
+    "StreamReader.read_u32",
+    "StreamReader.push",
+    "StringGrowthValidator.check_append",
+    "IterationValidator.check_iteration",
+    "DepthValidator.push",
+    "TableValidator.add_cells",
+]
+
+# ---------------------------------------------------------------------------
+# Output directories
+# ---------------------------------------------------------------------------
+
+[output]
+python = "crates/kreuzberg-py/src/"
+node = "crates/kreuzberg-node/src/"
+ruby = "packages/ruby/ext/kreuzberg_rb/src/"
+php = "crates/kreuzberg-php/src/"
+ffi = "crates/kreuzberg-ffi/src/"
+go = "packages/go/"
+elixir = "packages/elixir/native/kreuzberg_nif/src/"
+wasm = "crates/kreuzberg-wasm/src/"
+java = "packages/java/src/main/java/dev/kreuzberg/"
+csharp = "packages/csharp/src/"
+r = "packages/r/src/rust/src/"
+
+# ---------------------------------------------------------------------------
+# Language-specific configuration
+# ---------------------------------------------------------------------------
+
+[python]
+module_name = "_kreuzberg"
+exclude_functions = [
+    # Python-specific codegen issues (type conversion, cfg-gating)
+    "run_pipeline_sync",
+    "start_mcp_server_http_with_config",
+    "acquire_string_buffer",
+    "batch_extract_file",
+    "batch_extract_file_sync",
+    "batch_extract_bytes",
+    "batch_extract_bytes_sync",
+    "batch_cleanup_caches",
+    "validate_vlm_backend_config",
+    "extract_text_from_image_with_ocr",
+    "extract_text_from_iwa_files",
+    "batch_reduce_tokens",
+    "chunk_texts_batch",
+    "apply_execution_providers",
+    "cluster_font_sizes",
+    "reextract_raw_images_via_pdfium",
+    "detect_layout_for_images",
+    "extract_metadata_with_passwords",
+    "extract_text_from_pdf_with_passwords",
+    "process_images_with_ocr",
+    "extract_keywords",
 ]
 exclude_types = [
     # Arc<Mutex<T>> opaque types — codegen doesn't generate .lock() for methods

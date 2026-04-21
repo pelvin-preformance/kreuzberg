@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```java
-public static Map<String, String> extractGzipTextContent(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extractGzipTextContent(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ public static Map<String, String> extractGzipTextContent(byte[] bytes, SecurityL
 | `bytes` | `byte[]` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Map<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```java
-public static Map<String, String> extract7zTextContent(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extract7zTextContent(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ public static Map<String, String> extract7zTextContent(byte[] bytes, SecurityLim
 | `bytes` | `byte[]` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Map<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```java
-public static Map<String, byte[]> extract7zFileBytes(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extract7zFileBytes(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ public static Map<String, byte[]> extract7zFileBytes(byte[] bytes, SecurityLimit
 | `bytes` | `byte[]` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Map<String, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```java
-public static Map<String, String> extractTarTextContent(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extractTarTextContent(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ public static Map<String, String> extractTarTextContent(byte[] bytes, SecurityLi
 | `bytes` | `byte[]` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Map<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```java
-public static Map<String, byte[]> extractTarFileBytes(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extractTarFileBytes(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ public static Map<String, byte[]> extractTarFileBytes(byte[] bytes, SecurityLimi
 | `bytes` | `byte[]` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Map<String, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```java
-public static Map<String, String> extractZipTextContent(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extractZipTextContent(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ public static Map<String, String> extractZipTextContent(byte[] bytes, SecurityLi
 | `bytes` | `byte[]` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Map<String, String>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```java
-public static Map<String, byte[]> extractZipFileBytes(byte[] bytes, SecurityLimits limits) throws Error
+public static AHashMap extractZipFileBytes(byte[] bytes, SecurityLimits limits) throws Error
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ public static Map<String, byte[]> extractZipFileBytes(byte[] bytes, SecurityLimi
 | `bytes` | `byte[]` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Map<String, byte[]>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `ErrorException`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```java
-public static Map<Str, Value> extractRtfMetadata(String rtfContent, String extractedText)
+public static AHashMap extractRtfMetadata(String rtfContent, String extractedText)
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ public static Map<Str, Value> extractRtfMetadata(String rtfContent, String extra
 | `rtfContent` | `String` | Yes | The rtf content |
 | `extractedText` | `String` | Yes | The extracted text |
 
-**Returns:** `Map<Str, Value>`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6042,7 +6042,7 @@ public static boolean isValidUtf8(byte[] bytes)
 **Signature:**
 
 ```java
-public static double calculateQualityScore(String text, Map<Str, Object> metadata)
+public static double calculateQualityScore(String text, AHashMap metadata)
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ public static double calculateQualityScore(String text, Map<Str, Object> metadat
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `String` | Yes | The text |
-| `metadata` | `Optional<Map<Str, Object>>` | No | The metadata |
+| `metadata` | `Optional<AHashMap>` | No | The a hash map |
 
 **Returns:** `double`
 
@@ -10947,6 +10947,14 @@ Fraction of page area this bbox covers.
 public float pageCoverage(float pageWidth, float pageHeight)
 ```
 
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
+```
+
 
 ---
 
@@ -12956,13 +12964,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `List<HeaderFooter>` | `Collections.emptyList()` | Footers |
 | `footnotes` | `List<Note>` | `Collections.emptyList()` | Footnotes |
 | `endnotes` | `List<Note>` | `Collections.emptyList()` | Endnotes |
-| `numberingDefs` | `Map<Tuple<long, long>, ListType>` | `Collections.emptyMap()` | Numbering defs |
+| `numberingDefs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `elements` | `List<DocumentElement>` | `Collections.emptyList()` | Document elements in their original order. |
 | `styleCatalog` | `Optional<StyleCatalog>` | `null` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Optional<Theme>` | `null` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `List<SectionProperties>` | `Collections.emptyList()` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `List<Drawing>` | `Collections.emptyList()` | Drawing objects parsed from `w:drawing` elements. |
-| `imageRelationships` | `Map<String, String>` | `Collections.emptyMap()` | Image relationships (rId → target path) for image extraction. |
+| `imageRelationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13554,7 +13562,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```java
-public void setAttributes(int index, Map<String, String> attrs)
+public void setAttributes(int index, AHashMap attrs)
 ```
 
 ###### addChild()
@@ -13822,6 +13830,14 @@ public static ElementId new(String hexStr) throws String
 
 ```java
 public String asRef()
+```
+
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
 ```
 
 
@@ -16759,7 +16775,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```java
-public void setAttributes(int index, Map<String, String> attributes)
+public void setAttributes(int index, AHashMap attributes)
 ```
 
 ###### setAnnotations()
@@ -16816,7 +16832,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `Optional<BoundingBox>` | `null` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `List<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `Optional<Map<String, String>>` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `Optional<AHashMap>` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `Optional<String>` | `null` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocrGeometry` | `Optional<OcrBoundingGeometry>` | `null` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocrConfidence` | `Optional<OcrConfidence>` | `null` | OCR confidence scores (detection + recognition). |
@@ -16891,7 +16907,7 @@ Set attributes.
 **Signature:**
 
 ```java
-public InternalElement withAttributes(Map<String, String> attributes)
+public InternalElement withAttributes(AHashMap attributes)
 ```
 
 ###### withIndex()
@@ -16939,6 +16955,14 @@ Get the ID as a string slice.
 public String asStr()
 ```
 
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
+```
+
 ###### asRef()
 
 **Signature:**
@@ -16975,6 +16999,14 @@ public String asStr()
 
 ```java
 public String asRef()
+```
+
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
 ```
 
 ###### eq()
@@ -17944,6 +17976,14 @@ Sort detections by confidence in descending order.
 public static List<LayoutDetection> sortByConfidenceDesc(List<LayoutDetection> detections)
 ```
 
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
+```
+
 
 ---
 
@@ -18746,7 +18786,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `documentVersion` | `Optional<String>` | `null` | Document version string (from frontmatter). |
 | `abstractText` | `Optional<String>` | `null` | Abstract or summary text (from frontmatter). |
 | `outputFormat` | `Optional<String>` | `null` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `Map<Str, Object>` | `Collections.emptyMap()` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19104,6 +19144,14 @@ public static NodeId generate(String nodeType, String text, int page, int index)
 
 ```java
 public String asRef()
+```
+
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
 ```
 
 
@@ -22020,6 +22068,14 @@ public Target derefMut()
 public void drop()
 ```
 
+###### fmt()
+
+**Signature:**
+
+```java
+public Unknown fmt(Formatter f)
+```
+
 
 ---
 
@@ -24026,7 +24082,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `Map<String, StyleDefinition>` | `Collections.emptyMap()` | Styles |
+| `styles` | `AHashMap` | — | Styles (a hash map) |
 | `defaultParagraphProperties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `defaultRunProperties` | `RunProperties` | — | Default run properties (run properties) |
 

@@ -2,7 +2,6 @@
 package dev.kreuzberg;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -33,7 +32,7 @@ public class MetadataBuilder {
     private Optional<String> documentVersion = Optional.empty();
     private Optional<String> abstractText = Optional.empty();
     private Optional<String> outputFormat = Optional.empty();
-    private Map<String, Object> additional = Map.of();
+    private String additional = "";
 
     public MetadataBuilder withTitle(Optional<String> value) {
         this.title = value;
@@ -135,7 +134,7 @@ public class MetadataBuilder {
         return this;
     }
 
-    public MetadataBuilder withAdditional(Map<String, Object> value) {
+    public MetadataBuilder withAdditional(String value) {
         this.additional = value;
         return this;
     }

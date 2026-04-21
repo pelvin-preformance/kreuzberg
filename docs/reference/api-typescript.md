@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```typescript
-function extractGzipTextContent(bytes: Buffer, limits: SecurityLimits): Record<string, string>
+function extractGzipTextContent(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ function extractGzipTextContent(bytes: Buffer, limits: SecurityLimits): Record<s
 | `bytes` | `Buffer` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Record<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```typescript
-function extract7zTextContent(bytes: Buffer, limits: SecurityLimits): Record<string, string>
+function extract7zTextContent(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ function extract7zTextContent(bytes: Buffer, limits: SecurityLimits): Record<str
 | `bytes` | `Buffer` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Record<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```typescript
-function extract7zFileBytes(bytes: Buffer, limits: SecurityLimits): Record<string, Buffer>
+function extract7zFileBytes(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ function extract7zFileBytes(bytes: Buffer, limits: SecurityLimits): Record<strin
 | `bytes` | `Buffer` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Record<string, Buffer>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```typescript
-function extractTarTextContent(bytes: Buffer, limits: SecurityLimits): Record<string, string>
+function extractTarTextContent(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ function extractTarTextContent(bytes: Buffer, limits: SecurityLimits): Record<st
 | `bytes` | `Buffer` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Record<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```typescript
-function extractTarFileBytes(bytes: Buffer, limits: SecurityLimits): Record<string, Buffer>
+function extractTarFileBytes(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ function extractTarFileBytes(bytes: Buffer, limits: SecurityLimits): Record<stri
 | `bytes` | `Buffer` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Record<string, Buffer>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```typescript
-function extractZipTextContent(bytes: Buffer, limits: SecurityLimits): Record<string, string>
+function extractZipTextContent(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ function extractZipTextContent(bytes: Buffer, limits: SecurityLimits): Record<st
 | `bytes` | `Buffer` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `Record<string, string>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```typescript
-function extractZipFileBytes(bytes: Buffer, limits: SecurityLimits): Record<string, Buffer>
+function extractZipFileBytes(bytes: Buffer, limits: SecurityLimits): AHashMap
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ function extractZipFileBytes(bytes: Buffer, limits: SecurityLimits): Record<stri
 | `bytes` | `Buffer` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `Record<string, Buffer>`
+**Returns:** `AHashMap`
 
 **Errors:** Throws `Error` with a descriptive message.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```typescript
-function extractRtfMetadata(rtfContent: string, extractedText: string): Record<Str, Value>
+function extractRtfMetadata(rtfContent: string, extractedText: string): AHashMap
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ function extractRtfMetadata(rtfContent: string, extractedText: string): Record<S
 | `rtfContent` | `string` | Yes | The rtf content |
 | `extractedText` | `string` | Yes | The extracted text |
 
-**Returns:** `Record<Str, Value>`
+**Returns:** `AHashMap`
 
 
 ---
@@ -6042,7 +6042,7 @@ function isValidUtf8(bytes: Buffer): boolean
 **Signature:**
 
 ```typescript
-function calculateQualityScore(text: string, metadata?: Record<Str, unknown>): number
+function calculateQualityScore(text: string, metadata?: AHashMap): number
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ function calculateQualityScore(text: string, metadata?: Record<Str, unknown>): n
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `string` | Yes | The text |
-| `metadata` | `Record<Str, unknown> | null` | No | The metadata |
+| `metadata` | `AHashMap | null` | No | The a hash map |
 
 **Returns:** `number`
 
@@ -10947,6 +10947,14 @@ Fraction of page area this bbox covers.
 pageCoverage(pageWidth: number, pageHeight: number): number
 ```
 
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
+```
+
 
 ---
 
@@ -12956,13 +12964,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `Array<HeaderFooter>` | `[]` | Footers |
 | `footnotes` | `Array<Note>` | `[]` | Footnotes |
 | `endnotes` | `Array<Note>` | `[]` | Endnotes |
-| `numberingDefs` | `Record<[number, number], ListType>` | `{}` | Numbering defs |
+| `numberingDefs` | `AHashMap` | — | Numbering defs (a hash map) |
 | `elements` | `Array<DocumentElement>` | `[]` | Document elements in their original order. |
 | `styleCatalog` | `StyleCatalog | null` | `null` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Theme | null` | `null` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `Array<SectionProperties>` | `[]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `Array<Drawing>` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `imageRelationships` | `Record<string, string>` | `{}` | Image relationships (rId → target path) for image extraction. |
+| `imageRelationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13554,7 +13562,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```typescript
-setAttributes(index: number, attrs: Record<string, string>): void
+setAttributes(index: number, attrs: AHashMap): void
 ```
 
 ###### addChild()
@@ -13822,6 +13830,14 @@ static new(hexStr: string): ElementId
 
 ```typescript
 asRef(): string
+```
+
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
 ```
 
 
@@ -16759,7 +16775,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```typescript
-setAttributes(index: number, attributes: Record<string, string>): void
+setAttributes(index: number, attributes: AHashMap): void
 ```
 
 ###### setAnnotations()
@@ -16816,7 +16832,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `BoundingBox | null` | `null` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `Array<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `Record<string, string> | null` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `AHashMap | null` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `string | null` | `null` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocrGeometry` | `OcrBoundingGeometry | null` | `null` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocrConfidence` | `OcrConfidence | null` | `null` | OCR confidence scores (detection + recognition). |
@@ -16891,7 +16907,7 @@ Set attributes.
 **Signature:**
 
 ```typescript
-withAttributes(attributes: Record<string, string>): InternalElement
+withAttributes(attributes: AHashMap): InternalElement
 ```
 
 ###### withIndex()
@@ -16939,6 +16955,14 @@ Get the ID as a string slice.
 asStr(): string
 ```
 
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
+```
+
 ###### asRef()
 
 **Signature:**
@@ -16975,6 +16999,14 @@ asStr(): string
 
 ```typescript
 asRef(): string
+```
+
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
 ```
 
 ###### eq()
@@ -17944,6 +17976,14 @@ Sort detections by confidence in descending order.
 static sortByConfidenceDesc(detections: Array<LayoutDetection>): Array<LayoutDetection>
 ```
 
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
+```
+
 
 ---
 
@@ -18746,7 +18786,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `documentVersion` | `string | null` | `null` | Document version string (from frontmatter). |
 | `abstractText` | `string | null` | `null` | Abstract or summary text (from frontmatter). |
 | `outputFormat` | `string | null` | `null` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `Record<Str, unknown>` | `{}` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19104,6 +19144,14 @@ static generate(nodeType: string, text: string, page: number, index: number): No
 
 ```typescript
 asRef(): string
+```
+
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
 ```
 
 
@@ -22020,6 +22068,14 @@ derefMut(): Target
 drop(): void
 ```
 
+###### fmt()
+
+**Signature:**
+
+```typescript
+fmt(f: Formatter): Unknown
+```
+
 
 ---
 
@@ -24026,7 +24082,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `Record<string, StyleDefinition>` | `{}` | Styles |
+| `styles` | `AHashMap` | — | Styles (a hash map) |
 | `defaultParagraphProperties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `defaultRunProperties` | `RunProperties` | — | Default run properties (run properties) |
 
