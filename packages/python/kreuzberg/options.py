@@ -98,44 +98,44 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class DjotContent:
-    """Placeholder for DjotContent type."""
-
-
-class OcrPipelineConfig:
-    """Placeholder for OcrPipelineConfig type."""
+class PageStructure:
+    """Placeholder for PageStructure type."""
 
 
 class ErrorMetadata:
     """Placeholder for ErrorMetadata type."""
 
 
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
+class OcrRotation:
+    """Placeholder for OcrRotation type."""
+
+
+class DjotContent:
+    """Placeholder for DjotContent type."""
 
 
 class ImagePreprocessingMetadata:
     """Placeholder for ImagePreprocessingMetadata type."""
 
 
-class TokenReductionOptions:
-    """Placeholder for TokenReductionOptions type."""
-
-
 class YearRange:
     """Placeholder for YearRange type."""
 
 
-class PageStructure:
-    """Placeholder for PageStructure type."""
+class TokenReductionOptions:
+    """Placeholder for TokenReductionOptions type."""
+
+
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
+
+
+class OcrPipelineConfig:
+    """Placeholder for OcrPipelineConfig type."""
 
 
 class StructuredExtractionConfig:
     """Placeholder for StructuredExtractionConfig type."""
-
-
-class OcrRotation:
-    """Placeholder for OcrRotation type."""
 
 
 @dataclass
@@ -795,7 +795,7 @@ class TableProperties(TypedDict, total=False):
 
 @dataclass
 class XlsxAppProperties:
-    """Application properties from docProps/app.xml for XLSX"""
+    """Application properties from docProps/app.xml for XLSX."""
 
     application: str | None = None
     """Application name (e.g., "Microsoft Excel")"""
@@ -827,7 +827,7 @@ class XlsxAppProperties:
 
 @dataclass
 class PptxAppProperties:
-    """Application properties from docProps/app.xml for PPTX"""
+    """Application properties from docProps/app.xml for PPTX."""
 
     application: str | None = None
     """Application name (e.g., "Microsoft Office PowerPoint")"""
@@ -877,7 +877,7 @@ class PptxAppProperties:
 
 @dataclass
 class OdtProperties:
-    """OpenDocument metadata from meta.xml"""
+    """OpenDocument metadata from meta.xml."""
 
     title: str | None = None
     """Document title (dc:title)"""

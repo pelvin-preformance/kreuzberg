@@ -2050,4 +2050,3 @@ are now at the `Metadata` level.
 | `max_dpi` | `int` | `600` | Maximum dpi |
 
 ---
-

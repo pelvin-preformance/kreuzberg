@@ -9,13 +9,23 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec cleanup_cache(String.t(), float(), float(), float()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec cleanup_cache(
+          String.t(),
+          float(),
+          float(),
+          float()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def cleanup_cache(cache_dir, max_age_days, max_size_mb, target_size_ratio) do
     Kreuzberg.Native.cleanup_cache(cache_dir, max_age_days, max_size_mb, target_size_ratio)
   end
 
   @doc "Function"
-  @spec smart_cleanup_cache(String.t(), float(), float(), float()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec smart_cleanup_cache(
+          String.t(),
+          float(),
+          float(),
+          float()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def smart_cleanup_cache(cache_dir, max_age_days, max_size_mb, min_free_space_mb) do
     Kreuzberg.Native.smart_cleanup_cache(cache_dir, max_age_days, max_size_mb, min_free_space_mb)
   end
@@ -33,7 +43,12 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec batch_cleanup_caches([String.t()], float(), float(), float()) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec batch_cleanup_caches(
+          [String.t()],
+          float(),
+          float(),
+          float()
+        ) :: {:ok, [String.t()]} | {:error, String.t()}
   def batch_cleanup_caches(cache_dirs, max_age_days, max_size_mb, min_free_space_mb) do
     Kreuzberg.Native.batch_cleanup_caches(cache_dirs, max_age_days, max_size_mb, min_free_space_mb)
   end
@@ -117,7 +132,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Merge extraction configuration using JSON-level field override."
-  @spec merge_config_json(String.t() | nil, String.t()) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec merge_config_json(
+          String.t() | nil,
+          String.t()
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def merge_config_json(base, override_json) do
     Kreuzberg.Native.merge_config_json(base, override_json)
   end
@@ -129,7 +147,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Build extraction config by optionally merging JSON overrides into a base config."
-  @spec build_config_from_json(String.t() | nil, String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec build_config_from_json(
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def build_config_from_json(base, override_json) do
     Kreuzberg.Native.build_config_from_json(base, override_json)
   end
@@ -213,7 +234,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Validate chunk size parameters."
-  @spec validate_chunking_params(non_neg_integer(), non_neg_integer()) :: {:ok, nil} | {:error, String.t()}
+  @spec validate_chunking_params(
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: {:ok, nil} | {:error, String.t()}
   def validate_chunking_params(max_chars, max_overlap) do
     Kreuzberg.Native.validate_chunking_params(max_chars, max_overlap)
   end
@@ -231,25 +255,39 @@ defmodule Kreuzberg do
   end
 
   @doc "Validate that a VLM OCR backend has the required `vlm_config`."
-  @spec validate_vlm_backend_config(String.t(), String.t() | nil | nil) :: {:ok, nil} | {:error, String.t()}
+  @spec validate_vlm_backend_config(
+          String.t(),
+          String.t() | nil | nil
+        ) :: {:ok, nil} | {:error, String.t()}
   def validate_vlm_backend_config(backend, vlm_config) do
     Kreuzberg.Native.validate_vlm_backend_config(backend, vlm_config)
   end
 
   @doc "Validate structured extraction configuration."
-  @spec validate_structured_extraction_schema(String.t(), String.t()) :: {:ok, nil} | {:error, String.t()}
+  @spec validate_structured_extraction_schema(
+          String.t(),
+          String.t()
+        ) :: {:ok, nil} | {:error, String.t()}
   def validate_structured_extraction_schema(schema, llm_model) do
     Kreuzberg.Native.validate_structured_extraction_schema(schema, llm_model)
   end
 
   @doc "Extract content from a byte array."
-  @spec extract_bytes_async(binary(), String.t(), String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_bytes_async(
+          binary(),
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_bytes_async(content, mime_type, config) do
     Kreuzberg.Native.extract_bytes_async(content, mime_type, config)
   end
 
   @doc "Extract content from a file."
-  @spec extract_file_async(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_file_async(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_file_async(path, mime_type, config) do
     Kreuzberg.Native.extract_file_async(path, mime_type, config)
   end
@@ -261,37 +299,57 @@ defmodule Kreuzberg do
   end
 
   @doc "Synchronous wrapper for `extract_file`."
-  @spec extract_file_sync(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_file_sync(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_file_sync(path, mime_type, config) do
     Kreuzberg.Native.extract_file_sync(path, mime_type, config)
   end
 
   @doc "Synchronous wrapper for `extract_bytes`."
-  @spec extract_bytes_sync(binary(), String.t(), String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_bytes_sync(
+          binary(),
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_bytes_sync(content, mime_type, config) do
     Kreuzberg.Native.extract_bytes_sync(content, mime_type, config)
   end
 
   @doc "Synchronous wrapper for `batch_extract_file`."
-  @spec batch_extract_file_sync([String.t()], String.t() | nil) :: {:ok, [String.t() | nil]} | {:error, String.t()}
+  @spec batch_extract_file_sync(
+          [String.t()],
+          String.t() | nil
+        ) :: {:ok, [String.t() | nil]} | {:error, String.t()}
   def batch_extract_file_sync(items, config) do
     Kreuzberg.Native.batch_extract_file_sync(items, config)
   end
 
   @doc "Synchronous wrapper for `batch_extract_bytes`."
-  @spec batch_extract_bytes_sync([String.t()], String.t() | nil) :: {:ok, [String.t() | nil]} | {:error, String.t()}
+  @spec batch_extract_bytes_sync(
+          [String.t()],
+          String.t() | nil
+        ) :: {:ok, [String.t() | nil]} | {:error, String.t()}
   def batch_extract_bytes_sync(items, config) do
     Kreuzberg.Native.batch_extract_bytes_sync(items, config)
   end
 
   @doc "Extract content from multiple files concurrently."
-  @spec batch_extract_file_async([String.t()], String.t() | nil) :: {:ok, [String.t() | nil]} | {:error, String.t()}
+  @spec batch_extract_file_async(
+          [String.t()],
+          String.t() | nil
+        ) :: {:ok, [String.t() | nil]} | {:error, String.t()}
   def batch_extract_file_async(items, config) do
     Kreuzberg.Native.batch_extract_file_async(items, config)
   end
 
   @doc "Extract content from multiple byte arrays concurrently."
-  @spec batch_extract_bytes_async([String.t()], String.t() | nil) :: {:ok, [String.t() | nil]} | {:error, String.t()}
+  @spec batch_extract_bytes_async(
+          [String.t()],
+          String.t() | nil
+        ) :: {:ok, [String.t() | nil]} | {:error, String.t()}
   def batch_extract_bytes_async(items, config) do
     Kreuzberg.Native.batch_extract_bytes_async(items, config)
   end
@@ -333,7 +391,11 @@ defmodule Kreuzberg do
   end
 
   @doc "Get all files in a directory with a specific extension."
-  @spec find_files_by_extension(String.t(), String.t(), boolean()) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec find_files_by_extension(
+          String.t(),
+          String.t(),
+          boolean()
+        ) :: {:ok, [String.t()]} | {:error, String.t()}
   def find_files_by_extension(dir, extension, recursive) do
     Kreuzberg.Native.find_files_by_extension(dir, extension, recursive)
   end
@@ -363,7 +425,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Detect or validate MIME type."
-  @spec detect_or_validate(String.t() | nil, String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec detect_or_validate(
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def detect_or_validate(path, mime_type) do
     Kreuzberg.Native.detect_or_validate(path, mime_type)
   end
@@ -399,7 +464,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Run the post-processing pipeline synchronously (WASM-compatible version)."
-  @spec run_pipeline_sync(String.t(), String.t() | nil) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec run_pipeline_sync(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def run_pipeline_sync(doc, config) do
     Kreuzberg.Native.run_pipeline_sync(doc, config)
   end
@@ -519,13 +587,22 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."
-  @spec extract_text_from_image_with_ocr(binary(), String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  @spec extract_text_from_image_with_ocr(
+          binary(),
+          String.t(),
+          String.t()
+        ) :: {:ok, map()} | {:error, String.t()}
   def extract_text_from_image_with_ocr(bytes, mime_type, ocr_result) do
     Kreuzberg.Native.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, nil)
   end
 
   @doc "Extract text from image bytes using OCR with optional page tracking for multi-frame TIFFs."
-  @spec extract_text_from_image_with_ocr(binary(), String.t(), String.t(), String.t() | nil | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec extract_text_from_image_with_ocr(
+          binary(),
+          String.t(),
+          String.t(),
+          String.t() | nil | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config) do
     Kreuzberg.Native.extract_text_from_image_with_ocr(bytes, mime_type, ocr_result, page_config)
   end
@@ -555,7 +632,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Estimate capacity for markdown table generation."
-  @spec estimate_table_markdown_capacity(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  @spec estimate_table_markdown_capacity(
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: non_neg_integer()
   def estimate_table_markdown_capacity(row_count, col_count) do
     Kreuzberg.Native.estimate_table_markdown_capacity(row_count, col_count)
   end
@@ -573,13 +653,19 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract metadata from a gzip-compressed file."
-  @spec extract_gzip_metadata(binary(), String.t()) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_gzip_metadata(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_gzip_metadata(bytes, limits) do
     Kreuzberg.Native.extract_gzip_metadata(bytes, limits)
   end
 
   @doc "Extract text content from a gzip-compressed file."
-  @spec extract_gzip_text_content(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_gzip_text_content(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_gzip_text_content(bytes, limits) do
     Kreuzberg.Native.extract_gzip_text_content(bytes, limits)
   end
@@ -591,7 +677,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract metadata from a 7z archive."
-  @spec extract_7z_metadata(binary(), String.t()) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_7z_metadata(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_7z_metadata(bytes, limits) do
     Kreuzberg.Native.extract_7z_metadata(bytes, limits)
   end
@@ -609,7 +698,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract metadata from a TAR archive."
-  @spec extract_tar_metadata(binary(), String.t()) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_tar_metadata(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_tar_metadata(bytes, limits) do
     Kreuzberg.Native.extract_tar_metadata(bytes, limits)
   end
@@ -627,7 +719,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract metadata from a ZIP archive."
-  @spec extract_zip_metadata(binary(), String.t()) :: {:ok, String.t() | nil} | {:error, String.t()}
+  @spec extract_zip_metadata(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t() | nil} | {:error, String.t()}
   def extract_zip_metadata(bytes, limits) do
     Kreuzberg.Native.extract_zip_metadata(bytes, limits)
   end
@@ -657,7 +752,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Parse .msg file content (Outlook format)."
-  @spec parse_msg_content(binary(), non_neg_integer() | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec parse_msg_content(
+          binary(),
+          non_neg_integer() | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def parse_msg_content(data, fallback_codepage) do
     Kreuzberg.Native.parse_msg_content(data, fallback_codepage)
   end
@@ -669,7 +767,11 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract email content from either .eml or .msg format"
-  @spec extract_email_content(binary(), String.t(), non_neg_integer() | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec extract_email_content(
+          binary(),
+          String.t(),
+          non_neg_integer() | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def extract_email_content(data, mime_type, fallback_codepage) do
     Kreuzberg.Native.extract_email_content(data, mime_type, fallback_codepage)
   end
@@ -717,49 +819,74 @@ defmodule Kreuzberg do
   end
 
   @doc "Convert HTML with optional configuration and output format."
-  @spec convert_html_to_markdown(String.t(), String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown(html, options) do
     Kreuzberg.Native.convert_html_to_markdown(html, options, nil)
   end
 
   @doc "Convert HTML with optional configuration and output format."
-  @spec convert_html_to_markdown(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown(html, options, output_format) do
     Kreuzberg.Native.convert_html_to_markdown(html, options, output_format)
   end
 
   @doc "Convert HTML with direct metadata extraction and output format support."
-  @spec convert_html_to_markdown_with_metadata(String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_metadata(
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_metadata(html) do
     Kreuzberg.Native.convert_html_to_markdown_with_metadata(html, nil, nil)
   end
 
   @doc "Convert HTML with direct metadata extraction and output format support."
-  @spec convert_html_to_markdown_with_metadata(String.t(), String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_metadata(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_metadata(html, options) do
     Kreuzberg.Native.convert_html_to_markdown_with_metadata(html, options, nil)
   end
 
   @doc "Convert HTML with direct metadata extraction and output format support."
-  @spec convert_html_to_markdown_with_metadata(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_metadata(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_metadata(html, options, output_format) do
     Kreuzberg.Native.convert_html_to_markdown_with_metadata(html, options, output_format)
   end
 
   @doc "Convert HTML to markdown/djot/plain with metadata, structured tables, and document structure."
-  @spec convert_html_to_markdown_with_tables(String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_tables(
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_tables(html) do
     Kreuzberg.Native.convert_html_to_markdown_with_tables(html, nil, nil)
   end
 
   @doc "Convert HTML to markdown/djot/plain with metadata, structured tables, and document structure."
-  @spec convert_html_to_markdown_with_tables(String.t(), String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_tables(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_tables(html, options) do
     Kreuzberg.Native.convert_html_to_markdown_with_tables(html, options, nil)
   end
 
   @doc "Convert HTML to markdown/djot/plain with metadata, structured tables, and document structure."
-  @spec convert_html_to_markdown_with_tables(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec convert_html_to_markdown_with_tables(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def convert_html_to_markdown_with_tables(html, options, output_format) do
     Kreuzberg.Native.convert_html_to_markdown_with_tables(html, options, output_format)
   end
@@ -771,7 +898,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract inline images (data URIs and SVGs) from HTML."
-  @spec extract_html_inline_images(String.t(), String.t() | nil) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec extract_html_inline_images(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, [String.t()]} | {:error, String.t()}
   def extract_html_inline_images(html, options) do
     Kreuzberg.Native.extract_html_inline_images(html, options)
   end
@@ -867,7 +997,12 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract embedded objects from an OOXML ZIP archive and recursively process them."
-  @spec extract_ooxml_embedded_objects_async(binary(), String.t(), String.t(), String.t() | nil) :: String.t()
+  @spec extract_ooxml_embedded_objects_async(
+          binary(),
+          String.t(),
+          String.t(),
+          String.t() | nil
+        ) :: String.t()
   def extract_ooxml_embedded_objects_async(zip_bytes, embeddings_prefix, source_label, config) do
     Kreuzberg.Native.extract_ooxml_embedded_objects_async(zip_bytes, embeddings_prefix, source_label, config)
   end
@@ -879,7 +1014,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Process extracted images with OCR if configured."
-  @spec process_images_with_ocr_async([map()], String.t() | nil) :: {:ok, [map()]} | {:error, String.t()}
+  @spec process_images_with_ocr_async(
+          [map()],
+          String.t() | nil
+        ) :: {:ok, [map()]} | {:error, String.t()}
   def process_images_with_ocr_async(images, config) do
     Kreuzberg.Native.process_images_with_ocr_async(images, config)
   end
@@ -891,7 +1029,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text from PPT bytes with configurable master slide inclusion."
-  @spec extract_ppt_text_with_options(binary(), boolean()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_ppt_text_with_options(
+          binary(),
+          boolean()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_ppt_text_with_options(content, include_master_slides) do
     Kreuzberg.Native.extract_ppt_text_with_options(content, include_master_slides)
   end
@@ -1029,7 +1170,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract all text from an iWork ZIP archive by reading specified IWA entries."
-  @spec extract_text_from_iwa_files(binary(), [String.t()]) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_text_from_iwa_files(
+          binary(),
+          [String.t()]
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_text_from_iwa_files(content, iwa_paths) do
     Kreuzberg.Native.extract_text_from_iwa_files(content, iwa_paths)
   end
@@ -1047,13 +1191,22 @@ defmodule Kreuzberg do
   end
 
   @doc "Evaluates native PDF text quality to determine if OCR fallback is needed."
-  @spec evaluate_native_text_for_ocr(String.t(), non_neg_integer() | nil, String.t() | nil) :: map()
+  @spec evaluate_native_text_for_ocr(
+          String.t(),
+          non_neg_integer() | nil,
+          String.t() | nil
+        ) :: map()
   def evaluate_native_text_for_ocr(native_text, page_count, thresholds) do
     Kreuzberg.Native.evaluate_native_text_for_ocr(native_text, page_count, thresholds)
   end
 
   @doc "Function"
-  @spec evaluate_per_page_ocr(String.t(), [map()] | nil, non_neg_integer() | nil, String.t() | nil) :: map()
+  @spec evaluate_per_page_ocr(
+          String.t(),
+          [map()] | nil,
+          non_neg_integer() | nil,
+          String.t() | nil
+        ) :: map()
   def evaluate_per_page_ocr(native_text, boundaries, page_count, thresholds) do
     Kreuzberg.Native.evaluate_per_page_ocr(native_text, boundaries, page_count, thresholds)
   end
@@ -1395,19 +1548,30 @@ defmodule Kreuzberg do
   end
 
   @doc "Reduces token count in text while preserving meaning and structure."
-  @spec reduce_tokens(String.t(), String.t() | nil, String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec reduce_tokens(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def reduce_tokens(text, config, language_hint) do
     Kreuzberg.Native.reduce_tokens(text, config, language_hint)
   end
 
   @doc "Reduces token count for multiple texts efficiently using parallel processing."
-  @spec batch_reduce_tokens([String.t()], String.t() | nil) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec batch_reduce_tokens(
+          [String.t()],
+          String.t() | nil
+        ) :: {:ok, [String.t()]} | {:error, String.t()}
   def batch_reduce_tokens(texts, config) do
     Kreuzberg.Native.batch_reduce_tokens(texts, config, nil)
   end
 
   @doc "Reduces token count for multiple texts efficiently using parallel processing."
-  @spec batch_reduce_tokens([String.t()], String.t() | nil, String.t() | nil) :: {:ok, [String.t()]} | {:error, String.t()}
+  @spec batch_reduce_tokens(
+          [String.t()],
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, [String.t()]} | {:error, String.t()}
   def batch_reduce_tokens(texts, config, language_hint) do
     Kreuzberg.Native.batch_reduce_tokens(texts, config, language_hint)
   end
@@ -1641,7 +1805,11 @@ defmodule Kreuzberg do
   end
 
   @doc "Create the API router with custom size limits and server configuration."
-  @spec create_router_with_limits_and_server_config(String.t() | nil, String.t(), String.t() | nil) :: String.t()
+  @spec create_router_with_limits_and_server_config(
+          String.t() | nil,
+          String.t(),
+          String.t() | nil
+        ) :: String.t()
   def create_router_with_limits_and_server_config(config, limits, server_config) do
     Kreuzberg.Native.create_router_with_limits_and_server_config(config, limits, server_config)
   end
@@ -1653,13 +1821,20 @@ defmodule Kreuzberg do
   end
 
   @doc "Start the API server with explicit config."
-  @spec serve_with_config_async(String.t(), non_neg_integer(), String.t() | nil) :: {:ok, nil} | {:error, String.t()}
+  @spec serve_with_config_async(
+          String.t(),
+          non_neg_integer(),
+          String.t() | nil
+        ) :: {:ok, nil} | {:error, String.t()}
   def serve_with_config_async(host, port, config) do
     Kreuzberg.Native.serve_with_config_async(host, port, config)
   end
 
   @doc "Start the API server with explicit extraction config and server config."
-  @spec serve_with_server_config_async(String.t() | nil, String.t() | nil) :: {:ok, nil} | {:error, String.t()}
+  @spec serve_with_server_config_async(
+          String.t() | nil,
+          String.t() | nil
+        ) :: {:ok, nil} | {:error, String.t()}
   def serve_with_server_config_async(extraction_config, server_config) do
     Kreuzberg.Native.serve_with_server_config_async(extraction_config, server_config)
   end
@@ -1689,13 +1864,20 @@ defmodule Kreuzberg do
   end
 
   @doc "Start MCP server with HTTP Stream transport."
-  @spec start_mcp_server_http_async(String.t(), non_neg_integer()) :: {:ok, nil} | {:error, String.t()}
+  @spec start_mcp_server_http_async(
+          String.t(),
+          non_neg_integer()
+        ) :: {:ok, nil} | {:error, String.t()}
   def start_mcp_server_http_async(host, port) do
     Kreuzberg.Native.start_mcp_server_http_async(host, port)
   end
 
   @doc "Start MCP HTTP server with custom extraction config."
-  @spec start_mcp_server_http_with_config_async(String.t(), non_neg_integer(), String.t() | nil) :: {:ok, nil} | {:error, String.t()}
+  @spec start_mcp_server_http_with_config_async(
+          String.t(),
+          non_neg_integer(),
+          String.t() | nil
+        ) :: {:ok, nil} | {:error, String.t()}
   def start_mcp_server_http_with_config_async(host, port, config) do
     Kreuzberg.Native.start_mcp_server_http_with_config_async(host, port, config)
   end
@@ -1731,31 +1913,53 @@ defmodule Kreuzberg do
   end
 
   @doc "Split text into chunks with optional page boundary tracking."
-  @spec chunk_text(String.t(), String.t() | nil, [map()] | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_text(
+          String.t(),
+          String.t() | nil,
+          [map()] | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_text(text, config, page_boundaries) do
     Kreuzberg.Native.chunk_text(text, config, page_boundaries)
   end
 
   @doc "Chunk text with an optional separate markdown source for heading context resolution."
-  @spec chunk_text_with_heading_source(String.t(), String.t() | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_text_with_heading_source(
+          String.t(),
+          String.t() | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_text_with_heading_source(text, config) do
     Kreuzberg.Native.chunk_text_with_heading_source(text, config, nil, nil)
   end
 
   @doc "Chunk text with an optional separate markdown source for heading context resolution."
-  @spec chunk_text_with_heading_source(String.t(), String.t() | nil, [map()] | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_text_with_heading_source(
+          String.t(),
+          String.t() | nil,
+          [map()] | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_text_with_heading_source(text, config, page_boundaries) do
     Kreuzberg.Native.chunk_text_with_heading_source(text, config, page_boundaries, nil)
   end
 
   @doc "Chunk text with an optional separate markdown source for heading context resolution."
-  @spec chunk_text_with_heading_source(String.t(), String.t() | nil, [map()] | nil, String.t() | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_text_with_heading_source(
+          String.t(),
+          String.t() | nil,
+          [map()] | nil,
+          String.t() | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_text_with_heading_source(text, config, page_boundaries, heading_source) do
     Kreuzberg.Native.chunk_text_with_heading_source(text, config, page_boundaries, heading_source)
   end
 
   @doc "Chunk text with explicit type specification."
-  @spec chunk_text_with_type(String.t(), non_neg_integer(), non_neg_integer(), boolean(), map()) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_text_with_type(
+          String.t(),
+          non_neg_integer(),
+          non_neg_integer(),
+          boolean(),
+          map()
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_text_with_type(text, max_characters, overlap, trim, chunker_type) do
     Kreuzberg.Native.chunk_text_with_type(text, max_characters, overlap, trim, chunker_type)
   end
@@ -1767,7 +1971,13 @@ defmodule Kreuzberg do
   end
 
   @doc "Merge segments into chunks guided by topic boundaries."
-  @spec merge_segments(String.t(), [String.t()], [boolean()], non_neg_integer(), non_neg_integer()) :: [map()]
+  @spec merge_segments(
+          String.t(),
+          [String.t()],
+          [boolean()],
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: [map()]
   def merge_segments(source_text, segments, boundaries, max_characters, overlap) do
     Kreuzberg.Native.merge_segments(source_text, segments, boundaries, max_characters, overlap)
   end
@@ -1779,7 +1989,11 @@ defmodule Kreuzberg do
   end
 
   @doc "Split text into semantically coherent chunks."
-  @spec chunk_semantic(String.t(), String.t() | nil, [map()] | nil) :: {:ok, map()} | {:error, String.t()}
+  @spec chunk_semantic(
+          String.t(),
+          String.t() | nil,
+          [map()] | nil
+        ) :: {:ok, map()} | {:error, String.t()}
   def chunk_semantic(text, config, page_boundaries) do
     Kreuzberg.Native.chunk_semantic(text, config, page_boundaries)
   end
@@ -1851,13 +2065,25 @@ defmodule Kreuzberg do
   end
 
   @doc "Calculate optimal DPI with min/max constraints"
-  @spec calculate_optimal_dpi(float(), float(), integer(), integer(), integer(), integer()) :: integer()
+  @spec calculate_optimal_dpi(
+          float(),
+          float(),
+          integer(),
+          integer(),
+          integer(),
+          integer()
+        ) :: integer()
   def calculate_optimal_dpi(page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi) do
     Kreuzberg.Native.calculate_optimal_dpi(page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi)
   end
 
   @doc "Resize an image using fast_image_resize with appropriate algorithm based on scale factor"
-  @spec resize_image(String.t(), non_neg_integer(), non_neg_integer(), float()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec resize_image(
+          String.t(),
+          non_neg_integer(),
+          non_neg_integer(),
+          float()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def resize_image(image, new_width, new_height, scale_factor) do
     Kreuzberg.Native.resize_image(image, new_width, new_height, scale_factor)
   end
@@ -1893,13 +2119,21 @@ defmodule Kreuzberg do
   end
 
   @doc "Convert a PaddleOCR TextBlock to a unified OcrElement."
-  @spec text_block_to_element(String.t(), non_neg_integer()) :: {:ok, String.t() | nil | nil} | {:error, String.t()}
+  @spec text_block_to_element(
+          String.t(),
+          non_neg_integer()
+        ) :: {:ok, String.t() | nil | nil} | {:error, String.t()}
   def text_block_to_element(block, page_number) do
     Kreuzberg.Native.text_block_to_element(block, page_number)
   end
 
   @doc "Convert a Tesseract iterator WordData to a unified OcrElement with rich metadata."
-  @spec iterator_word_to_element(String.t(), String.t() | nil, String.t() | nil, non_neg_integer()) :: String.t() | nil
+  @spec iterator_word_to_element(
+          String.t(),
+          String.t() | nil,
+          String.t() | nil,
+          non_neg_integer()
+        ) :: String.t() | nil
   def iterator_word_to_element(word, block_type, para_info, page_number) do
     Kreuzberg.Native.iterator_word_to_element(word, block_type, para_info, page_number)
   end
@@ -1923,7 +2157,13 @@ defmodule Kreuzberg do
   end
 
   @doc "Assemble structured markdown from OCR elements using layout detection results."
-  @spec assemble_ocr_markdown([String.t() | nil], map() | nil, non_neg_integer(), non_neg_integer(), [map()]) :: String.t()
+  @spec assemble_ocr_markdown(
+          [String.t() | nil],
+          map() | nil,
+          non_neg_integer(),
+          non_neg_integer(),
+          [map()]
+        ) :: String.t()
   def assemble_ocr_markdown(elements, detection, img_width, img_height, recognized_tables) do
     Kreuzberg.Native.assemble_ocr_markdown(elements, detection, img_width, img_height, recognized_tables)
   end
@@ -1965,7 +2205,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Apply execution providers to an ORT session builder based on [`AccelerationConfig`]."
-  @spec apply_execution_providers(String.t(), String.t() | nil | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec apply_execution_providers(
+          String.t(),
+          String.t() | nil | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def apply_execution_providers(builder, accel) do
     Kreuzberg.Native.apply_execution_providers(builder, accel)
   end
@@ -2139,7 +2382,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Cluster text blocks by font size using k-means algorithm."
-  @spec cluster_font_sizes([String.t()], non_neg_integer()) :: {:ok, [map()]} | {:error, String.t()}
+  @spec cluster_font_sizes(
+          [String.t()],
+          non_neg_integer()
+        ) :: {:ok, [map()]} | {:error, String.t()}
   def cluster_font_sizes(blocks, k) do
     Kreuzberg.Native.cluster_font_sizes(blocks, k)
   end
@@ -2193,25 +2439,37 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec extract_images_from_pdf_with_password(binary(), String.t()) :: {:ok, [map()]} | {:error, String.t()}
+  @spec extract_images_from_pdf_with_password(
+          binary(),
+          String.t()
+        ) :: {:ok, [map()]} | {:error, String.t()}
   def extract_images_from_pdf_with_password(pdf_bytes, password) do
     Kreuzberg.Native.extract_images_from_pdf_with_password(pdf_bytes, password)
   end
 
   @doc "Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by"
-  @spec reextract_raw_images_via_pdfium(binary(), [map()]) :: {:ok, non_neg_integer()} | {:error, String.t()}
+  @spec reextract_raw_images_via_pdfium(
+          binary(),
+          [map()]
+        ) :: {:ok, non_neg_integer()} | {:error, String.t()}
   def reextract_raw_images_via_pdfium(pdf_bytes, images) do
     Kreuzberg.Native.reextract_raw_images_via_pdfium(pdf_bytes, images)
   end
 
   @doc "Run layout detection on all pages of a PDF document."
-  @spec detect_layout_for_document(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec detect_layout_for_document(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def detect_layout_for_document(pdf_bytes, engine) do
     Kreuzberg.Native.detect_layout_for_document(pdf_bytes, engine)
   end
 
   @doc "Run layout detection on pre-rendered images."
-  @spec detect_layout_for_images([String.t()], String.t()) :: {:ok, [map()]} | {:error, String.t()}
+  @spec detect_layout_for_images(
+          [String.t()],
+          String.t()
+        ) :: {:ok, [map()]} | {:error, String.t()}
   def detect_layout_for_images(images, engine) do
     Kreuzberg.Native.detect_layout_for_images(images, engine)
   end
@@ -2229,13 +2487,19 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract PDF-specific metadata from raw bytes with optional password."
-  @spec extract_metadata_with_password(binary(), String.t() | nil) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_metadata_with_password(
+          binary(),
+          String.t() | nil
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_metadata_with_password(pdf_bytes, password) do
     Kreuzberg.Native.extract_metadata_with_password(pdf_bytes, password)
   end
 
   @doc "Function"
-  @spec extract_metadata_with_passwords(binary(), [String.t()]) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_metadata_with_passwords(
+          binary(),
+          [String.t()]
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_metadata_with_passwords(pdf_bytes, passwords) do
     Kreuzberg.Native.extract_metadata_with_passwords(pdf_bytes, passwords)
   end
@@ -2247,25 +2511,41 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec render_page_to_image(binary(), non_neg_integer(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec render_page_to_image(
+          binary(),
+          non_neg_integer(),
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def render_page_to_image(pdf_bytes, page_index, options) do
     Kreuzberg.Native.render_page_to_image(pdf_bytes, page_index, options)
   end
 
   @doc "Render a single PDF page to a PNG-encoded byte buffer."
-  @spec render_pdf_page_to_png(binary(), non_neg_integer()) :: {:ok, binary()} | {:error, String.t()}
+  @spec render_pdf_page_to_png(
+          binary(),
+          non_neg_integer()
+        ) :: {:ok, binary()} | {:error, String.t()}
   def render_pdf_page_to_png(pdf_bytes, page_index) do
     Kreuzberg.Native.render_pdf_page_to_png(pdf_bytes, page_index, nil, nil)
   end
 
   @doc "Render a single PDF page to a PNG-encoded byte buffer."
-  @spec render_pdf_page_to_png(binary(), non_neg_integer(), integer() | nil) :: {:ok, binary()} | {:error, String.t()}
+  @spec render_pdf_page_to_png(
+          binary(),
+          non_neg_integer(),
+          integer() | nil
+        ) :: {:ok, binary()} | {:error, String.t()}
   def render_pdf_page_to_png(pdf_bytes, page_index, dpi) do
     Kreuzberg.Native.render_pdf_page_to_png(pdf_bytes, page_index, dpi, nil)
   end
 
   @doc "Render a single PDF page to a PNG-encoded byte buffer."
-  @spec render_pdf_page_to_png(binary(), non_neg_integer(), integer() | nil, String.t() | nil) :: {:ok, binary()} | {:error, String.t()}
+  @spec render_pdf_page_to_png(
+          binary(),
+          non_neg_integer(),
+          integer() | nil,
+          String.t() | nil
+        ) :: {:ok, binary()} | {:error, String.t()}
   def render_pdf_page_to_png(pdf_bytes, page_index, dpi, password) do
     Kreuzberg.Native.render_pdf_page_to_png(pdf_bytes, page_index, dpi, password)
   end
@@ -2313,13 +2593,19 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec extract_text_from_pdf_with_password(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_text_from_pdf_with_password(
+          binary(),
+          String.t()
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_text_from_pdf_with_password(pdf_bytes, password) do
     Kreuzberg.Native.extract_text_from_pdf_with_password(pdf_bytes, password)
   end
 
   @doc "Function"
-  @spec extract_text_from_pdf_with_passwords(binary(), [String.t()]) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_text_from_pdf_with_passwords(
+          binary(),
+          [String.t()]
+        ) :: {:ok, String.t()} | {:error, String.t()}
   def extract_text_from_pdf_with_passwords(pdf_bytes, passwords) do
     Kreuzberg.Native.extract_text_from_pdf_with_passwords(pdf_bytes, passwords)
   end
@@ -2589,7 +2875,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Method"
-  @spec streamreader_read_bytes(map(), non_neg_integer()) :: {:ok, binary()} | {:error, String.t()}
+  @spec streamreader_read_bytes(
+          map(),
+          non_neg_integer()
+        ) :: {:ok, binary()} | {:error, String.t()}
   def streamreader_read_bytes(obj, len) do
     Kreuzberg.Native.streamreader_read_bytes(obj, len)
   end
@@ -2607,7 +2896,10 @@ defmodule Kreuzberg do
   end
 
   @doc "Validate and update size after appending."
-  @spec stringgrowthvalidator_check_append(map(), non_neg_integer()) :: {:ok, nil} | {:error, String.t()}
+  @spec stringgrowthvalidator_check_append(
+          map(),
+          non_neg_integer()
+        ) :: {:ok, nil} | {:error, String.t()}
   def stringgrowthvalidator_check_append(obj, len) do
     Kreuzberg.Native.stringgrowthvalidator_check_append(obj, len)
   end
@@ -2931,7 +3223,11 @@ defmodule Kreuzberg do
   end
 
   @doc "Set n-gram range."
-  @spec keywordconfig_with_ngram_range(map(), non_neg_integer(), non_neg_integer()) :: String.t() | nil
+  @spec keywordconfig_with_ngram_range(
+          map(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: String.t() | nil
   def keywordconfig_with_ngram_range(obj, min, max) do
     Kreuzberg.Native.keywordconfig_with_ngram_range(obj, min, max)
   end
@@ -2979,7 +3275,9 @@ defmodule Kreuzberg do
   end
 
   @doc "Downloads all tessdata_fast traineddata files to the cache directory."
-  @spec tessdatamanager_ensure_all_languages(map()) :: {:ok, non_neg_integer()} | {:error, String.t()}
+  @spec tessdatamanager_ensure_all_languages(
+          map()
+        ) :: {:ok, non_neg_integer()} | {:error, String.t()}
   def tessdatamanager_ensure_all_languages(obj) do
     Kreuzberg.Native.tessdatamanager_ensure_all_languages(obj)
   end

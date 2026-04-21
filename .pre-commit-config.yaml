@@ -153,7 +153,7 @@ repos:
 
   # Alef: verify bindings are up to date
   - repo: https://github.com/kreuzberg-dev/alef
-    rev: v0.4.5
+    rev: v0.4.6
     hooks:
       - id: alef-verify
       - id: alef-sync-versions

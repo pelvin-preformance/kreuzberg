@@ -8535,9 +8535,9 @@ pub struct KreuzbergApi;
 #[php_impl]
 impl KreuzbergApi {
     pub fn get_cache_metadata(cache_dir: String) -> PhpResult<String> {
-        let result = kreuzberg::cache::get_cache_metadata(&cache_dir)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: get_cache_metadata".to_string(),
+        ))
     }
 
     pub fn cleanup_cache(
@@ -8546,9 +8546,9 @@ impl KreuzbergApi {
         max_size_mb: f64,
         target_size_ratio: f64,
     ) -> PhpResult<String> {
-        let result = kreuzberg::cache::cleanup_cache(&cache_dir, max_age_days, max_size_mb, target_size_ratio)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: cleanup_cache".to_string(),
+        ))
     }
 
     pub fn smart_cleanup_cache(
@@ -8557,9 +8557,9 @@ impl KreuzbergApi {
         max_size_mb: f64,
         min_free_space_mb: f64,
     ) -> PhpResult<String> {
-        let result = kreuzberg::cache::smart_cleanup_cache(&cache_dir, max_age_days, max_size_mb, min_free_space_mb)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: smart_cleanup_cache".to_string(),
+        ))
     }
 
     pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
@@ -8567,9 +8567,9 @@ impl KreuzbergApi {
     }
 
     pub fn clear_cache_directory(cache_dir: String) -> PhpResult<String> {
-        let result = kreuzberg::cache::clear_cache_directory(&cache_dir)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: clear_cache_directory".to_string(),
+        ))
     }
 
     pub fn batch_cleanup_caches(
@@ -8578,16 +8578,13 @@ impl KreuzbergApi {
         max_size_mb: f64,
         min_free_space_mb: f64,
     ) -> PhpResult<Vec<String>> {
-        let cache_dirs_refs: Vec<&str> = cache_dirs.iter().map(|s| s.as_str()).collect();
-        let result =
-            kreuzberg::cache::batch_cleanup_caches(&cache_dirs_refs, max_age_days, max_size_mb, min_free_space_mb)
-                .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: batch_cleanup_caches".to_string(),
+        ))
     }
 
     pub fn generate_cache_key(parts: Vec<String>) -> String {
-        let parts_refs: Vec<&str> = parts.iter().map(|s| s.as_str()).collect();
-        kreuzberg::cache::generate_cache_key(&parts_refs)
+        String::from("[unimplemented: generate_cache_key]")
     }
 
     pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
@@ -8622,7 +8619,7 @@ impl KreuzbergApi {
     }
 
     pub fn sort_cache_by_access_time(entries: Vec<String>) -> Vec<String> {
-        kreuzberg::cache::sort_cache_by_access_time(entries)
+        Vec::new()
     }
 
     pub fn sanitize_namespace(namespace: String) -> Option<String> {
@@ -8634,7 +8631,7 @@ impl KreuzbergApi {
     }
 
     pub fn resolve_thread_budget(config: Option<String>) -> i64 {
-        kreuzberg::core::config::concurrency::resolve_thread_budget(config.as_deref()) as i64
+        0
     }
 
     pub fn init_thread_pools(budget: i64) -> () {
@@ -8783,7 +8780,7 @@ impl KreuzbergApi {
     }
 
     pub fn get_pool_sizing_hint(file_size: i64, mime_type: String) -> String {
-        kreuzberg::core::extractor::get_pool_sizing_hint(file_size as u64, &mime_type)
+        String::from("[unimplemented: get_pool_sizing_hint]")
     }
 
     pub fn extract_file_sync(
@@ -8791,10 +8788,9 @@ impl KreuzbergApi {
         mime_type: Option<String>,
         config: &ExtractionConfig,
     ) -> PhpResult<ExtractionResult> {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        let result = kreuzberg::extract_file_sync(path, mime_type.as_deref(), &config_core)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_file_sync".to_string(),
+        ))
     }
 
     pub fn extract_bytes_sync(
@@ -8809,17 +8805,15 @@ impl KreuzbergApi {
     }
 
     pub fn batch_extract_file_sync(items: Vec<String>, config: &ExtractionConfig) -> PhpResult<Vec<ExtractionResult>> {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        let result = kreuzberg::batch_extract_file_sync(items, &config_core)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into_iter().map(Into::into).collect())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: batch_extract_file_sync".to_string(),
+        ))
     }
 
     pub fn batch_extract_bytes_sync(items: Vec<String>, config: &ExtractionConfig) -> PhpResult<Vec<ExtractionResult>> {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        let result = kreuzberg::batch_extract_bytes_sync(items, &config_core)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into_iter().map(Into::into).collect())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: batch_extract_bytes_sync".to_string(),
+        ))
     }
 
     pub fn batch_extract_file_async(items: Vec<String>, config: &ExtractionConfig) -> PhpResult<Vec<ExtractionResult>> {
@@ -8842,9 +8836,9 @@ impl KreuzbergApi {
     }
 
     pub fn open_file_bytes(path: String) -> PhpResult<String> {
-        let result = kreuzberg::core::io::open_file_bytes(std::path::Path::new(&path))
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: open_file_bytes".to_string(),
+        ))
     }
 
     pub fn read_file_async_async(path: String) -> PhpResult<Vec<u8>> {
@@ -8854,31 +8848,31 @@ impl KreuzbergApi {
     }
 
     pub fn read_file_sync(path: String) -> PhpResult<Vec<u8>> {
-        let result = kreuzberg::core::io::read_file_sync(path)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: read_file_sync".to_string(),
+        ))
     }
 
     pub fn file_exists(path: String) -> bool {
-        kreuzberg::core::io::file_exists(path)
+        false
     }
 
     pub fn validate_file_exists(path: String) -> PhpResult<()> {
-        let result = kreuzberg::core::io::validate_file_exists(path)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: validate_file_exists".to_string(),
+        ))
     }
 
     pub fn find_files_by_extension(dir: String, extension: String, recursive: bool) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::core::io::find_files_by_extension(dir, &extension, recursive)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into_iter().map(Into::into).collect())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: find_files_by_extension".to_string(),
+        ))
     }
 
     pub fn detect_mime_type(path: String, check_exists: bool) -> PhpResult<String> {
-        let result = kreuzberg::detect_mime_type(path, check_exists)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: detect_mime_type".to_string(),
+        ))
     }
 
     pub fn validate_mime_type(mime_type: String) -> PhpResult<String> {
@@ -8919,10 +8913,9 @@ impl KreuzbergApi {
     }
 
     pub fn run_pipeline_sync(doc: String, config: &ExtractionConfig) -> PhpResult<ExtractionResult> {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        let result = kreuzberg::core::pipeline::run_pipeline_sync(doc, &config_core)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: run_pipeline_sync".to_string(),
+        ))
     }
 
     pub fn is_page_text_blank(text: String) -> bool {
@@ -8930,19 +8923,19 @@ impl KreuzbergApi {
     }
 
     pub fn resolve_relationships(doc: String) -> () {
-        kreuzberg::extraction::derive::resolve_relationships(&doc)
+        ()
     }
 
     pub fn parse_json(data: Vec<u8>, config: Option<String>) -> PhpResult<StructuredDataResult> {
-        let result = kreuzberg::extraction::parse_json(&data, config)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_json".to_string(),
+        ))
     }
 
     pub fn parse_jsonl(data: Vec<u8>, config: Option<String>) -> PhpResult<StructuredDataResult> {
-        let result = kreuzberg::extraction::structured::parse_jsonl(&data, config)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_jsonl".to_string(),
+        ))
     }
 
     pub fn parse_yaml(data: Vec<u8>) -> PhpResult<StructuredDataResult> {
@@ -8969,12 +8962,11 @@ impl KreuzbergApi {
     }
 
     pub fn detect_list_items(text: String) -> Vec<String> {
-        kreuzberg::extraction::detect_list_items(&text)
+        Vec::new()
     }
 
     pub fn generate_element_id(text: String, element_type: String, page_number: Option<i64>) -> String {
-        let element_type_core: kreuzberg::ElementType = element_type.clone().into();
-        kreuzberg::extraction::generate_element_id(&text, element_type_core, page_number.map(|v| v as usize))
+        String::from("[unimplemented: generate_element_id]")
     }
 
     pub fn transform_extraction_result_to_elements(result: &ExtractionResult) -> Vec<Element> {
@@ -8986,9 +8978,9 @@ impl KreuzbergApi {
     }
 
     pub fn parse_body_text(data: Vec<u8>, is_compressed: bool) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::extraction::hwp::parser::parse_body_text(data, is_compressed)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_body_text".to_string(),
+        ))
     }
 
     pub fn decompress_stream(data: Vec<u8>) -> PhpResult<Vec<u8>> {
@@ -9004,15 +8996,15 @@ impl KreuzbergApi {
     }
 
     pub fn load_image_for_ocr(image_bytes: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::image::load_image_for_ocr(&image_bytes)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: load_image_for_ocr".to_string(),
+        ))
     }
 
     pub fn extract_image_metadata(bytes: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_image_metadata(&bytes)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_image_metadata".to_string(),
+        ))
     }
 
     pub fn extract_text_from_image_with_ocr(
@@ -9053,87 +9045,87 @@ impl KreuzbergApi {
     }
 
     pub fn decompress_gzip(bytes: Vec<u8>, limits: String) -> PhpResult<Vec<u8>> {
-        let result = kreuzberg::extraction::archive::decompress_gzip(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: decompress_gzip".to_string(),
+        ))
     }
 
     pub fn extract_gzip(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_gzip(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_gzip".to_string(),
+        ))
     }
 
     pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> PhpResult<ArchiveMetadata> {
-        let result = kreuzberg::extraction::archive::extract_gzip_metadata(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_gzip_metadata".to_string(),
+        ))
     }
 
     pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_gzip_text_content(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_gzip_text_content".to_string(),
+        ))
     }
 
     pub fn extract_gzip_with_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_gzip_with_bytes(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_gzip_with_bytes".to_string(),
+        ))
     }
 
     pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> PhpResult<ArchiveMetadata> {
-        let result = kreuzberg::extraction::extract_7z_metadata(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_7z_metadata".to_string(),
+        ))
     }
 
     pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_7z_text_content(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_7z_text_content".to_string(),
+        ))
     }
 
     pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_7z_file_bytes(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_7z_file_bytes".to_string(),
+        ))
     }
 
     pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> PhpResult<ArchiveMetadata> {
-        let result = kreuzberg::extraction::extract_tar_metadata(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_tar_metadata".to_string(),
+        ))
     }
 
     pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_tar_text_content(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_tar_text_content".to_string(),
+        ))
     }
 
     pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_tar_file_bytes(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_tar_file_bytes".to_string(),
+        ))
     }
 
     pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> PhpResult<ArchiveMetadata> {
-        let result = kreuzberg::extraction::extract_zip_metadata(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_zip_metadata".to_string(),
+        ))
     }
 
     pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_zip_text_content(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_zip_text_content".to_string(),
+        ))
     }
 
     pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::archive::extract_zip_file_bytes(&bytes, &limits)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_zip_file_bytes".to_string(),
+        ))
     }
 
     pub fn parse_eml_content(data: Vec<u8>) -> PhpResult<EmailExtractionResult> {
@@ -9164,9 +9156,9 @@ impl KreuzbergApi {
     }
 
     pub fn extract_pst_messages(pst_data: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_pst_messages(&pst_data)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_pst_messages".to_string(),
+        ))
     }
 
     pub fn read_excel_file(file_path: String) -> PhpResult<ExcelWorkbook> {
@@ -9196,9 +9188,9 @@ impl KreuzbergApi {
         options: Option<String>,
         output_format: Option<String>,
     ) -> PhpResult<String> {
-        let result = kreuzberg::extraction::convert_html_to_markdown(&html, options, output_format)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: convert_html_to_markdown".to_string(),
+        ))
     }
 
     pub fn convert_html_to_markdown_with_metadata(
@@ -9206,9 +9198,9 @@ impl KreuzbergApi {
         options: Option<String>,
         output_format: Option<String>,
     ) -> PhpResult<String> {
-        let result = kreuzberg::extraction::html::convert_html_to_markdown_with_metadata(&html, options, output_format)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: convert_html_to_markdown_with_metadata".to_string(),
+        ))
     }
 
     pub fn convert_html_to_markdown_with_tables(
@@ -9216,35 +9208,35 @@ impl KreuzbergApi {
         options: Option<String>,
         output_format: Option<String>,
     ) -> PhpResult<String> {
-        let result = kreuzberg::extraction::html::convert_html_to_markdown_with_tables(&html, options, output_format)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: convert_html_to_markdown_with_tables".to_string(),
+        ))
     }
 
     pub fn extract_html_inline_images(html: String, options: Option<String>) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::extraction::html::extract_html_inline_images(&html, options)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_html_inline_images".to_string(),
+        ))
     }
 
     pub fn extract_doc_text(content: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_doc_text(&content)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_doc_text".to_string(),
+        ))
     }
 
     pub fn collect_and_convert_omath_para(reader: String) -> String {
-        kreuzberg::extraction::docx::math::collect_and_convert_omath_para(&reader)
+        String::from("[unimplemented: collect_and_convert_omath_para]")
     }
 
     pub fn collect_and_convert_omath(reader: String) -> String {
-        kreuzberg::extraction::docx::math::collect_and_convert_omath(&reader)
+        String::from("[unimplemented: collect_and_convert_omath]")
     }
 
     pub fn parse_document(bytes: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::docx::parser::parse_document(&bytes)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_document".to_string(),
+        ))
     }
 
     pub fn extract_text_from_bytes(bytes: Vec<u8>) -> PhpResult<String> {
@@ -9254,31 +9246,31 @@ impl KreuzbergApi {
     }
 
     pub fn parse_section_properties(node: String) -> String {
-        kreuzberg::extraction::docx::section::parse_section_properties(&node)
+        String::from("[unimplemented: parse_section_properties]")
     }
 
     pub fn parse_section_properties_streaming(reader: String) -> String {
-        kreuzberg::extraction::docx::section::parse_section_properties_streaming(&reader)
+        String::from("[unimplemented: parse_section_properties_streaming]")
     }
 
     pub fn parse_styles_xml(xml: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::docx::styles::parse_styles_xml(&xml)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_styles_xml".to_string(),
+        ))
     }
 
     pub fn parse_row_properties(reader: String) -> String {
-        kreuzberg::extraction::docx::table::parse_row_properties(&reader)
+        String::from("[unimplemented: parse_row_properties]")
     }
 
     pub fn parse_cell_properties(reader: String) -> String {
-        kreuzberg::extraction::docx::table::parse_cell_properties(&reader)
+        String::from("[unimplemented: parse_cell_properties]")
     }
 
     pub fn parse_theme_xml(xml: String) -> PhpResult<String> {
-        let result = kreuzberg::extraction::docx::theme::parse_theme_xml(&xml)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: parse_theme_xml".to_string(),
+        ))
     }
 
     pub fn extract_text(bytes: Vec<u8>) -> PhpResult<String> {
@@ -9288,9 +9280,9 @@ impl KreuzbergApi {
     }
 
     pub fn extract_text_with_page_breaks(bytes: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::docx::extract_text_with_page_breaks(&bytes)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_text_with_page_breaks".to_string(),
+        ))
     }
 
     pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> PhpResult<Option<Vec<PageBoundary>>> {
@@ -9315,7 +9307,7 @@ impl KreuzbergApi {
     }
 
     pub fn detect_image_format(data: Vec<u8>) -> String {
-        kreuzberg::extraction::image_format::detect_image_format(&data)
+        String::from("[unimplemented: detect_image_format]")
     }
 
     pub fn process_images_with_ocr_async(
@@ -9328,27 +9320,27 @@ impl KreuzbergApi {
     }
 
     pub fn extract_ppt_text(content: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_ppt_text(&content)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_ppt_text".to_string(),
+        ))
     }
 
     pub fn extract_ppt_text_with_options(content: Vec<u8>, include_master_slides: bool) -> PhpResult<String> {
-        let result = kreuzberg::extraction::extract_ppt_text_with_options(&content, include_master_slides)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_ppt_text_with_options".to_string(),
+        ))
     }
 
     pub fn extract_pptx_from_path(path: String, options: String) -> PhpResult<PptxExtractionResult> {
-        let result = kreuzberg::extraction::extract_pptx_from_path(&path, &options)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_pptx_from_path".to_string(),
+        ))
     }
 
     pub fn extract_pptx_from_bytes(data: Vec<u8>, options: String) -> PhpResult<PptxExtractionResult> {
-        let result = kreuzberg::extraction::extract_pptx_from_bytes(&data, &options)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_pptx_from_bytes".to_string(),
+        ))
     }
 
     pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> PhpResult<XmlExtractionResult> {
@@ -9372,11 +9364,11 @@ impl KreuzbergApi {
     }
 
     pub fn parse_jotdown_attributes(attrs: String) -> String {
-        kreuzberg::extractors::djot_format::attributes::parse_jotdown_attributes(&attrs)
+        String::from("[unimplemented: parse_jotdown_attributes]")
     }
 
     pub fn render_attributes(attrs: String) -> String {
-        kreuzberg::extractors::djot_format::attributes::render_attributes(&attrs)
+        String::from("[unimplemented: render_attributes]")
     }
 
     pub fn djot_content_to_djot(content: &DjotContent) -> String {
@@ -9398,13 +9390,11 @@ impl KreuzbergApi {
     }
 
     pub fn extract_tables_from_events(events: Vec<String>) -> Vec<String> {
-        let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
-        kreuzberg::extractors::djot_format::parsing::extract_tables_from_events(&events_refs)
+        Vec::new()
     }
 
     pub fn extract_text_from_events(events: Vec<String>) -> String {
-        let events_refs: Vec<&str> = events.iter().map(|s| s.as_str()).collect();
-        kreuzberg::extractors::djot_format::parsing::extract_text_from_events(&events_refs)
+        String::from("[unimplemented: extract_text_from_events]")
     }
 
     pub fn render_block_to_djot(block: &FormattedBlock, indent_level: i64) -> String {
@@ -9418,7 +9408,7 @@ impl KreuzbergApi {
     }
 
     pub fn extract_frontmatter(content: String) -> String {
-        kreuzberg::extractors::frontmatter_utils::extract_frontmatter(&content)
+        String::from("[unimplemented: extract_frontmatter]")
     }
 
     pub fn extract_title_from_content(content: String) -> Option<String> {
@@ -9504,7 +9494,7 @@ impl KreuzbergApi {
     }
 
     pub fn parse_rtf_control_word(chars: String) -> String {
-        kreuzberg::extractors::rtf::parse_rtf_control_word(&chars)
+        String::from("[unimplemented: parse_rtf_control_word]")
     }
 
     pub fn normalize_whitespace(s: String) -> String {
@@ -9512,7 +9502,7 @@ impl KreuzbergApi {
     }
 
     pub fn extract_pict_image(chars: String) -> String {
-        kreuzberg::extractors::rtf::extract_pict_image(&chars)
+        String::from("[unimplemented: extract_pict_image]")
     }
 
     pub fn parse_rtf_datetime(segment: String) -> Option<String> {
@@ -9520,22 +9510,19 @@ impl KreuzbergApi {
     }
 
     pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
-        kreuzberg::extractors::rtf::extract_rtf_metadata(&rtf_content, &extracted_text)
+        String::from("[unimplemented: extract_rtf_metadata]")
     }
 
     pub fn extract_rtf_formatting(content: String) -> String {
-        kreuzberg::extractors::rtf::extract_rtf_formatting(&content)
+        String::from("[unimplemented: extract_rtf_formatting]")
     }
 
     pub fn spans_to_annotations(para_start: i64, para_end: i64, formatting: String) -> Vec<TextAnnotation> {
-        kreuzberg::extractors::rtf::spans_to_annotations(para_start as usize, para_end as usize, &formatting)
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        Vec::new()
     }
 
     pub fn extract_text_from_rtf(content: String, plain: bool) -> String {
-        kreuzberg::extractors::rtf::extract_text_from_rtf(&content, plain)
+        String::from("[unimplemented: extract_text_from_rtf]")
     }
 
     pub fn register_default_extractors() -> PhpResult<()> {
@@ -9545,13 +9532,13 @@ impl KreuzbergApi {
     }
 
     pub fn extract_panic_message(panic_info: String) -> String {
-        kreuzberg::panic_context::extract_panic_message(&panic_info)
+        String::from("[unimplemented: extract_panic_message]")
     }
 
     pub fn register_extractor(extractor: String) -> PhpResult<()> {
-        let result = kreuzberg::plugins::register_extractor(extractor)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: register_extractor".to_string(),
+        ))
     }
 
     pub fn unregister_extractor(name: String) -> PhpResult<()> {
@@ -9597,23 +9584,23 @@ impl KreuzbergApi {
     }
 
     pub fn get_ocr_backend_registry() -> String {
-        kreuzberg::get_ocr_backend_registry()
+        String::from("[unimplemented: get_ocr_backend_registry]")
     }
 
     pub fn get_document_extractor_registry() -> String {
-        kreuzberg::get_document_extractor_registry()
+        String::from("[unimplemented: get_document_extractor_registry]")
     }
 
     pub fn get_post_processor_registry() -> String {
-        kreuzberg::get_post_processor_registry()
+        String::from("[unimplemented: get_post_processor_registry]")
     }
 
     pub fn get_validator_registry() -> String {
-        kreuzberg::get_validator_registry()
+        String::from("[unimplemented: get_validator_registry]")
     }
 
     pub fn get_renderer_registry() -> String {
-        kreuzberg::get_renderer_registry()
+        String::from("[unimplemented: get_renderer_registry]")
     }
 
     pub fn unregister_renderer(name: String) -> PhpResult<()> {
@@ -9633,15 +9620,15 @@ impl KreuzbergApi {
     }
 
     pub fn validate_plugins_at_startup() -> PhpResult<String> {
-        let result = kreuzberg::plugins::startup_validation::validate_plugins_at_startup()
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: validate_plugins_at_startup".to_string(),
+        ))
     }
 
     pub fn register_validator(validator: String) -> PhpResult<()> {
-        let result = kreuzberg::plugins::register_validator(validator)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: register_validator".to_string(),
+        ))
     }
 
     pub fn unregister_validator(name: String) -> PhpResult<()> {
@@ -9663,23 +9650,23 @@ impl KreuzbergApi {
     }
 
     pub fn render_djot(doc: String) -> String {
-        kreuzberg::rendering::render_djot(&doc)
+        String::from("[unimplemented: render_djot]")
     }
 
     pub fn render_html(doc: String) -> String {
-        kreuzberg::rendering::render_html(&doc)
+        String::from("[unimplemented: render_html]")
     }
 
     pub fn render_json(doc: String) -> String {
-        kreuzberg::rendering::render_json(&doc)
+        String::from("[unimplemented: render_json]")
     }
 
     pub fn render_markdown(doc: String) -> String {
-        kreuzberg::rendering::render_markdown(&doc)
+        String::from("[unimplemented: render_markdown]")
     }
 
     pub fn render_plain(doc: String) -> String {
-        kreuzberg::rendering::render_plain(&doc)
+        String::from("[unimplemented: render_plain]")
     }
 
     pub fn sanitize_filename(path: String) -> String {
@@ -9687,11 +9674,11 @@ impl KreuzbergApi {
     }
 
     pub fn get_metrics() -> String {
-        kreuzberg::telemetry::metrics::get_metrics().into()
+        String::from("[unimplemented: get_metrics]")
     }
 
     pub fn record_error_on_current_span(error: String) -> () {
-        kreuzberg::telemetry::spans::record_error_on_current_span(&error)
+        ()
     }
 
     pub fn record_success_on_current_span() -> () {
@@ -9703,23 +9690,23 @@ impl KreuzbergApi {
     }
 
     pub fn extractor_span(extractor_name: String, mime_type: String, size_bytes: i64) -> String {
-        kreuzberg::telemetry::spans::extractor_span(&extractor_name, &mime_type, size_bytes as usize)
+        String::from("[unimplemented: extractor_span]")
     }
 
     pub fn pipeline_stage_span(stage: String) -> String {
-        kreuzberg::telemetry::spans::pipeline_stage_span(&stage)
+        String::from("[unimplemented: pipeline_stage_span]")
     }
 
     pub fn pipeline_processor_span(stage: String, processor_name: String) -> String {
-        kreuzberg::telemetry::spans::pipeline_processor_span(&stage, &processor_name)
+        String::from("[unimplemented: pipeline_processor_span]")
     }
 
     pub fn ocr_span(backend: String, language: String) -> String {
-        kreuzberg::telemetry::spans::ocr_span(&backend, &language)
+        String::from("[unimplemented: ocr_span]")
     }
 
     pub fn model_inference_span(model_name: String) -> String {
-        kreuzberg::telemetry::spans::model_inference_span(&model_name)
+        String::from("[unimplemented: model_inference_span]")
     }
 
     pub fn from_utf8(bytes: Vec<u8>) -> PhpResult<String> {
@@ -9739,7 +9726,7 @@ impl KreuzbergApi {
     }
 
     pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
-        kreuzberg::text::calculate_quality_score(&text, metadata.as_deref())
+        0.0
     }
 
     pub fn clean_extracted_text(text: String) -> String {
@@ -9774,7 +9761,7 @@ impl KreuzbergApi {
     }
 
     pub fn get_reduction_statistics(original: String, reduced: String) -> String {
-        kreuzberg::text::get_reduction_statistics(&original, &reduced)
+        String::from("[unimplemented: get_reduction_statistics]")
     }
 
     pub fn bold(start: u32, end: u32) -> TextAnnotation {
@@ -9834,15 +9821,15 @@ impl KreuzbergApi {
     }
 
     pub fn fix_mojibake(text: String) -> String {
-        kreuzberg::utils::fix_mojibake(&text)
+        String::from("[unimplemented: fix_mojibake]")
     }
 
     pub fn snake_to_camel(val: String) -> String {
-        kreuzberg::utils::snake_to_camel(val)
+        String::from("[unimplemented: snake_to_camel]")
     }
 
     pub fn camel_to_snake(val: String) -> String {
-        kreuzberg::utils::camel_to_snake(val)
+        String::from("[unimplemented: camel_to_snake]")
     }
 
     pub fn is_markdown_header(line: String) -> bool {
@@ -9868,38 +9855,35 @@ impl KreuzbergApi {
     }
 
     pub fn estimate_pool_size(file_size: i64, mime_type: String) -> String {
-        kreuzberg::utils::estimate_pool_size(file_size as u64, &mime_type)
+        String::from("[unimplemented: estimate_pool_size]")
     }
 
     pub fn intern_language_code(lang_code: String) -> String {
-        kreuzberg::utils::string_pool::intern_language_code(&lang_code)
+        String::from("[unimplemented: intern_language_code]")
     }
 
     pub fn intern_mime_type(mime_type: String) -> String {
-        kreuzberg::utils::string_pool::intern_mime_type(&mime_type)
+        String::from("[unimplemented: intern_mime_type]")
     }
 
     pub fn xml_tag_name(name: Vec<u8>) -> String {
-        kreuzberg::utils::xml_tag_name(&name)
+        String::from("[unimplemented: xml_tag_name]")
     }
 
     pub fn escape_html_entities(text: String) -> String {
-        kreuzberg::utils::escape_html_entities(&text)
+        String::from("[unimplemented: escape_html_entities]")
     }
 
     pub fn detect_columns(words: Vec<String>, column_threshold: u32) -> Vec<u32> {
-        let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-        kreuzberg::table_core::detect_columns(&words_refs, column_threshold)
+        Vec::new()
     }
 
     pub fn detect_rows(words: Vec<String>, row_threshold_ratio: f64) -> Vec<u32> {
-        let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-        kreuzberg::table_core::detect_rows(&words_refs, row_threshold_ratio)
+        Vec::new()
     }
 
     pub fn reconstruct_table(words: Vec<String>, column_threshold: u32, row_threshold_ratio: f64) -> Vec<Vec<String>> {
-        let words_refs: Vec<&str> = words.iter().map(|s| s.as_str()).collect();
-        kreuzberg::table_core::reconstruct_table(&words_refs, column_threshold, row_threshold_ratio)
+        Vec::new()
     }
 
     pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
@@ -9917,13 +9901,11 @@ impl KreuzbergApi {
     }
 
     pub fn create_router(config: &ExtractionConfig) -> String {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        kreuzberg::api::create_router(config_core)
+        String::from("[unimplemented: create_router]")
     }
 
     pub fn create_router_with_limits(config: &ExtractionConfig, limits: String) -> String {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        kreuzberg::api::create_router_with_limits(config_core, limits)
+        String::from("[unimplemented: create_router_with_limits]")
     }
 
     pub fn create_router_with_limits_and_server_config(
@@ -9931,9 +9913,7 @@ impl KreuzbergApi {
         limits: String,
         server_config: &ServerConfig,
     ) -> String {
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        let server_config_core: kreuzberg::ServerConfig = server_config.clone().into();
-        kreuzberg::api::create_router_with_limits_and_server_config(config_core, limits, server_config_core)
+        String::from("[unimplemented: create_router_with_limits_and_server_config]")
     }
 
     pub fn serve_async(host: String, port: u16) -> PhpResult<()> {
@@ -9972,7 +9952,7 @@ impl KreuzbergApi {
     }
 
     pub fn map_kreuzberg_error_to_mcp(error: String) -> String {
-        kreuzberg::mcp::map_kreuzberg_error_to_mcp(error)
+        String::from("[unimplemented: map_kreuzberg_error_to_mcp]")
     }
 
     pub fn start_mcp_server_async() -> PhpResult<()> {
@@ -10037,27 +10017,17 @@ impl KreuzbergApi {
         max_characters: i64,
         overlap: i64,
     ) -> Vec<MergedChunk> {
-        let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
-        kreuzberg::chunking::semantic::merge::merge_segments(
-            &source_text,
-            &segments_refs,
-            &boundaries[..],
-            max_characters as usize,
-            overlap as usize,
-        )
-        .into_iter()
-        .map(Into::into)
-        .collect()
+        Vec::new()
     }
 
     pub fn precompute_utf8_boundaries(text: String) -> String {
-        kreuzberg::chunking::precompute_utf8_boundaries(&text)
+        String::from("[unimplemented: precompute_utf8_boundaries]")
     }
 
     pub fn render_template(template: String, context: String) -> PhpResult<String> {
-        let result = kreuzberg::llm::prompts::render_template(&template, &context)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: render_template".to_string(),
+        ))
     }
 
     pub fn normalize(v: Vec<f32>) -> Vec<f32> {
@@ -10065,7 +10035,7 @@ impl KreuzbergApi {
     }
 
     pub fn get_preset(name: String) -> Option<String> {
-        kreuzberg::get_preset(&name).map(Into::into)
+        None
     }
 
     pub fn list_presets() -> Vec<String> {
@@ -10094,9 +10064,9 @@ impl KreuzbergApi {
     }
 
     pub fn resize_image(image: String, new_width: u32, new_height: u32, scale_factor: f64) -> PhpResult<String> {
-        let result = kreuzberg::image::resize::resize_image(&image, new_width, new_height, scale_factor)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: resize_image".to_string(),
+        ))
     }
 
     pub fn detect_languages(text: String, config: &LanguageDetectionConfig) -> PhpResult<Option<Vec<String>>> {
@@ -10113,11 +10083,11 @@ impl KreuzbergApi {
     }
 
     pub fn get_stopwords(lang: String) -> Option<String> {
-        kreuzberg::stopwords::get_stopwords(&lang).map(Into::into)
+        None
     }
 
     pub fn get_stopwords_with_fallback(language: String, fallback: String) -> Option<String> {
-        kreuzberg::stopwords::get_stopwords_with_fallback(&language, &fallback).map(Into::into)
+        None
     }
 
     pub fn extract_keywords(text: String, config: &KeywordConfig) -> PhpResult<Vec<Keyword>> {
@@ -10128,9 +10098,9 @@ impl KreuzbergApi {
     }
 
     pub fn text_block_to_element(block: String, page_number: i64) -> PhpResult<Option<OcrElement>> {
-        let result = kreuzberg::ocr::text_block_to_element(&block, page_number as usize)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.map(Into::into))
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: text_block_to_element".to_string(),
+        ))
     }
 
     pub fn iterator_word_to_element(
@@ -10139,28 +10109,21 @@ impl KreuzbergApi {
         para_info: Option<String>,
         page_number: i64,
     ) -> OcrElement {
-        kreuzberg::ocr::conversion::iterator_word_to_element(
-            &word,
-            block_type,
-            para_info.as_deref(),
-            page_number as usize,
-        )
-        .into()
+        panic!("alef: iterator_word_to_element not auto-delegatable")
     }
 
     pub fn element_to_hocr_word(element: &OcrElement) -> String {
-        let element_core: kreuzberg::OcrElement = element.clone().into();
-        kreuzberg::ocr::element_to_hocr_word(&element_core)
+        String::from("[unimplemented: element_to_hocr_word]")
     }
 
     pub fn parse_hocr_to_internal_document(hocr_html: String) -> String {
-        kreuzberg::ocr::parse_hocr_to_internal_document(&hocr_html)
+        String::from("[unimplemented: parse_hocr_to_internal_document]")
     }
 
     pub fn extract_words_from_tsv(tsv_data: String, min_confidence: f64) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::ocr::extract_words_from_tsv(&tsv_data, min_confidence)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_words_from_tsv".to_string(),
+        ))
     }
 
     pub fn compute_hash(data: String) -> String {
@@ -10178,10 +10141,9 @@ impl KreuzbergApi {
     }
 
     pub fn apply_execution_providers(builder: String, accel: Option<&AccelerationConfig>) -> PhpResult<String> {
-        let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| v.clone().into());
-        let result = kreuzberg::ort_discovery::apply_execution_providers(builder, accel_core.as_ref())
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: apply_execution_providers".to_string(),
+        ))
     }
 
     pub fn is_language_supported(lang: String) -> bool {
@@ -10197,76 +10159,63 @@ impl KreuzbergApi {
     }
 
     pub fn build_cell_grid(result: String, table_bbox: Option<String>) -> Vec<Vec<String>> {
-        kreuzberg::layout::models::tatr::build_cell_grid(&result, table_bbox)
+        Vec::new()
     }
 
     pub fn preprocess_imagenet(img: String, target_size: u32) -> String {
-        kreuzberg::layout::preprocessing::preprocess_imagenet(&img, target_size)
+        String::from("[unimplemented: preprocess_imagenet]")
     }
 
     pub fn preprocess_imagenet_letterbox(img: String, target_size: u32) -> String {
-        kreuzberg::layout::preprocessing::preprocess_imagenet_letterbox(&img, target_size)
+        String::from("[unimplemented: preprocess_imagenet_letterbox]")
     }
 
     pub fn preprocess_rescale(img: String, target_size: u32) -> String {
-        kreuzberg::layout::preprocessing::preprocess_rescale(&img, target_size)
+        String::from("[unimplemented: preprocess_rescale]")
     }
 
     pub fn preprocess_letterbox(img: String, target_width: u32, target_height: u32) -> String {
-        kreuzberg::layout::preprocessing::preprocess_letterbox(&img, target_width, target_height)
+        String::from("[unimplemented: preprocess_letterbox]")
     }
 
     pub fn config_from_extraction(layout_config: &LayoutDetectionConfig) -> String {
-        let layout_config_core: kreuzberg::LayoutDetectionConfig = layout_config.clone().into();
-        kreuzberg::layout::config_from_extraction(&layout_config_core)
+        String::from("[unimplemented: config_from_extraction]")
     }
 
     pub fn take_or_create_tatr(accel: Option<&AccelerationConfig>) -> Option<String> {
-        let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| v.clone().into());
-        kreuzberg::layout::take_or_create_tatr(accel_core.as_ref())
+        None
     }
 
     pub fn return_tatr(model: String) -> () {
-        kreuzberg::layout::return_tatr(model)
+        ()
     }
 
     pub fn take_or_create_slanet(variant: String, accel: Option<&AccelerationConfig>) -> Option<String> {
-        let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| v.clone().into());
-        kreuzberg::layout::take_or_create_slanet(&variant, accel_core.as_ref())
+        None
     }
 
     pub fn return_slanet(variant: String, model: String) -> () {
-        kreuzberg::layout::return_slanet(&variant, model)
+        ()
     }
 
     pub fn take_or_create_table_classifier(accel: Option<&AccelerationConfig>) -> Option<String> {
-        let accel_core: Option<kreuzberg::AccelerationConfig> = accel.map(|v| v.clone().into());
-        kreuzberg::layout::take_or_create_table_classifier(accel_core.as_ref())
+        None
     }
 
     pub fn return_table_classifier(model: String) -> () {
-        kreuzberg::layout::return_table_classifier(model)
+        ()
     }
 
     pub fn extract_annotations_from_document(document: String) -> Vec<PdfAnnotation> {
-        kreuzberg::pdf::extract_annotations_from_document(&document)
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        Vec::new()
     }
 
     pub fn extract_bookmarks(document: String) -> Vec<Uri> {
-        kreuzberg::pdf::bookmarks::extract_bookmarks(&document)
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        Vec::new()
     }
 
     pub fn extract_embedded_files(document: String) -> Vec<EmbeddedFile> {
-        kreuzberg::pdf::embedded_files::extract_embedded_files(&document)
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        Vec::new()
     }
 
     pub fn extract_and_process_embedded_files_async(pdf_bytes: Vec<u8>, config: &ExtractionConfig) -> String {
@@ -10280,9 +10229,9 @@ impl KreuzbergApi {
     }
 
     pub fn get_font_descriptors() -> PhpResult<Vec<String>> {
-        let result = kreuzberg::pdf::get_font_descriptors()
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: get_font_descriptors".to_string(),
+        ))
     }
 
     pub fn cached_font_count() -> i64 {
@@ -10290,36 +10239,29 @@ impl KreuzbergApi {
     }
 
     pub fn cluster_font_sizes(blocks: Vec<String>, k: i64) -> PhpResult<Vec<FontSizeCluster>> {
-        let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-        let result = kreuzberg::pdf::cluster_font_sizes(&blocks_refs, k as usize)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into_iter().map(Into::into).collect())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: cluster_font_sizes".to_string(),
+        ))
     }
 
     pub fn assign_hierarchy_levels(blocks: Vec<String>, kmeans_result: String) -> Vec<HierarchyBlock> {
-        let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-        kreuzberg::pdf::assign_hierarchy_levels(&blocks_refs, &kmeans_result)
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        Vec::new()
     }
 
     pub fn extract_chars_with_fonts(page: String) -> PhpResult<Vec<CharData>> {
-        let result = kreuzberg::pdf::extract_chars_with_fonts(&page)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into_iter().map(Into::into).collect())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_chars_with_fonts".to_string(),
+        ))
     }
 
     pub fn extract_segments_from_page(page: String) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::pdf::hierarchy::extract_segments_from_page(&page)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_segments_from_page".to_string(),
+        ))
     }
 
     pub fn should_trigger_ocr(page: String, blocks: Vec<String>, config: &ExtractionConfig) -> bool {
-        let blocks_refs: Vec<&str> = blocks.iter().map(|s| s.as_str()).collect();
-        let config_core: kreuzberg::ExtractionConfig = config.clone().into();
-        kreuzberg::pdf::should_trigger_ocr(&page, &blocks_refs, &config_core)
+        false
     }
 
     pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> PhpResult<Vec<PdfImage>> {
@@ -10342,40 +10284,39 @@ impl KreuzbergApi {
     }
 
     pub fn detect_layout_for_document(pdf_bytes: Vec<u8>, engine: String) -> PhpResult<String> {
-        let result = kreuzberg::pdf::layout_runner::detect_layout_for_document(&pdf_bytes, &engine)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: detect_layout_for_document".to_string(),
+        ))
     }
 
     pub fn extract_metadata(pdf_bytes: Vec<u8>) -> PhpResult<String> {
-        let result = kreuzberg::pdf::extract_metadata(&pdf_bytes)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_metadata".to_string(),
+        ))
     }
 
     pub fn extract_metadata_with_password(pdf_bytes: Vec<u8>, password: Option<String>) -> PhpResult<String> {
-        let result = kreuzberg::pdf::metadata::extract_metadata_with_password(&pdf_bytes, password.as_deref())
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_metadata_with_password".to_string(),
+        ))
     }
 
     pub fn extract_metadata_with_passwords(pdf_bytes: Vec<u8>, passwords: Vec<String>) -> PhpResult<String> {
-        let passwords_refs: Vec<&str> = passwords.iter().map(|s| s.as_str()).collect();
-        let result = kreuzberg::pdf::metadata::extract_metadata_with_passwords(&pdf_bytes, &passwords_refs)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_metadata_with_passwords".to_string(),
+        ))
     }
 
     pub fn extract_common_metadata_from_document(document: String) -> PhpResult<CommonPdfMetadata> {
-        let result = kreuzberg::pdf::metadata::extract_common_metadata_from_document(&document)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result.into())
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_common_metadata_from_document".to_string(),
+        ))
     }
 
     pub fn render_page_to_image(pdf_bytes: Vec<u8>, page_index: i64, options: String) -> PhpResult<String> {
-        let result = kreuzberg::pdf::render_page_to_image(&pdf_bytes, page_index as usize, &options)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: render_page_to_image".to_string(),
+        ))
     }
 
     pub fn render_pdf_page_to_png(
@@ -10390,22 +10331,21 @@ impl KreuzbergApi {
     }
 
     pub fn extract_words_from_page(page: String, min_confidence: f64) -> PhpResult<Vec<String>> {
-        let result = kreuzberg::pdf::extract_words_from_page(&page, min_confidence)
-            .map_err(|e| ext_php_rs::exception::PhpException::default(e.to_string()))?;
-        Ok(result)
+        Err(ext_php_rs::exception::PhpException::default(
+            "Not implemented: extract_words_from_page".to_string(),
+        ))
     }
 
     pub fn segment_to_hocr_word(seg: String, page_height: f32) -> String {
-        kreuzberg::pdf::table_reconstruct::segment_to_hocr_word(&seg, page_height)
+        String::from("[unimplemented: segment_to_hocr_word]")
     }
 
     pub fn split_segment_to_words(seg: String, page_height: f32) -> Vec<String> {
-        kreuzberg::pdf::table_reconstruct::split_segment_to_words(&seg, page_height)
+        Vec::new()
     }
 
     pub fn segments_to_words(segments: Vec<String>, page_height: f32) -> Vec<String> {
-        let segments_refs: Vec<&str> = segments.iter().map(|s| s.as_str()).collect();
-        kreuzberg::pdf::table_reconstruct::segments_to_words(&segments_refs, page_height)
+        Vec::new()
     }
 
     pub fn post_process_table(
