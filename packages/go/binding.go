@@ -8002,6 +8002,12 @@ func CleanupCache(cache_dir string, max_age_days float64, max_size_mb float64, t
     cCacheDir := C.CString(cache_dir)
     defer C.free(unsafe.Pointer(cCacheDir))
 
+    cMaxAgeDays := C.double(float64(max_age_days))
+
+    cMaxSizeMb := C.double(float64(max_size_mb))
+
+    cTargetSizeRatio := C.double(float64(target_size_ratio))
+
     ptr := C.kreuzberg_cleanup_cache(cCacheDir, cMaxAgeDays, cMaxSizeMb, cTargetSizeRatio)
     if err := lastError(); err != nil {
         if ptr != nil {
@@ -8019,6 +8025,12 @@ func SmartCleanupCache(cache_dir string, max_age_days float64, max_size_mb float
     cCacheDir := C.CString(cache_dir)
     defer C.free(unsafe.Pointer(cCacheDir))
 
+    cMaxAgeDays := C.double(float64(max_age_days))
+
+    cMaxSizeMb := C.double(float64(max_size_mb))
+
+    cMinFreeSpaceMb := C.double(float64(min_free_space_mb))
+
     ptr := C.kreuzberg_smart_cleanup_cache(cCacheDir, cMaxAgeDays, cMaxSizeMb, cMinFreeSpaceMb)
     if err := lastError(); err != nil {
         if ptr != nil {
@@ -8035,6 +8047,8 @@ func SmartCleanupCache(cache_dir string, max_age_days float64, max_size_mb float
 func IsCacheValid(cache_path string, max_age_days float64) *bool {
     cCachePath := C.CString(cache_path)
     defer C.free(unsafe.Pointer(cCachePath))
+
+    cMaxAgeDays := C.double(float64(max_age_days))
 
     ptr := C.kreuzberg_is_cache_valid(cCachePath, cMaxAgeDays)
     return func() *bool { v := ptr != 0; return &v }()
@@ -8066,6 +8080,12 @@ func BatchCleanupCaches(cache_dirs []string, max_age_days float64, max_size_mb f
     }
     cCacheDirs := C.CString(string(jsonBytescCacheDirs))
     defer C.free(unsafe.Pointer(cCacheDirs))
+
+    cMaxAgeDays := C.double(float64(max_age_days))
+
+    cMaxSizeMb := C.double(float64(max_size_mb))
+
+    cMinFreeSpaceMb := C.double(float64(min_free_space_mb))
 
     ptr := C.kreuzberg_batch_cleanup_caches(cCacheDirs, cMaxAgeDays, cMaxSizeMb, cMinFreeSpaceMb)
     if err := lastError(); err != nil {
@@ -8116,9 +8136,10 @@ func GenerateCacheKey(parts []string) (*string, error) {
 
 // Hash arbitrary bytes with blake3, returning a 32-char hex string.
 func Blake3HashBytes(data []byte) *string {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_blake3_hash_bytes(cData)
+    ptr := C.kreuzberg_blake3_hash_bytes(cData, cDataLen)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -8158,9 +8179,10 @@ func GetAvailableDiskSpace(path string) (*float64, error) {
 
 // FastHash calls the FFI function.
 func FastHash(data []byte) *uint64 {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_fast_hash(cData)
+    ptr := C.kreuzberg_fast_hash(cData, cDataLen)
     return func() *uint64 { v := uint64(ptr); return &v }()
 }
 
@@ -8183,6 +8205,10 @@ func FilterOldCacheEntries(cache_times []float64, current_time float64, max_age_
     }
     cCacheTimes := C.CString(string(jsonBytescCacheTimes))
     defer C.free(unsafe.Pointer(cCacheTimes))
+
+    cCurrentTime := C.double(float64(current_time))
+
+    cMaxAgeSeconds := C.double(float64(max_age_seconds))
 
     ptr := C.kreuzberg_filter_old_cache_entries(cCacheTimes, cCurrentTime, cMaxAgeSeconds)
     return func() *[]uint {
@@ -8278,6 +8304,8 @@ func ResolveThreadBudget(config *string) *uint {
 // init_thread_pools(2); // no-op: pool already initialized
 // ```
 func InitThreadPools(budget uint) {
+    cBudget := C.size_t(uint(budget))
+
     C.kreuzberg_init_thread_pools(cBudget)
 }
 
@@ -8406,6 +8434,8 @@ func BuildConfigFromJson(base ExtractionConfig, override_json *string) (*Extract
 // assert!(validate_port(0).is_err());
 // ```
 func ValidatePort(port uint16) error {
+    cPort := C.uint16_t(uint16(port))
+
     C.kreuzberg_validate_port(cPort)
     return lastError()
 }
@@ -8501,6 +8531,8 @@ func ValidateCorsOrigin(origin string) error {
 // assert!(validate_upload_size(0).is_err());
 // ```
 func ValidateUploadSize(size uint) error {
+    cSize := C.size_t(uint(size))
+
     C.kreuzberg_validate_upload_size(cSize)
     return lastError()
 }
@@ -8643,6 +8675,8 @@ func ValidateLanguageCode(code string) error {
 // assert!(validate_tesseract_psm(14).is_err()); // Out of range
 // ```
 func ValidateTesseractPsm(psm int32) error {
+    cPsm := C.int32_t(int32(psm))
+
     C.kreuzberg_validate_tesseract_psm(cPsm)
     return lastError()
 }
@@ -8668,6 +8702,8 @@ func ValidateTesseractPsm(psm int32) error {
 // assert!(validate_tesseract_oem(4).is_err()); // Out of range
 // ```
 func ValidateTesseractOem(oem int32) error {
+    cOem := C.int32_t(int32(oem))
+
     C.kreuzberg_validate_tesseract_oem(cOem)
     return lastError()
 }
@@ -8735,6 +8771,8 @@ func ValidateOutputFormat(format string) error {
 // assert!(validate_confidence(-0.1).is_err());
 // ```
 func ValidateConfidence(confidence float64) error {
+    cConfidence := C.double(float64(confidence))
+
     C.kreuzberg_validate_confidence(cConfidence)
     return lastError()
 }
@@ -8763,6 +8801,8 @@ func ValidateConfidence(confidence float64) error {
 // assert!(validate_dpi(-1).is_err());
 // ```
 func ValidateDpi(dpi int32) error {
+    cDpi := C.int32_t(int32(dpi))
+
     C.kreuzberg_validate_dpi(cDpi)
     return lastError()
 }
@@ -8792,6 +8832,10 @@ func ValidateDpi(dpi int32) error {
 // assert!(validate_chunking_params(100, 150).is_err()); // overlap >= max_chars
 // ```
 func ValidateChunkingParams(max_chars uint, max_overlap uint) error {
+    cMaxChars := C.size_t(uint(max_chars))
+
+    cMaxOverlap := C.size_t(uint(max_overlap))
+
     C.kreuzberg_validate_chunking_params(cMaxChars, cMaxOverlap)
     return lastError()
 }
@@ -8956,7 +9000,8 @@ func ValidateStructuredExtractionSchema(schema json.RawMessage, llm_model string
 // # }
 // ```
 func ExtractBytes(content []byte, mime_type string, config ExtractionConfig) (*ExtractionResult, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
@@ -8970,7 +9015,7 @@ func ExtractBytes(content []byte, mime_type string, config ExtractionConfig) (*E
     C.free(unsafe.Pointer(tmpStrcConfig))
     defer C.kreuzberg_extraction_config_free(cConfig)
 
-    ptr := C.kreuzberg_extract_bytes(cContent, cMimeType, cConfig)
+    ptr := C.kreuzberg_extract_bytes(cContent, cContentLen, cMimeType, cConfig)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_extraction_result_free(ptr)
@@ -9067,6 +9112,8 @@ func ExtractFile(path string, mime_type *string, config ExtractionConfig) (*Extr
 
 // GetPoolSizingHint calls the FFI function.
 func GetPoolSizingHint(file_size uint64, mime_type string) *string {
+    cFileSize := C.uint64_t(uint64(file_size))
+
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
 
@@ -9157,7 +9204,8 @@ func ExtractFileSync(path string, mime_type *string, config ExtractionConfig) (*
 // # Ok::<(), kreuzberg::KreuzbergError>(())
 // ```
 func ExtractBytesSync(content []byte, mime_type string, config ExtractionConfig) (*ExtractionResult, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
@@ -9171,7 +9219,7 @@ func ExtractBytesSync(content []byte, mime_type string, config ExtractionConfig)
     C.free(unsafe.Pointer(tmpStrcConfig))
     defer C.kreuzberg_extraction_config_free(cConfig)
 
-    ptr := C.kreuzberg_extract_bytes_sync(cContent, cMimeType, cConfig)
+    ptr := C.kreuzberg_extract_bytes_sync(cContent, cContentLen, cMimeType, cConfig)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_extraction_result_free(ptr)
@@ -9657,6 +9705,8 @@ func FindFilesByExtension(dir string, extension string, recursive bool) (*[]stri
     cExtension := C.CString(extension)
     defer C.free(unsafe.Pointer(cExtension))
 
+    cRecursive := C.uchar(bool(recursive))
+
     ptr := C.kreuzberg_find_files_by_extension(cDir, cExtension, cRecursive)
     if err := lastError(); err != nil {
         return nil, err
@@ -9692,6 +9742,8 @@ func FindFilesByExtension(dir string, extension string, recursive bool) (*[]stri
 func DetectMimeType(path string, check_exists bool) (*string, error) {
     cPath := C.CString(path)
     defer C.free(unsafe.Pointer(cPath))
+
+    cCheckExists := C.uchar(bool(check_exists))
 
     ptr := C.kreuzberg_detect_mime_type(cPath, cCheckExists)
     if err := lastError(); err != nil {
@@ -9791,9 +9843,10 @@ func DetectOrValidate(path *string, mime_type *string) (*string, error) {
 //
 // Returns `KreuzbergError::UnsupportedFormat` if MIME type cannot be determined.
 func DetectMimeTypeFromBytes(content []byte) (*string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_detect_mime_type_from_bytes(cContent)
+    ptr := C.kreuzberg_detect_mime_type_from_bytes(cContent, cContentLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10013,7 +10066,8 @@ func ResolveRelationships(doc string) {
 
 // ParseJson calls the FFI function.
 func ParseJson(data []byte, config *string) (*StructuredDataResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     var cConfig *C.char
     if config != nil {
@@ -10021,7 +10075,7 @@ func ParseJson(data []byte, config *string) (*StructuredDataResult, error) {
         defer C.free(unsafe.Pointer(cConfig))
     }
 
-    ptr := C.kreuzberg_parse_json(cData, cConfig)
+    ptr := C.kreuzberg_parse_json(cData, cDataLen, cConfig)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_structured_data_result_free(ptr)
@@ -10065,7 +10119,8 @@ func ParseJson(data []byte, config *string) (*StructuredDataResult, error) {
 // # }
 // ```
 func ParseJsonl(data []byte, config *string) (*StructuredDataResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     var cConfig *C.char
     if config != nil {
@@ -10073,7 +10128,7 @@ func ParseJsonl(data []byte, config *string) (*StructuredDataResult, error) {
         defer C.free(unsafe.Pointer(cConfig))
     }
 
-    ptr := C.kreuzberg_parse_jsonl(cData, cConfig)
+    ptr := C.kreuzberg_parse_jsonl(cData, cDataLen, cConfig)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_structured_data_result_free(ptr)
@@ -10094,9 +10149,10 @@ func ParseJsonl(data []byte, config *string) (*StructuredDataResult, error) {
 
 // ParseYaml calls the FFI function.
 func ParseYaml(data []byte) (*StructuredDataResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_parse_yaml(cData)
+    ptr := C.kreuzberg_parse_yaml(cData, cDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_structured_data_result_free(ptr)
@@ -10117,9 +10173,10 @@ func ParseYaml(data []byte) (*StructuredDataResult, error) {
 
 // ParseToml calls the FFI function.
 func ParseToml(data []byte) (*StructuredDataResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_parse_toml(cData)
+    ptr := C.kreuzberg_parse_toml(cData, cDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_structured_data_result_free(ptr)
@@ -10140,9 +10197,12 @@ func ParseToml(data []byte) (*StructuredDataResult, error) {
 
 // ParseText calls the FFI function.
 func ParseText(text_bytes []byte, is_markdown bool) (*TextExtractionResult, error) {
-    cTextBytes := (*C.uchar)(unsafe.Pointer(&text_bytes[0]))
+    cTextBytes := (*C.uint8_t)(unsafe.Pointer(&text_bytes[0]))
+    cTextBytesLen := C.uintptr_t(len(text_bytes))
 
-    ptr := C.kreuzberg_parse_text(cTextBytes, cIsMarkdown)
+    cIsMarkdown := C.uchar(bool(is_markdown))
+
+    ptr := C.kreuzberg_parse_text(cTextBytes, cTextBytesLen, cIsMarkdown)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_text_extraction_result_free(ptr)
@@ -10314,9 +10374,12 @@ func TransformExtractionResultToElements(result ExtractionResult) (*[]Element, e
 // Returns the list of sections found. Each section contains zero or more
 // paragraphs that carry the plain-text content.
 func ParseBodyText(data []byte, is_compressed bool) (*[]string, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_parse_body_text(cData, cIsCompressed)
+    cIsCompressed := C.uchar(bool(is_compressed))
+
+    ptr := C.kreuzberg_parse_body_text(cData, cDataLen, cIsCompressed)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -10335,9 +10398,10 @@ func ParseBodyText(data []byte, is_compressed bool) (*[]string, error) {
 // HWP 5.0 compresses sections with raw deflate (no zlib header). Falls back
 // to zlib if raw deflate fails, and returns the data as-is if both fail.
 func DecompressStream(data []byte) (*[]byte, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_decompress_stream(cData)
+    ptr := C.kreuzberg_decompress_stream(cData, cDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10356,9 +10420,10 @@ func DecompressStream(data []byte) (*[]byte, error) {
 // Returns `HwpError` if the bytes do not form a valid HWP 5.0 compound file,
 // if the document is password-encrypted, or if a critical parsing step fails.
 func ExtractHwpText(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_extract_hwp_text(cBytes)
+    ptr := C.kreuzberg_extract_hwp_text(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10377,9 +10442,10 @@ func ExtractHwpText(bytes []byte) (*string, error) {
 // / `hayro-jbig2` for decoding, falling back to the standard `image` crate
 // for all other formats.
 func LoadImageForOcr(image_bytes []byte) (*string, error) {
-    cImageBytes := (*C.uchar)(unsafe.Pointer(&image_bytes[0]))
+    cImageBytes := (*C.uint8_t)(unsafe.Pointer(&image_bytes[0]))
+    cImageBytesLen := C.uintptr_t(len(image_bytes))
 
-    ptr := C.kreuzberg_load_image_for_ocr(cImageBytes)
+    ptr := C.kreuzberg_load_image_for_ocr(cImageBytes, cImageBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10397,9 +10463,10 @@ func LoadImageForOcr(image_bytes []byte) (*string, error) {
 // Attempts to decode using the standard image crate first, then falls back to
 // pure Rust JP2 box parsing for JPEG 2000 formats if the standard decoder fails.
 func ExtractImageMetadata(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_extract_image_metadata(cBytes)
+    ptr := C.kreuzberg_extract_image_metadata(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10428,7 +10495,8 @@ func ExtractImageMetadata(bytes []byte) (*string, error) {
 // # Returns
 // ImageOcrResult with content and optional boundaries for pagination
 func ExtractTextFromImageWithOcr(bytes []byte, mime_type string, ocr_result string, page_config *PageConfig) (*ImageOcrResult, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
@@ -10445,7 +10513,7 @@ func ExtractTextFromImageWithOcr(bytes []byte, mime_type string, ocr_result stri
     C.free(unsafe.Pointer(tmpStrcPageConfig))
     defer C.kreuzberg_page_config_free(cPageConfig)
 
-    ptr := C.kreuzberg_extract_text_from_image_with_ocr(cBytes, cMimeType, cOcrResult, cPageConfig)
+    ptr := C.kreuzberg_extract_text_from_image_with_ocr(cBytes, cBytesLen, cMimeType, cOcrResult, cPageConfig)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_image_ocr_result_free(ptr)
@@ -10504,6 +10572,8 @@ func ExtractTextFromImageWithOcr(bytes []byte, mime_type string, ocr_result stri
 // assert_eq!(docx_cap, 450_000);
 // ```
 func EstimateContentCapacity(file_size uint64, format string) *uint {
+    cFileSize := C.uint64_t(uint64(file_size))
+
     cFormat := C.CString(format)
     defer C.free(unsafe.Pointer(cFormat))
 
@@ -10525,6 +10595,8 @@ func EstimateContentCapacity(file_size uint64, format string) *uint {
 //
 // An estimated capacity for the Markdown output
 func EstimateHtmlMarkdownCapacity(html_size uint64) *uint {
+    cHtmlSize := C.uint64_t(uint64(html_size))
+
     ptr := C.kreuzberg_estimate_html_markdown_capacity(cHtmlSize)
     return func() *uint { v := uint(ptr); return &v }()
 }
@@ -10543,6 +10615,8 @@ func EstimateHtmlMarkdownCapacity(html_size uint64) *uint {
 //
 // An estimated capacity for cell value accumulation
 func EstimateSpreadsheetCapacity(file_size uint64) *uint {
+    cFileSize := C.uint64_t(uint64(file_size))
+
     ptr := C.kreuzberg_estimate_spreadsheet_capacity(cFileSize)
     return func() *uint { v := uint(ptr); return &v }()
 }
@@ -10561,6 +10635,8 @@ func EstimateSpreadsheetCapacity(file_size uint64) *uint {
 //
 // An estimated capacity for slide content accumulation
 func EstimatePresentationCapacity(file_size uint64) *uint {
+    cFileSize := C.uint64_t(uint64(file_size))
+
     ptr := C.kreuzberg_estimate_presentation_capacity(cFileSize)
     return func() *uint { v := uint(ptr); return &v }()
 }
@@ -10580,6 +10656,10 @@ func EstimatePresentationCapacity(file_size uint64) *uint {
 //
 // An estimated capacity for the markdown table output
 func EstimateTableMarkdownCapacity(row_count uint, col_count uint) *uint {
+    cRowCount := C.size_t(uint(row_count))
+
+    cColCount := C.size_t(uint(col_count))
+
     ptr := C.kreuzberg_estimate_table_markdown_capacity(cRowCount, cColCount)
     return func() *uint { v := uint(ptr); return &v }()
 }
@@ -10587,12 +10667,13 @@ func EstimateTableMarkdownCapacity(row_count uint, col_count uint) *uint {
 
 // Decompress gzip bytes, returning the raw decompressed data.
 func DecompressGzip(bytes []byte, limits string) (*[]byte, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_decompress_gzip(cBytes, cLimits)
+    ptr := C.kreuzberg_decompress_gzip(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10611,12 +10692,13 @@ func DecompressGzip(bytes []byte, limits string) (*[]byte, error) {
 //
 // If the decompressed data is a TAR archive, delegates to TAR extraction functions.
 func ExtractGzip(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_gzip(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_gzip(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10635,12 +10717,13 @@ func ExtractGzip(bytes []byte, limits string) (*string, error) {
 //
 // If the decompressed data is a TAR archive, delegates to TAR extraction.
 func ExtractGzipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_gzip_metadata(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_gzip_metadata(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_archive_metadata_free(ptr)
@@ -10665,12 +10748,13 @@ func ExtractGzipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) 
 //
 // If the decompressed data is a TAR archive, delegates to TAR extraction.
 func ExtractGzipTextContent(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_gzip_text_content(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_gzip_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10687,12 +10771,13 @@ func ExtractGzipTextContent(bytes []byte, limits string) (*string, error) {
 // Similar to `extract_gzip` but also returns the raw file bytes for recursive extraction.
 // For TAR-within-GZIP, delegates to TAR file bytes extraction.
 func ExtractGzipWithBytes(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_gzip_with_bytes(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_gzip_with_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10724,12 +10809,13 @@ func ExtractGzipWithBytes(bytes []byte, limits string) (*string, error) {
 // Returns an error if the 7z archive cannot be read or parsed,
 // or if security limits are exceeded.
 func Extract7zMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_7z_metadata(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_7z_metadata(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_archive_metadata_free(ptr)
@@ -10765,12 +10851,13 @@ func Extract7zMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 //
 // Returns an error if the 7z archive cannot be read or parsed.
 func Extract7zTextContent(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_7z_text_content(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_7z_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10796,12 +10883,13 @@ func Extract7zTextContent(bytes []byte, limits string) (*string, error) {
 //
 // Returns an error if the 7z archive cannot be read or if security limits are exceeded.
 func Extract7zFileBytes(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_7z_file_bytes(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_7z_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10833,12 +10921,13 @@ func Extract7zFileBytes(bytes []byte, limits string) (*string, error) {
 // Returns an error if the TAR archive cannot be read or parsed,
 // or if security limits are exceeded.
 func ExtractTarMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_tar_metadata(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_tar_metadata(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_archive_metadata_free(ptr)
@@ -10874,12 +10963,13 @@ func ExtractTarMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 //
 // Returns an error if the TAR archive cannot be read or parsed.
 func ExtractTarTextContent(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_tar_text_content(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_tar_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10905,12 +10995,13 @@ func ExtractTarTextContent(bytes []byte, limits string) (*string, error) {
 //
 // Returns an error if the TAR archive cannot be read or if security limits are exceeded.
 func ExtractTarFileBytes(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_tar_file_bytes(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_tar_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -10942,12 +11033,13 @@ func ExtractTarFileBytes(bytes []byte, limits string) (*string, error) {
 // Returns an error if the ZIP archive cannot be read or parsed,
 // or if security limits are exceeded.
 func ExtractZipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_zip_metadata(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_zip_metadata(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_archive_metadata_free(ptr)
@@ -10983,12 +11075,13 @@ func ExtractZipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 //
 // Returns an error if the ZIP archive cannot be read or parsed.
 func ExtractZipTextContent(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_zip_text_content(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_zip_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11014,12 +11107,13 @@ func ExtractZipTextContent(bytes []byte, limits string) (*string, error) {
 //
 // Returns an error if the ZIP archive cannot be read or if security limits are exceeded.
 func ExtractZipFileBytes(bytes []byte, limits string) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
     cLimits := C.CString(limits)
     defer C.free(unsafe.Pointer(cLimits))
 
-    ptr := C.kreuzberg_extract_zip_file_bytes(cBytes, cLimits)
+    ptr := C.kreuzberg_extract_zip_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11033,9 +11127,10 @@ func ExtractZipFileBytes(bytes []byte, limits string) (*string, error) {
 
 // Parse .eml file content (RFC822 format)
 func ParseEmlContent(data []byte) (*EmailExtractionResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_parse_eml_content(cData)
+    ptr := C.kreuzberg_parse_eml_content(cData, cDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_email_extraction_result_free(ptr)
@@ -11067,14 +11162,15 @@ func ParseEmlContent(data []byte) (*EmailExtractionResult, error) {
 // the FAT and retry – the real streams are still within the original
 // data range and parse correctly.
 func ParseMsgContent(data []byte, fallback_codepage *uint32) (*EmailExtractionResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     var cFallbackCodepage C.uint32_t = C.uint32_t(^uint32(0))
     if fallback_codepage != nil {
         cFallbackCodepage = C.uint32_t(uint32(*fallback_codepage))
     }
 
-    ptr := C.kreuzberg_parse_msg_content(cData, cFallbackCodepage)
+    ptr := C.kreuzberg_parse_msg_content(cData, cDataLen, cFallbackCodepage)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_email_extraction_result_free(ptr)
@@ -11095,7 +11191,8 @@ func ParseMsgContent(data []byte, fallback_codepage *uint32) (*EmailExtractionRe
 
 // Extract email content from either .eml or .msg format
 func ExtractEmailContent(data []byte, mime_type string, fallback_codepage *uint32) (*EmailExtractionResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
@@ -11105,7 +11202,7 @@ func ExtractEmailContent(data []byte, mime_type string, fallback_codepage *uint3
         cFallbackCodepage = C.uint32_t(uint32(*fallback_codepage))
     }
 
-    ptr := C.kreuzberg_extract_email_content(cData, cMimeType, cFallbackCodepage)
+    ptr := C.kreuzberg_extract_email_content(cData, cDataLen, cMimeType, cFallbackCodepage)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_email_extraction_result_free(ptr)
@@ -11159,9 +11256,10 @@ func BuildEmailTextOutput(result EmailExtractionResult) (*string, error) {
 // Returns an error if the PST data cannot be written to a temporary file,
 // or if the PST format is invalid.
 func ExtractPstMessages(pst_data []byte) (*string, error) {
-    cPstData := (*C.uchar)(unsafe.Pointer(&pst_data[0]))
+    cPstData := (*C.uint8_t)(unsafe.Pointer(&pst_data[0]))
+    cPstDataLen := C.uintptr_t(len(pst_data))
 
-    ptr := C.kreuzberg_extract_pst_messages(cPstData)
+    ptr := C.kreuzberg_extract_pst_messages(cPstData, cPstDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11199,12 +11297,13 @@ func ReadExcelFile(file_path string) (*ExcelWorkbook, error) {
 
 // ReadExcelBytes calls the FFI function.
 func ReadExcelBytes(data []byte, file_extension string) (*ExcelWorkbook, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     cFileExtension := C.CString(file_extension)
     defer C.free(unsafe.Pointer(cFileExtension))
 
-    ptr := C.kreuzberg_read_excel_bytes(cData, cFileExtension)
+    ptr := C.kreuzberg_read_excel_bytes(cData, cDataLen, cFileExtension)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_excel_workbook_free(ptr)
@@ -11433,9 +11532,10 @@ func ExtractHtmlInlineImages(html string, options *string) (*[]string, error) {
 // Parses the OLE/CFB compound document, reads the FIB (File Information Block),
 // and extracts text from the piece table.
 func ExtractDocText(content []byte) (*string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_extract_doc_text(cContent)
+    ptr := C.kreuzberg_extract_doc_text(cContent, cContentLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11473,9 +11573,10 @@ func CollectAndConvertOmath(reader string) *string {
 
 // Parse a DOCX document from bytes and return the structured document.
 func ParseDocument(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_parse_document(cBytes)
+    ptr := C.kreuzberg_parse_document(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11489,9 +11590,10 @@ func ParseDocument(bytes []byte) (*string, error) {
 
 // Extract text from DOCX bytes.
 func ExtractTextFromBytes(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_extract_text_from_bytes(cBytes)
+    ptr := C.kreuzberg_extract_text_from_bytes(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11605,9 +11707,10 @@ func ParseThemeXml(xml string) (*string, error) {
 
 // Extract text from DOCX bytes.
 func ExtractText(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_extract_text(cBytes)
+    ptr := C.kreuzberg_extract_text(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11641,9 +11744,10 @@ func ExtractText(bytes []byte) (*string, error) {
 // # Performance
 // Performs two passes: one with docx-lite for text extraction and one for page break detection.
 func ExtractTextWithPageBreaks(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_extract_text_with_page_breaks(cBytes)
+    ptr := C.kreuzberg_extract_text_with_page_breaks(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11671,9 +11775,10 @@ func ExtractTextWithPageBreaks(bytes []byte) (*string, error) {
 // - Only detects explicit page breaks, not reflowed content
 // - Page numbers are estimates based on detected breaks
 func DetectPageBreaksFromDocx(bytes []byte) (*[]PageBoundary, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_detect_page_breaks_from_docx(cBytes)
+    ptr := C.kreuzberg_detect_page_breaks_from_docx(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -11700,9 +11805,10 @@ func DetectPageBreaksFromDocx(bytes []byte) (*[]PageBoundary, error) {
 // # Limitations
 // - Only detects explicit page breaks, not reflowed/automatic pagination.
 func DetectTablePageNumbers(bytes []byte) (*[]uint, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_detect_table_page_numbers(cBytes)
+    ptr := C.kreuzberg_detect_table_page_numbers(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -11726,7 +11832,8 @@ func DetectTablePageNumbers(bytes []byte) (*[]uint, error) {
 //
 // Returns `(children, warnings)` suitable for attaching to `InternalDocument`.
 func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, source_label string, config ExtractionConfig) (*string, error) {
-    cZipBytes := (*C.uchar)(unsafe.Pointer(&zip_bytes[0]))
+    cZipBytes := (*C.uint8_t)(unsafe.Pointer(&zip_bytes[0]))
+    cZipBytesLen := C.uintptr_t(len(zip_bytes))
 
     cEmbeddingsPrefix := C.CString(embeddings_prefix)
     defer C.free(unsafe.Pointer(cEmbeddingsPrefix))
@@ -11743,7 +11850,7 @@ func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, sou
     C.free(unsafe.Pointer(tmpStrcConfig))
     defer C.kreuzberg_extraction_config_free(cConfig)
 
-    ptr := C.kreuzberg_extract_ooxml_embedded_objects(cZipBytes, cEmbeddingsPrefix, cSourceLabel, cConfig)
+    ptr := C.kreuzberg_extract_ooxml_embedded_objects(cZipBytes, cZipBytesLen, cEmbeddingsPrefix, cSourceLabel, cConfig)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
@@ -11753,9 +11860,10 @@ func ExtractOoxmlEmbeddedObjects(zip_bytes []byte, embeddings_prefix string, sou
 //
 // Returns a format string like "jpeg", "png", etc. Used by both DOCX and PPTX extractors.
 func DetectImageFormat(data []byte) *string {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_detect_image_format(cData)
+    ptr := C.kreuzberg_detect_image_format(cData, cDataLen)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -11819,9 +11927,10 @@ func ProcessImagesWithOcr(images []ExtractedImage, config ExtractionConfig) (*[]
 // When `include_master_slides` is `true`, master slide content (placeholder text
 // like "Click to edit Master title style") is included instead of being skipped.
 func ExtractPptText(content []byte) (*string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_extract_ppt_text(cContent)
+    ptr := C.kreuzberg_extract_ppt_text(cContent, cContentLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11838,9 +11947,12 @@ func ExtractPptText(content []byte) (*string, error) {
 // When `include_master_slides` is `true`, `RT_MAIN_MASTER` containers are not
 // skipped, so master slide placeholder text is included in the output.
 func ExtractPptTextWithOptions(content []byte, include_master_slides bool) (*string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_extract_ppt_text_with_options(cContent, cIncludeMasterSlides)
+    cIncludeMasterSlides := C.uchar(bool(include_master_slides))
+
+    ptr := C.kreuzberg_extract_ppt_text_with_options(cContent, cContentLen, cIncludeMasterSlides)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -11899,12 +12011,13 @@ func ExtractPptxFromPath(path string, options string) (*PptxExtractionResult, er
 //
 // A `PptxExtractionResult` containing extracted content, metadata, and images.
 func ExtractPptxFromBytes(data []byte, options string) (*PptxExtractionResult, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
     cOptions := C.CString(options)
     defer C.free(unsafe.Pointer(cOptions))
 
-    ptr := C.kreuzberg_extract_pptx_from_bytes(cData, cOptions)
+    ptr := C.kreuzberg_extract_pptx_from_bytes(cData, cDataLen, cOptions)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_pptx_extraction_result_free(ptr)
@@ -11929,9 +12042,12 @@ func ExtractPptxFromBytes(data []byte, options string) (*PptxExtractionResult, e
 // `<title>`, `<desc>`, `<textPath>`) is extracted, without element name prefixes.
 // Attribute values are also omitted in SVG mode.
 func ParseXmlSvg(xml_bytes []byte, preserve_whitespace bool) (*XmlExtractionResult, error) {
-    cXmlBytes := (*C.uchar)(unsafe.Pointer(&xml_bytes[0]))
+    cXmlBytes := (*C.uint8_t)(unsafe.Pointer(&xml_bytes[0]))
+    cXmlBytesLen := C.uintptr_t(len(xml_bytes))
 
-    ptr := C.kreuzberg_parse_xml_svg(cXmlBytes, cPreserveWhitespace)
+    cPreserveWhitespace := C.uchar(bool(preserve_whitespace))
+
+    ptr := C.kreuzberg_parse_xml_svg(cXmlBytes, cXmlBytesLen, cPreserveWhitespace)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_xml_extraction_result_free(ptr)
@@ -11952,9 +12068,12 @@ func ParseXmlSvg(xml_bytes []byte, preserve_whitespace bool) (*XmlExtractionResu
 
 // ParseXml calls the FFI function.
 func ParseXml(xml_bytes []byte, preserve_whitespace bool) (*XmlExtractionResult, error) {
-    cXmlBytes := (*C.uchar)(unsafe.Pointer(&xml_bytes[0]))
+    cXmlBytes := (*C.uint8_t)(unsafe.Pointer(&xml_bytes[0]))
+    cXmlBytesLen := C.uintptr_t(len(xml_bytes))
 
-    ptr := C.kreuzberg_parse_xml(cXmlBytes, cPreserveWhitespace)
+    cPreserveWhitespace := C.uchar(bool(preserve_whitespace))
+
+    ptr := C.kreuzberg_parse_xml(cXmlBytes, cXmlBytesLen, cPreserveWhitespace)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_xml_extraction_result_free(ptr)
@@ -12253,6 +12372,8 @@ func RenderBlockToDjot(block FormattedBlock, indent_level uint) (*string, error)
     C.free(unsafe.Pointer(tmpStrcBlock))
     defer C.kreuzberg_formatted_block_free(cBlock)
 
+    cIndentLevel := C.size_t(uint(indent_level))
+
     ptr := C.kreuzberg_render_block_to_djot(cBlock, cIndentLevel)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
@@ -12359,9 +12480,10 @@ func ExtractTitleFromContent(content string) *string {
 // all entries whose path ends with `.iwa`. Entries that cannot be read are
 // silently skipped (consistent with the per-extractor `filter_map` pattern).
 func CollectIwaPaths(content []byte) (*[]string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_collect_iwa_paths(cContent)
+    ptr := C.kreuzberg_collect_iwa_paths(cContent, cContentLen)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -12384,12 +12506,13 @@ func CollectIwaPaths(content []byte) (*[]string, error) {
 //
 // Multiple blocks are concatenated to form the decompressed IWA stream.
 func ReadIwaFile(content []byte, path string) (*[]byte, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
     cPath := C.CString(path)
     defer C.free(unsafe.Pointer(cPath))
 
-    ptr := C.kreuzberg_read_iwa_file(cContent, cPath)
+    ptr := C.kreuzberg_read_iwa_file(cContent, cContentLen, cPath)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -12407,9 +12530,10 @@ func ReadIwaFile(content []byte, path string) (*[]byte, error) {
 // - type 0x00 → Snappy-compressed, decompress with `snap::raw::Decoder`
 // - type 0x01 → Uncompressed, use as-is
 func DecodeIwaStream(data []byte) (*[]byte, error) {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_decode_iwa_stream(cData)
+    ptr := C.kreuzberg_decode_iwa_stream(cData, cDataLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -12431,9 +12555,10 @@ func DecodeIwaStream(data []byte) (*[]byte, error) {
 // This approach avoids the need for `prost-build` and generated proto code while
 // still extracting human-readable text reliably from iWork documents.
 func ExtractTextFromProto(data []byte) *[]string {
-    cData := (*C.uchar)(unsafe.Pointer(&data[0]))
+    cData := (*C.uint8_t)(unsafe.Pointer(&data[0]))
+    cDataLen := C.uintptr_t(len(data))
 
-    ptr := C.kreuzberg_extract_text_from_proto(cData)
+    ptr := C.kreuzberg_extract_text_from_proto(cData, cDataLen)
     return func() *[]string {
 	if ptr == nil { return nil }
 	defer C.kreuzberg_free_string(ptr)
@@ -12449,7 +12574,8 @@ func ExtractTextFromProto(data []byte) *[]string {
 // `iwa_paths` should list the IWA file paths to read (e.g. `["Index/Document.iwa"]`).
 // Returns a flat joined string of all text found across all IWA files.
 func ExtractTextFromIwaFiles(content []byte, iwa_paths []string) (*string, error) {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
     jsonBytescIwaPaths, err := json.Marshal(iwa_paths)
     if err != nil {
@@ -12458,7 +12584,7 @@ func ExtractTextFromIwaFiles(content []byte, iwa_paths []string) (*string, error
     cIwaPaths := C.CString(string(jsonBytescIwaPaths))
     defer C.free(unsafe.Pointer(cIwaPaths))
 
-    ptr := C.kreuzberg_extract_text_from_iwa_files(cContent, cIwaPaths)
+    ptr := C.kreuzberg_extract_text_from_iwa_files(cContent, cContentLen, cIwaPaths)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -12477,9 +12603,10 @@ func ExtractTextFromIwaFiles(content []byte, iwa_paths []string) (*string, error
 // containing authorship and creation information. If the files cannot be read
 // or parsed, an empty `Metadata` is returned.
 func ExtractMetadataFromZip(content []byte) *Metadata {
-    cContent := (*C.uchar)(unsafe.Pointer(&content[0]))
+    cContent := (*C.uint8_t)(unsafe.Pointer(&content[0]))
+    cContentLen := C.uintptr_t(len(content))
 
-    ptr := C.kreuzberg_extract_metadata_from_zip(cContent)
+    ptr := C.kreuzberg_extract_metadata_from_zip(cContent, cContentLen)
     defer C.kreuzberg_metadata_free(ptr)
     return func() *Metadata {
 	jsonPtr := C.kreuzberg_metadata_to_json(ptr)
@@ -12590,6 +12717,8 @@ func EvaluatePerPageOcr(native_text string, boundaries *[]PageBoundary, page_cou
 //
 // Returns None if the character is not a valid hex digit.
 func HexDigitToU8(c uint8) *uint8 {
+    cC := C.uint8_t(uint8(c))
+
     ptr := C.kreuzberg_hex_digit_to_u8(cC)
     return func() *uint8 { v := uint8(ptr); return &v }()
 }
@@ -12599,6 +12728,10 @@ func HexDigitToU8(c uint8) *uint8 {
 //
 // Returns the decoded byte if both bytes are valid hex digits.
 func ParseHexByte(h1 uint8, h2 uint8) *uint8 {
+    cH1 := C.uint8_t(uint8(h1))
+
+    cH2 := C.uint8_t(uint8(h2))
+
     ptr := C.kreuzberg_parse_hex_byte(cH1, cH2)
     return func() *uint8 { v := uint8(ptr); return &v }()
 }
@@ -12695,6 +12828,10 @@ func ExtractRtfFormatting(content string) *string {
 // Given the byte range of a paragraph within the full extracted text,
 // produces annotations from the formatting spans that overlap.
 func SpansToAnnotations(para_start uint, para_end uint, formatting string) *[]TextAnnotation {
+    cParaStart := C.size_t(uint(para_start))
+
+    cParaEnd := C.size_t(uint(para_end))
+
     cFormatting := C.CString(formatting)
     defer C.free(unsafe.Pointer(cFormatting))
 
@@ -12722,6 +12859,8 @@ func SpansToAnnotations(para_start uint, para_end uint, formatting string) *[]Te
 func ExtractTextFromRtf(content string, plain bool) *string {
     cContent := C.CString(content)
     defer C.free(unsafe.Pointer(cContent))
+
+    cPlain := C.uchar(bool(plain))
 
     ptr := C.kreuzberg_extract_text_from_rtf(cContent, cPlain)
     defer C.kreuzberg_free_string(ptr)
@@ -13496,6 +13635,8 @@ func ExtractorSpan(extractor_name string, mime_type string, size_bytes uint) *st
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
 
+    cSizeBytes := C.size_t(uint(size_bytes))
+
     ptr := C.kreuzberg_extractor_span(cExtractorName, cMimeType, cSizeBytes)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
@@ -13571,9 +13712,10 @@ func ModelInferenceSpan(model_name string) *string {
 // This function is safe and does not use any unsafe code directly. The underlying
 // SIMD validation (when enabled) is contained within the simdutf8 crate and is safe.
 func FromUtf8(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_from_utf8(cBytes)
+    ptr := C.kreuzberg_from_utf8(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -13603,9 +13745,10 @@ func FromUtf8(bytes []byte) (*string, error) {
 // When enabled, SIMD validation significantly reduces the time spent on validation,
 // especially for large text documents.
 func StringFromUtf8(bytes []byte) (*string, error) {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_string_from_utf8(cBytes)
+    ptr := C.kreuzberg_string_from_utf8(cBytes, cBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -13634,9 +13777,10 @@ func StringFromUtf8(bytes []byte) (*string, error) {
 //
 // This function is optimized for early exit on invalid sequences.
 func IsValidUtf8(bytes []byte) *bool {
-    cBytes := (*C.uchar)(unsafe.Pointer(&bytes[0]))
+    cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
+    cBytesLen := C.uintptr_t(len(bytes))
 
-    ptr := C.kreuzberg_is_valid_utf8(cBytes)
+    ptr := C.kreuzberg_is_valid_utf8(cBytes, cBytesLen)
     return func() *bool { v := ptr != 0; return &v }()
 }
 
@@ -13865,6 +14009,10 @@ func GetReductionStatistics(original string, reduced string) *string {
 
 // Create a bold annotation for the given byte range.
 func Bold(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_bold(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13880,6 +14028,10 @@ func Bold(start uint32, end uint32) *TextAnnotation {
 
 // Create an italic annotation for the given byte range.
 func Italic(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_italic(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13895,6 +14047,10 @@ func Italic(start uint32, end uint32) *TextAnnotation {
 
 // Create an underline annotation for the given byte range.
 func Underline(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_underline(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13910,6 +14066,10 @@ func Underline(start uint32, end uint32) *TextAnnotation {
 
 // Create a link annotation for the given byte range.
 func Link(start uint32, end uint32, url string, title *string) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     cUrl := C.CString(url)
     defer C.free(unsafe.Pointer(cUrl))
 
@@ -13934,6 +14094,10 @@ func Link(start uint32, end uint32, url string, title *string) *TextAnnotation {
 
 // Create a code (inline) annotation for the given byte range.
 func Code(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_code(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13949,6 +14113,10 @@ func Code(start uint32, end uint32) *TextAnnotation {
 
 // Create a strikethrough annotation for the given byte range.
 func Strikethrough(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_strikethrough(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13964,6 +14132,10 @@ func Strikethrough(start uint32, end uint32) *TextAnnotation {
 
 // Create a subscript annotation for the given byte range.
 func Subscript(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_subscript(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13979,6 +14151,10 @@ func Subscript(start uint32, end uint32) *TextAnnotation {
 
 // Create a superscript annotation for the given byte range.
 func Superscript(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_superscript(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -13994,6 +14170,10 @@ func Superscript(start uint32, end uint32) *TextAnnotation {
 
 // Create a font size annotation for the given byte range.
 func FontSize(start uint32, end uint32, value string) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     cValue := C.CString(value)
     defer C.free(unsafe.Pointer(cValue))
 
@@ -14012,6 +14192,10 @@ func FontSize(start uint32, end uint32, value string) *TextAnnotation {
 
 // Create a color annotation for the given byte range.
 func Color(start uint32, end uint32, value string) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     cValue := C.CString(value)
     defer C.free(unsafe.Pointer(cValue))
 
@@ -14030,6 +14214,10 @@ func Color(start uint32, end uint32, value string) *TextAnnotation {
 
 // Create a highlight annotation for the given byte range.
 func Highlight(start uint32, end uint32) *TextAnnotation {
+    cStart := C.uint32_t(uint32(start))
+
+    cEnd := C.uint32_t(uint32(end))
+
     ptr := C.kreuzberg_highlight(cStart, cEnd)
     defer C.kreuzberg_text_annotation_free(ptr)
     return func() *TextAnnotation {
@@ -14071,7 +14259,8 @@ func ClassifyUri(url string) *UriKind {
 // an encoding detector, and finally tries a small curated list before returning a
 // mojibake-cleaned string.
 func SafeDecode(byte_data []byte, encoding *string) *string {
-    cByteData := (*C.uchar)(unsafe.Pointer(&byte_data[0]))
+    cByteData := (*C.uint8_t)(unsafe.Pointer(&byte_data[0]))
+    cByteDataLen := C.uintptr_t(len(byte_data))
 
     var cEncoding *C.char
     if encoding != nil {
@@ -14079,7 +14268,7 @@ func SafeDecode(byte_data []byte, encoding *string) *string {
         defer C.free(unsafe.Pointer(cEncoding))
     }
 
-    ptr := C.kreuzberg_safe_decode(cByteData, cEncoding)
+    ptr := C.kreuzberg_safe_decode(cByteData, cByteDataLen, cEncoding)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -14168,6 +14357,10 @@ func IsMarkdownHeader(line string) *bool {
 // buffer.push_str("content");
 // ```
 func CreateStringBufferPool(pool_size uint, buffer_capacity uint) *StringBufferPool {
+    cPoolSize := C.size_t(uint(pool_size))
+
+    cBufferCapacity := C.size_t(uint(buffer_capacity))
+
     ptr := C.kreuzberg_create_string_buffer_pool(cPoolSize, cBufferCapacity)
     return &StringBufferPool{ptr: unsafe.Pointer(ptr)}
 }
@@ -14194,6 +14387,10 @@ func CreateStringBufferPool(pool_size uint, buffer_capacity uint) *StringBufferP
 // buffer.extend_from_slice(b"binary data");
 // ```
 func CreateByteBufferPool(pool_size uint, buffer_capacity uint) *ByteBufferPool {
+    cPoolSize := C.size_t(uint(pool_size))
+
+    cBufferCapacity := C.size_t(uint(buffer_capacity))
+
     ptr := C.kreuzberg_create_byte_buffer_pool(cPoolSize, cBufferCapacity)
     return &ByteBufferPool{ptr: unsafe.Pointer(ptr)}
 }
@@ -14224,6 +14421,8 @@ func CreateByteBufferPool(pool_size uint, buffer_capacity uint) *ByteBufferPool 
 // // of 65KB each (for 1-10MB files)
 // ```
 func EstimatePoolSize(file_size uint64, mime_type string) *string {
+    cFileSize := C.uint64_t(uint64(file_size))
+
     cMimeType := C.CString(mime_type)
     defer C.free(unsafe.Pointer(cMimeType))
 
@@ -14313,9 +14512,10 @@ func InternMimeType(mime_type string) *string {
 
 // Converts XML tag name bytes to a string, avoiding allocation when possible.
 func XmlTagName(name []byte) *string {
-    cName := (*C.uchar)(unsafe.Pointer(&name[0]))
+    cName := (*C.uint8_t)(unsafe.Pointer(&name[0]))
+    cNameLen := C.uintptr_t(len(name))
 
-    ptr := C.kreuzberg_xml_tag_name(cName)
+    ptr := C.kreuzberg_xml_tag_name(cName, cNameLen)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
 }
@@ -14351,6 +14551,8 @@ func DetectColumns(words []string, column_threshold uint32) (*[]uint32, error) {
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
 
+    cColumnThreshold := C.uint32_t(uint32(column_threshold))
+
     ptr := C.kreuzberg_detect_columns(cWords, cColumnThreshold)
     return func() *[]uint32 {
 	if ptr == nil { return nil }
@@ -14374,6 +14576,8 @@ func DetectRows(words []string, row_threshold_ratio float64) (*[]uint32, error) 
     }
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
+
+    cRowThresholdRatio := C.double(float64(row_threshold_ratio))
 
     ptr := C.kreuzberg_detect_rows(cWords, cRowThresholdRatio)
     return func() *[]uint32 {
@@ -14402,6 +14606,10 @@ func ReconstructTable(words []string, column_threshold uint32, row_threshold_rat
     }
     cWords := C.CString(string(jsonBytescWords))
     defer C.free(unsafe.Pointer(cWords))
+
+    cColumnThreshold := C.uint32_t(uint32(column_threshold))
+
+    cRowThresholdRatio := C.double(float64(row_threshold_ratio))
 
     ptr := C.kreuzberg_reconstruct_table(cWords, cColumnThreshold, cRowThresholdRatio)
     return func() *[][]string {
@@ -14719,6 +14927,8 @@ func Serve(host string, port uint16) error {
     cHost := C.CString(host)
     defer C.free(unsafe.Pointer(cHost))
 
+    cPort := C.uint16_t(uint16(port))
+
     C.kreuzberg_serve(cHost, cPort)
     return lastError()
 }
@@ -14749,6 +14959,8 @@ func Serve(host string, port uint16) error {
 func ServeWithConfig(host string, port uint16, config ExtractionConfig) error {
     cHost := C.CString(host)
     defer C.free(unsafe.Pointer(cHost))
+
+    cPort := C.uint16_t(uint16(port))
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
@@ -14919,6 +15131,8 @@ func StartMcpServerHttp(host string, port uint16) error {
     cHost := C.CString(host)
     defer C.free(unsafe.Pointer(cHost))
 
+    cPort := C.uint16_t(uint16(port))
+
     C.kreuzberg_start_mcp_server_http(cHost, cPort)
     return lastError()
 }
@@ -14951,6 +15165,8 @@ func StartMcpServerHttp(host string, port uint16) error {
 func StartMcpServerHttpWithConfig(host string, port uint16, config ExtractionConfig) error {
     cHost := C.CString(host)
     defer C.free(unsafe.Pointer(cHost))
+
+    cPort := C.uint16_t(uint16(port))
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
@@ -15219,6 +15435,12 @@ func ChunkTextWithType(text string, max_characters uint, overlap uint, trim bool
     cText := C.CString(text)
     defer C.free(unsafe.Pointer(cText))
 
+    cMaxCharacters := C.size_t(uint(max_characters))
+
+    cOverlap := C.size_t(uint(overlap))
+
+    cTrim := C.uchar(bool(trim))
+
     jsonBytescChunkerType, err := json.Marshal(chunker_type)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal: %w", err)
@@ -15341,6 +15563,10 @@ func MergeSegments(source_text string, segments []string, boundaries []bool, max
     }
     cBoundaries := C.CString(string(jsonBytescBoundaries))
     defer C.free(unsafe.Pointer(cBoundaries))
+
+    cMaxCharacters := C.size_t(uint(max_characters))
+
+    cOverlap := C.size_t(uint(overlap))
 
     ptr := C.kreuzberg_merge_segments(cSourceText, cSegments, cBoundaries, cMaxCharacters, cOverlap)
     return func() *[]MergedChunk {
@@ -15606,6 +15832,16 @@ func DownloadModel(model_type EmbeddingModelType, cache_dir *string) error {
 
 // Calculate smart DPI based on page dimensions, memory constraints, and target DPI
 func CalculateSmartDpi(page_width float64, page_height float64, target_dpi int32, max_dimension int32, max_memory_mb float64) *int32 {
+    cPageWidth := C.double(float64(page_width))
+
+    cPageHeight := C.double(float64(page_height))
+
+    cTargetDpi := C.int32_t(int32(target_dpi))
+
+    cMaxDimension := C.int32_t(int32(max_dimension))
+
+    cMaxMemoryMb := C.double(float64(max_memory_mb))
+
     ptr := C.kreuzberg_calculate_smart_dpi(cPageWidth, cPageHeight, cTargetDpi, cMaxDimension, cMaxMemoryMb)
     return func() *int32 { v := int32(ptr); return &v }()
 }
@@ -15613,6 +15849,18 @@ func CalculateSmartDpi(page_width float64, page_height float64, target_dpi int32
 
 // Calculate optimal DPI with min/max constraints
 func CalculateOptimalDpi(page_width float64, page_height float64, target_dpi int32, max_dimension int32, min_dpi int32, max_dpi int32) *int32 {
+    cPageWidth := C.double(float64(page_width))
+
+    cPageHeight := C.double(float64(page_height))
+
+    cTargetDpi := C.int32_t(int32(target_dpi))
+
+    cMaxDimension := C.int32_t(int32(max_dimension))
+
+    cMinDpi := C.int32_t(int32(min_dpi))
+
+    cMaxDpi := C.int32_t(int32(max_dpi))
+
     ptr := C.kreuzberg_calculate_optimal_dpi(cPageWidth, cPageHeight, cTargetDpi, cMaxDimension, cMinDpi, cMaxDpi)
     return func() *int32 { v := int32(ptr); return &v }()
 }
@@ -15622,6 +15870,12 @@ func CalculateOptimalDpi(page_width float64, page_height float64, target_dpi int
 func ResizeImage(image string, new_width uint32, new_height uint32, scale_factor float64) (*string, error) {
     cImage := C.CString(image)
     defer C.free(unsafe.Pointer(cImage))
+
+    cNewWidth := C.uint32_t(uint32(new_width))
+
+    cNewHeight := C.uint32_t(uint32(new_height))
+
+    cScaleFactor := C.double(float64(scale_factor))
 
     ptr := C.kreuzberg_resize_image(cImage, cNewWidth, cNewHeight, cScaleFactor)
     if err := lastError(); err != nil {
@@ -15948,6 +16202,8 @@ func TextBlockToElement(block string, page_number uint) (*OcrElement, error) {
     cBlock := C.CString(block)
     defer C.free(unsafe.Pointer(cBlock))
 
+    cPageNumber := C.size_t(uint(page_number))
+
     ptr := C.kreuzberg_text_block_to_element(cBlock, cPageNumber)
     if err := lastError(); err != nil {
         return nil, err
@@ -15994,6 +16250,8 @@ func IteratorWordToElement(word string, block_type *string, para_info *string, p
         cParaInfo = C.CString(*para_info)
         defer C.free(unsafe.Pointer(cParaInfo))
     }
+
+    cPageNumber := C.size_t(uint(page_number))
 
     ptr := C.kreuzberg_iterator_word_to_element(cWord, cBlockType, cParaInfo, cPageNumber)
     defer C.kreuzberg_ocr_element_free(ptr)
@@ -16056,6 +16314,8 @@ func ElementsToHocrWords(elements []OcrElement, min_confidence float64) (*[]stri
     }
     cElements := C.CString(string(jsonBytescElements))
     defer C.free(unsafe.Pointer(cElements))
+
+    cMinConfidence := C.double(float64(min_confidence))
 
     ptr := C.kreuzberg_elements_to_hocr_words(cElements, cMinConfidence)
     return func() *[]string {
@@ -16123,6 +16383,10 @@ func AssembleOcrMarkdown(elements []OcrElement, detection *DetectionResult, img_
     C.free(unsafe.Pointer(tmpStrcDetection))
     defer C.kreuzberg_detection_result_free(cDetection)
 
+    cImgWidth := C.uint32_t(uint32(img_width))
+
+    cImgHeight := C.uint32_t(uint32(img_height))
+
     jsonBytescRecognizedTables, err := json.Marshal(recognized_tables)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal: %w", err)
@@ -16182,6 +16446,8 @@ func ExtractWordsFromTsv(tsv_data string, min_confidence float64) (*[]string, er
     cTsvData := C.CString(tsv_data)
     defer C.free(unsafe.Pointer(cTsvData))
 
+    cMinConfidence := C.double(float64(min_confidence))
+
     ptr := C.kreuzberg_extract_words_from_tsv(cTsvData, cMinConfidence)
     if err := lastError(); err != nil {
         return nil, err
@@ -16211,6 +16477,8 @@ func ComputeHash(data string) *string {
 
 // ValidateTesseractVersion calls the FFI function.
 func ValidateTesseractVersion(version uint32) error {
+    cVersion := C.uint32_t(uint32(version))
+
     C.kreuzberg_validate_tesseract_version(cVersion)
     return lastError()
 }
@@ -16355,6 +16623,10 @@ func ApplyHeuristics(detections []LayoutDetection, page_width float32, page_heig
     cDetections := C.CString(string(jsonBytescDetections))
     defer C.free(unsafe.Pointer(cDetections))
 
+    cPageWidth := C.float(float32(page_width))
+
+    cPageHeight := C.float(float32(page_height))
+
     ptr := C.kreuzberg_apply_heuristics(cDetections, cPageWidth, cPageHeight)
     return func() *[]LayoutDetection {
 	if ptr == nil { return nil }
@@ -16380,6 +16652,8 @@ func GreedyNms(detections []LayoutDetection, iou_threshold float32) (*[]LayoutDe
     cDetections := C.CString(string(jsonBytescDetections))
     defer C.free(unsafe.Pointer(cDetections))
 
+    cIouThreshold := C.float(float32(iou_threshold))
+
     ptr := C.kreuzberg_greedy_nms(cDetections, cIouThreshold)
     return func() *[]LayoutDetection {
 	if ptr == nil { return nil }
@@ -16399,6 +16673,8 @@ func GreedyNms(detections []LayoutDetection, iou_threshold float32) (*[]LayoutDe
 func PreprocessImagenet(img string, target_size uint32) *string {
     cImg := C.CString(img)
     defer C.free(unsafe.Pointer(cImg))
+
+    cTargetSize := C.uint32_t(uint32(target_size))
 
     ptr := C.kreuzberg_preprocess_imagenet(cImg, cTargetSize)
     defer C.kreuzberg_free_string(ptr)
@@ -16423,6 +16699,8 @@ func PreprocessImagenetLetterbox(img string, target_size uint32) *string {
     cImg := C.CString(img)
     defer C.free(unsafe.Pointer(cImg))
 
+    cTargetSize := C.uint32_t(uint32(target_size))
+
     ptr := C.kreuzberg_preprocess_imagenet_letterbox(cImg, cTargetSize)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
@@ -16435,6 +16713,8 @@ func PreprocessImagenetLetterbox(img string, target_size uint32) *string {
 func PreprocessRescale(img string, target_size uint32) *string {
     cImg := C.CString(img)
     defer C.free(unsafe.Pointer(cImg))
+
+    cTargetSize := C.uint32_t(uint32(target_size))
 
     ptr := C.kreuzberg_preprocess_rescale(cImg, cTargetSize)
     defer C.kreuzberg_free_string(ptr)
@@ -16452,6 +16732,10 @@ func PreprocessRescale(img string, target_size uint32) *string {
 func PreprocessLetterbox(img string, target_width uint32, target_height uint32) *string {
     cImg := C.CString(img)
     defer C.free(unsafe.Pointer(cImg))
+
+    cTargetWidth := C.uint32_t(uint32(target_width))
+
+    cTargetHeight := C.uint32_t(uint32(target_height))
 
     ptr := C.kreuzberg_preprocess_letterbox(cImg, cTargetWidth, cTargetHeight)
     defer C.kreuzberg_free_string(ptr)
@@ -16634,7 +16918,8 @@ func ExtractEmbeddedFiles(document string) *[]EmbeddedFile {
 // Returns `(children, warnings)`. The children are `ArchiveEntry` values
 // suitable for attaching to `InternalDocument.children`.
 func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     jsonBytescConfig, err := json.Marshal(config)
     if err != nil {
@@ -16645,7 +16930,7 @@ func ExtractAndProcessEmbeddedFiles(pdf_bytes []byte, config ExtractionConfig) (
     C.free(unsafe.Pointer(tmpStrcConfig))
     defer C.kreuzberg_extraction_config_free(cConfig)
 
-    ptr := C.kreuzberg_extract_and_process_embedded_files(cPdfBytes, cConfig)
+    ptr := C.kreuzberg_extract_and_process_embedded_files(cPdfBytes, cPdfBytesLen, cConfig)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }(), nil
 }
@@ -16763,6 +17048,8 @@ func ClusterFontSizes(blocks []string, k uint) (*[]FontSizeCluster, error) {
     cBlocks := C.CString(string(jsonBytescBlocks))
     defer C.free(unsafe.Pointer(cBlocks))
 
+    cK := C.size_t(uint(k))
+
     ptr := C.kreuzberg_cluster_font_sizes(cBlocks, cK)
     if err := lastError(); err != nil {
         return nil, err
@@ -16800,6 +17087,10 @@ func AssignHeadingLevelsSmart(clusters []FontSizeCluster, min_heading_ratio floa
     }
     cClusters := C.CString(string(jsonBytescClusters))
     defer C.free(unsafe.Pointer(cClusters))
+
+    cMinHeadingRatio := C.float(float32(min_heading_ratio))
+
+    cMinHeadingGap := C.float(float32(min_heading_gap))
 
     ptr := C.kreuzberg_assign_heading_levels_smart(cClusters, cMinHeadingRatio, cMinHeadingGap)
     return func() *[]string {
@@ -17085,9 +17376,10 @@ func ShouldTriggerOcr(page string, blocks []string, config ExtractionConfig) (*b
 
 // ExtractImagesFromPdf calls the FFI function.
 func ExtractImagesFromPdf(pdf_bytes []byte) (*[]PdfImage, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
-    ptr := C.kreuzberg_extract_images_from_pdf(cPdfBytes)
+    ptr := C.kreuzberg_extract_images_from_pdf(cPdfBytes, cPdfBytesLen)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -17103,12 +17395,13 @@ func ExtractImagesFromPdf(pdf_bytes []byte) (*[]PdfImage, error) {
 
 // ExtractImagesFromPdfWithPassword calls the FFI function.
 func ExtractImagesFromPdfWithPassword(pdf_bytes []byte, password string) (*[]PdfImage, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     cPassword := C.CString(password)
     defer C.free(unsafe.Pointer(cPassword))
 
-    ptr := C.kreuzberg_extract_images_from_pdf_with_password(cPdfBytes, cPassword)
+    ptr := C.kreuzberg_extract_images_from_pdf_with_password(cPdfBytes, cPdfBytesLen, cPassword)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -17128,7 +17421,8 @@ func ExtractImagesFromPdfWithPassword(pdf_bytes []byte, password string) (*[]Pdf
 //
 // Returns the number of images successfully re-extracted.
 func ReextractRawImagesViaPdfium(pdf_bytes []byte, images []PdfImage) (*uint32, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     jsonBytescImages, err := json.Marshal(images)
     if err != nil {
@@ -17137,7 +17431,7 @@ func ReextractRawImagesViaPdfium(pdf_bytes []byte, images []PdfImage) (*uint32, 
     cImages := C.CString(string(jsonBytescImages))
     defer C.free(unsafe.Pointer(cImages))
 
-    ptr := C.kreuzberg_reextract_raw_images_via_pdfium(cPdfBytes, cImages)
+    ptr := C.kreuzberg_reextract_raw_images_via_pdfium(cPdfBytes, cPdfBytesLen, cImages)
     if err := lastError(); err != nil {
         return nil, err
     }
@@ -17150,12 +17444,13 @@ func ReextractRawImagesViaPdfium(pdf_bytes []byte, images []PdfImage) (*uint32, 
 // Under the hood, this uses batched layout detection to prevent holding too many
 // full-resolution page images in memory simultaneously before detection.
 func DetectLayoutForDocument(pdf_bytes []byte, engine string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     cEngine := C.CString(engine)
     defer C.free(unsafe.Pointer(cEngine))
 
-    ptr := C.kreuzberg_detect_layout_for_document(cPdfBytes, cEngine)
+    ptr := C.kreuzberg_detect_layout_for_document(cPdfBytes, cPdfBytesLen, cEngine)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17201,9 +17496,10 @@ func DetectLayoutForImages(images []string, engine string) (*[]DetectionResult, 
 //
 // Returns only PDF-specific metadata (version, producer, encryption status, dimensions).
 func ExtractMetadata(pdf_bytes []byte) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
-    ptr := C.kreuzberg_extract_metadata(cPdfBytes)
+    ptr := C.kreuzberg_extract_metadata(cPdfBytes, cPdfBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17219,7 +17515,8 @@ func ExtractMetadata(pdf_bytes []byte) (*string, error) {
 //
 // Returns only PDF-specific metadata (version, producer, encryption status, dimensions).
 func ExtractMetadataWithPassword(pdf_bytes []byte, password *string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     var cPassword *C.char
     if password != nil {
@@ -17227,7 +17524,7 @@ func ExtractMetadataWithPassword(pdf_bytes []byte, password *string) (*string, e
         defer C.free(unsafe.Pointer(cPassword))
     }
 
-    ptr := C.kreuzberg_extract_metadata_with_password(cPdfBytes, cPassword)
+    ptr := C.kreuzberg_extract_metadata_with_password(cPdfBytes, cPdfBytesLen, cPassword)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17241,7 +17538,8 @@ func ExtractMetadataWithPassword(pdf_bytes []byte, password *string) (*string, e
 
 // ExtractMetadataWithPasswords calls the FFI function.
 func ExtractMetadataWithPasswords(pdf_bytes []byte, passwords []string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     jsonBytescPasswords, err := json.Marshal(passwords)
     if err != nil {
@@ -17250,7 +17548,7 @@ func ExtractMetadataWithPasswords(pdf_bytes []byte, passwords []string) (*string
     cPasswords := C.CString(string(jsonBytescPasswords))
     defer C.free(unsafe.Pointer(cPasswords))
 
-    ptr := C.kreuzberg_extract_metadata_with_passwords(cPdfBytes, cPasswords)
+    ptr := C.kreuzberg_extract_metadata_with_passwords(cPdfBytes, cPdfBytesLen, cPasswords)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17295,12 +17593,15 @@ func ExtractCommonMetadataFromDocument(document string) (*CommonPdfMetadata, err
 
 // RenderPageToImage calls the FFI function.
 func RenderPageToImage(pdf_bytes []byte, page_index uint, options string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
+
+    cPageIndex := C.size_t(uint(page_index))
 
     cOptions := C.CString(options)
     defer C.free(unsafe.Pointer(cOptions))
 
-    ptr := C.kreuzberg_render_page_to_image(cPdfBytes, cPageIndex, cOptions)
+    ptr := C.kreuzberg_render_page_to_image(cPdfBytes, cPdfBytesLen, cPageIndex, cOptions)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17332,7 +17633,10 @@ func RenderPageToImage(pdf_bytes []byte, page_index uint, options string) (*stri
 // # }
 // ```
 func RenderPdfPageToPng(pdf_bytes []byte, page_index uint, dpi *int32, password *string) (*[]byte, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
+
+    cPageIndex := C.size_t(uint(page_index))
 
     var cDpi C.int32_t = C.int32_t(int32(2147483647))
     if dpi != nil {
@@ -17345,7 +17649,7 @@ func RenderPdfPageToPng(pdf_bytes []byte, page_index uint, dpi *int32, password 
         defer C.free(unsafe.Pointer(cPassword))
     }
 
-    ptr := C.kreuzberg_render_pdf_page_to_png(cPdfBytes, cPageIndex, cDpi, cPassword)
+    ptr := C.kreuzberg_render_pdf_page_to_png(cPdfBytes, cPdfBytesLen, cPageIndex, cDpi, cPassword)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17395,6 +17699,8 @@ func ExtractWordsFromPage(page string, min_confidence float64) (*[]string, error
     cPage := C.CString(page)
     defer C.free(unsafe.Pointer(cPage))
 
+    cMinConfidence := C.double(float64(min_confidence))
+
     ptr := C.kreuzberg_extract_words_from_page(cPage, cMinConfidence)
     if err := lastError(); err != nil {
         return nil, err
@@ -17417,6 +17723,8 @@ func SegmentToHocrWord(seg string, page_height float32) *string {
     cSeg := C.CString(seg)
     defer C.free(unsafe.Pointer(cSeg))
 
+    cPageHeight := C.float(float32(page_height))
+
     ptr := C.kreuzberg_segment_to_hocr_word(cSeg, cPageHeight)
     defer C.kreuzberg_free_string(ptr)
     return func() *string { v := C.GoString(ptr); return &v }()
@@ -17435,6 +17743,8 @@ func SegmentToHocrWord(seg string, page_height float32) *string {
 func SplitSegmentToWords(seg string, page_height float32) *[]string {
     cSeg := C.CString(seg)
     defer C.free(unsafe.Pointer(cSeg))
+
+    cPageHeight := C.float(float32(page_height))
 
     ptr := C.kreuzberg_split_segment_to_words(cSeg, cPageHeight)
     return func() *[]string {
@@ -17458,6 +17768,8 @@ func SegmentsToWords(segments []string, page_height float32) (*[]string, error) 
     }
     cSegments := C.CString(string(jsonBytescSegments))
     defer C.free(unsafe.Pointer(cSegments))
+
+    cPageHeight := C.float(float32(page_height))
 
     ptr := C.kreuzberg_segments_to_words(cSegments, cPageHeight)
     return func() *[]string {
@@ -17491,6 +17803,10 @@ func PostProcessTable(table [][]string, layout_guided bool, allow_single_column 
     }
     cTable := C.CString(string(jsonBytescTable))
     defer C.free(unsafe.Pointer(cTable))
+
+    cLayoutGuided := C.uchar(bool(layout_guided))
+
+    cAllowSingleColumn := C.uchar(bool(allow_single_column))
 
     ptr := C.kreuzberg_post_process_table(cTable, cLayoutGuided, cAllowSingleColumn)
     return func() *[][]string {
@@ -17528,9 +17844,10 @@ func IsWellFormedTable(grid [][]string) (*bool, error) {
 
 // ExtractTextFromPdf calls the FFI function.
 func ExtractTextFromPdf(pdf_bytes []byte) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
-    ptr := C.kreuzberg_extract_text_from_pdf(cPdfBytes)
+    ptr := C.kreuzberg_extract_text_from_pdf(cPdfBytes, cPdfBytesLen)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17544,12 +17861,13 @@ func ExtractTextFromPdf(pdf_bytes []byte) (*string, error) {
 
 // ExtractTextFromPdfWithPassword calls the FFI function.
 func ExtractTextFromPdfWithPassword(pdf_bytes []byte, password string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     cPassword := C.CString(password)
     defer C.free(unsafe.Pointer(cPassword))
 
-    ptr := C.kreuzberg_extract_text_from_pdf_with_password(cPdfBytes, cPassword)
+    ptr := C.kreuzberg_extract_text_from_pdf_with_password(cPdfBytes, cPdfBytesLen, cPassword)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17563,7 +17881,8 @@ func ExtractTextFromPdfWithPassword(pdf_bytes []byte, password string) (*string,
 
 // ExtractTextFromPdfWithPasswords calls the FFI function.
 func ExtractTextFromPdfWithPasswords(pdf_bytes []byte, passwords []string) (*string, error) {
-    cPdfBytes := (*C.uchar)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytes := (*C.uint8_t)(unsafe.Pointer(&pdf_bytes[0]))
+    cPdfBytesLen := C.uintptr_t(len(pdf_bytes))
 
     jsonBytescPasswords, err := json.Marshal(passwords)
     if err != nil {
@@ -17572,7 +17891,7 @@ func ExtractTextFromPdfWithPasswords(pdf_bytes []byte, passwords []string) (*str
     cPasswords := C.CString(string(jsonBytescPasswords))
     defer C.free(unsafe.Pointer(cPasswords))
 
-    ptr := C.kreuzberg_extract_text_from_pdf_with_passwords(cPdfBytes, cPasswords)
+    ptr := C.kreuzberg_extract_text_from_pdf_with_passwords(cPdfBytes, cPdfBytesLen, cPasswords)
     if err := lastError(); err != nil {
         if ptr != nil {
             C.kreuzberg_free_string(ptr)
@@ -17940,6 +18259,8 @@ func (r *ChunkingConfig) WithSizing(sizing ChunkSizing) (*ChunkingConfig, error)
 
 // Enable or disable prepending heading context to chunk content.
 func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) (*ChunkingConfig, error) {
+    cPrepend := C.uchar(bool(prepend))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -17967,6 +18288,8 @@ func (r *ChunkingConfig) WithPrependHeadingContext(prepend bool) (*ChunkingConfi
 //
 // Panics if `threshold` is outside `[0.0, 1.0]`.
 func (r *ChunkingConfig) WithTopicThreshold(threshold float32) (*ChunkingConfig, error) {
+    cThreshold := C.float(float32(threshold))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18245,6 +18568,8 @@ func (r *StreamReader) ReadU32() (*uint32, error) {
 
 // ReadBytes is a method.
 func (r *StreamReader) ReadBytes(len uint) (*[]byte, error) {
+    cLen := C.size_t(uint(len))
+
     ptr := C.kreuzberg_stream_reader_read_bytes ((*C.KREUZBERGStreamReader)(unsafe.Pointer(r.ptr)), cLen)
     if err := lastError(); err != nil {
         if ptr != nil {
@@ -18277,6 +18602,8 @@ func (r *StreamReader) Remaining() *uint {
 // * `Ok(())` if size is within limits
 // * `Err(SecurityError)` if size exceeds limit
 func (r *StringGrowthValidator) CheckAppend(len uint) error {
+    cLen := C.size_t(uint(len))
+
     C.kreuzberg_string_growth_validator_check_append ((*C.KREUZBERGStringGrowthValidator)(unsafe.Pointer(r.ptr)), cLen)
     return lastError()
 }
@@ -18351,6 +18678,8 @@ func (r *EntityValidator) Validate(content string) error {
 // * `Ok(())` if cell count is within limits
 // * `Err(SecurityError)` if cell count exceeds limit
 func (r *TableValidator) AddCells(count uint) error {
+    cCount := C.size_t(uint(count))
+
     C.kreuzberg_table_validator_add_cells ((*C.KREUZBERGTableValidator)(unsafe.Pointer(r.ptr)), cCount)
     return lastError()
 }
@@ -18395,6 +18724,10 @@ func (r *DocumentStructure) PushNode(node DocumentNode) (*uint32, error) {
 //
 // Panics if either index is out of bounds.
 func (r *DocumentStructure) AddChild(parent uint32, child uint32) error {
+    cParent := C.uint32_t(uint32(parent))
+
+    cChild := C.uint32_t(uint32(child))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18462,6 +18795,8 @@ func (r *DocumentStructure) FurnitureRoots() (*string, error) {
 
 // Get a node by index.
 func (r *DocumentStructure) Get(index uint32) (*DocumentNode, error) {
+    cIndex := C.uint32_t(uint32(index))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18593,6 +18928,8 @@ func (r *OcrElement) WithRotation(rotation OcrRotation) (*OcrElement, error) {
 
 // Set page number.
 func (r *OcrElement) WithPageNumber(page_number uint) (*OcrElement, error) {
+    cPageNumber := C.size_t(uint(page_number))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18668,6 +19005,8 @@ func (r *OcrElement) WithMetadata(key string, value json.RawMessage) (*OcrElemen
 
 // Set the page number.
 func (r *Uri) WithPage(page uint32) (*Uri, error) {
+    cPage := C.uint32_t(uint32(page))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18751,6 +19090,8 @@ func (r *TracingLayer) Layer(inner string) *string {
 
 // Set maximum number of keywords to extract.
 func (r *KeywordConfig) WithMaxKeywords(max uint) (*KeywordConfig, error) {
+    cMax := C.size_t(uint(max))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18774,6 +19115,8 @@ func (r *KeywordConfig) WithMaxKeywords(max uint) (*KeywordConfig, error) {
 
 // Set minimum score threshold.
 func (r *KeywordConfig) WithMinScore(score float32) (*KeywordConfig, error) {
+    cScore := C.float(float32(score))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -18797,6 +19140,10 @@ func (r *KeywordConfig) WithMinScore(score float32) (*KeywordConfig, error) {
 
 // Set n-gram range.
 func (r *KeywordConfig) WithNgramRange(min uint, max uint) (*KeywordConfig, error) {
+    cMin := C.size_t(uint(min))
+
+    cMax := C.size_t(uint(max))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19010,6 +19357,8 @@ func (r *PaddleOcrConfig) WithCacheDir(path string) (*PaddleOcrConfig, error) {
 // .with_table_detection(true);
 // ```
 func (r *PaddleOcrConfig) WithTableDetection(enable bool) (*PaddleOcrConfig, error) {
+    cEnable := C.uchar(bool(enable))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19037,6 +19386,8 @@ func (r *PaddleOcrConfig) WithTableDetection(enable bool) (*PaddleOcrConfig, err
 //
 // * `enable` - Whether to enable angle classification
 func (r *PaddleOcrConfig) WithAngleCls(enable bool) (*PaddleOcrConfig, error) {
+    cEnable := C.uchar(bool(enable))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19064,6 +19415,8 @@ func (r *PaddleOcrConfig) WithAngleCls(enable bool) (*PaddleOcrConfig, error) {
 //
 // * `threshold` - Detection threshold (0.0-1.0)
 func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) (*PaddleOcrConfig, error) {
+    cThreshold := C.float(float32(threshold))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19091,6 +19444,8 @@ func (r *PaddleOcrConfig) WithDetDbThresh(threshold float32) (*PaddleOcrConfig, 
 //
 // * `threshold` - Box threshold (0.0-1.0)
 func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) (*PaddleOcrConfig, error) {
+    cThreshold := C.float(float32(threshold))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19118,6 +19473,8 @@ func (r *PaddleOcrConfig) WithDetDbBoxThresh(threshold float32) (*PaddleOcrConfi
 //
 // * `ratio` - Unclip ratio (typically 1.5-2.0)
 func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) (*PaddleOcrConfig, error) {
+    cRatio := C.float(float32(ratio))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19145,6 +19502,8 @@ func (r *PaddleOcrConfig) WithDetDbUnclipRatio(ratio float32) (*PaddleOcrConfig,
 //
 // * `length` - Maximum side length in pixels
 func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) (*PaddleOcrConfig, error) {
+    cLength := C.uint32_t(uint32(length))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19172,6 +19531,8 @@ func (r *PaddleOcrConfig) WithDetLimitSideLen(length uint32) (*PaddleOcrConfig, 
 //
 // * `batch_size` - Number of text regions to process simultaneously
 func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) (*PaddleOcrConfig, error) {
+    cBatchSize := C.uint32_t(uint32(batch_size))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19199,6 +19560,8 @@ func (r *PaddleOcrConfig) WithRecBatchNum(batch_size uint32) (*PaddleOcrConfig, 
 //
 // * `score` - Minimum confidence (0.0-1.0), text below this is dropped
 func (r *PaddleOcrConfig) WithDropScore(score float32) (*PaddleOcrConfig, error) {
+    cScore := C.float(float32(score))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19226,6 +19589,8 @@ func (r *PaddleOcrConfig) WithDropScore(score float32) (*PaddleOcrConfig, error)
 //
 // * `padding` - Padding in pixels (0-100)
 func (r *PaddleOcrConfig) WithPadding(padding uint32) (*PaddleOcrConfig, error) {
+    cPadding := C.uint32_t(uint32(padding))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
@@ -19413,6 +19778,10 @@ func (r *BBox) ContainmentOf(other BBox) (*float32, error) {
 
 // Fraction of page area this bbox covers.
 func (r *BBox) PageCoverage(page_width float32, page_height float32) (*float32, error) {
+    cPageWidth := C.float(float32(page_width))
+
+    cPageHeight := C.float(float32(page_height))
+
     jsonBytesRecv, err := json.Marshal(r)
     if err != nil {
         return nil, fmt.Errorf("failed to marshal receiver: %w", err)
