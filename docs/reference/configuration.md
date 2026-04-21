@@ -659,13 +659,13 @@ Horizontal or vertical position.
 | `footers` | `list[HeaderFooter]` | `[]` | Footers |
 | `footnotes` | `list[Note]` | `[]` | Footnotes |
 | `endnotes` | `list[Note]` | `[]` | Endnotes |
-| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
+| `numbering_defs` | `dict[tuple[int, int], ListType]` | `{}` | Numbering defs |
 | `elements` | `list[DocumentElement]` | `[]` | Document elements in their original order. |
 | `style_catalog` | `StyleCatalog | None` | `None` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Theme | None` | `None` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `list[SectionProperties]` | `[]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `list[Drawing]` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `dict[str, str]` | `{}` | Image relationships (rId → target path) for image extraction. |
 
 ---
 
@@ -851,7 +851,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `AHashMap` | — | Styles (a hash map) |
+| `styles` | `dict[str, StyleDefinition]` | `{}` | Styles |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 
@@ -1465,7 +1465,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `str | None` | `None` | Document version string (from frontmatter). |
 | `abstract_text` | `str | None` | `None` | Abstract or summary text (from frontmatter). |
 | `output_format` | `str | None` | `None` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `dict[Str, Any]` | `{}` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 ---
 

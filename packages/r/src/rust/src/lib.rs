@@ -5,7 +5,7 @@ use extendr_api::prelude::*;
 use std::ops::Deref;
 use std::ops::DerefMut;
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccelerationConfig {
     /// Execution provider to use for ONNX inference.
     pub provider: ExecutionProviderType,
@@ -838,7 +838,7 @@ impl LanguageDetectionConfig {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct HtmlOutputConfig {
     /// Inline CSS string injected into the output after the theme stylesheet.
     /// Concatenated after `css_file` content when both are set.
@@ -898,7 +898,7 @@ pub fn new_htmloutputconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LayoutDetectionConfig {
     /// Confidence threshold override (None = use model default).
     pub confidence_threshold: Option<f64>,
@@ -1010,7 +1010,7 @@ pub fn new_llmconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StructuredExtractionConfig {
     /// JSON Schema defining the desired output structure.
     pub schema: String,
@@ -1187,7 +1187,7 @@ impl OcrPipelineStage {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct OcrPipelineConfig {
     /// Ordered list of backends to try. Sorted by priority (descending) at runtime.
     pub stages: Vec<OcrPipelineStage>,
@@ -1408,7 +1408,7 @@ pub fn new_pageconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PdfConfig {
     /// PDF extraction backend. Default: `Pdfium`.
     pub backend: PdfBackend,
@@ -1605,7 +1605,7 @@ pub fn new_postprocessorconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ChunkingConfig {
     /// Maximum size per chunk (in units determined by `sizing`).
     /// 
@@ -1760,7 +1760,7 @@ pub fn new_chunkingconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct EmbeddingConfig {
     /// The embedding model to use (defaults to "balanced" preset if not specified)
     pub model: EmbeddingModelType,
@@ -1822,7 +1822,7 @@ pub fn new_embeddingconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TreeSitterConfig {
     /// Enable code intelligence processing (default: true).
     /// 
@@ -1878,7 +1878,7 @@ pub fn new_treesitterconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[allow(clippy::similar_names)]
 pub struct TreeSitterProcessConfig {
     /// Extract structural items (functions, classes, structs, etc.). Default: true.
@@ -2939,7 +2939,7 @@ impl OcrFallbackDecision {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TokenReductionConfig {
     pub level: ReductionLevel,
     pub language_hint: Option<String>,
@@ -3010,7 +3010,7 @@ pub fn new_tokenreductionconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PdfAnnotation {
     /// The type of annotation.
     pub annotation_type: PdfAnnotationType,
@@ -3035,7 +3035,7 @@ impl PdfAnnotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DjotContent {
     /// Plain text representation for backwards compatibility
     pub plain_text: String,
@@ -3073,7 +3073,7 @@ impl DjotContent {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct FormattedBlock {
     /// Type of block element
     pub block_type: BlockType,
@@ -3107,7 +3107,7 @@ impl FormattedBlock {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InlineElement {
     /// Type of inline element
     pub element_type: InlineType,
@@ -3306,7 +3306,7 @@ pub fn new_documentstructure(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DocumentRelationship {
     /// Source node index (the referencing node).
     pub source: i32,
@@ -3324,7 +3324,7 @@ impl DocumentRelationship {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct DocumentNode {
     /// Deterministic identifier (hash of content + position).
     pub id: String,
@@ -3408,7 +3408,7 @@ impl GridCell {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct TextAnnotation {
     /// Start byte offset in the node's text content (inclusive).
     pub start: i32,
@@ -3426,7 +3426,7 @@ impl TextAnnotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ExtractionResult {
     pub content: String,
     pub mime_type: String,
@@ -3644,7 +3644,7 @@ pub fn new_extractionresult(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ArchiveEntry {
     /// Archive-relative file path (e.g. "folder/document.pdf").
     pub path: String,
@@ -3736,7 +3736,7 @@ pub fn new_llmusage(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Chunk {
     /// The text content of this chunk.
     pub content: String,
@@ -3928,7 +3928,7 @@ impl ElementMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Element {
     /// Unique element identifier
     pub element_id: String,
@@ -4050,7 +4050,7 @@ impl TextExtractionResult {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PptxExtractionResult {
     /// Extracted text content from all slides
     pub content: String,
@@ -4583,7 +4583,7 @@ pub struct Metadata {
     /// arbitrary fields (entity extraction, keyword extraction, etc.).
     /// Fields are merged at the root level during serialization.
     /// Uses `Cow<'static, str>` keys so static string keys avoid allocation.
-    pub additional: String,
+    pub additional: HashMap<String, String>,
 }
 
 impl Metadata {
@@ -4591,7 +4591,7 @@ impl Metadata {
     #[must_use]
     
     pub fn new(
-        additional: Option<String>,
+        additional: Option<HashMap<String, String>>,
         title: Option<String>,
         subject: Option<String>,
         authors: Option<Vec<String>>,
@@ -4639,7 +4639,7 @@ pub fn new_metadata(
     document_version: String = "",
     abstract_text: String = "",
     output_format: String = "",
-    additional: String = ""
+    additional: HashMap<String, String> = null
 ) -> Metadata {
     Metadata {
         title,
@@ -4899,7 +4899,7 @@ impl HeaderMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LinkMetadata {
     /// The href URL value
     pub href: String,
@@ -4930,7 +4930,7 @@ impl LinkMetadata {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ImageMetadataType {
     /// Image source (URL, data URI, or SVG content)
     pub src: String,
@@ -4961,7 +4961,7 @@ impl ImageMetadataType {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StructuredData {
     /// Type of structured data
     pub data_type: StructuredDataType,
@@ -5652,7 +5652,7 @@ impl OcrRotation {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct OcrElement {
     /// The recognized text content.
     pub text: String,
@@ -5761,7 +5761,7 @@ pub fn new_ocrelement(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct OcrElementConfig {
     /// Whether to include OCR elements in the extraction result.
     /// 
@@ -5811,7 +5811,7 @@ pub fn new_ocrelementconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct PageStructure {
     /// Total number of pages/slides/sheets
     pub total_count: f64,
@@ -6032,7 +6032,7 @@ impl HierarchicalBlock {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Uri {
     /// The URL or path string.
     pub url: String,
@@ -6127,11 +6127,6 @@ impl PooledString {
         core_self.drop();
         core_self.into()
     }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: PooledString.fmt]")
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6187,7 +6182,7 @@ impl InfoResponse {
 pub struct ExtractResponse {
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ApiState {
     /// Default extraction configuration
     pub default_config: ExtractionConfig,
@@ -6818,7 +6813,7 @@ pub fn new_rakeparams(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[allow(clippy::similar_names)]
 pub struct KeywordConfig {
     /// Algorithm to use for extraction.
@@ -6969,7 +6964,7 @@ pub fn new_keywordconfig(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Keyword {
     /// The keyword text.
     pub text: String,
@@ -7020,7 +7015,7 @@ pub fn new_ocrcachestats(
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct RecognizedTable {
     /// Detection bbox that this table corresponds to (for matching).
     pub detection_bbox: BBox,
@@ -7479,14 +7474,9 @@ impl BBox {
         };
         core_self.page_coverage(page_width, page_height)
     }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: BBox.fmt]")
-    }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct LayoutDetection {
     pub class: LayoutClass,
     pub confidence: f64,
@@ -7498,11 +7488,6 @@ impl LayoutDetection {
     
     pub fn new(class: LayoutClass, confidence: f64, bbox: BBox) -> Self {
         Self { class, confidence, bbox }
-    }
-
-    pub fn fmt(&self, f: String) -> String {
-        let _ = f;
-        String::from("[unimplemented: LayoutDetection.fmt]")
     }
 
     pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection> {
@@ -8759,7 +8744,7 @@ pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMe
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_gzip_text_content".to_string())
 }
@@ -8780,14 +8765,14 @@ pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMeta
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_7z_text_content".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_7z_file_bytes".to_string())
 }
@@ -8801,14 +8786,14 @@ pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMet
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_tar_text_content".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_tar_file_bytes".to_string())
 }
@@ -8822,14 +8807,14 @@ pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMet
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_zip_text_content".to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
         Err("Not implemented: extract_zip_file_bytes".to_string())
 }
@@ -9249,9 +9234,9 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
 }
 
 #[extendr]
-pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
+pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
     let _ = (rtf_content, extracted_text);
-        String::from("[unimplemented: extract_rtf_metadata]")
+        Default::default()
 }
 
 #[extendr]
@@ -9510,7 +9495,7 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 }
 
 #[extendr]
-pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
+pub fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
     let _ = (text, metadata);
         0.0f64
 }

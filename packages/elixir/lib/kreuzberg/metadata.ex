@@ -22,5 +22,5 @@ defmodule Kreuzberg.Metadata do
             document_version: "",
             abstract_text: "",
             output_format: "",
-            additional: ""
+            additional: %{}
 end

@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_gzip_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_gzip_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ KreuzbergAHashMap* kreuzberg_extract_gzip_text_content(const uint8_t* bytes, Kre
 | `bytes` | `const uint8_t*` | Yes | The bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | The security limits |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_7z_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_7z_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ KreuzbergAHashMap* kreuzberg_extract_7z_text_content(const uint8_t* bytes, Kreuz
 | `bytes` | `const uint8_t*` | Yes | The 7z archive bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | The security limits |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_7z_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_7z_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ KreuzbergAHashMap* kreuzberg_extract_7z_file_bytes(const uint8_t* bytes, Kreuzbe
 | `bytes` | `const uint8_t*` | Yes | The 7z archive bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_tar_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_tar_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ KreuzbergAHashMap* kreuzberg_extract_tar_text_content(const uint8_t* bytes, Kreu
 | `bytes` | `const uint8_t*` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `KreuzbergSecurityLimits` | Yes | The security limits |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_tar_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_tar_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ KreuzbergAHashMap* kreuzberg_extract_tar_file_bytes(const uint8_t* bytes, Kreuzb
 | `bytes` | `const uint8_t*` | Yes | The TAR archive bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_zip_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_zip_text_content(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ KreuzbergAHashMap* kreuzberg_extract_zip_text_content(const uint8_t* bytes, Kreu
 | `bytes` | `const uint8_t*` | Yes | The ZIP archive bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | The security limits |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_zip_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
+void* kreuzberg_extract_zip_file_bytes(const uint8_t* bytes, KreuzbergSecurityLimits limits);
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ KreuzbergAHashMap* kreuzberg_extract_zip_file_bytes(const uint8_t* bytes, Kreuzb
 | `bytes` | `const uint8_t*` | Yes | The ZIP archive bytes |
 | `limits` | `KreuzbergSecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 **Errors:** Returns `NULL` on error.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```c
-KreuzbergAHashMap* kreuzberg_extract_rtf_metadata(const char* rtf_content, const char* extracted_text);
+void* kreuzberg_extract_rtf_metadata(const char* rtf_content, const char* extracted_text);
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ KreuzbergAHashMap* kreuzberg_extract_rtf_metadata(const char* rtf_content, const
 | `rtf_content` | `const char*` | Yes | The rtf content |
 | `extracted_text` | `const char*` | Yes | The extracted text |
 
-**Returns:** `KreuzbergAHashMap`
+**Returns:** `void*`
 
 
 ---
@@ -6042,7 +6042,7 @@ bool kreuzberg_is_valid_utf8(const uint8_t* bytes);
 **Signature:**
 
 ```c
-double kreuzberg_calculate_quality_score(const char* text, KreuzbergAHashMap metadata);
+double kreuzberg_calculate_quality_score(const char* text, void* metadata);
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ double kreuzberg_calculate_quality_score(const char* text, KreuzbergAHashMap met
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `const char*` | Yes | The text |
-| `metadata` | `KreuzbergAHashMap*` | No | The a hash map |
+| `metadata` | `void**` | No | The metadata |
 
 **Returns:** `double`
 
@@ -10947,14 +10947,6 @@ Fraction of page area this bbox covers.
 float kreuzberg_page_coverage(float page_width, float page_height);
 ```
 
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
-```
-
 
 ---
 
@@ -12964,13 +12956,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `KreuzbergHeaderFooter*` | `NULL` | Footers |
 | `footnotes` | `KreuzbergNote*` | `NULL` | Footnotes |
 | `endnotes` | `KreuzbergNote*` | `NULL` | Endnotes |
-| `numbering_defs` | `KreuzbergAHashMap` | — | Numbering defs (a hash map) |
+| `numbering_defs` | `void*` | `NULL` | Numbering defs |
 | `elements` | `KreuzbergDocumentElement*` | `NULL` | Document elements in their original order. |
 | `style_catalog` | `KreuzbergStyleCatalog*` | `NULL` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `KreuzbergTheme*` | `NULL` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `KreuzbergSectionProperties*` | `NULL` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `KreuzbergDrawing*` | `NULL` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `KreuzbergAHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `void*` | `NULL` | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13562,7 +13554,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```c
-void kreuzberg_set_attributes(uint32_t index, KreuzbergAHashMap attrs);
+void kreuzberg_set_attributes(uint32_t index, void* attrs);
 ```
 
 ###### kreuzberg_add_child()
@@ -13830,14 +13822,6 @@ KreuzbergElementId kreuzberg_new(const char* hex_str);
 
 ```c
 const char* kreuzberg_as_ref();
-```
-
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
 ```
 
 
@@ -16775,7 +16759,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```c
-void kreuzberg_set_attributes(uint32_t index, KreuzbergAHashMap attributes);
+void kreuzberg_set_attributes(uint32_t index, void* attributes);
 ```
 
 ###### kreuzberg_set_annotations()
@@ -16832,7 +16816,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `KreuzbergBoundingBox*` | `NULL` | Bounding box in document coordinates. |
 | `layer` | `KreuzbergContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `KreuzbergTextAnnotation*` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `KreuzbergAHashMap*` | `NULL` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `void**` | `NULL` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `const char**` | `NULL` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `KreuzbergOcrBoundingGeometry*` | `NULL` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `KreuzbergOcrConfidence*` | `NULL` | OCR confidence scores (detection + recognition). |
@@ -16907,7 +16891,7 @@ Set attributes.
 **Signature:**
 
 ```c
-KreuzbergInternalElement kreuzberg_with_attributes(KreuzbergAHashMap attributes);
+KreuzbergInternalElement kreuzberg_with_attributes(void* attributes);
 ```
 
 ###### kreuzberg_with_index()
@@ -16955,14 +16939,6 @@ Get the ID as a string slice.
 const char* kreuzberg_as_str();
 ```
 
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
-```
-
 ###### kreuzberg_as_ref()
 
 **Signature:**
@@ -16999,14 +16975,6 @@ const char* kreuzberg_as_str();
 
 ```c
 const char* kreuzberg_as_ref();
-```
-
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
 ```
 
 ###### kreuzberg_eq()
@@ -17976,14 +17944,6 @@ Sort detections by confidence in descending order.
 KreuzbergLayoutDetection* kreuzberg_sort_by_confidence_desc(KreuzbergLayoutDetection* detections);
 ```
 
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
-```
-
 
 ---
 
@@ -18786,7 +18746,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `const char**` | `NULL` | Document version string (from frontmatter). |
 | `abstract_text` | `const char**` | `NULL` | Abstract or summary text (from frontmatter). |
 | `output_format` | `const char**` | `NULL` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `KreuzbergAHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `void*` | `NULL` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19144,14 +19104,6 @@ KreuzbergNodeId kreuzberg_generate(const char* node_type, const char* text, uint
 
 ```c
 const char* kreuzberg_as_ref();
-```
-
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
 ```
 
 
@@ -22068,14 +22020,6 @@ KreuzbergTarget kreuzberg_deref_mut();
 void kreuzberg_drop();
 ```
 
-###### kreuzberg_fmt()
-
-**Signature:**
-
-```c
-KreuzbergUnknown kreuzberg_fmt(KreuzbergFormatter f);
-```
-
 
 ---
 
@@ -24082,7 +24026,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `KreuzbergAHashMap` | — | Styles (a hash map) |
+| `styles` | `void*` | `NULL` | Styles |
 | `default_paragraph_properties` | `KreuzbergParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `KreuzbergRunProperties` | — | Default run properties (run properties) |
 

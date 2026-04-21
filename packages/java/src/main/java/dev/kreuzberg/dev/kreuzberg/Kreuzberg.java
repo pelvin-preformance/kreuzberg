@@ -2,6 +2,7 @@
 package dev.kreuzberg;
 
 import java.util.List;
+import java.util.Map;
 
 public final class Kreuzberg {
     private Kreuzberg() { }
@@ -1918,7 +1919,7 @@ public final class Kreuzberg {
      *
      * If the decompressed data is a TAR archive, delegates to TAR extraction.
      */
-    public static String extractGzipTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, String> extractGzipTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extractGzipTextContent(bytes, limits);
@@ -1981,7 +1982,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the 7z archive cannot be read or parsed.
      */
-    public static String extract7zTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, String> extract7zTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extract7zTextContent(bytes, limits);
@@ -2002,7 +2003,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the 7z archive cannot be read or if security limits are exceeded.
      */
-    public static String extract7zFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, byte[]> extract7zFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extract7zFileBytes(bytes, limits);
@@ -2053,7 +2054,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the TAR archive cannot be read or parsed.
      */
-    public static String extractTarTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, String> extractTarTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extractTarTextContent(bytes, limits);
@@ -2074,7 +2075,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the TAR archive cannot be read or if security limits are exceeded.
      */
-    public static String extractTarFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, byte[]> extractTarFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extractTarFileBytes(bytes, limits);
@@ -2125,7 +2126,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the ZIP archive cannot be read or parsed.
      */
-    public static String extractZipTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, String> extractZipTextContent(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extractZipTextContent(bytes, limits);
@@ -2146,7 +2147,7 @@ public final class Kreuzberg {
      *
      * Returns an error if the ZIP archive cannot be read or if security limits are exceeded.
      */
-    public static String extractZipFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
+    public static Map<String, byte[]> extractZipFileBytes(byte[] bytes, String limits) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(bytes, "bytes must not be null");
         java.util.Objects.requireNonNull(limits, "limits must not be null");
         return KreuzbergRs.extractZipFileBytes(bytes, limits);
@@ -3143,7 +3144,7 @@ public final class Kreuzberg {
     /**
      * Extract metadata from the RTF `\\info` block and augment with computed statistics.
      */
-    public static String extractRtfMetadata(String rtfContent, String extractedText) throws KreuzbergRsException {
+    public static Map<String, String> extractRtfMetadata(String rtfContent, String extractedText) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(rtfContent, "rtfContent must not be null");
         java.util.Objects.requireNonNull(extractedText, "extractedText must not be null");
         return KreuzbergRs.extractRtfMetadata(rtfContent, extractedText);
@@ -3978,7 +3979,7 @@ public final class Kreuzberg {
         return KreuzbergRs.isValidUtf8(bytes);
     }
 
-    public static double calculateQualityScore(String text, String metadata) throws KreuzbergRsException {
+    public static double calculateQualityScore(String text, Map<String, Object> metadata) throws KreuzbergRsException {
         java.util.Objects.requireNonNull(text, "text must not be null");
         return KreuzbergRs.calculateQualityScore(text, metadata);
     }

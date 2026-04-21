@@ -8368,14 +8368,6 @@ char *kreuzberg_pooled_string_deref_mut(KREUZBERGPooledString *_this);
 void kreuzberg_pooled_string_drop(KREUZBERGPooledString *this_);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_pooled_string_fmt(const KREUZBERGPooledString *_this,
-                                  const char *_f);
-
-/**
  * Free a `TracingLayer` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
@@ -10366,14 +10358,6 @@ float kreuzberg_b_box_page_coverage(const KREUZBERGBBox *this_,
                                     float page_height);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_b_box_fmt(const KREUZBERGBBox *_this,
-                          const char *_f);
-
-/**
  * Create a `LayoutDetection` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -10424,14 +10408,6 @@ KREUZBERGBBox *kreuzberg_layout_detection_bbox(const KREUZBERGLayoutDetection *p
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_layout_detection_sort_by_confidence_desc(const char *detections);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_layout_detection_fmt(const KREUZBERGLayoutDetection *_this,
-                                     const char *_f);
 
 /**
  * Create a `DetectionResult` from a JSON string. Returns null on failure.

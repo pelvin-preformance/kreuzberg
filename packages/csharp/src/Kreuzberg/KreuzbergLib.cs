@@ -2661,7 +2661,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string ExtractGzipTextContent(byte[] bytes, string limits)
+    public static Dictionary<string, string> ExtractGzipTextContent(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2670,8 +2670,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2757,7 +2758,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string Extract7zTextContent(byte[] bytes, string limits)
+    public static Dictionary<string, string> Extract7zTextContent(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2766,8 +2767,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2788,7 +2790,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string Extract7zFileBytes(byte[] bytes, string limits)
+    public static Dictionary<string, byte[]> Extract7zFileBytes(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2797,8 +2799,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, byte[]>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2862,7 +2865,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string ExtractTarTextContent(byte[] bytes, string limits)
+    public static Dictionary<string, string> ExtractTarTextContent(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2871,8 +2874,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2893,7 +2897,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string ExtractTarFileBytes(byte[] bytes, string limits)
+    public static Dictionary<string, byte[]> ExtractTarFileBytes(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2902,8 +2906,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, byte[]>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2967,7 +2972,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string ExtractZipTextContent(byte[] bytes, string limits)
+    public static Dictionary<string, string> ExtractZipTextContent(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -2976,8 +2981,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -2998,7 +3004,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="bytes"></param>
     /// <param name="limits"></param>
-    public static string ExtractZipFileBytes(byte[] bytes, string limits)
+    public static Dictionary<string, byte[]> ExtractZipFileBytes(byte[] bytes, string limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(limits);
@@ -3007,8 +3013,9 @@ public static class KreuzbergLib
             limits
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, byte[]>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -4653,7 +4660,7 @@ public static class KreuzbergLib
     /// </summary>
     /// <param name="rtfContent"></param>
     /// <param name="extractedText"></param>
-    public static string ExtractRtfMetadata(string rtfContent, string extractedText)
+    public static Dictionary<string, string> ExtractRtfMetadata(string rtfContent, string extractedText)
     {
         ArgumentNullException.ThrowIfNull(rtfContent);
         ArgumentNullException.ThrowIfNull(extractedText);
@@ -4662,8 +4669,9 @@ public static class KreuzbergLib
             extractedText
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
+        var json = Marshal.PtrToStringUTF8(result);
         NativeMethods.FreeString(result);
+        var returnValue = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "null", JsonOptions)!;
         return returnValue;
     }
 
@@ -5755,15 +5763,18 @@ public static class KreuzbergLib
         return returnValue;
     }
 
-    public static double CalculateQualityScore(string text, string? metadata)
+    public static double CalculateQualityScore(string text, Dictionary<string, object>? metadata)
     {
         ArgumentNullException.ThrowIfNull(text);
+        var metadataJson = JsonSerializer.Serialize(metadata, JsonOptions);
+        var metadataHandle = Marshal.StringToHGlobalAnsi(metadataJson);
         var result = NativeMethods.CalculateQualityScore(
             text,
-            metadata!
+            metadataHandle
         );
         if (result == IntPtr.Zero) { var err = GetLastError(); if (err.Code != 0) throw err; }
         var returnValue = result;
+        Marshal.FreeHGlobal(metadataHandle);
         return returnValue;
     }
 
@@ -11728,17 +11739,6 @@ public static class KreuzbergLib
         return returnValue;
     }
 
-    public static string BBoxFmt(string f)
-    {
-        ArgumentNullException.ThrowIfNull(f);
-        var result = NativeMethods.BBoxFmt(
-            f
-        );
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
-        return returnValue;
-    }
-
     /// <summary>
     /// Sort detections by confidence in descending order.
     /// </summary>
@@ -11754,17 +11754,6 @@ public static class KreuzbergLib
         NativeMethods.FreeString(result);
         var returnValue = JsonSerializer.Deserialize<List<LayoutDetection>>(json ?? "null", JsonOptions)!;
         Marshal.FreeHGlobal(detectionsHandle);
-        return returnValue;
-    }
-
-    public static string LayoutDetectionFmt(string f)
-    {
-        ArgumentNullException.ThrowIfNull(f);
-        var result = NativeMethods.LayoutDetectionFmt(
-            f
-        );
-        var returnValue = Marshal.PtrToStringUTF8(result) ?? string.Empty;
-        NativeMethods.FreeString(result);
         return returnValue;
     }
 

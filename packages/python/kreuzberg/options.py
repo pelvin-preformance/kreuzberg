@@ -98,44 +98,44 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class ErrorMetadata:
-    """Placeholder for ErrorMetadata type."""
-
-
-class TokenReductionOptions:
-    """Placeholder for TokenReductionOptions type."""
-
-
-class OcrRotation:
-    """Placeholder for OcrRotation type."""
-
-
-class OcrPipelineConfig:
-    """Placeholder for OcrPipelineConfig type."""
-
-
-class StructuredExtractionConfig:
-    """Placeholder for StructuredExtractionConfig type."""
-
-
 class DjotContent:
     """Placeholder for DjotContent type."""
+
+
+class YearRange:
+    """Placeholder for YearRange type."""
 
 
 class ImagePreprocessingMetadata:
     """Placeholder for ImagePreprocessingMetadata type."""
 
 
+class OcrRotation:
+    """Placeholder for OcrRotation type."""
+
+
 class LanguageDetectionConfig:
     """Placeholder for LanguageDetectionConfig type."""
 
 
+class TokenReductionOptions:
+    """Placeholder for TokenReductionOptions type."""
+
+
+class OcrPipelineConfig:
+    """Placeholder for OcrPipelineConfig type."""
+
+
+class ErrorMetadata:
+    """Placeholder for ErrorMetadata type."""
+
+
+class StructuredExtractionConfig:
+    """Placeholder for StructuredExtractionConfig type."""
+
+
 class PageStructure:
     """Placeholder for PageStructure type."""
-
-
-class YearRange:
-    """Placeholder for YearRange type."""
 
 
 @dataclass
@@ -1206,7 +1206,7 @@ class Metadata(TypedDict, total=False):
     output_format: str | None
     """Output format identifier (e.g., "markdown", "html", "text")."""
 
-    additional: str
+    additional: dict[str, str]
     """Additional custom fields from postprocessors."""
 
 

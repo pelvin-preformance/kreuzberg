@@ -662,10 +662,7 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text content from a gzip-compressed file."
-  @spec extract_gzip_text_content(
-          binary(),
-          String.t()
-        ) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_gzip_text_content(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_gzip_text_content(bytes, limits) do
     Kreuzberg.Native.extract_gzip_text_content(bytes, limits)
   end
@@ -686,13 +683,13 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text content from files within a 7z archive."
-  @spec extract_7z_text_content(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_7z_text_content(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_7z_text_content(bytes, limits) do
     Kreuzberg.Native.extract_7z_text_content(bytes, limits)
   end
 
   @doc "Extract raw file bytes for all non-directory entries in a 7z archive."
-  @spec extract_7z_file_bytes(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_7z_file_bytes(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_7z_file_bytes(bytes, limits) do
     Kreuzberg.Native.extract_7z_file_bytes(bytes, limits)
   end
@@ -707,13 +704,13 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text content from files within a TAR archive."
-  @spec extract_tar_text_content(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_tar_text_content(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_tar_text_content(bytes, limits) do
     Kreuzberg.Native.extract_tar_text_content(bytes, limits)
   end
 
   @doc "Extract raw file bytes for all non-directory entries in a TAR archive."
-  @spec extract_tar_file_bytes(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_tar_file_bytes(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_tar_file_bytes(bytes, limits) do
     Kreuzberg.Native.extract_tar_file_bytes(bytes, limits)
   end
@@ -728,13 +725,13 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract text content from files within a ZIP archive."
-  @spec extract_zip_text_content(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_zip_text_content(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_zip_text_content(bytes, limits) do
     Kreuzberg.Native.extract_zip_text_content(bytes, limits)
   end
 
   @doc "Extract raw file bytes for all non-directory entries in a ZIP archive."
-  @spec extract_zip_file_bytes(binary(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
+  @spec extract_zip_file_bytes(binary(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def extract_zip_file_bytes(bytes, limits) do
     Kreuzberg.Native.extract_zip_file_bytes(bytes, limits)
   end
@@ -1248,7 +1245,7 @@ defmodule Kreuzberg do
   end
 
   @doc "Extract metadata from the RTF `\\info` block and augment with computed statistics."
-  @spec extract_rtf_metadata(String.t(), String.t()) :: String.t()
+  @spec extract_rtf_metadata(String.t(), String.t()) :: map()
   def extract_rtf_metadata(rtf_content, extracted_text) do
     Kreuzberg.Native.extract_rtf_metadata(rtf_content, extracted_text)
   end
@@ -1524,7 +1521,7 @@ defmodule Kreuzberg do
   end
 
   @doc "Function"
-  @spec calculate_quality_score(String.t(), String.t() | nil) :: float()
+  @spec calculate_quality_score(String.t(), map() | nil) :: float()
   def calculate_quality_score(text, metadata) do
     Kreuzberg.Native.calculate_quality_score(text, metadata)
   end
@@ -3169,12 +3166,6 @@ defmodule Kreuzberg do
   end
 
   @doc "Method"
-  @spec pooledstring_fmt(map(), String.t()) :: String.t()
-  def pooledstring_fmt(obj, f) do
-    Kreuzberg.Native.pooledstring_fmt(obj, f)
-  end
-
-  @doc "Method"
   @spec tracinglayer_layer(map(), String.t()) :: String.t()
   def tracinglayer_layer(obj, inner) do
     Kreuzberg.Native.tracinglayer_layer(obj, inner)
@@ -3402,21 +3393,9 @@ defmodule Kreuzberg do
     Kreuzberg.Native.bbox_page_coverage(obj, page_width, page_height)
   end
 
-  @doc "Method"
-  @spec bbox_fmt(map(), String.t()) :: String.t()
-  def bbox_fmt(obj, f) do
-    Kreuzberg.Native.bbox_fmt(obj, f)
-  end
-
   @doc "Sort detections by confidence in descending order."
   @spec layoutdetection_sort_by_confidence_desc([map()]) :: [map()]
   def layoutdetection_sort_by_confidence_desc(detections) do
     Kreuzberg.Native.layoutdetection_sort_by_confidence_desc(detections)
-  end
-
-  @doc "Method"
-  @spec layoutdetection_fmt(map(), String.t()) :: String.t()
-  def layoutdetection_fmt(obj, f) do
-    Kreuzberg.Native.layoutdetection_fmt(obj, f)
   end
 end

@@ -6697,7 +6697,7 @@ pub struct Metadata {
     pub document_version: Option<String>,
     pub abstract_text: Option<String>,
     pub output_format: Option<String>,
-    pub additional: String,
+    pub additional: HashMap<String, String>,
 }
 
 unsafe impl IntoValueFromNative for Metadata {}
@@ -6776,7 +6776,7 @@ impl Metadata {
                 .and_then(|v| String::try_convert(v).ok()),
             additional: kwargs
                 .get(ruby.to_symbol("additional"))
-                .and_then(|v| String::try_convert(v).ok())
+                .and_then(|v| <HashMap<String, String>>::try_convert(v).ok())
                 .unwrap_or_default(),
         })
     }
@@ -6861,7 +6861,7 @@ impl Metadata {
         self.output_format.clone()
     }
 
-    fn additional(&self) -> String {
+    fn additional(&self) -> HashMap<String, String> {
         self.additional.clone()
     }
 }
@@ -9104,10 +9104,6 @@ impl PooledString {
     fn drop(&self) -> () {
         ()
     }
-
-    fn fmt(&self, f: String) -> String {
-        String::from("[unimplemented: fmt]")
-    }
 }
 
 #[derive(Clone)]
@@ -11302,10 +11298,6 @@ impl BBox {
         };
         core_self.page_coverage(page_width, page_height)
     }
-
-    fn fmt(&self, f: String) -> String {
-        String::from("[unimplemented: fmt]")
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -11345,10 +11337,6 @@ impl LayoutDetection {
 
     fn bbox(&self) -> BBox {
         self.bbox.clone()
-    }
-
-    fn fmt(&self, f: String) -> String {
-        String::from("[unimplemented: fmt]")
     }
 }
 
@@ -14491,7 +14479,7 @@ fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetada
     ))
 }
 
-fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_gzip_text_content",
@@ -14512,14 +14500,14 @@ fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadata
     ))
 }
 
-fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_7z_text_content",
     ))
 }
 
-fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_7z_file_bytes",
@@ -14533,14 +14521,14 @@ fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadat
     ))
 }
 
-fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_tar_text_content",
     ))
 }
 
-fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_tar_file_bytes",
@@ -14554,14 +14542,14 @@ fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMetadat
     ))
 }
 
-fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_zip_text_content",
     ))
 }
 
-fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, Error> {
+fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, Error> {
     Err(magnus::Error::new(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: extract_zip_file_bytes",
@@ -15084,8 +15072,8 @@ fn parse_rtf_datetime(segment: String) -> Option<String> {
     kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
 }
 
-fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
-    String::from("[unimplemented: extract_rtf_metadata]")
+fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
+    Default::default()
 }
 
 fn extract_rtf_formatting(content: String) -> String {
@@ -15363,7 +15351,7 @@ fn is_valid_utf8(bytes: Vec<u8>) -> bool {
     kreuzberg::text::utf8_validation::is_valid_utf8(&bytes)
 }
 
-fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
+fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
     0
 }
 
@@ -22532,7 +22520,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("deref", method!(PooledString::deref, 0))?;
     class.define_method("deref_mut", method!(PooledString::deref_mut, 0))?;
     class.define_method("drop", method!(PooledString::drop, 0))?;
-    class.define_method("fmt", method!(PooledString::fmt, 1))?;
 
     let class = module.define_class("TracingLayer", ruby.class_object())?;
     class.define_method("layer", method!(TracingLayer::layer, 1))?;
@@ -22854,14 +22841,12 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("iou", method!(BBox::iou, 1))?;
     class.define_method("containment_of", method!(BBox::containment_of, 1))?;
     class.define_method("page_coverage", method!(BBox::page_coverage, 2))?;
-    class.define_method("fmt", method!(BBox::fmt, 1))?;
 
     let class = module.define_class("LayoutDetection", ruby.class_object())?;
     class.define_singleton_method("new", function!(LayoutDetection::new, 3))?;
     class.define_method("class", method!(LayoutDetection::class, 0))?;
     class.define_method("confidence", method!(LayoutDetection::confidence, 0))?;
     class.define_method("bbox", method!(LayoutDetection::bbox, 0))?;
-    class.define_method("fmt", method!(LayoutDetection::fmt, 1))?;
 
     let class = module.define_class("DetectionResult", ruby.class_object())?;
     class.define_singleton_method("new", function!(DetectionResult::new, 3))?;

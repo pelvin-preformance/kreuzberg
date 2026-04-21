@@ -5333,7 +5333,7 @@ type Metadata struct {
     // arbitrary fields (entity extraction, keyword extraction, etc.).
     // Fields are merged at the root level during serialization.
     // Uses `Cow<'static, str>` keys so static string keys avoid allocation.
-    Additional string `json:"additional"`
+    Additional map[string]json.RawMessage `json:"additional,omitempty"`
 }
 
 
@@ -5441,7 +5441,7 @@ func WithMetadataOutputFormat(v string) MetadataOption {
 }
 
 // WithMetadataAdditional sets the additional field.
-func WithMetadataAdditional(v string) MetadataOption {
+func WithMetadataAdditional(v map[string]json.RawMessage) MetadataOption {
     return func(c *Metadata) { c.Additional = v }
 }
 
@@ -5468,7 +5468,7 @@ func NewMetadata(opts ...MetadataOption) *Metadata {
         DocumentVersion: nil,
         AbstractText: nil,
         OutputFormat: nil,
-        Additional: "",
+        Additional: nil,
     }
     for _, opt := range opts {
         opt(c)
@@ -10747,7 +10747,7 @@ func ExtractGzipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) 
 // Decompresses and attempts to read the result as UTF-8 text.
 //
 // If the decompressed data is a TAR archive, delegates to TAR extraction.
-func ExtractGzipTextContent(bytes []byte, limits string) (*string, error) {
+func ExtractGzipTextContent(bytes []byte, limits string) (*map[string]string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -10756,13 +10756,15 @@ func ExtractGzipTextContent(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_gzip_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string]string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -10850,7 +10852,7 @@ func Extract7zMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 // # Errors
 //
 // Returns an error if the 7z archive cannot be read or parsed.
-func Extract7zTextContent(bytes []byte, limits string) (*string, error) {
+func Extract7zTextContent(bytes []byte, limits string) (*map[string]string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -10859,13 +10861,15 @@ func Extract7zTextContent(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_7z_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string]string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -10882,7 +10886,7 @@ func Extract7zTextContent(bytes []byte, limits string) (*string, error) {
 // # Errors
 //
 // Returns an error if the 7z archive cannot be read or if security limits are exceeded.
-func Extract7zFileBytes(bytes []byte, limits string) (*string, error) {
+func Extract7zFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -10891,13 +10895,15 @@ func Extract7zFileBytes(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_7z_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string][]byte {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string][]byte
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -10962,7 +10968,7 @@ func ExtractTarMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 // # Errors
 //
 // Returns an error if the TAR archive cannot be read or parsed.
-func ExtractTarTextContent(bytes []byte, limits string) (*string, error) {
+func ExtractTarTextContent(bytes []byte, limits string) (*map[string]string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -10971,13 +10977,15 @@ func ExtractTarTextContent(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_tar_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string]string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -10994,7 +11002,7 @@ func ExtractTarTextContent(bytes []byte, limits string) (*string, error) {
 // # Errors
 //
 // Returns an error if the TAR archive cannot be read or if security limits are exceeded.
-func ExtractTarFileBytes(bytes []byte, limits string) (*string, error) {
+func ExtractTarFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -11003,13 +11011,15 @@ func ExtractTarFileBytes(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_tar_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string][]byte {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string][]byte
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -11074,7 +11084,7 @@ func ExtractZipMetadata(bytes []byte, limits string) (*ArchiveMetadata, error) {
 // # Errors
 //
 // Returns an error if the ZIP archive cannot be read or parsed.
-func ExtractZipTextContent(bytes []byte, limits string) (*string, error) {
+func ExtractZipTextContent(bytes []byte, limits string) (*map[string]string, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -11083,13 +11093,15 @@ func ExtractZipTextContent(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_zip_text_content(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string]string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -11106,7 +11118,7 @@ func ExtractZipTextContent(bytes []byte, limits string) (*string, error) {
 // # Errors
 //
 // Returns an error if the ZIP archive cannot be read or if security limits are exceeded.
-func ExtractZipFileBytes(bytes []byte, limits string) (*string, error) {
+func ExtractZipFileBytes(bytes []byte, limits string) (*map[string][]byte, error) {
     cBytes := (*C.uint8_t)(unsafe.Pointer(&bytes[0]))
     cBytesLen := C.uintptr_t(len(bytes))
 
@@ -11115,13 +11127,15 @@ func ExtractZipFileBytes(bytes []byte, limits string) (*string, error) {
 
     ptr := C.kreuzberg_extract_zip_file_bytes(cBytes, cBytesLen, cLimits)
     if err := lastError(); err != nil {
-        if ptr != nil {
-            C.kreuzberg_free_string(ptr)
-        }
         return nil, err
     }
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
+    return func() *map[string][]byte {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string][]byte
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}(), nil
 }
 
 
@@ -12793,7 +12807,7 @@ func ParseRtfDatetime(segment string) *string {
 
 
 // Extract metadata from the RTF `\\info` block and augment with computed statistics.
-func ExtractRtfMetadata(rtf_content string, extracted_text string) *string {
+func ExtractRtfMetadata(rtf_content string, extracted_text string) *map[string]string {
     cRtfContent := C.CString(rtf_content)
     defer C.free(unsafe.Pointer(cRtfContent))
 
@@ -12801,8 +12815,13 @@ func ExtractRtfMetadata(rtf_content string, extracted_text string) *string {
     defer C.free(unsafe.Pointer(cExtractedText))
 
     ptr := C.kreuzberg_extract_rtf_metadata(cRtfContent, cExtractedText)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
+    return func() *map[string]string {
+	if ptr == nil { return nil }
+	defer C.kreuzberg_free_string(ptr)
+	var result map[string]string
+	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
+	return &result
+}()
 }
 
 
@@ -13786,18 +13805,19 @@ func IsValidUtf8(bytes []byte) *bool {
 
 
 // CalculateQualityScore calls the FFI function.
-func CalculateQualityScore(text string, metadata *string) *float64 {
+func CalculateQualityScore(text string, metadata *map[string]json.RawMessage) (*float64, error) {
     cText := C.CString(text)
     defer C.free(unsafe.Pointer(cText))
 
-    var cMetadata *C.char
-    if metadata != nil {
-        cMetadata = C.CString(*metadata)
-        defer C.free(unsafe.Pointer(cMetadata))
+    jsonBytescMetadata, err := json.Marshal(metadata)
+    if err != nil {
+        return nil, fmt.Errorf("failed to marshal: %w", err)
     }
+    cMetadata := C.CString(string(jsonBytescMetadata))
+    defer C.free(unsafe.Pointer(cMetadata))
 
     ptr := C.kreuzberg_calculate_quality_score(cText, cMetadata)
-    return func() *float64 { v := float64(ptr); return &v }()
+    return func() *float64 { v := float64(ptr); return &v }(), nil
 }
 
 
@@ -19066,17 +19086,6 @@ func (r *PooledString) Drop() {
 }
 
 
-// Fmt is a method.
-func (r *PooledString) Fmt(f string) *string {
-    cF := C.CString(f)
-    defer C.free(unsafe.Pointer(cF))
-
-    ptr := C.kreuzberg_pooled_string_fmt ((*C.KREUZBERGPooledString)(unsafe.Pointer(r.ptr)), cF)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }()
-}
-
-
 // Layer is a method.
 func (r *TracingLayer) Layer(inner string) *string {
     cInner := C.CString(inner)
@@ -19795,25 +19804,6 @@ func (r *BBox) PageCoverage(page_width float32, page_height float32) (*float32, 
 }
 
 
-// Fmt is a method.
-func (r *BBox) Fmt(f string) (*string, error) {
-    cF := C.CString(f)
-    defer C.free(unsafe.Pointer(cF))
-
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_b_box_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_b_box_free(cRecv)
-    ptr := C.kreuzberg_b_box_fmt (cRecv, cF)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
-}
-
-
 // Sort detections by confidence in descending order.
 func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) (*[]LayoutDetection, error) {
     jsonBytescDetections, err := json.Marshal(detections)
@@ -19831,23 +19821,4 @@ func LayoutDetectionSortByConfidenceDesc(detections []LayoutDetection) (*[]Layou
 	if err := json.Unmarshal([]byte(C.GoString(ptr)), &result); err != nil { return nil }
 	return &result
 }(), nil
-}
-
-
-// Fmt is a method.
-func (r *LayoutDetection) Fmt(f string) (*string, error) {
-    cF := C.CString(f)
-    defer C.free(unsafe.Pointer(cF))
-
-    jsonBytesRecv, err := json.Marshal(r)
-    if err != nil {
-        return nil, fmt.Errorf("failed to marshal receiver: %w", err)
-    }
-    tmpStrRecv := C.CString(string(jsonBytesRecv))
-    cRecv := C.kreuzberg_layout_detection_from_json(tmpStrRecv)
-    C.free(unsafe.Pointer(tmpStrRecv))
-    defer C.kreuzberg_layout_detection_free(cRecv)
-    ptr := C.kreuzberg_layout_detection_fmt (cRecv, cF)
-    defer C.kreuzberg_free_string(ptr)
-    return func() *string { v := C.GoString(ptr); return &v }(), nil
 }

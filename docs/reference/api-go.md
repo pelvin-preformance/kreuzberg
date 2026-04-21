@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```go
-func ExtractGzipTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func ExtractGzipTextContent(bytes []byte, limits SecurityLimits) (map[string]string, error)
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ func ExtractGzipTextContent(bytes []byte, limits SecurityLimits) (AHashMap, erro
 | `Bytes` | `[]byte` | Yes | The bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string]string`
 
 **Errors:** Returns `error`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```go
-func Extract7zTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func Extract7zTextContent(bytes []byte, limits SecurityLimits) (map[string]string, error)
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ func Extract7zTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error)
 | `Bytes` | `[]byte` | Yes | The 7z archive bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string]string`
 
 **Errors:** Returns `error`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```go
-func Extract7zFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func Extract7zFileBytes(bytes []byte, limits SecurityLimits) (map[string][]byte, error)
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ func Extract7zFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
 | `Bytes` | `[]byte` | Yes | The 7z archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string][]byte`
 
 **Errors:** Returns `error`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```go
-func ExtractTarTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func ExtractTarTextContent(bytes []byte, limits SecurityLimits) (map[string]string, error)
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ func ExtractTarTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error
 | `Bytes` | `[]byte` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string]string`
 
 **Errors:** Returns `error`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```go
-func ExtractTarFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func ExtractTarFileBytes(bytes []byte, limits SecurityLimits) (map[string][]byte, error)
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ func ExtractTarFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
 | `Bytes` | `[]byte` | Yes | The TAR archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string][]byte`
 
 **Errors:** Returns `error`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```go
-func ExtractZipTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func ExtractZipTextContent(bytes []byte, limits SecurityLimits) (map[string]string, error)
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ func ExtractZipTextContent(bytes []byte, limits SecurityLimits) (AHashMap, error
 | `Bytes` | `[]byte` | Yes | The ZIP archive bytes |
 | `Limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string]string`
 
 **Errors:** Returns `error`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```go
-func ExtractZipFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
+func ExtractZipFileBytes(bytes []byte, limits SecurityLimits) (map[string][]byte, error)
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ func ExtractZipFileBytes(bytes []byte, limits SecurityLimits) (AHashMap, error)
 | `Bytes` | `[]byte` | Yes | The ZIP archive bytes |
 | `Limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `map[string][]byte`
 
 **Errors:** Returns `error`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```go
-func ExtractRtfMetadata(rtfContent string, extractedText string) AHashMap
+func ExtractRtfMetadata(rtfContent string, extractedText string) map[Str]Value
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ func ExtractRtfMetadata(rtfContent string, extractedText string) AHashMap
 | `RtfContent` | `string` | Yes | The rtf content |
 | `ExtractedText` | `string` | Yes | The extracted text |
 
-**Returns:** `AHashMap`
+**Returns:** `map[Str]Value`
 
 
 ---
@@ -6042,7 +6042,7 @@ func IsValidUtf8(bytes []byte) bool
 **Signature:**
 
 ```go
-func CalculateQualityScore(text string, metadata AHashMap) float64
+func CalculateQualityScore(text string, metadata map[Str]interface{}) float64
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ func CalculateQualityScore(text string, metadata AHashMap) float64
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Text` | `string` | Yes | The text |
-| `Metadata` | `*AHashMap` | No | The a hash map |
+| `Metadata` | `*map[Str]interface{}` | No | The metadata |
 
 **Returns:** `float64`
 
@@ -10947,14 +10947,6 @@ Fraction of page area this bbox covers.
 func (o *BBox) PageCoverage(pageWidth float32, pageHeight float32) float32
 ```
 
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *BBox) Fmt(f Formatter) Unknown
-```
-
 
 ---
 
@@ -12964,13 +12956,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `Footers` | `[]HeaderFooter` | `nil` | Footers |
 | `Footnotes` | `[]Note` | `nil` | Footnotes |
 | `Endnotes` | `[]Note` | `nil` | Endnotes |
-| `NumberingDefs` | `AHashMap` | — | Numbering defs (a hash map) |
+| `NumberingDefs` | `map[(int, int)]ListType` | `nil` | Numbering defs |
 | `Elements` | `[]DocumentElement` | `nil` | Document elements in their original order. |
 | `StyleCatalog` | `*StyleCatalog` | `nil` | Parsed style catalog from `word/styles.xml`, if available. |
 | `Theme` | `*Theme` | `nil` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `Sections` | `[]SectionProperties` | `nil` | Section properties parsed from `w:sectPr` elements. |
 | `Drawings` | `[]Drawing` | `nil` | Drawing objects parsed from `w:drawing` elements. |
-| `ImageRelationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `ImageRelationships` | `map[string]string` | `nil` | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13562,7 +13554,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```go
-func (o *DocumentStructureBuilder) SetAttributes(index uint32, attrs AHashMap)
+func (o *DocumentStructureBuilder) SetAttributes(index uint32, attrs map[string]string)
 ```
 
 ###### AddChild()
@@ -13830,14 +13822,6 @@ func (o *ElementId) New(hexStr string) (ElementId, error)
 
 ```go
 func (o *ElementId) AsRef() string
-```
-
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *ElementId) Fmt(f Formatter) Unknown
 ```
 
 
@@ -16775,7 +16759,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```go
-func (o *InternalDocumentBuilder) SetAttributes(index uint32, attributes AHashMap)
+func (o *InternalDocumentBuilder) SetAttributes(index uint32, attributes map[string]string)
 ```
 
 ###### SetAnnotations()
@@ -16832,7 +16816,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `Bbox` | `*BoundingBox` | `nil` | Bounding box in document coordinates. |
 | `Layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `Annotations` | `[]TextAnnotation` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `Attributes` | `*AHashMap` | `nil` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `Attributes` | `*map[string]string` | `nil` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `Anchor` | `*string` | `nil` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `OcrGeometry` | `*OcrBoundingGeometry` | `nil` | OCR bounding geometry (rectangle or quadrilateral). |
 | `OcrConfidence` | `*OcrConfidence` | `nil` | OCR confidence scores (detection + recognition). |
@@ -16907,7 +16891,7 @@ Set attributes.
 **Signature:**
 
 ```go
-func (o *InternalElement) WithAttributes(attributes AHashMap) InternalElement
+func (o *InternalElement) WithAttributes(attributes map[string]string) InternalElement
 ```
 
 ###### WithIndex()
@@ -16955,14 +16939,6 @@ Get the ID as a string slice.
 func (o *InternalElementId) AsStr() string
 ```
 
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *InternalElementId) Fmt(f Formatter) Unknown
-```
-
 ###### AsRef()
 
 **Signature:**
@@ -16999,14 +16975,6 @@ func (o *InternedString) AsStr() string
 
 ```go
 func (o *InternedString) AsRef() string
-```
-
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *InternedString) Fmt(f Formatter) Unknown
 ```
 
 ###### Eq()
@@ -17976,14 +17944,6 @@ Sort detections by confidence in descending order.
 func (o *LayoutDetection) SortByConfidenceDesc(detections []LayoutDetection) []LayoutDetection
 ```
 
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *LayoutDetection) Fmt(f Formatter) Unknown
-```
-
 
 ---
 
@@ -18786,7 +18746,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `DocumentVersion` | `*string` | `nil` | Document version string (from frontmatter). |
 | `AbstractText` | `*string` | `nil` | Abstract or summary text (from frontmatter). |
 | `OutputFormat` | `*string` | `nil` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `Additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `Additional` | `map[Str]interface{}` | `nil` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19144,14 +19104,6 @@ func (o *NodeId) Generate(nodeType string, text string, page uint32, index uint3
 
 ```go
 func (o *NodeId) AsRef() string
-```
-
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *NodeId) Fmt(f Formatter) Unknown
 ```
 
 
@@ -22068,14 +22020,6 @@ func (o *PooledString) DerefMut() Target
 func (o *PooledString) Drop()
 ```
 
-###### Fmt()
-
-**Signature:**
-
-```go
-func (o *PooledString) Fmt(f Formatter) Unknown
-```
-
 
 ---
 
@@ -24082,7 +24026,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `Styles` | `AHashMap` | — | Styles (a hash map) |
+| `Styles` | `map[string]StyleDefinition` | `nil` | Styles |
 | `DefaultParagraphProperties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `DefaultRunProperties` | `RunProperties` | — | Default run properties (run properties) |
 

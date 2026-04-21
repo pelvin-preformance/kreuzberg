@@ -1788,7 +1788,7 @@ pub struct Metadata {
     pub document_version: Option<String>,
     pub abstract_text: Option<String>,
     pub output_format: Option<String>,
-    pub additional: String,
+    pub additional: HashMap<String, String>,
 }
 
 impl Metadata {
@@ -4225,7 +4225,7 @@ pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMe
 }
 
 #[rustler::nif]
-pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, String> {
     Err(String::from("Not implemented: extract_gzip_text_content"))
 }
 
@@ -4240,12 +4240,12 @@ pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMeta
 }
 
 #[rustler::nif]
-pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, String> {
     Err(String::from("Not implemented: extract_7z_text_content"))
 }
 
 #[rustler::nif]
-pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, String> {
     Err(String::from("Not implemented: extract_7z_file_bytes"))
 }
 
@@ -4255,12 +4255,12 @@ pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMet
 }
 
 #[rustler::nif]
-pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, String> {
     Err(String::from("Not implemented: extract_tar_text_content"))
 }
 
 #[rustler::nif]
-pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, String> {
     Err(String::from("Not implemented: extract_tar_file_bytes"))
 }
 
@@ -4270,12 +4270,12 @@ pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<ArchiveMet
 }
 
 #[rustler::nif]
-pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>, String> {
     Err(String::from("Not implemented: extract_zip_text_content"))
 }
 
 #[rustler::nif]
-pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String, String> {
+pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>, String> {
     Err(String::from("Not implemented: extract_zip_file_bytes"))
 }
 
@@ -4620,8 +4620,8 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
 }
 
 #[rustler::nif]
-pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
-    String::from("[unimplemented: extract_rtf_metadata]")
+pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
+    Default::default()
 }
 
 #[rustler::nif]

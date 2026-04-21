@@ -8,24 +8,8 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import OcrConfidence, OcrElementConfig, PptxExtractionResult, HierarchyBlock, ExtractedImage, ImageExtractionConfig, ExcelWorkbook, TextAnnotation, RakeParams, ImagePreprocessingConfig, SupportedFormat, LayoutDetectionConfig, Keyword, StructuredDataResult, DjotContent, OcrElement, InlineElement, PdfConfig, PageConfig, MergedChunk, PdfImage, DocumentStructure, ImageOcrResult, StringBufferPool, DetectedBoundary, Element, CharData, HtmlOutputConfig, ServerConfig, FormattedBlock, TesseractConfig, HierarchyConfig, ChunkingConfig, TokenReductionConfig, ArchiveMetadata, EmbeddedFile, KeywordConfig, TreeSitterProcessConfig, LayoutDetection, ByteBufferPool, LanguageDetectionConfig, YakeParams, PostProcessorConfig, DetectionResult, OcrConfig, ChunkingResult, FontSizeCluster, CommonPdfMetadata, EmailExtractionResult, TreeSitterConfig, EmbeddingConfig, PooledString, ExtractionConfig, OcrQualityThresholds, PdfAnnotation, EmailConfig, AccelerationConfig, TextExtractionResult, PageBoundary, ContentFilterConfig, Metadata, LlmConfig, ExtractionResult, HeadingContext, RecognizedTable, XmlExtractionResult, Uri, OcrFallbackDecision
-    from .options import ElementType, UriKind, ChunkType, EmbeddingModelType, ChunkerType
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
-}
-
-
-_TO_RUST_CODECONTENTMODE_MAP = {
-    "chunks": _rust.CodeContentMode.Chunks,
-    "raw": _rust.CodeContentMode.Raw,
-    "structure": _rust.CodeContentMode.Structure,
-}
+    from ._kreuzberg import PostProcessorConfig, KeywordConfig, LayoutDetectionConfig, DocumentStructure, PdfConfig, OcrConfidence, EmailConfig, TextExtractionResult, ExtractionResult, ImageExtractionConfig, Uri, ByteBufferPool, ExcelWorkbook, Keyword, TesseractConfig, HtmlOutputConfig, DetectedBoundary, PageBoundary, ServerConfig, CommonPdfMetadata, ImagePreprocessingConfig, ChunkingResult, TreeSitterConfig, LlmConfig, FormattedBlock, RecognizedTable, ExtractionConfig, PdfAnnotation, OcrFallbackDecision, TreeSitterProcessConfig, EmbeddedFile, InlineElement, OcrQualityThresholds, AccelerationConfig, OcrConfig, ArchiveMetadata, ExtractedImage, HierarchyBlock, OcrElement, EmbeddingConfig, FontSizeCluster, TokenReductionConfig, StructuredDataResult, Element, PdfImage, SupportedFormat, CharData, YakeParams, ImageOcrResult, ContentFilterConfig, StringBufferPool, Metadata, HierarchyConfig, LanguageDetectionConfig, PageConfig, HeadingContext, DetectionResult, PptxExtractionResult, ChunkingConfig, XmlExtractionResult, MergedChunk, DjotContent, LayoutDetection, EmailExtractionResult, RakeParams, TextAnnotation, OcrElementConfig, PooledString
+    from .options import ChunkType, UriKind, EmbeddingModelType, ChunkerType, ElementType
 
 
 _TO_RUST_CHUNKERTYPE_MAP = {
@@ -36,12 +20,45 @@ _TO_RUST_CHUNKERTYPE_MAP = {
 }
 
 
+_TO_RUST_OCRELEMENTLEVEL_MAP = {
+    "word": _rust.OcrElementLevel.Word,
+    "line": _rust.OcrElementLevel.Line,
+    "block": _rust.OcrElementLevel.Block,
+    "page": _rust.OcrElementLevel.Page,
+}
+
+
+_TO_RUST_HTMLTHEME_MAP = {
+    "default": _rust.HtmlTheme.Default,
+    "git_hub": _rust.HtmlTheme.GitHub,
+    "dark": _rust.HtmlTheme.Dark,
+    "light": _rust.HtmlTheme.Light,
+    "unstyled": _rust.HtmlTheme.Unstyled,
+}
+
+
+_TO_RUST_CODECONTENTMODE_MAP = {
+    "chunks": _rust.CodeContentMode.Chunks,
+    "raw": _rust.CodeContentMode.Raw,
+    "structure": _rust.CodeContentMode.Structure,
+}
+
+
 _TO_RUST_REDUCTIONLEVEL_MAP = {
     "off": _rust.ReductionLevel.Off,
     "light": _rust.ReductionLevel.Light,
     "moderate": _rust.ReductionLevel.Moderate,
     "aggressive": _rust.ReductionLevel.Aggressive,
     "maximum": _rust.ReductionLevel.Maximum,
+}
+
+
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
 }
 
 
@@ -61,27 +78,10 @@ _TO_RUST_KEYWORDALGORITHM_MAP = {
 }
 
 
-_TO_RUST_HTMLTHEME_MAP = {
-    "default": _rust.HtmlTheme.Default,
-    "git_hub": _rust.HtmlTheme.GitHub,
-    "dark": _rust.HtmlTheme.Dark,
-    "light": _rust.HtmlTheme.Light,
-    "unstyled": _rust.HtmlTheme.Unstyled,
-}
-
-
 _TO_RUST_PDFBACKEND_MAP = {
     "pdfium": _rust.PdfBackend.Pdfium,
     "pdf_oxide": _rust.PdfBackend.PdfOxide,
     "auto": _rust.PdfBackend.Auto,
-}
-
-
-_TO_RUST_OCRELEMENTLEVEL_MAP = {
-    "word": _rust.OcrElementLevel.Word,
-    "line": _rust.OcrElementLevel.Line,
-    "block": _rust.OcrElementLevel.Block,
-    "page": _rust.OcrElementLevel.Page,
 }
 
 
@@ -1056,7 +1056,7 @@ def extract_gzip_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     return _rust.extract_gzip_metadata(bytes, limits)
 
 
-def extract_gzip_text_content(bytes: bytes, limits: str) -> str:
+def extract_gzip_text_content(bytes: bytes, limits: str) -> dict[str, str]:
     """Extract text content from a gzip-compressed file."""
     return _rust.extract_gzip_text_content(bytes, limits)
 
@@ -1071,12 +1071,12 @@ def extract_7z_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     return _rust.extract_7z_metadata(bytes, limits)
 
 
-def extract_7z_text_content(bytes: bytes, limits: str) -> str:
+def extract_7z_text_content(bytes: bytes, limits: str) -> dict[str, str]:
     """Extract text content from files within a 7z archive."""
     return _rust.extract_7z_text_content(bytes, limits)
 
 
-def extract_7z_file_bytes(bytes: bytes, limits: str) -> str:
+def extract_7z_file_bytes(bytes: bytes, limits: str) -> dict[str, bytes]:
     """Extract raw file bytes for all non-directory entries in a 7z archive."""
     return _rust.extract_7z_file_bytes(bytes, limits)
 
@@ -1086,12 +1086,12 @@ def extract_tar_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     return _rust.extract_tar_metadata(bytes, limits)
 
 
-def extract_tar_text_content(bytes: bytes, limits: str) -> str:
+def extract_tar_text_content(bytes: bytes, limits: str) -> dict[str, str]:
     """Extract text content from files within a TAR archive."""
     return _rust.extract_tar_text_content(bytes, limits)
 
 
-def extract_tar_file_bytes(bytes: bytes, limits: str) -> str:
+def extract_tar_file_bytes(bytes: bytes, limits: str) -> dict[str, bytes]:
     """Extract raw file bytes for all non-directory entries in a TAR archive."""
     return _rust.extract_tar_file_bytes(bytes, limits)
 
@@ -1101,12 +1101,12 @@ def extract_zip_metadata(bytes: bytes, limits: str) -> ArchiveMetadata:
     return _rust.extract_zip_metadata(bytes, limits)
 
 
-def extract_zip_text_content(bytes: bytes, limits: str) -> str:
+def extract_zip_text_content(bytes: bytes, limits: str) -> dict[str, str]:
     """Extract text content from files within a ZIP archive."""
     return _rust.extract_zip_text_content(bytes, limits)
 
 
-def extract_zip_file_bytes(bytes: bytes, limits: str) -> str:
+def extract_zip_file_bytes(bytes: bytes, limits: str) -> dict[str, bytes]:
     """Extract raw file bytes for all non-directory entries in a ZIP archive."""
     return _rust.extract_zip_file_bytes(bytes, limits)
 
@@ -1446,7 +1446,7 @@ def parse_rtf_datetime(segment: str) -> str | None:
     return _rust.parse_rtf_datetime(segment)
 
 
-def extract_rtf_metadata(rtf_content: str, extracted_text: str) -> str:
+def extract_rtf_metadata(rtf_content: str, extracted_text: str) -> dict[str, str]:
     """Extract metadata from the RTF `\\info` block and augment with computed statistics."""
     return _rust.extract_rtf_metadata(rtf_content, extracted_text)
 
@@ -1671,7 +1671,7 @@ def is_valid_utf8(bytes: bytes) -> bool:
     return _rust.is_valid_utf8(bytes)
 
 
-def calculate_quality_score(text: str, metadata: str | None = None) -> float:
+def calculate_quality_score(text: str, metadata: dict[str, dict[str, Any]] | None = None) -> float:
     """Calculate quality score."""
     return _rust.calculate_quality_score(text, metadata)
 

@@ -3180,15 +3180,17 @@ class Metadata
     public ?string $document_version;
     public ?string $abstract_text;
     public ?string $output_format;
-    public string $additional;
+    /** @var array<string, string> */
+    public array $additional;
 
     /**
+     * @param array<string, string> $additional
      * @param ?array<string> $authors
      * @param ?array<string> $keywords
      * @param ?array<string> $tags
      */
     public function __construct(
-        string $additional,
+        array $additional,
         ?string $title = null,
         ?string $subject = null,
         ?array $authors = null,
@@ -3234,7 +3236,8 @@ class Metadata
     public function getDocumentVersion(): ?string { }
     public function getAbstractText(): ?string { }
     public function getOutputFormat(): ?string { }
-    public function getAdditional(): string { }
+    /** @return array<string, string> */
+    public function getAdditional(): array { }
 }
 
 /**
@@ -6098,17 +6101,17 @@ class KreuzbergApi
     public static function decompressGzip(string $bytes, string $limits): string { }
     public static function extractGzip(string $bytes, string $limits): string { }
     public static function extractGzipMetadata(string $bytes, string $limits): \Kreuzberg\ArchiveMetadata { }
-    public static function extractGzipTextContent(string $bytes, string $limits): string { }
+    public static function extractGzipTextContent(string $bytes, string $limits): array { }
     public static function extractGzipWithBytes(string $bytes, string $limits): string { }
     public static function extract7zMetadata(string $bytes, string $limits): \Kreuzberg\ArchiveMetadata { }
-    public static function extract7zTextContent(string $bytes, string $limits): string { }
-    public static function extract7zFileBytes(string $bytes, string $limits): string { }
+    public static function extract7zTextContent(string $bytes, string $limits): array { }
+    public static function extract7zFileBytes(string $bytes, string $limits): array { }
     public static function extractTarMetadata(string $bytes, string $limits): \Kreuzberg\ArchiveMetadata { }
-    public static function extractTarTextContent(string $bytes, string $limits): string { }
-    public static function extractTarFileBytes(string $bytes, string $limits): string { }
+    public static function extractTarTextContent(string $bytes, string $limits): array { }
+    public static function extractTarFileBytes(string $bytes, string $limits): array { }
     public static function extractZipMetadata(string $bytes, string $limits): \Kreuzberg\ArchiveMetadata { }
-    public static function extractZipTextContent(string $bytes, string $limits): string { }
-    public static function extractZipFileBytes(string $bytes, string $limits): string { }
+    public static function extractZipTextContent(string $bytes, string $limits): array { }
+    public static function extractZipFileBytes(string $bytes, string $limits): array { }
     public static function parseEmlContent(string $data): \Kreuzberg\EmailExtractionResult { }
     public static function parseMsgContent(string $data, ?int $fallback_codepage = null): \Kreuzberg\EmailExtractionResult { }
     public static function extractEmailContent(string $data, string $mime_type, ?int $fallback_codepage = null): \Kreuzberg\EmailExtractionResult { }
@@ -6216,7 +6219,7 @@ class KreuzbergApi
     public static function normalizeWhitespace(string $s): string { }
     public static function extractPictImage(string $chars): string { }
     public static function parseRtfDatetime(string $segment): ?string { }
-    public static function extractRtfMetadata(string $rtf_content, string $extracted_text): string { }
+    public static function extractRtfMetadata(string $rtf_content, string $extracted_text): array { }
     public static function extractRtfFormatting(string $content): string { }
     public static function spansToAnnotations(int $para_start, int $para_end, string $formatting): array { }
     public static function extractTextFromRtf(string $content, bool $plain): string { }
@@ -6261,7 +6264,12 @@ class KreuzbergApi
     public static function fromUtf8(string $bytes): string { }
     public static function stringFromUtf8(string $bytes): string { }
     public static function isValidUtf8(string $bytes): bool { }
-    public static function calculateQualityScore(string $text, ?string $metadata = null): float { }
+    /**
+     * @param string $text
+     * @param ?array<string, string> $metadata
+     * @return float
+     */
+    public static function calculateQualityScore(string $text, ?array $metadata = null): float { }
     public static function cleanExtractedText(string $text): string { }
     public static function normalizeSpaces(string $text): string { }
     public static function reduceTokens(string $text, \Kreuzberg\TokenReductionConfig $config, ?string $language_hint = null): string { }

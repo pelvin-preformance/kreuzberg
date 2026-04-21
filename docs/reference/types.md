@@ -999,13 +999,13 @@ Horizontal or vertical position.
 | `footers` | `Vec<HeaderFooter>` | `vec![]` | Footers |
 | `footnotes` | `Vec<Note>` | `vec![]` | Footnotes |
 | `endnotes` | `Vec<Note>` | `vec![]` | Endnotes |
-| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
+| `numbering_defs` | `HashMap<(i64, i64), ListType>` | `HashMap::new()` | Numbering defs |
 | `elements` | `Vec<DocumentElement>` | `vec![]` | Document elements in their original order. |
 | `style_catalog` | `Option<StyleCatalog>` | `Default::default()` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Option<Theme>` | `Default::default()` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `Vec<SectionProperties>` | `vec![]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `Vec<Drawing>` | `vec![]` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `HashMap<String, String>` | `HashMap::new()` | Image relationships (rId → target path) for image extraction. |
 
 ---
 
@@ -1191,7 +1191,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `AHashMap` | — | Styles (a hash map) |
+| `styles` | `HashMap<String, StyleDefinition>` | `HashMap::new()` | Styles |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 
@@ -2800,7 +2800,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `Option<String>` | `Default::default()` | Document version string (from frontmatter). |
 | `abstract_text` | `Option<String>` | `Default::default()` | Abstract or summary text (from frontmatter). |
 | `output_format` | `Option<String>` | `Default::default()` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `HashMap<str, serde_json::Value>` | `HashMap::new()` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 ---
 
@@ -4115,7 +4115,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `Option<BoundingBox>` | `None` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `Vec<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `Option<AHashMap>` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `HashMap<String, String>` | `None` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `Option<String>` | `None` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `Option<OcrBoundingGeometry>` | `None` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `Option<OcrConfidence>` | `None` | OCR confidence scores (detection + recognition). |

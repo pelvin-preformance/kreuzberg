@@ -2596,7 +2596,7 @@ extract_gzip_text_content(bytes, limits)
 | `bytes` | `raw` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2695,7 +2695,7 @@ extract_7z_text_content(bytes, limits)
 | `bytes` | `raw` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2726,7 +2726,7 @@ extract_7z_file_bytes(bytes, limits)
 | `bytes` | `raw` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2798,7 +2798,7 @@ extract_tar_text_content(bytes, limits)
 | `bytes` | `raw` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2829,7 +2829,7 @@ extract_tar_file_bytes(bytes, limits)
 | `bytes` | `raw` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2901,7 +2901,7 @@ extract_zip_text_content(bytes, limits)
 | `bytes` | `raw` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -2932,7 +2932,7 @@ extract_zip_file_bytes(bytes, limits)
 | `bytes` | `raw` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 **Errors:** Stops with error message.
 
@@ -4875,7 +4875,7 @@ extract_rtf_metadata(rtf_content, extracted_text)
 | `rtf_content` | `character` | Yes | The rtf content |
 | `extracted_text` | `character` | Yes | The extracted text |
 
-**Returns:** `AHashMap`
+**Returns:** `list`
 
 
 ---
@@ -6050,7 +6050,7 @@ calculate_quality_score(text, metadata = NULL)
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `character` | Yes | The text |
-| `metadata` | `AHashMap or NULL` | No | The a hash map |
+| `metadata` | `list or NULL` | No | The metadata |
 
 **Returns:** `numeric`
 
@@ -10947,14 +10947,6 @@ Fraction of page area this bbox covers.
 page_coverage(page_width, page_height)
 ```
 
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
-```
-
 
 ---
 
@@ -12964,13 +12956,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `list` | `list()` | Footers |
 | `footnotes` | `list` | `list()` | Footnotes |
 | `endnotes` | `list` | `list()` | Endnotes |
-| `numbering_defs` | `AHashMap` | — | Numbering defs (a hash map) |
+| `numbering_defs` | `list` | `list()` | Numbering defs |
 | `elements` | `list` | `list()` | Document elements in their original order. |
 | `style_catalog` | `StyleCatalog or NULL` | `NULL` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `Theme or NULL` | `NULL` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `list` | `list()` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `list` | `list()` | Drawing objects parsed from `w:drawing` elements. |
-| `image_relationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `image_relationships` | `list` | `list()` | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13830,14 +13822,6 @@ new(hex_str)
 
 ```r
 as_ref()
-```
-
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
 ```
 
 
@@ -16832,7 +16816,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `BoundingBox or NULL` | `NULL` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `list` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `AHashMap or NULL` | `NULL` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `list or NULL` | `NULL` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `character or NULL` | `NULL` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocr_geometry` | `OcrBoundingGeometry or NULL` | `NULL` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocr_confidence` | `OcrConfidence or NULL` | `NULL` | OCR confidence scores (detection + recognition). |
@@ -16955,14 +16939,6 @@ Get the ID as a string slice.
 as_str()
 ```
 
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
-```
-
 ###### as_ref()
 
 **Signature:**
@@ -16999,14 +16975,6 @@ as_str()
 
 ```r
 as_ref()
-```
-
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
 ```
 
 ###### eq()
@@ -17976,14 +17944,6 @@ Sort detections by confidence in descending order.
 sort_by_confidence_desc(detections)
 ```
 
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
-```
-
 
 ---
 
@@ -18786,7 +18746,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `document_version` | `character or NULL` | `NULL` | Document version string (from frontmatter). |
 | `abstract_text` | `character or NULL` | `NULL` | Abstract or summary text (from frontmatter). |
 | `output_format` | `character or NULL` | `NULL` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `list` | `list()` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19144,14 +19104,6 @@ generate(node_type, text, page, index)
 
 ```r
 as_ref()
-```
-
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
 ```
 
 
@@ -22068,14 +22020,6 @@ deref_mut()
 drop()
 ```
 
-###### fmt()
-
-**Signature:**
-
-```r
-fmt(f)
-```
-
 
 ---
 
@@ -24082,7 +24026,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `AHashMap` | — | Styles (a hash map) |
+| `styles` | `list` | `list()` | Styles |
 | `default_paragraph_properties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `default_run_properties` | `RunProperties` | — | Default run properties (run properties) |
 

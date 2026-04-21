@@ -10,11 +10,10 @@ core_import = "kreuzberg"
 version_from = "Cargo.toml"
 workspace_root = "."
 sources = [
-    # Public re-exports and top-level functions
+    # Public API surface — only files with types/functions re-exported from lib.rs
     "crates/kreuzberg/src/lib.rs",
-    # Error type
     "crates/kreuzberg/src/error.rs",
-    # Core types
+    # Public types (re-exported via `pub use types::*`)
     "crates/kreuzberg/src/types/extraction.rs",
     "crates/kreuzberg/src/types/metadata.rs",
     "crates/kreuzberg/src/types/page.rs",
@@ -25,7 +24,7 @@ sources = [
     "crates/kreuzberg/src/types/formats.rs",
     "crates/kreuzberg/src/types/uri.rs",
     "crates/kreuzberg/src/types/djot.rs",
-    # Config types
+    # Config types (re-exported via `pub use core::config::*`)
     "crates/kreuzberg/src/core/config/mod.rs",
     "crates/kreuzberg/src/core/config/extraction/types.rs",
     "crates/kreuzberg/src/core/config/extraction/core.rs",
@@ -41,44 +40,21 @@ sources = [
     "crates/kreuzberg/src/core/config/tree_sitter.rs",
     "crates/kreuzberg/src/core/config/email.rs",
     "crates/kreuzberg/src/core/config/formats.rs",
-    # MIME detection and formats
+    # Public MIME/format detection functions
     "crates/kreuzberg/src/core/mime.rs",
     "crates/kreuzberg/src/core/formats.rs",
-    # Extraction functions
-    "crates/kreuzberg/src/extraction/mod.rs",
-    # Plugin system
+    # Plugin trait (for trait bridges)
     "crates/kreuzberg/src/plugins/traits.rs",
-    "crates/kreuzberg/src/plugins/ocr.rs",
-    "crates/kreuzberg/src/plugins/processor/mod.rs",
-    "crates/kreuzberg/src/plugins/validator/mod.rs",
     "crates/kreuzberg/src/plugins/registry/mod.rs",
-    # Cache
-    "crates/kreuzberg/src/cache/mod.rs",
-    "crates/kreuzberg/src/cache/core.rs",
-    # Rendering
+    # Public module APIs
     "crates/kreuzberg/src/rendering/mod.rs",
-    # Keywords
     "crates/kreuzberg/src/keywords/mod.rs",
-    # Chunking
     "crates/kreuzberg/src/chunking/mod.rs",
-    # Embeddings
     "crates/kreuzberg/src/embeddings/mod.rs",
-    # Language detection
     "crates/kreuzberg/src/language_detection/mod.rs",
-    # Image processing
-    "crates/kreuzberg/src/image/mod.rs",
-    # Layout detection
-    "crates/kreuzberg/src/layout/mod.rs",
-    # OCR types
+    # OCR/PaddleOCR types (re-exported from lib.rs)
     "crates/kreuzberg/src/ocr/types.rs",
-    # PaddleOCR
     "crates/kreuzberg/src/paddle_ocr/mod.rs",
-    # Document orientation
-    "crates/kreuzberg/src/doc_orientation.rs",
-    # Stopwords
-    "crates/kreuzberg/src/stopwords/mod.rs",
-    # Table core
-    "crates/kreuzberg/src/table_core.rs",
 ]
 features = [
     "full",
@@ -531,6 +507,71 @@ exclude_functions = [
     "extract_text_from_pdf_with_passwords",
     "process_images_with_ocr",
     "extract_keywords",
+    # Internal implementation functions — not part of public API
+    "cleanup_cache",
+    "clear_cache_directory",
+    "smart_cleanup_cache",
+    "get_cache_metadata",
+    "convert_html_to_markdown",
+    "convert_html_to_markdown_with_metadata",
+    "convert_html_to_markdown_with_tables",
+    "decompress_gzip",
+    "detect_layout_for_document",
+    "detect_mime_type",
+    "extract_7z_file_bytes",
+    "extract_7z_metadata",
+    "extract_7z_text_content",
+    "extract_and_process_embedded_files",
+    "extract_chars_with_fonts",
+    "extract_common_metadata_from_document",
+    "extract_doc_text",
+    "extract_gzip",
+    "extract_gzip_metadata",
+    "extract_gzip_text_content",
+    "extract_gzip_with_bytes",
+    "extract_html_inline_images",
+    "extract_image_metadata",
+    "extract_metadata",
+    "extract_metadata_with_password",
+    "extract_ooxml_embedded_objects",
+    "extract_ppt_text",
+    "extract_ppt_text_with_options",
+    "extract_pptx_from_bytes",
+    "extract_pptx_from_path",
+    "extract_pst_messages",
+    "extract_segments_from_page",
+    "extract_tar_file_bytes",
+    "extract_tar_metadata",
+    "extract_tar_text_content",
+    "extract_text_with_page_breaks",
+    "extract_words_from_page",
+    "extract_words_from_tsv",
+    "extract_zip_file_bytes",
+    "extract_zip_metadata",
+    "extract_zip_text_content",
+    "find_files_by_extension",
+    "get_font_descriptors",
+    "load_image_for_ocr",
+    "open_file_bytes",
+    "parse_body_text",
+    "parse_document",
+    "parse_json",
+    "parse_jsonl",
+    "parse_styles_xml",
+    "parse_theme_xml",
+    "read_file_async",
+    "read_file_sync",
+    "register_extractor",
+    "register_validator",
+    "render_page_to_image",
+    "render_template",
+    "resize_image",
+    "serve",
+    "start_mcp_server_http",
+    "text_block_to_element",
+    "validate_file_exists",
+    "validate_plugins_at_startup",
+    "validate_structured_extraction_schema",
 ]
 exclude_types = [
     # Arc<Mutex<T>> opaque types — codegen doesn't generate .lock() for methods

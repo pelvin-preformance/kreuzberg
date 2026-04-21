@@ -20,7 +20,7 @@ static WORKER_RUNTIME: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync:
         .expect("Failed to create Tokio runtime")
 });
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\AccelerationConfig")]
 pub struct AccelerationConfig {
@@ -833,7 +833,7 @@ impl LanguageDetectionConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\HtmlOutputConfig")]
 pub struct HtmlOutputConfig {
@@ -875,7 +875,7 @@ impl HtmlOutputConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\LayoutDetectionConfig")]
 pub struct LayoutDetectionConfig {
@@ -969,7 +969,7 @@ impl LlmConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\StructuredExtractionConfig")]
 pub struct StructuredExtractionConfig {
@@ -1159,7 +1159,7 @@ impl OcrPipelineStage {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\OcrPipelineConfig")]
 pub struct OcrPipelineConfig {
@@ -1384,7 +1384,7 @@ impl PageConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\PdfConfig")]
 pub struct PdfConfig {
@@ -1538,7 +1538,7 @@ impl PostProcessorConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\ChunkingConfig")]
 pub struct ChunkingConfig {
@@ -1705,7 +1705,7 @@ impl ChunkingConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\EmbeddingConfig")]
 pub struct EmbeddingConfig {
@@ -1751,7 +1751,7 @@ impl EmbeddingConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\TreeSitterConfig")]
 pub struct TreeSitterConfig {
@@ -1793,7 +1793,7 @@ impl TreeSitterConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\TreeSitterProcessConfig")]
 #[allow(clippy::similar_names)]
@@ -2871,7 +2871,7 @@ impl OcrFallbackDecision {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\TokenReductionConfig")]
 pub struct TokenReductionConfig {
@@ -2915,7 +2915,7 @@ impl TokenReductionConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\PdfAnnotation")]
 pub struct PdfAnnotation {
@@ -2940,7 +2940,7 @@ impl PdfAnnotation {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\DjotContent")]
 pub struct DjotContent {
@@ -2997,7 +2997,7 @@ impl DjotContent {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\FormattedBlock")]
 pub struct FormattedBlock {
@@ -3039,7 +3039,7 @@ impl FormattedBlock {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\InlineElement")]
 pub struct InlineElement {
@@ -3251,7 +3251,7 @@ impl DocumentStructure {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\DocumentRelationship")]
 pub struct DocumentRelationship {
@@ -3273,7 +3273,7 @@ impl DocumentRelationship {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\DocumentNode")]
 pub struct DocumentNode {
@@ -3380,7 +3380,7 @@ impl GridCell {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\TextAnnotation")]
 pub struct TextAnnotation {
@@ -3402,7 +3402,7 @@ impl TextAnnotation {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\ExtractionResult")]
 pub struct ExtractionResult {
@@ -3623,7 +3623,7 @@ impl ExtractionResult {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\ArchiveEntry")]
 pub struct ArchiveEntry {
@@ -3720,7 +3720,7 @@ impl LlmUsage {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\Chunk")]
 pub struct Chunk {
@@ -3956,7 +3956,7 @@ impl ElementMetadata {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\Element")]
 pub struct Element {
@@ -4140,7 +4140,7 @@ impl TextExtractionResult {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\PptxExtractionResult")]
 pub struct PptxExtractionResult {
@@ -4741,8 +4741,7 @@ pub struct Metadata {
     /// arbitrary fields (entity extraction, keyword extraction, etc.).
     /// Fields are merged at the root level during serialization.
     /// Uses `Cow<'static, str>` keys so static string keys avoid allocation.
-    #[php(prop, name = "additional")]
-    pub additional: String,
+    pub additional: HashMap<String, String>,
 }
 
 #[php_impl]
@@ -4769,6 +4768,11 @@ impl Metadata {
     #[php(getter)]
     pub fn get_error(&self) -> Option<ErrorMetadata> {
         self.error.clone()
+    }
+
+    #[php(getter)]
+    pub fn get_additional(&self) -> HashMap<String, String> {
+        self.additional.clone()
     }
 }
 
@@ -4986,7 +4990,7 @@ impl HeaderMetadata {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\LinkMetadata")]
 pub struct LinkMetadata {
@@ -5017,7 +5021,7 @@ impl LinkMetadata {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\ImageMetadataType")]
 pub struct ImageMetadataType {
@@ -5048,7 +5052,7 @@ impl ImageMetadataType {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\StructuredData")]
 pub struct StructuredData {
@@ -5676,7 +5680,7 @@ impl OcrRotation {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\OcrElement")]
 pub struct OcrElement {
@@ -5811,7 +5815,7 @@ impl OcrElement {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\OcrElementConfig")]
 pub struct OcrElementConfig {
@@ -5845,7 +5849,7 @@ impl OcrElementConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\PageStructure")]
 pub struct PageStructure {
@@ -6121,7 +6125,7 @@ impl HierarchicalBlock {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\Uri")]
 pub struct Uri {
@@ -6211,7 +6215,9 @@ impl ByteBufferPool {}
 #[derive(Clone)]
 #[php_class]
 #[php(name = "Kreuzberg\\TracingLayer")]
-pub struct TracingLayer {}
+pub struct TracingLayer {
+    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
+}
 
 #[php_impl]
 impl TracingLayer {
@@ -6285,7 +6291,7 @@ pub struct ExtractResponse {
 #[php_impl]
 impl ExtractResponse {}
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\ApiState")]
 pub struct ApiState {
@@ -7146,7 +7152,7 @@ impl RakeParams {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\KeywordConfig")]
 #[allow(clippy::similar_names)]
@@ -7295,7 +7301,7 @@ impl KeywordConfig {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\Keyword")]
 pub struct Keyword {
@@ -7344,7 +7350,7 @@ impl OcrCacheStats {
     }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\RecognizedTable")]
 pub struct RecognizedTable {
@@ -7820,13 +7826,9 @@ impl BBox {
         };
         core_self.page_coverage(page_width, page_height)
     }
-
-    pub fn fmt(&self, f: String) -> String {
-        String::from("[unimplemented: fmt]")
-    }
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 #[php_class]
 #[php(name = "Kreuzberg\\LayoutDetection")]
 pub struct LayoutDetection {
@@ -7846,10 +7848,6 @@ impl LayoutDetection {
     #[php(getter)]
     pub fn get_bbox(&self) -> BBox {
         self.bbox.clone()
-    }
-
-    pub fn fmt(&self, f: String) -> String {
-        String::from("[unimplemented: fmt]")
     }
 }
 
@@ -9060,7 +9058,7 @@ impl KreuzbergApi {
         ))
     }
 
-    pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, String>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_gzip_text_content".to_string(),
         ))
@@ -9078,13 +9076,13 @@ impl KreuzbergApi {
         ))
     }
 
-    pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, String>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_7z_text_content".to_string(),
         ))
     }
 
-    pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, Vec<u8>>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_7z_file_bytes".to_string(),
         ))
@@ -9096,13 +9094,13 @@ impl KreuzbergApi {
         ))
     }
 
-    pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, String>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_tar_text_content".to_string(),
         ))
     }
 
-    pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, Vec<u8>>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_tar_file_bytes".to_string(),
         ))
@@ -9114,13 +9112,13 @@ impl KreuzbergApi {
         ))
     }
 
-    pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, String>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_zip_text_content".to_string(),
         ))
     }
 
-    pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<String> {
+    pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> PhpResult<HashMap<String, Vec<u8>>> {
         Err(ext_php_rs::exception::PhpException::default(
             "Not implemented: extract_zip_file_bytes".to_string(),
         ))
@@ -9507,8 +9505,8 @@ impl KreuzbergApi {
         kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
     }
 
-    pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
-        String::from("[unimplemented: extract_rtf_metadata]")
+    pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
+        Default::default()
     }
 
     pub fn extract_rtf_formatting(content: String) -> String {
@@ -9723,7 +9721,7 @@ impl KreuzbergApi {
         kreuzberg::text::utf8_validation::is_valid_utf8(&bytes)
     }
 
-    pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
+    pub fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
         0.0
     }
 

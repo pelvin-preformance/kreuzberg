@@ -20155,19 +20155,6 @@ pub unsafe extern "C" fn kreuzberg_pooled_string_drop(this: *mut kreuzberg::util
     std::mem::drop(obj);
 }
 
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_pooled_string_fmt(
-    _this: *const kreuzberg::utils::string_pool::PooledString,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: PooledString::fmt");
-    std::ptr::null_mut()
-}
-
 /// Free a `TracingLayer` handle.
 /// # Safety
 /// Pointer must have been returned by this library, or be null.
@@ -25017,19 +25004,6 @@ pub unsafe extern "C" fn kreuzberg_b_box_page_coverage(
     obj.page_coverage(page_width_rs, page_height_rs)
 }
 
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_b_box_fmt(
-    _this: *const kreuzberg::BBox,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: BBox::fmt");
-    std::ptr::null_mut()
-}
-
 /// Create a `LayoutDetection` from a JSON string. Returns null on failure.
 /// # Safety
 /// JSON string must be valid UTF-8 and null-terminated.
@@ -25171,19 +25145,6 @@ pub unsafe extern "C" fn kreuzberg_layout_detection_sort_by_confidence_desc(
         },
         Err(_) => std::ptr::null_mut(),
     }
-}
-
-/// # Safety
-/// Caller must ensure all pointer arguments are valid or null.
-/// Returned pointers must be freed with the appropriate free function.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kreuzberg_layout_detection_fmt(
-    _this: *const kreuzberg::LayoutDetection,
-    _f: *const std::ffi::c_char,
-) -> *mut std::ffi::c_char {
-    clear_last_error();
-    set_last_error(99, "Not implemented: LayoutDetection::fmt");
-    std::ptr::null_mut()
 }
 
 /// Create a `DetectionResult` from a JSON string. Returns null on failure.

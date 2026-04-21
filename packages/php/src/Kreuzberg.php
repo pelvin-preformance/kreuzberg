@@ -2260,10 +2260,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extractGzipTextContent(string $bytes, string $limits): string
+    public static function extractGzipTextContent(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extractGzipTextContent($bytes, $limits); // delegate to native extension class
     }
@@ -2335,10 +2335,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extract7zTextContent(string $bytes, string $limits): string
+    public static function extract7zTextContent(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extract7zTextContent($bytes, $limits); // delegate to native extension class
     }
@@ -2360,10 +2360,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extract7zFileBytes(string $bytes, string $limits): string
+    public static function extract7zFileBytes(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extract7zFileBytes($bytes, $limits); // delegate to native extension class
     }
@@ -2419,10 +2419,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extractTarTextContent(string $bytes, string $limits): string
+    public static function extractTarTextContent(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extractTarTextContent($bytes, $limits); // delegate to native extension class
     }
@@ -2444,10 +2444,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extractTarFileBytes(string $bytes, string $limits): string
+    public static function extractTarFileBytes(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extractTarFileBytes($bytes, $limits); // delegate to native extension class
     }
@@ -2503,10 +2503,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extractZipTextContent(string $bytes, string $limits): string
+    public static function extractZipTextContent(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extractZipTextContent($bytes, $limits); // delegate to native extension class
     }
@@ -2528,10 +2528,10 @@ final class Kreuzberg
      *
      * @param string $bytes
      * @param string $limits
-     * @return string
+     * @return array<string, string>
      * @throws \Kreuzberg\KreuzbergException
      */
-    public static function extractZipFileBytes(string $bytes, string $limits): string
+    public static function extractZipFileBytes(string $bytes, string $limits): array
     {
         return \Kreuzberg\KreuzbergApi::extractZipFileBytes($bytes, $limits); // delegate to native extension class
     }
@@ -3757,9 +3757,9 @@ final class Kreuzberg
      *
      * @param string $rtf_content
      * @param string $extracted_text
-     * @return string
+     * @return array<string, string>
      */
-    public static function extractRtfMetadata(string $rtf_content, string $extracted_text): string
+    public static function extractRtfMetadata(string $rtf_content, string $extracted_text): array
     {
         return \Kreuzberg\KreuzbergApi::extractRtfMetadata($rtf_content, $extracted_text); // delegate to native extension class
     }
@@ -4747,10 +4747,10 @@ final class Kreuzberg
      * calculateQualityScore.
      *
      * @param string $text
-     * @param ?string $metadata
+     * @param ?array<string, string> $metadata
      * @return float
      */
-    public static function calculateQualityScore(string $text, ?string $metadata = null): float
+    public static function calculateQualityScore(string $text, ?array $metadata = null): float
     {
         return \Kreuzberg\KreuzbergApi::calculateQualityScore($text, $metadata); // delegate to native extension class
     }

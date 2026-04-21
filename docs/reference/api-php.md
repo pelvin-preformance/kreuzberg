@@ -2586,7 +2586,7 @@ If the decompressed data is a TAR archive, delegates to TAR extraction.
 **Signature:**
 
 ```php
-public static function extractGzipTextContent(string $bytes, SecurityLimits $limits): AHashMap
+public static function extractGzipTextContent(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2596,7 +2596,7 @@ public static function extractGzipTextContent(string $bytes, SecurityLimits $lim
 | `bytes` | `string` | Yes | The bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2685,7 +2685,7 @@ Returns an error if the 7z archive cannot be read or parsed.
 **Signature:**
 
 ```php
-public static function extract7zTextContent(string $bytes, SecurityLimits $limits): AHashMap
+public static function extract7zTextContent(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2695,7 +2695,7 @@ public static function extract7zTextContent(string $bytes, SecurityLimits $limit
 | `bytes` | `string` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2716,7 +2716,7 @@ Returns an error if the 7z archive cannot be read or if security limits are exce
 **Signature:**
 
 ```php
-public static function extract7zFileBytes(string $bytes, SecurityLimits $limits): AHashMap
+public static function extract7zFileBytes(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2726,7 +2726,7 @@ public static function extract7zFileBytes(string $bytes, SecurityLimits $limits)
 | `bytes` | `string` | Yes | The 7z archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2788,7 +2788,7 @@ Returns an error if the TAR archive cannot be read or parsed.
 **Signature:**
 
 ```php
-public static function extractTarTextContent(string $bytes, SecurityLimits $limits): AHashMap
+public static function extractTarTextContent(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2798,7 +2798,7 @@ public static function extractTarTextContent(string $bytes, SecurityLimits $limi
 | `bytes` | `string` | Yes | The TAR archive bytes (can be compressed with gzip or bzip2) |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2819,7 +2819,7 @@ Returns an error if the TAR archive cannot be read or if security limits are exc
 **Signature:**
 
 ```php
-public static function extractTarFileBytes(string $bytes, SecurityLimits $limits): AHashMap
+public static function extractTarFileBytes(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2829,7 +2829,7 @@ public static function extractTarFileBytes(string $bytes, SecurityLimits $limits
 | `bytes` | `string` | Yes | The TAR archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2891,7 +2891,7 @@ Returns an error if the ZIP archive cannot be read or parsed.
 **Signature:**
 
 ```php
-public static function extractZipTextContent(string $bytes, SecurityLimits $limits): AHashMap
+public static function extractZipTextContent(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2901,7 +2901,7 @@ public static function extractZipTextContent(string $bytes, SecurityLimits $limi
 | `bytes` | `string` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | The security limits |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -2922,7 +2922,7 @@ Returns an error if the ZIP archive cannot be read or if security limits are exc
 **Signature:**
 
 ```php
-public static function extractZipFileBytes(string $bytes, SecurityLimits $limits): AHashMap
+public static function extractZipFileBytes(string $bytes, SecurityLimits $limits): array<string, string>
 ```
 
 **Parameters:**
@@ -2932,7 +2932,7 @@ public static function extractZipFileBytes(string $bytes, SecurityLimits $limits
 | `bytes` | `string` | Yes | The ZIP archive bytes |
 | `limits` | `SecurityLimits` | Yes | Security limits for archive extraction |
 
-**Returns:** `AHashMap`
+**Returns:** `array<string, string>`
 
 **Errors:** Throws `Error`.
 
@@ -4865,7 +4865,7 @@ Extract metadata from the RTF `\\info` block and augment with computed statistic
 **Signature:**
 
 ```php
-public static function extractRtfMetadata(string $rtfContent, string $extractedText): AHashMap
+public static function extractRtfMetadata(string $rtfContent, string $extractedText): array<Str, Value>
 ```
 
 **Parameters:**
@@ -4875,7 +4875,7 @@ public static function extractRtfMetadata(string $rtfContent, string $extractedT
 | `rtfContent` | `string` | Yes | The rtf content |
 | `extractedText` | `string` | Yes | The extracted text |
 
-**Returns:** `AHashMap`
+**Returns:** `array<Str, Value>`
 
 
 ---
@@ -6042,7 +6042,7 @@ public static function isValidUtf8(string $bytes): bool
 **Signature:**
 
 ```php
-public static function calculateQualityScore(string $text, ?AHashMap $metadata = null): float
+public static function calculateQualityScore(string $text, ?array<Str, mixed> $metadata = null): float
 ```
 
 **Parameters:**
@@ -6050,7 +6050,7 @@ public static function calculateQualityScore(string $text, ?AHashMap $metadata =
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `string` | Yes | The text |
-| `metadata` | `?AHashMap` | No | The a hash map |
+| `metadata` | `?array<Str, mixed>` | No | The metadata |
 
 **Returns:** `float`
 
@@ -10947,14 +10947,6 @@ Fraction of page area this bbox covers.
 public function pageCoverage(float $pageWidth, float $pageHeight): float
 ```
 
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
-```
-
 
 ---
 
@@ -12964,13 +12956,13 @@ Returned by `POST /v1/convert/file` for docling-serve compatibility.
 | `footers` | `array<HeaderFooter>` | `[]` | Footers |
 | `footnotes` | `array<Note>` | `[]` | Footnotes |
 | `endnotes` | `array<Note>` | `[]` | Endnotes |
-| `numberingDefs` | `AHashMap` | — | Numbering defs (a hash map) |
+| `numberingDefs` | `array<array{int, int}, ListType>` | `{}` | Numbering defs |
 | `elements` | `array<DocumentElement>` | `[]` | Document elements in their original order. |
 | `styleCatalog` | `?StyleCatalog` | `null` | Parsed style catalog from `word/styles.xml`, if available. |
 | `theme` | `?Theme` | `null` | Parsed theme from `word/theme/theme1.xml`, if available. |
 | `sections` | `array<SectionProperties>` | `[]` | Section properties parsed from `w:sectPr` elements. |
 | `drawings` | `array<Drawing>` | `[]` | Drawing objects parsed from `w:drawing` elements. |
-| `imageRelationships` | `AHashMap` | — | Image relationships (rId → target path) for image extraction. |
+| `imageRelationships` | `array<string, string>` | `{}` | Image relationships (rId → target path) for image extraction. |
 
 ##### Methods
 
@@ -13562,7 +13554,7 @@ Set format-specific attributes on an existing node.
 **Signature:**
 
 ```php
-public function setAttributes(int $index, AHashMap $attrs): void
+public function setAttributes(int $index, array<string, string> $attrs): void
 ```
 
 ###### addChild()
@@ -13830,14 +13822,6 @@ public static function new(string $hexStr): ElementId
 
 ```php
 public function asRef(): string
-```
-
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
 ```
 
 
@@ -16775,7 +16759,7 @@ Set attributes on an already-pushed element.
 **Signature:**
 
 ```php
-public function setAttributes(int $index, AHashMap $attributes): void
+public function setAttributes(int $index, array<string, string> $attributes): void
 ```
 
 ###### setAnnotations()
@@ -16832,7 +16816,7 @@ and optional container markers enable tree reconstruction in the derivation step
 | `bbox` | `?BoundingBox` | `null` | Bounding box in document coordinates. |
 | `layer` | `ContentLayer` | — | Content layer classification (Body, Header, Footer, Footnote). |
 | `annotations` | `array<TextAnnotation>` | — | Inline annotations (formatting, links) on this element's text content. Byte-range based, reuses the existing `TextAnnotation` type. |
-| `attributes` | `?AHashMap` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
+| `attributes` | `?array<string, string>` | `null` | Format-specific key-value attributes. Used for CSS classes, LaTeX env names, slide layout names, etc. |
 | `anchor` | `?string` | `null` | Optional anchor/key for this element. Used by the relationship resolver to match references to targets. Examples: heading slug `"introduction"`, footnote label `"fn1"`, citation key `"smith2024"`, figure label `"fig:diagram"`. |
 | `ocrGeometry` | `?OcrBoundingGeometry` | `null` | OCR bounding geometry (rectangle or quadrilateral). |
 | `ocrConfidence` | `?OcrConfidence` | `null` | OCR confidence scores (detection + recognition). |
@@ -16907,7 +16891,7 @@ Set attributes.
 **Signature:**
 
 ```php
-public function withAttributes(AHashMap $attributes): InternalElement
+public function withAttributes(array<string, string> $attributes): InternalElement
 ```
 
 ###### withIndex()
@@ -16955,14 +16939,6 @@ Get the ID as a string slice.
 public function asStr(): string
 ```
 
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
-```
-
 ###### asRef()
 
 **Signature:**
@@ -16999,14 +16975,6 @@ public function asStr(): string
 
 ```php
 public function asRef(): string
-```
-
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
 ```
 
 ###### eq()
@@ -17976,14 +17944,6 @@ Sort detections by confidence in descending order.
 public static function sortByConfidenceDesc(array<LayoutDetection> $detections): array<LayoutDetection>
 ```
 
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
-```
-
 
 ---
 
@@ -18786,7 +18746,7 @@ via a discriminated union, and additional custom fields from postprocessors.
 | `documentVersion` | `?string` | `null` | Document version string (from frontmatter). |
 | `abstractText` | `?string` | `null` | Abstract or summary text (from frontmatter). |
 | `outputFormat` | `?string` | `null` | Output format identifier (e.g., "markdown", "html", "text"). Set by the output format pipeline stage when format conversion is applied. Previously stored in `metadata.additional["output_format"]`. |
-| `additional` | `AHashMap` | — | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
+| `additional` | `array<Str, mixed>` | `{}` | Additional custom fields from postprocessors. **Deprecated**: Prefer using typed fields on `ExtractionResult` and `Metadata` instead of inserting into this map. Typed fields provide better cross-language compatibility and type safety. This field will be removed in a future major version. This flattened map allows Python/TypeScript postprocessors to add arbitrary fields (entity extraction, keyword extraction, etc.). Fields are merged at the root level during serialization. Uses `Cow<'static, str>` keys so static string keys avoid allocation. |
 
 
 ---
@@ -19144,14 +19104,6 @@ public static function generate(string $nodeType, string $text, int $page, int $
 
 ```php
 public function asRef(): string
-```
-
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
 ```
 
 
@@ -22068,14 +22020,6 @@ public function derefMut(): Target
 public function drop(): void
 ```
 
-###### fmt()
-
-**Signature:**
-
-```php
-public function fmt(Formatter $f): Unknown
-```
-
 
 ---
 
@@ -24082,7 +24026,7 @@ Catalog of all styles parsed from `word/styles.xml`, plus document defaults.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `styles` | `AHashMap` | — | Styles (a hash map) |
+| `styles` | `array<string, StyleDefinition>` | `{}` | Styles |
 | `defaultParagraphProperties` | `ParagraphProperties` | — | Default paragraph properties (paragraph properties) |
 | `defaultRunProperties` | `RunProperties` | — | Default run properties (run properties) |
 

@@ -8554,7 +8554,7 @@ pub struct WasmMetadata {
     document_version: Option<String>,
     abstract_text: Option<String>,
     output_format: Option<String>,
-    additional: String,
+    additional: JsValue,
 }
 
 #[wasm_bindgen]
@@ -8562,7 +8562,7 @@ impl WasmMetadata {
     #[allow(clippy::too_many_arguments)]
     #[wasm_bindgen(constructor)]
     pub fn new(
-        additional: Option<String>,
+        additional: Option<JsValue>,
         title: Option<String>,
         subject: Option<String>,
         authors: Option<Vec<String>>,
@@ -8810,12 +8810,12 @@ impl WasmMetadata {
     }
 
     #[wasm_bindgen(getter)]
-    pub fn additional(&self) -> String {
+    pub fn additional(&self) -> JsValue {
         self.additional.clone()
     }
 
     #[wasm_bindgen(setter)]
-    pub fn set_additional(&mut self, value: String) {
+    pub fn set_additional(&mut self, value: JsValue) {
         self.additional = value;
     }
 }
@@ -9730,7 +9730,7 @@ impl WasmHtmlMetadata {
     #[wasm_bindgen]
     pub fn from(metadata: WasmHtmlMetadata) -> WasmHtmlMetadata {
         let metadata_core: kreuzberg::HtmlMetadata = metadata.into();
-        metadata_core.into()
+        kreuzberg::HtmlMetadata::from(metadata_core).into()
     }
 }
 
@@ -11713,11 +11713,6 @@ impl WasmPooledString {
     #[wasm_bindgen]
     pub fn drop(&self) -> () {
         ()
-    }
-
-    #[wasm_bindgen]
-    pub fn fmt(&self, _f: String) -> String {
-        String::from("[unimplemented: fmt]")
     }
 }
 
@@ -16436,7 +16431,7 @@ pub fn extract_gzip_metadata(_bytes: Vec<u8>, _limits: String) -> Result<WasmArc
 /// If the decompressed data is a TAR archive, delegates to TAR extraction.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractGzipTextContent")]
-pub fn extract_gzip_text_content(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_gzip_text_content(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_gzip_text_content"))
 }
 
@@ -16493,7 +16488,7 @@ pub fn extract_7z_metadata(_bytes: Vec<u8>, _limits: String) -> Result<WasmArchi
 /// Returns an error if the 7z archive cannot be read or parsed.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extract7zTextContent")]
-pub fn extract_7z_text_content(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_7z_text_content(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_7z_text_content"))
 }
 
@@ -16512,7 +16507,7 @@ pub fn extract_7z_text_content(_bytes: Vec<u8>, _limits: String) -> Result<Strin
 /// Returns an error if the 7z archive cannot be read or if security limits are exceeded.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extract7zFileBytes")]
-pub fn extract_7z_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_7z_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_7z_file_bytes"))
 }
 
@@ -16559,7 +16554,7 @@ pub fn extract_tar_metadata(_bytes: Vec<u8>, _limits: String) -> Result<WasmArch
 /// Returns an error if the TAR archive cannot be read or parsed.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractTarTextContent")]
-pub fn extract_tar_text_content(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_tar_text_content(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_tar_text_content"))
 }
 
@@ -16578,7 +16573,7 @@ pub fn extract_tar_text_content(_bytes: Vec<u8>, _limits: String) -> Result<Stri
 /// Returns an error if the TAR archive cannot be read or if security limits are exceeded.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractTarFileBytes")]
-pub fn extract_tar_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_tar_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_tar_file_bytes"))
 }
 
@@ -16625,7 +16620,7 @@ pub fn extract_zip_metadata(_bytes: Vec<u8>, _limits: String) -> Result<WasmArch
 /// Returns an error if the ZIP archive cannot be read or parsed.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractZipTextContent")]
-pub fn extract_zip_text_content(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_zip_text_content(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_zip_text_content"))
 }
 
@@ -16644,7 +16639,7 @@ pub fn extract_zip_text_content(_bytes: Vec<u8>, _limits: String) -> Result<Stri
 /// Returns an error if the ZIP archive cannot be read or if security limits are exceeded.
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractZipFileBytes")]
-pub fn extract_zip_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<String, JsValue> {
+pub fn extract_zip_file_bytes(_bytes: Vec<u8>, _limits: String) -> Result<JsValue, JsValue> {
     Err(JsValue::from_str("Not implemented: extract_zip_file_bytes"))
 }
 
@@ -17384,8 +17379,8 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
 
 /// Extract metadata from the RTF `\\info` block and augment with computed statistics.
 #[wasm_bindgen(js_name = "extractRtfMetadata")]
-pub fn extract_rtf_metadata(_rtf_content: String, _extracted_text: String) -> String {
-    String::from("[unimplemented: extract_rtf_metadata]")
+pub fn extract_rtf_metadata(_rtf_content: String, _extracted_text: String) -> JsValue {
+    Default::default()
 }
 
 /// Extract formatting metadata from RTF content.

@@ -1323,7 +1323,7 @@ pub struct JsMetadata {
     pub abstract_text: Option<String>,
     #[napi(js_name = "outputFormat")]
     pub output_format: Option<String>,
-    pub additional: Option<String>,
+    pub additional: Option<HashMap<String, String>>,
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -1779,7 +1779,9 @@ impl JsByteBufferPool {}
 
 #[derive(Clone)]
 #[napi]
-pub struct JsTracingLayer {}
+pub struct JsTracingLayer {
+    inner: Arc<kreuzberg::service::layers::tracing::TracingLayer>,
+}
 
 #[napi]
 impl JsTracingLayer {
@@ -3718,7 +3720,7 @@ pub fn extract_gzip_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchive
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractGzipTextContent")]
-pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_gzip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3748,7 +3750,7 @@ pub fn extract_7z_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveMe
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extract7zTextContent")]
-pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3758,7 +3760,7 @@ pub fn extract_7z_text_content(bytes: Vec<u8>, limits: String) -> Result<String>
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extract7zFileBytes")]
-pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_7z_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3778,7 +3780,7 @@ pub fn extract_tar_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveM
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTarTextContent")]
-pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3788,7 +3790,7 @@ pub fn extract_tar_text_content(bytes: Vec<u8>, limits: String) -> Result<String
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTarFileBytes")]
-pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_tar_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3808,7 +3810,7 @@ pub fn extract_zip_metadata(bytes: Vec<u8>, limits: String) -> Result<JsArchiveM
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractZipTextContent")]
-pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, String>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -3818,7 +3820,7 @@ pub fn extract_zip_text_content(bytes: Vec<u8>, limits: String) -> Result<String
 
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractZipFileBytes")]
-pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<String> {
+pub fn extract_zip_file_bytes(bytes: Vec<u8>, limits: String) -> Result<HashMap<String, Vec<u8>>> {
     let _ = (bytes, limits);
     Err(napi::Error::new(
         napi::Status::GenericFailure,
@@ -4336,9 +4338,9 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
 }
 
 #[napi(js_name = "extractRtfMetadata")]
-pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> String {
+pub fn extract_rtf_metadata(rtf_content: String, extracted_text: String) -> HashMap<String, String> {
     let _ = (rtf_content, extracted_text);
-    String::from("[unimplemented: extract_rtf_metadata]")
+    Default::default()
 }
 
 #[napi(js_name = "extractRtfFormatting")]
@@ -4615,7 +4617,7 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 }
 
 #[napi(js_name = "calculateQualityScore")]
-pub fn calculate_quality_score(text: String, metadata: Option<String>) -> f64 {
+pub fn calculate_quality_score(text: String, metadata: Option<HashMap<String, String>>) -> f64 {
     let _ = (text, metadata);
     0.0f64
 }
