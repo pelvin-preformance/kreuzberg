@@ -790,7 +790,11 @@ pub(crate) fn extract_rtf_formatting(content: &str) -> RtfFormattingData {
 ///
 /// Given the byte range of a paragraph within the full extracted text,
 /// produces annotations from the formatting spans that overlap.
-pub(crate) fn spans_to_annotations(para_start: usize, para_end: usize, formatting: &RtfFormattingData) -> Vec<TextAnnotation> {
+pub(crate) fn spans_to_annotations(
+    para_start: usize,
+    para_end: usize,
+    formatting: &RtfFormattingData,
+) -> Vec<TextAnnotation> {
     let mut annotations = Vec::new();
     for span in &formatting.spans {
         // Check overlap

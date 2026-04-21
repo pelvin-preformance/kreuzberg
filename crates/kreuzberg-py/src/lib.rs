@@ -15,7 +15,6 @@
     clippy::map_identity
 )]
 
-use async_trait::async_trait;
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 use std::collections::HashMap;
@@ -434,181 +433,6 @@ impl ExtractionConfig {
             structured_extraction,
             cancel_token,
         }
-    }
-
-    #[pyo3(signature = (overrides))]
-    pub fn with_file_overrides(&self, overrides: FileExtractionConfig) -> ExtractionConfig {
-        let overrides_core: kreuzberg::FileExtractionConfig = overrides.into();
-        let _ = overrides;
-        Default::default()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn normalized(&self) -> ExtractionConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.normalized().into_owned().into()
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    #[pyo3(signature = ())]
-    pub fn validate(&self) -> PyResult<()> {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        let result = core_self
-            .validate()
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
-        Ok(result)
-    }
-
-    #[pyo3(signature = ())]
-    pub fn effective_disable_ocr(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.effective_disable_ocr()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn needs_image_processing(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.needs_image_processing()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -1350,76 +1174,6 @@ impl OcrConfig {
         }
     }
 
-    #[allow(clippy::missing_errors_doc)]
-    #[pyo3(signature = ())]
-    pub fn validate(&self) -> PyResult<()> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        let result = core_self
-            .validate()
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
-        Ok(result)
-    }
-
-    #[pyo3(signature = ())]
-    pub fn effective_thresholds(&self) -> OcrQualityThresholds {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_thresholds().into()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn effective_pipeline(&self) -> Option<OcrPipelineConfig> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_pipeline().map(Into::into)
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[staticmethod]
     #[pyo3(signature = ())]
@@ -1635,19 +1389,6 @@ impl PostProcessorConfig {
         }
     }
 
-    #[pyo3(signature = ())]
-    pub fn build_lookup_sets(&self) -> Self {
-        let mut core_self = kreuzberg::PostProcessorConfig {
-            enabled: self.enabled,
-            enabled_processors: self.enabled_processors.clone(),
-            disabled_processors: self.disabled_processors.clone(),
-            enabled_set: Default::default(),
-            disabled_set: Default::default(),
-        };
-        core_self.build_lookup_sets();
-        core_self.into()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[staticmethod]
     #[pyo3(signature = ())]
@@ -1742,68 +1483,6 @@ impl ChunkingConfig {
             prepend_heading_context: prepend_heading_context.unwrap_or(false),
             topic_threshold,
         }
-    }
-
-    #[pyo3(signature = (chunker_type))]
-    pub fn with_chunker_type(&self, chunker_type: ChunkerType) -> ChunkingConfig {
-        let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-        let _ = chunker_type;
-        Default::default()
-    }
-
-    #[pyo3(signature = (sizing))]
-    pub fn with_sizing(&self, sizing: ChunkSizing) -> ChunkingConfig {
-        let sizing_core: kreuzberg::ChunkSizing = sizing.into();
-        let _ = sizing;
-        Default::default()
-    }
-
-    #[pyo3(signature = (prepend))]
-    pub fn with_prepend_heading_context(&self, prepend: bool) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_prepend_heading_context(prepend).into()
-    }
-
-    #[pyo3(signature = (threshold))]
-    pub fn with_topic_threshold(&self, threshold: f32) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_topic_threshold(threshold).into()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn resolve_preset(&self) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.resolve_preset().into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -2166,19 +1845,6 @@ impl StructuredDataResult {
 #[pyclass(frozen, from_py_object)]
 pub struct StreamReader {
     inner: Arc<kreuzberg::extraction::hwp::reader::StreamReader>,
-}
-
-#[pymethods]
-impl StreamReader {
-    #[pyo3(signature = ())]
-    pub fn position(&self) -> u64 {
-        self.inner.position()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn remaining(&self) -> usize {
-        self.inner.remaining()
-    }
 }
 
 #[derive(Clone)]
@@ -2866,45 +2532,16 @@ pub struct StringGrowthValidator {
     inner: Arc<kreuzberg::extractors::security::StringGrowthValidator>,
 }
 
-#[pymethods]
-impl StringGrowthValidator {
-    #[pyo3(signature = ())]
-    pub fn current_size(&self) -> usize {
-        self.inner.current_size()
-    }
-}
-
 #[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct IterationValidator {
     inner: Arc<kreuzberg::extractors::security::IterationValidator>,
 }
 
-#[pymethods]
-impl IterationValidator {
-    #[pyo3(signature = ())]
-    pub fn current_count(&self) -> usize {
-        self.inner.current_count()
-    }
-}
-
 #[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct DepthValidator {
-    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::DepthValidator>>,
-}
-
-#[pymethods]
-impl DepthValidator {
-    #[pyo3(signature = ())]
-    pub fn pop(&self) -> () {
-        self.inner.lock().unwrap().pop()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn current_depth(&self) -> usize {
-        self.inner.lock().unwrap().current_depth()
-    }
+    inner: Arc<kreuzberg::extractors::security::DepthValidator>,
 }
 
 #[derive(Clone)]
@@ -2913,30 +2550,10 @@ pub struct EntityValidator {
     inner: Arc<kreuzberg::extractors::security::EntityValidator>,
 }
 
-#[pymethods]
-impl EntityValidator {
-    #[allow(clippy::missing_errors_doc)]
-    #[pyo3(signature = (content))]
-    pub fn validate(&self, content: String) -> PyResult<()> {
-        self.inner
-            .validate(&content)
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
-        Ok(())
-    }
-}
-
 #[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct TableValidator {
     inner: Arc<kreuzberg::extractors::security::TableValidator>,
-}
-
-#[pymethods]
-impl TableValidator {
-    #[pyo3(signature = ())]
-    pub fn current_cells(&self) -> usize {
-        self.inner.current_cells()
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -3340,79 +2957,6 @@ impl DocumentStructure {
             source_format,
             relationships: relationships.unwrap_or_default(),
         }
-    }
-
-    #[pyo3(signature = (node))]
-    pub fn push_node(&self, node: DocumentNode) -> Self {
-        let node_core: kreuzberg::DocumentNode = node.into();
-        let mut core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.push_node(node_core);
-        core_self.into()
-    }
-
-    #[pyo3(signature = (parent, child))]
-    pub fn add_child(&self, parent: u32, child: u32) -> Self {
-        let mut core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.add_child(kreuzberg::NodeIndex(parent), kreuzberg::NodeIndex(child));
-        core_self.into()
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    #[pyo3(signature = ())]
-    pub fn validate(&self) -> PyResult<()> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        let result = core_self
-            .validate()
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
-        Ok(result)
-    }
-
-    #[pyo3(signature = (index))]
-    pub fn get(&self, index: u32) -> Option<DocumentNode> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.get(kreuzberg::NodeIndex(index)).map(|v| v.clone().into())
-    }
-
-    #[pyo3(signature = ())]
-    pub fn len(&self) -> usize {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.len()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (capacity))]
-    pub fn with_capacity(capacity: usize) -> DocumentStructure {
-        kreuzberg::DocumentStructure::with_capacity(capacity).into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -5564,28 +5108,6 @@ impl HtmlMetadata {
         }
     }
 
-    #[pyo3(signature = ())]
-    pub fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::HtmlMetadata {
-            title: self.title.clone(),
-            description: self.description.clone(),
-            keywords: self.keywords.clone(),
-            author: self.author.clone(),
-            canonical_url: self.canonical_url.clone(),
-            base_href: self.base_href.clone(),
-            language: self.language.clone(),
-            text_direction: self.text_direction.clone().map(Into::into),
-            open_graph: self.open_graph.clone().into_iter().collect(),
-            twitter_card: self.twitter_card.clone().into_iter().collect(),
-            meta_tags: self.meta_tags.clone().into_iter().collect(),
-            headers: self.headers.clone().into_iter().map(Into::into).collect(),
-            links: self.links.clone().into_iter().map(Into::into).collect(),
-            images: self.images.clone().into_iter().map(Into::into).collect(),
-            structured_data: self.structured_data.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[staticmethod]
     #[pyo3(signature = (metadata))]
@@ -6083,18 +5605,6 @@ impl OcrConfidence {
             recognition: recognition.unwrap_or_default(),
         }
     }
-
-    #[staticmethod]
-    #[pyo3(signature = (confidence))]
-    pub fn from_tesseract(confidence: f64) -> OcrConfidence {
-        kreuzberg::OcrConfidence::from_tesseract(confidence).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (box_score, text_score))]
-    pub fn from_paddle(box_score: f32, text_score: f32) -> OcrConfidence {
-        kreuzberg::OcrConfidence::from_paddle(box_score, text_score).into()
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6118,15 +5628,6 @@ impl OcrRotation {
             angle_degrees,
             confidence,
         }
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    #[staticmethod]
-    #[pyo3(signature = (angle_index, angle_score))]
-    pub fn from_paddle(angle_index: i32, angle_score: f32) -> PyResult<OcrRotation> {
-        kreuzberg::OcrRotation::from_paddle(angle_index, angle_score)
-            .map(|val| val.into())
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
     }
 }
 
@@ -6187,66 +5688,6 @@ impl OcrElement {
             parent_id,
             backend_metadata: backend_metadata.unwrap_or_default(),
         }
-    }
-
-    #[pyo3(signature = (level))]
-    pub fn with_level(&self, level: OcrElementLevel) -> OcrElement {
-        let level_core: kreuzberg::OcrElementLevel = level.into();
-        let _ = level;
-        Default::default()
-    }
-
-    #[pyo3(signature = (rotation))]
-    pub fn with_rotation(&self, rotation: OcrRotation) -> OcrElement {
-        let rotation_core: kreuzberg::OcrRotation = rotation.into();
-        let _ = rotation;
-        Default::default()
-    }
-
-    #[pyo3(signature = (page_number))]
-    pub fn with_page_number(&self, page_number: usize) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self
-                .backend_metadata
-                .clone()
-                .into_iter()
-                .map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v))))
-                .collect(),
-        };
-        core_self.with_page_number(page_number).into()
-    }
-
-    #[pyo3(signature = (parent_id))]
-    pub fn with_parent_id(&self, parent_id: String) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self
-                .backend_metadata
-                .clone()
-                .into_iter()
-                .map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v))))
-                .collect(),
-        };
-        core_self.with_parent_id(parent_id).into()
-    }
-
-    #[pyo3(signature = (key, value))]
-    pub fn with_metadata(&self, key: String, value: String) -> OcrElement {
-        let _ = (key, value);
-        Default::default()
     }
 }
 
@@ -6613,65 +6054,18 @@ impl Uri {
     pub fn new(url: String, kind: UriKind, label: Option<String>, page: Option<u32>) -> Self {
         Self { url, label, page, kind }
     }
-
-    #[pyo3(signature = (page))]
-    pub fn with_page(&self, page: u32) -> Uri {
-        let core_self = kreuzberg::Uri {
-            url: self.url.clone(),
-            label: self.label.clone(),
-            page: self.page,
-            kind: self.kind.clone().into(),
-        };
-        core_self.with_page(page).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn hyperlink(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::hyperlink(url, label).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn image(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::image(url, label).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn citation(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::citation(url, label).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn anchor(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::anchor(url, label).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn email(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::email(url, label).into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (url, label=None))]
-    pub fn reference(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::reference(url, label).into()
-    }
 }
 
 #[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct StringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 #[derive(Clone)]
 #[pyclass(frozen, from_py_object)]
 pub struct ByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 #[derive(Clone)]
@@ -7690,101 +7084,11 @@ impl KeywordConfig {
         }
     }
 
-    #[pyo3(signature = (max))]
-    pub fn with_max_keywords(&self, max: usize) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_max_keywords(max).into()
-    }
-
-    #[pyo3(signature = (score))]
-    pub fn with_min_score(&self, score: f32) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_min_score(score).into()
-    }
-
-    #[pyo3(signature = (min, max))]
-    pub fn with_ngram_range(&self, min: usize, max: usize) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_ngram_range(min, max).into()
-    }
-
-    #[pyo3(signature = (lang))]
-    pub fn with_language(&self, lang: String) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_language(lang).into()
-    }
-
-    #[pyo3(signature = (params))]
-    pub fn with_yake_params(&self, params: YakeParams) -> KeywordConfig {
-        let params_core: kreuzberg::YakeParams = params.into();
-        let _ = params;
-        Default::default()
-    }
-
-    #[pyo3(signature = (params))]
-    pub fn with_rake_params(&self, params: RakeParams) -> KeywordConfig {
-        let params_core: kreuzberg::RakeParams = params.into();
-        let _ = params;
-        Default::default()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[staticmethod]
     #[pyo3(signature = ())]
     pub fn default() -> KeywordConfig {
         kreuzberg::KeywordConfig::default().into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = ())]
-    pub fn yake() -> KeywordConfig {
-        kreuzberg::KeywordConfig::yake().into()
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = ())]
-    pub fn rake() -> KeywordConfig {
-        kreuzberg::KeywordConfig::rake().into()
     }
 }
 
@@ -7817,13 +7121,6 @@ impl Keyword {
             algorithm,
             positions,
         }
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (text, score, algorithm, positions))]
-    pub fn with_positions(text: String, score: f32, algorithm: KeywordAlgorithm, positions: Vec<usize>) -> Keyword {
-        let algorithm_core: kreuzberg::KeywordAlgorithm = algorithm.into();
-        kreuzberg::Keyword::with_positions(text, score, algorithm_core, positions).into()
     }
 }
 
@@ -7881,29 +7178,6 @@ impl RecognizedTable {
 #[pyclass(frozen, from_py_object)]
 pub struct TessdataManager {
     inner: Arc<kreuzberg::ocr::TessdataManager>,
-}
-
-#[pymethods]
-impl TessdataManager {
-    #[pyo3(signature = ())]
-    pub fn cache_dir(&self) -> String {
-        self.inner.cache_dir().to_string_lossy().to_string()
-    }
-
-    #[pyo3(signature = (lang))]
-    pub fn is_language_cached(&self, lang: String) -> bool {
-        self.inner.is_language_cached(&lang)
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    #[pyo3(signature = ())]
-    pub fn ensure_all_languages(&self) -> PyResult<usize> {
-        let result = self
-            .inner
-            .ensure_all_languages()
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
-        Ok(result)
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -7995,215 +7269,6 @@ impl PaddleOcrConfig {
         }
     }
 
-    #[pyo3(signature = (path))]
-    pub fn with_cache_dir(&self, path: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_cache_dir(std::path::PathBuf::from(path)).into()
-    }
-
-    #[pyo3(signature = (enable))]
-    pub fn with_table_detection(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_table_detection(enable).into()
-    }
-
-    #[pyo3(signature = (enable))]
-    pub fn with_angle_cls(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_angle_cls(enable).into()
-    }
-
-    #[pyo3(signature = (threshold))]
-    pub fn with_det_db_thresh(&self, threshold: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_thresh(threshold).into()
-    }
-
-    #[pyo3(signature = (threshold))]
-    pub fn with_det_db_box_thresh(&self, threshold: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_box_thresh(threshold).into()
-    }
-
-    #[pyo3(signature = (ratio))]
-    pub fn with_det_db_unclip_ratio(&self, ratio: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_unclip_ratio(ratio).into()
-    }
-
-    #[pyo3(signature = (length))]
-    pub fn with_det_limit_side_len(&self, length: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_limit_side_len(length).into()
-    }
-
-    #[pyo3(signature = (batch_size))]
-    pub fn with_rec_batch_num(&self, batch_size: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_rec_batch_num(batch_size).into()
-    }
-
-    #[pyo3(signature = (score))]
-    pub fn with_drop_score(&self, score: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_drop_score(score).into()
-    }
-
-    #[pyo3(signature = (padding))]
-    pub fn with_padding(&self, padding: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_padding(padding).into()
-    }
-
-    #[pyo3(signature = (tier))]
-    pub fn with_model_tier(&self, tier: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_model_tier(tier).into()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[staticmethod]
     #[pyo3(signature = ())]
@@ -8288,71 +7353,6 @@ impl BBox {
     pub fn new(x1: f32, y1: f32, x2: f32, y2: f32) -> Self {
         Self { x1, y1, x2, y2 }
     }
-
-    #[pyo3(signature = ())]
-    pub fn width(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.width()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn height(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.height()
-    }
-
-    #[pyo3(signature = ())]
-    pub fn area(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.area()
-    }
-
-    #[pyo3(signature = (other))]
-    pub fn intersection_area(&self, other: BBox) -> f32 {
-        let other_core: kreuzberg::BBox = other.into();
-        let _ = other;
-        0.0f32
-    }
-
-    #[pyo3(signature = (other))]
-    pub fn iou(&self, other: BBox) -> f32 {
-        let other_core: kreuzberg::BBox = other.into();
-        let _ = other;
-        0.0f32
-    }
-
-    #[pyo3(signature = (other))]
-    pub fn containment_of(&self, other: BBox) -> f32 {
-        let other_core: kreuzberg::BBox = other.into();
-        let _ = other;
-        0.0f32
-    }
-
-    #[pyo3(signature = (page_width, page_height))]
-    pub fn page_coverage(&self, page_width: f32, page_height: f32) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.page_coverage(page_width, page_height)
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -8377,16 +7377,6 @@ impl LayoutDetection {
             confidence,
             bbox,
         }
-    }
-
-    #[staticmethod]
-    #[pyo3(signature = (detections))]
-    pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection> {
-        let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-        kreuzberg::LayoutDetection::sort_by_confidence_desc(detections_core)
-            .into_iter()
-            .map(Into::into)
-            .collect()
     }
 }
 
@@ -8931,16 +7921,6 @@ pub enum FracType {
 
 #[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 #[pyclass(eq, eq_int, from_py_object)]
-pub enum OcrBackendType {
-    #[default]
-    Tesseract = 0,
-    EasyOCR = 1,
-    PaddleOCR = 2,
-    Custom = 3,
-}
-
-#[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
-#[pyclass(eq, eq_int, from_py_object)]
 pub enum ReductionLevel {
     #[default]
     Off = 0,
@@ -9328,103 +8308,6 @@ pub enum LayoutClass {
     KeyValueRegion = 16,
 }
 
-#[pyfunction]
-#[pyo3(signature = (cache_path, max_age_days))]
-pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (path))]
-pub fn blake3_hash_file(path: String) -> PyResult<String> {
-    kreuzberg::cache::blake3_hash_file(std::path::Path::new(&path))
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (path))]
-pub fn get_available_disk_space(path: String) -> PyResult<f64> {
-    kreuzberg::cache::get_available_disk_space(&path)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn fast_hash(data: Vec<u8>) -> u64 {
-    kreuzberg::cache::fast_hash(&data)
-}
-
-#[pyfunction]
-#[pyo3(signature = (key))]
-pub fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-#[pyfunction]
-#[pyo3(signature = (cache_times, current_time, max_age_seconds))]
-pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<usize> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-#[pyfunction]
-#[pyo3(signature = (namespace))]
-pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace).map(Into::into)
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-#[pyfunction]
-#[pyo3(signature = (budget))]
-pub fn init_thread_pools(budget: usize) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (port))]
-pub fn validate_port(port: u16) -> PyResult<()> {
-    kreuzberg::core::config_validation::validate_port(port)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (host))]
-pub fn validate_host(host: String) -> PyResult<()> {
-    kreuzberg::core::config_validation::validate_host(&host)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (origin))]
-pub fn validate_cors_origin(origin: String) -> PyResult<()> {
-    kreuzberg::core::config_validation::validate_cors_origin(&origin)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (size))]
-pub fn validate_upload_size(size: usize) -> PyResult<()> {
-    kreuzberg::core::config_validation::validate_upload_size(size)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (method))]
@@ -9698,125 +8581,11 @@ pub fn list_supported_formats() -> Vec<SupportedFormat> {
         .collect()
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn clear_processor_cache() -> PyResult<()> {
-    kreuzberg::core::pipeline::clear_processor_cache()
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (text))]
-pub fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn parse_yaml(data: Vec<u8>) -> PyResult<StructuredDataResult> {
-    kreuzberg::extraction::parse_yaml(&data)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn parse_toml(data: Vec<u8>) -> PyResult<StructuredDataResult> {
-    kreuzberg::extraction::parse_toml(&data)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (text_bytes, is_markdown))]
-pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> PyResult<TextExtractionResult> {
-    kreuzberg::extraction::parse_text(&text_bytes, is_markdown)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (result))]
-pub fn transform_to_document_structure(result: ExtractionResult) -> DocumentStructure {
-    let _ = result;
-    Default::default()
-}
-
 #[pyfunction]
 #[pyo3(signature = (result))]
 pub fn transform_extraction_result_to_elements(result: ExtractionResult) -> Vec<Element> {
     let _ = result;
     Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn decompress_stream(data: Vec<u8>) -> PyResult<Vec<u8>> {
-    kreuzberg::extraction::hwp::reader::decompress_stream(&data)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn extract_hwp_text(bytes: Vec<u8>) -> PyResult<String> {
-    kreuzberg::extraction::hwp::extract_hwp_text(&bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (file_size, format))]
-pub fn estimate_content_capacity(file_size: u64, format: String) -> usize {
-    kreuzberg::extraction::estimate_content_capacity(file_size, &format)
-}
-
-#[pyfunction]
-#[pyo3(signature = (html_size))]
-pub fn estimate_html_markdown_capacity(html_size: u64) -> usize {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size)
-}
-
-#[pyfunction]
-#[pyo3(signature = (file_size))]
-pub fn estimate_spreadsheet_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size)
-}
-
-#[pyfunction]
-#[pyo3(signature = (file_size))]
-pub fn estimate_presentation_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size)
-}
-
-#[pyfunction]
-#[pyo3(signature = (row_count, col_count))]
-pub fn estimate_table_markdown_capacity(row_count: usize, col_count: usize) -> usize {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count, col_count)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn parse_eml_content(data: Vec<u8>) -> PyResult<EmailExtractionResult> {
-    kreuzberg::extraction::parse_eml_content(&data)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data, fallback_codepage=None))]
-pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> PyResult<EmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9828,77 +8597,6 @@ pub fn extract_email_content(
     fallback_codepage: Option<u32>,
 ) -> PyResult<EmailExtractionResult> {
     kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (file_path))]
-pub fn read_excel_file(file_path: String) -> PyResult<ExcelWorkbook> {
-    kreuzberg::extraction::read_excel_file(&file_path)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data, file_extension))]
-pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> PyResult<ExcelWorkbook> {
-    kreuzberg::extraction::read_excel_bytes(&data, &file_extension)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn extract_text_from_bytes(bytes: Vec<u8>) -> PyResult<String> {
-    kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn extract_text(bytes: Vec<u8>) -> PyResult<String> {
-    kreuzberg::extraction::docx::extract_text(&bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> PyResult<Option<Vec<PageBoundary>>> {
-    kreuzberg::extraction::docx::detect_page_breaks_from_docx(&bytes)
-        .map(|val| val.map(|v| v.into_iter().map(Into::into).collect()))
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn detect_table_page_numbers(bytes: Vec<u8>) -> PyResult<Vec<usize>> {
-    kreuzberg::extraction::docx::detect_table_page_numbers(&bytes)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (xml_bytes, preserve_whitespace))]
-pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> PyResult<XmlExtractionResult> {
-    kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (xml_bytes, preserve_whitespace))]
-pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> PyResult<XmlExtractionResult> {
-    kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace)
         .map(|val| val.into())
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
@@ -9925,61 +8623,6 @@ pub fn djot_to_html(djot_source: String) -> PyResult<String> {
 }
 
 #[pyfunction]
-#[pyo3(signature = (elements))]
-pub fn render_inline_content(elements: Vec<InlineElement>) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core).into()
-}
-
-#[pyfunction]
-#[pyo3(signature = (content))]
-pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content).map(Into::into)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (content))]
-pub fn collect_iwa_paths(content: Vec<u8>) -> PyResult<Vec<String>> {
-    kreuzberg::extractors::iwork::collect_iwa_paths(&content)
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (content, path))]
-pub fn read_iwa_file(content: Vec<u8>, path: String) -> PyResult<Vec<u8>> {
-    kreuzberg::extractors::iwork::read_iwa_file(&content, &path)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn decode_iwa_stream(data: Vec<u8>) -> PyResult<Vec<u8>> {
-    kreuzberg::extractors::iwork::decode_iwa_stream(&data)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (data))]
-pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[pyfunction]
-#[pyo3(signature = (content))]
-pub fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
-#[pyfunction]
 #[pyo3(signature = (texts))]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
@@ -9989,50 +8632,9 @@ pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
 }
 
 #[pyfunction]
-#[pyo3(signature = (native_text, page_count=None, thresholds=None))]
-pub fn evaluate_native_text_for_ocr(
-    native_text: String,
-    page_count: Option<usize>,
-    thresholds: Option<OcrQualityThresholds>,
-) -> OcrFallbackDecision {
-    let _ = (native_text, page_count, thresholds);
-    Default::default()
-}
-
-#[pyfunction]
-#[pyo3(signature = (native_text, boundaries=None, page_count=None, thresholds=None))]
-pub fn evaluate_per_page_ocr(
-    native_text: String,
-    boundaries: Option<Vec<PageBoundary>>,
-    page_count: Option<usize>,
-    thresholds: Option<OcrQualityThresholds>,
-) -> OcrFallbackDecision {
-    let _ = (native_text, boundaries, page_count, thresholds);
-    Default::default()
-}
-
-#[pyfunction]
-#[pyo3(signature = (c))]
-pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-#[pyfunction]
-#[pyo3(signature = (h1, h2))]
-pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
-}
-
-#[pyfunction]
 #[pyo3(signature = (s))]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s).into()
-}
-
-#[pyfunction]
-#[pyo3(signature = (segment))]
-pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment).map(Into::into)
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10045,106 +8647,11 @@ pub fn register_default_extractors() -> PyResult<()> {
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
-#[pyo3(signature = (name))]
-pub fn unregister_extractor(name: String) -> PyResult<()> {
-    kreuzberg::plugins::unregister_extractor(&name)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn list_extractors() -> PyResult<Vec<String>> {
-    kreuzberg::plugins::list_extractors()
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn clear_extractors() -> PyResult<()> {
-    kreuzberg::plugins::clear_extractors().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (name))]
-pub fn unregister_ocr_backend(name: String) -> PyResult<()> {
-    kreuzberg::plugins::unregister_ocr_backend(&name)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn list_ocr_backends() -> PyResult<Vec<String>> {
-    kreuzberg::plugins::list_ocr_backends()
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn clear_ocr_backends() -> PyResult<()> {
-    kreuzberg::plugins::clear_ocr_backends().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
 #[pyo3(signature = ())]
 pub fn list_post_processors() -> PyResult<Vec<String>> {
     kreuzberg::plugins::list_post_processors()
         .map(|val| val.into_iter().map(Into::into).collect())
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (name))]
-pub fn unregister_renderer(name: String) -> PyResult<()> {
-    kreuzberg::plugins::unregister_renderer(&name).map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers()
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn clear_renderers() -> PyResult<()> {
-    kreuzberg::plugins::clear_renderers().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (name))]
-pub fn unregister_validator(name: String) -> PyResult<()> {
-    kreuzberg::plugins::unregister_validator(&name)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn list_validators() -> PyResult<Vec<String>> {
-    kreuzberg::plugins::list_validators()
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn clear_validators() -> PyResult<()> {
-    kreuzberg::plugins::clear_validators().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
 #[pyfunction]
@@ -10154,33 +8661,9 @@ pub fn sanitize_filename(path: String) -> String {
 }
 
 #[pyfunction]
-#[pyo3(signature = ())]
-pub fn record_success_on_current_span() -> () {
-    kreuzberg::telemetry::spans::record_success_on_current_span()
-}
-
-#[pyfunction]
 #[pyo3(signature = (path))]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path)).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn from_utf8(bytes: Vec<u8>) -> PyResult<String> {
-    kreuzberg::text::utf8_validation::from_utf8(&bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (bytes))]
-pub fn string_from_utf8(bytes: Vec<u8>) -> PyResult<String> {
-    kreuzberg::text::utf8_validation::string_from_utf8(bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
 #[pyfunction]
@@ -10193,12 +8676,6 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 #[pyo3(signature = (text))]
 pub fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text).into()
-}
-
-#[pyfunction]
-#[pyo3(signature = (text))]
-pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text).into()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -10315,104 +8792,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-#[pyfunction]
-#[pyo3(signature = (line))]
-pub fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-#[pyfunction]
-#[pyo3(signature = (pool_size, buffer_capacity))]
-pub fn create_string_buffer_pool(pool_size: usize, buffer_capacity: usize) -> StringBufferPool {
-    StringBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-#[pyfunction]
-#[pyo3(signature = (pool_size, buffer_capacity))]
-pub fn create_byte_buffer_pool(pool_size: usize, buffer_capacity: usize) -> ByteBufferPool {
-    ByteBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-#[pyfunction]
-#[pyo3(signature = (table))]
-pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (config_path=None))]
-pub fn load_server_config(config_path: Option<String>) -> PyResult<ServerConfig> {
-    kreuzberg::api::load_server_config(config_path.as_deref())
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json().into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (extraction_config, server_config))]
-pub fn serve_with_server_config<'py>(
-    py: Python<'py>,
-    extraction_config: ExtractionConfig,
-    server_config: ServerConfig,
-) -> PyResult<Bound<'py, PyAny>> {
-    let extraction_config_core: kreuzberg::ExtractionConfig = extraction_config.into();
-    let server_config_core: kreuzberg::ServerConfig = server_config.into();
-    pyo3_async_runtimes::tokio::future_into_py(py, async move {
-        let result = kreuzberg::api::serve_with_server_config(extraction_config_core, server_config_core)
-            .await
-            .map_err(|e| PyErr::new::<PyRuntimeError, _>(e.to_string()))?;
-        Ok(result)
-    })
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn serve_default<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-    pyo3_async_runtimes::tokio::future_into_py(py, async move {
-        let result = kreuzberg::api::serve_default()
-            .await
-            .map_err(|e| PyErr::new::<PyRuntimeError, _>(e.to_string()))?;
-        Ok(result)
-    })
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (boundaries))]
-pub fn validate_page_boundaries(boundaries: Vec<PageBoundary>) -> PyResult<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_page_boundaries(&boundaries_core)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = (text))]
-pub fn detect_plain_text_boundaries(text: String) -> Vec<DetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[pyfunction]
-#[pyo3(signature = (content, heading_context=None))]
-pub fn classify_chunk(content: String, heading_context: Option<HeadingContext>) -> ChunkType {
-    let _ = (content, heading_context);
-    Default::default()
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (text, config, page_boundaries=None))]
@@ -10469,22 +8848,6 @@ pub fn chunk_text_with_heading_source(
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
-#[pyo3(signature = (text, max_characters, overlap, trim, chunker_type))]
-pub fn chunk_text_with_type(
-    text: String,
-    max_characters: usize,
-    overlap: usize,
-    trim: bool,
-    chunker_type: ChunkerType,
-) -> PyResult<ChunkingResult> {
-    let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-    kreuzberg::chunking::chunk_text_with_type(&text, max_characters, overlap, trim, chunker_type_core)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
 #[pyo3(signature = (texts, config))]
 pub fn chunk_texts_batch(texts: Vec<String>, config: ChunkingConfig) -> PyResult<Vec<ChunkingResult>> {
     let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
@@ -10517,15 +8880,6 @@ pub fn chunk_semantic(
         .transpose()?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| ChunkingResult::from(val))
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (text, boundaries))]
-pub fn validate_utf8_boundaries(text: String, boundaries: Vec<PageBoundary>) -> PyResult<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core)
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
@@ -10575,18 +8929,6 @@ pub fn download_model(model_type: EmbeddingModelType, cache_dir: Option<String>)
 }
 
 #[pyfunction]
-#[pyo3(signature = (page_width, page_height, target_dpi, max_dimension, max_memory_mb))]
-pub fn calculate_smart_dpi(
-    page_width: f64,
-    page_height: f64,
-    target_dpi: i32,
-    max_dimension: i32,
-    max_memory_mb: f64,
-) -> i32 {
-    kreuzberg::image::dpi::calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
-#[pyfunction]
 #[pyo3(signature = (page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi))]
 pub fn calculate_optimal_dpi(
     page_width: f64,
@@ -10613,14 +8955,6 @@ pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> PyResu
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
-#[pyo3(signature = ())]
-pub fn register_language_detection_processor() -> PyResult<()> {
-    kreuzberg::language_detection::register_language_detection_processor()
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
 #[pyo3(signature = (text, config))]
 pub fn extract_keywords(text: String, config: KeywordConfig) -> PyResult<Vec<Keyword>> {
     let config_json =
@@ -10639,89 +8973,6 @@ pub fn compute_hash(data: String) -> String {
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
-#[pyo3(signature = (version))]
-pub fn validate_tesseract_version(version: u32) -> PyResult<()> {
-    kreuzberg::ocr::validate_tesseract_version(version)
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn ensure_ort_available() -> () {
-    kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[pyfunction]
-#[pyo3(signature = (lang))]
-pub fn is_language_supported(lang: String) -> bool {
-    kreuzberg::paddle_ocr::is_language_supported(&lang)
-}
-
-#[pyfunction]
-#[pyo3(signature = (paddle_lang))]
-pub fn language_to_script_family(paddle_lang: String) -> String {
-    kreuzberg::paddle_ocr::language_to_script_family(&paddle_lang).into()
-}
-
-#[pyfunction]
-#[pyo3(signature = (kreuzberg_code))]
-pub fn map_language_code(kreuzberg_code: String) -> Option<String> {
-    kreuzberg::paddle_ocr::map_language_code(&kreuzberg_code).map(Into::into)
-}
-
-#[pyfunction]
-#[pyo3(signature = (detections, page_width, page_height))]
-pub fn apply_heuristics(detections: Vec<LayoutDetection>, page_width: f32, page_height: f32) -> Vec<LayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::heuristics::apply_heuristics(detections_core, page_width, page_height)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[pyfunction]
-#[pyo3(signature = (detections, iou_threshold))]
-pub fn greedy_nms(detections: Vec<LayoutDetection>, iou_threshold: f32) -> Vec<LayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::nms::greedy_nms(detections_core, iou_threshold)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn initialize_font_cache() -> PyResult<()> {
-    kreuzberg::pdf::initialize_font_cache().map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[pyfunction]
-#[pyo3(signature = ())]
-pub fn cached_font_count() -> usize {
-    kreuzberg::pdf::cached_font_count()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (pdf_bytes))]
-pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> PyResult<Vec<PdfImage>> {
-    kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes)
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (pdf_bytes, password))]
-pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> PyResult<Vec<PdfImage>> {
-    kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
 #[pyo3(signature = (pdf_bytes, page_index, dpi=None, password=None))]
 pub fn render_pdf_page_to_png(
     pdf_bytes: Vec<u8>,
@@ -10734,36 +8985,11 @@ pub fn render_pdf_page_to_png(
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
 
-#[pyfunction]
-#[pyo3(signature = (table, layout_guided, allow_single_column))]
-pub fn post_process_table(
-    table: Vec<Vec<String>>,
-    layout_guided: bool,
-    allow_single_column: bool,
-) -> Option<Vec<Vec<String>>> {
-    kreuzberg::pdf::table_reconstruct::post_process_table(table, layout_guided, allow_single_column)
-}
-
-#[pyfunction]
-#[pyo3(signature = (grid))]
-pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
-    kreuzberg::pdf::table_reconstruct::is_well_formed_table(&grid)
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
 #[pyo3(signature = (pdf_bytes))]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> PyResult<String> {
     kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes)
-        .map(|val| val.into())
-        .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (pdf_bytes, password))]
-pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> PyResult<String> {
-    kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password)
         .map(|val| val.into())
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
 }
@@ -10792,246 +9018,6 @@ pub fn serialize_to_json(result: ExtractionResult) -> PyResult<String> {
     kreuzberg::serialize_to_json(&result_core)
         .map(|val| val.into())
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
-}
-
-pub struct PyOcrBackendBridge {
-    python_obj: Py<PyAny>,
-    name: String,
-    supported_languages: Vec<String>,
-}
-
-impl kreuzberg::plugins::Plugin for PyOcrBackendBridge {
-    fn name(&self) -> &str {
-        &self.name
-    }
-
-    fn version(&self) -> String {
-        Python::attach(|py| {
-            self.python_obj
-                .bind(py)
-                .call_method0("version")
-                .and_then(|v| v.extract::<String>())
-                .unwrap_or_else(|_| "1.0.0".to_string())
-        })
-    }
-
-    fn initialize(&self) -> kreuzberg::Result<()> {
-        Python::attach(|py| {
-            let obj = self.python_obj.bind(py);
-            if obj.hasattr("initialize").unwrap_or(false) {
-                obj.call_method0("initialize")
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}' initialize failed: {}", self.name, e),
-                        plugin_name: self.name.clone(),
-                    })?;
-            }
-            Ok(())
-        })
-    }
-
-    fn shutdown(&self) -> kreuzberg::Result<()> {
-        Python::attach(|py| {
-            let obj = self.python_obj.bind(py);
-            if obj.hasattr("shutdown").unwrap_or(false) {
-                obj.call_method0("shutdown")
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}' shutdown failed: {}", self.name, e),
-                        plugin_name: self.name.clone(),
-                    })?;
-            }
-            Ok(())
-        })
-    }
-}
-
-#[async_trait]
-impl kreuzberg::plugins::OcrBackend for PyOcrBackendBridge {
-    async fn process_image(
-        &self,
-        image_bytes: &[u8],
-        config: &kreuzberg::OcrConfig,
-    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
-        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
-        let cached_name = self.name.clone();
-        let image_bytes = image_bytes.to_vec();
-        let language = config.language.clone();
-
-        tokio::task::spawn_blocking(move || {
-            Python::attach(|py| {
-                let obj = python_obj.bind(py);
-                let py_result = obj
-                    .call_method1(
-                        "process_image",
-                        (pyo3::types::PyBytes::new(py, &image_bytes), language.as_str()),
-                    )
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}' method 'process_image' failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                let json_val: String = py
-                    .import("json")
-                    .and_then(|m| m.call_method1("dumps", (py_result,)))
-                    .and_then(|v| v.extract())
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
-                    plugin_name: cached_name.clone(),
-                })
-            })
-        })
-        .await
-        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-            message: format!("spawn_blocking failed: {}", e),
-            plugin_name: self.name.clone(),
-        })?
-    }
-
-    async fn process_image_file(
-        &self,
-        path: &std::path::Path,
-        config: &kreuzberg::OcrConfig,
-    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
-        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
-        let cached_name = self.name.clone();
-        let path_str = path.to_string_lossy().to_string();
-        let language = config.language.clone();
-
-        tokio::task::spawn_blocking(move || {
-            Python::attach(|py| {
-                let obj = python_obj.bind(py);
-                let py_result = obj
-                    .call_method1("process_image_file", (path_str.as_str(), language.as_str()))
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}' method 'process_image_file' failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                let json_val: String = py
-                    .import("json")
-                    .and_then(|m| m.call_method1("dumps", (py_result,)))
-                    .and_then(|v| v.extract())
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
-                    plugin_name: cached_name.clone(),
-                })
-            })
-        })
-        .await
-        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-            message: format!("spawn_blocking failed: {}", e),
-            plugin_name: self.name.clone(),
-        })?
-    }
-
-    fn supports_language(&self, lang: &str) -> bool {
-        self.supported_languages.iter().any(|l| l == lang)
-    }
-
-    fn backend_type(&self) -> kreuzberg::plugins::OcrBackendType {
-        kreuzberg::plugins::OcrBackendType::Custom
-    }
-
-    fn supported_languages(&self) -> Vec<String> {
-        self.supported_languages.clone()
-    }
-
-    fn supports_table_detection(&self) -> bool {
-        Python::attach(|py| {
-            self.python_obj
-                .bind(py)
-                .call_method0("supports_table_detection")
-                .and_then(|v| v.extract::<bool>())
-                .unwrap_or_default()
-        })
-    }
-
-    fn supports_document_processing(&self) -> bool {
-        Python::attach(|py| {
-            self.python_obj
-                .bind(py)
-                .call_method0("supports_document_processing")
-                .and_then(|v| v.extract::<bool>())
-                .unwrap_or_default()
-        })
-    }
-
-    async fn process_document(
-        &self,
-        _path: &std::path::Path,
-        _config: &kreuzberg::OcrConfig,
-    ) -> kreuzberg::Result<kreuzberg::ExtractionResult> {
-        let python_obj = Python::attach(|py| self.python_obj.clone_ref(py));
-        let cached_name = self.name.clone();
-        let _path_str = _path.to_string_lossy().to_string();
-        let language = _config.language.clone();
-
-        tokio::task::spawn_blocking(move || {
-            Python::attach(|py| {
-                let obj = python_obj.bind(py);
-                let py_result = obj
-                    .call_method1("process_document", (_path_str.as_str(), language.as_str()))
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}' method 'process_document' failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                let json_val: String = py
-                    .import("json")
-                    .and_then(|m| m.call_method1("dumps", (py_result,)))
-                    .and_then(|v| v.extract())
-                    .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                        message: format!("Plugin '{}': JSON serialization failed: {}", cached_name, e),
-                        plugin_name: cached_name.clone(),
-                    })?;
-                serde_json::from_str(&json_val).map_err(|e| kreuzberg::KreuzbergError::Plugin {
-                    message: format!("Plugin '{}': deserialization failed: {}", cached_name, e),
-                    plugin_name: cached_name.clone(),
-                })
-            })
-        })
-        .await
-        .map_err(|e| kreuzberg::KreuzbergError::Plugin {
-            message: format!("spawn_blocking failed: {}", e),
-            plugin_name: self.name.clone(),
-        })?
-    }
-}
-
-#[pyfunction]
-pub fn register_ocr_backend(py: Python<'_>, backend: Py<PyAny>) -> PyResult<()> {
-    let obj = backend.bind(py);
-    for method in &["name", "supported_languages", "process_image"] {
-        if !obj.hasattr(*method)? {
-            return Err(pyo3::exceptions::PyAttributeError::new_err(format!(
-                "OcrBackend missing required method: {}",
-                method
-            )));
-        }
-    }
-
-    let name: String = obj.call_method0("name")?.extract()?;
-    let supported_languages: Vec<String> = obj.call_method0("supported_languages")?.extract()?;
-
-    let wrapper = PyOcrBackendBridge {
-        python_obj: backend,
-        name,
-        supported_languages,
-    };
-    let arc: Arc<dyn kreuzberg::plugins::OcrBackend> = Arc::new(wrapper);
-
-    py.detach(|| {
-        let registry = kreuzberg::plugins::registry::get_ocr_backend_registry();
-        let mut registry = registry.write();
-        registry
-            .register(arc)
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to register OcrBackend: {}", e)))
-    })?;
-    Ok(())
 }
 
 // Error types
@@ -11208,36 +9194,6 @@ impl From<kreuzberg::ExtractionConfig> for ExtractionConfig {
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
             cancel_token: val.cancel_token.as_ref().map(|v| format!("{v:?}")),
-        }
-    }
-}
-
-#[allow(clippy::needless_update)]
-impl From<FileExtractionConfig> for kreuzberg::FileExtractionConfig {
-    fn from(val: FileExtractionConfig) -> Self {
-        Self {
-            enable_quality_processing: val.enable_quality_processing,
-            ocr: val.ocr.map(Into::into),
-            force_ocr: val.force_ocr,
-            force_ocr_pages: val.force_ocr_pages,
-            disable_ocr: val.disable_ocr,
-            chunking: val.chunking.map(Into::into),
-            content_filter: val.content_filter.map(Into::into),
-            images: val.images.map(Into::into),
-            pdf_options: val.pdf_options.map(Into::into),
-            token_reduction: val.token_reduction.map(Into::into),
-            language_detection: val.language_detection.map(Into::into),
-            pages: val.pages.map(Into::into),
-            postprocessor: val.postprocessor.map(Into::into),
-            html_options: Default::default(),
-            result_format: Default::default(),
-            output_format: Default::default(),
-            include_document_structure: val.include_document_structure,
-            layout: val.layout.map(Into::into),
-            timeout_secs: val.timeout_secs,
-            tree_sitter: val.tree_sitter.map(Into::into),
-            structured_extraction: val.structured_extraction.map(Into::into),
-            ..Default::default()
         }
     }
 }
@@ -11824,19 +9780,8 @@ impl From<kreuzberg::ServerConfig> for ServerConfig {
     }
 }
 
-impl From<StructuredDataResult> for kreuzberg::extraction::StructuredDataResult {
-    fn from(val: StructuredDataResult) -> Self {
-        Self {
-            content: val.content,
-            format: Default::default(),
-            metadata: val.metadata.into_iter().collect(),
-            text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<kreuzberg::extraction::StructuredDataResult> for StructuredDataResult {
-    fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
+impl From<kreuzberg::extraction::structured::StructuredDataResult> for StructuredDataResult {
+    fn from(val: kreuzberg::extraction::structured::StructuredDataResult) -> Self {
         Self {
             content: val.content,
             format: format!("{:?}", val.format),
@@ -12036,17 +9981,6 @@ impl From<kreuzberg::extraction::OdtProperties> for OdtProperties {
             paragraph_count: val.paragraph_count,
             table_count: val.table_count,
             image_count: val.image_count,
-        }
-    }
-}
-
-impl From<OcrFallbackDecision> for kreuzberg::extractors::pdf::OcrFallbackDecision {
-    fn from(val: OcrFallbackDecision) -> Self {
-        Self {
-            stats: Default::default(),
-            avg_non_whitespace: val.avg_non_whitespace,
-            avg_alnum: val.avg_alnum,
-            fallback: val.fallback,
         }
     }
 }
@@ -12671,33 +10605,11 @@ impl From<kreuzberg::Element> for Element {
     }
 }
 
-impl From<ExcelWorkbook> for kreuzberg::ExcelWorkbook {
-    fn from(val: ExcelWorkbook) -> Self {
-        Self {
-            sheets: val.sheets.into_iter().map(Into::into).collect(),
-            metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::ExcelWorkbook> for ExcelWorkbook {
     fn from(val: kreuzberg::ExcelWorkbook) -> Self {
         Self {
             sheets: val.sheets.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
-impl From<ExcelSheet> for kreuzberg::ExcelSheet {
-    fn from(val: ExcelSheet) -> Self {
-        Self {
-            name: val.name,
-            markdown: val.markdown,
-            row_count: val.row_count,
-            col_count: val.col_count,
-            cell_count: val.cell_count,
-            table_cells: val.table_cells,
         }
     }
 }
@@ -12715,36 +10627,12 @@ impl From<kreuzberg::ExcelSheet> for ExcelSheet {
     }
 }
 
-impl From<XmlExtractionResult> for kreuzberg::XmlExtractionResult {
-    fn from(val: XmlExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            element_count: val.element_count,
-            unique_elements: val.unique_elements,
-        }
-    }
-}
-
 impl From<kreuzberg::XmlExtractionResult> for XmlExtractionResult {
     fn from(val: kreuzberg::XmlExtractionResult) -> Self {
         Self {
             content: val.content,
             element_count: val.element_count,
             unique_elements: val.unique_elements,
-        }
-    }
-}
-
-impl From<TextExtractionResult> for kreuzberg::TextExtractionResult {
-    fn from(val: TextExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            line_count: val.line_count,
-            word_count: val.word_count,
-            character_count: val.character_count,
-            headers: val.headers,
-            links: Default::default(),
-            code_blocks: Default::default(),
         }
     }
 }
@@ -14200,15 +12088,6 @@ impl From<kreuzberg::mcp::ChunkTextParams> for ChunkTextParams {
     }
 }
 
-impl From<DetectedBoundary> for kreuzberg::chunking::boundary_detection::DetectedBoundary {
-    fn from(val: DetectedBoundary) -> Self {
-        Self {
-            byte_offset: val.byte_offset,
-            is_header: val.is_header,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::boundary_detection::DetectedBoundary> for DetectedBoundary {
     fn from(val: kreuzberg::chunking::boundary_detection::DetectedBoundary) -> Self {
         Self {
@@ -14409,17 +12288,6 @@ impl From<kreuzberg::OrientationResult> for OrientationResult {
     }
 }
 
-impl From<BBox> for kreuzberg::BBox {
-    fn from(val: BBox) -> Self {
-        Self {
-            x1: val.x1,
-            y1: val.y1,
-            x2: val.x2,
-            y2: val.y2,
-        }
-    }
-}
-
 impl From<kreuzberg::BBox> for BBox {
     fn from(val: kreuzberg::BBox) -> Self {
         Self {
@@ -14427,16 +12295,6 @@ impl From<kreuzberg::BBox> for BBox {
             y1: val.y1,
             x2: val.x2,
             y2: val.y2,
-        }
-    }
-}
-
-impl From<LayoutDetection> for kreuzberg::LayoutDetection {
-    fn from(val: LayoutDetection) -> Self {
-        Self {
-            class: val.class.into(),
-            confidence: val.confidence,
-            bbox: val.bbox.into(),
         }
     }
 }
@@ -14503,22 +12361,6 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for HierarchyBlock {
             bbox: format!("{:?}", val.bbox),
             font_size: val.font_size,
             hierarchy_level: format!("{:?}", val.hierarchy_level),
-        }
-    }
-}
-
-impl From<PdfImage> for kreuzberg::pdf::PdfImage {
-    fn from(val: PdfImage) -> Self {
-        Self {
-            page_number: val.page_number,
-            image_index: val.image_index,
-            width: val.width,
-            height: val.height,
-            color_space: val.color_space,
-            bits_per_component: val.bits_per_component,
-            filters: val.filters,
-            data: val.data.into(),
-            decoded_format: val.decoded_format,
         }
     }
 }
@@ -14722,17 +12564,6 @@ impl From<kreuzberg::extraction::docx::math::FracType> for FracType {
             kreuzberg::extraction::docx::math::FracType::NoBar => Self::NoBar,
             kreuzberg::extraction::docx::math::FracType::Linear => Self::Linear,
             kreuzberg::extraction::docx::math::FracType::Skewed => Self::Skewed,
-        }
-    }
-}
-
-impl From<kreuzberg::plugins::OcrBackendType> for OcrBackendType {
-    fn from(val: kreuzberg::plugins::OcrBackendType) -> Self {
-        match val {
-            kreuzberg::plugins::OcrBackendType::Tesseract => Self::Tesseract,
-            kreuzberg::plugins::OcrBackendType::EasyOCR => Self::EasyOCR,
-            kreuzberg::plugins::OcrBackendType::PaddleOCR => Self::PaddleOCR,
-            kreuzberg::plugins::OcrBackendType::Custom => Self::Custom,
         }
     }
 }
@@ -15163,10 +12994,10 @@ impl From<kreuzberg::UriKind> for UriKind {
     }
 }
 
-impl From<kreuzberg::utils::PoolError> for PoolError {
-    fn from(val: kreuzberg::utils::PoolError) -> Self {
+impl From<kreuzberg::utils::pool::PoolError> for PoolError {
+    fn from(val: kreuzberg::utils::pool::PoolError) -> Self {
         match val {
-            kreuzberg::utils::PoolError::LockPoisoned => Self::LockPoisoned,
+            kreuzberg::utils::pool::PoolError::LockPoisoned => Self::LockPoisoned,
         }
     }
 }
@@ -15226,30 +13057,6 @@ impl From<kreuzberg::PaddleLanguage> for PaddleLanguage {
             kreuzberg::PaddleLanguage::Devanagari => Self::Devanagari,
             kreuzberg::PaddleLanguage::Tamil => Self::Tamil,
             kreuzberg::PaddleLanguage::Telugu => Self::Telugu,
-        }
-    }
-}
-
-impl From<LayoutClass> for kreuzberg::LayoutClass {
-    fn from(val: LayoutClass) -> Self {
-        match val {
-            LayoutClass::Caption => Self::Caption,
-            LayoutClass::Footnote => Self::Footnote,
-            LayoutClass::Formula => Self::Formula,
-            LayoutClass::ListItem => Self::ListItem,
-            LayoutClass::PageFooter => Self::PageFooter,
-            LayoutClass::PageHeader => Self::PageHeader,
-            LayoutClass::Picture => Self::Picture,
-            LayoutClass::SectionHeader => Self::SectionHeader,
-            LayoutClass::Table => Self::Table,
-            LayoutClass::Text => Self::Text,
-            LayoutClass::Title => Self::Title,
-            LayoutClass::DocumentIndex => Self::DocumentIndex,
-            LayoutClass::Code => Self::Code,
-            LayoutClass::CheckboxSelected => Self::CheckboxSelected,
-            LayoutClass::CheckboxUnselected => Self::CheckboxUnselected,
-            LayoutClass::Form => Self::Form,
-            LayoutClass::KeyValueRegion => Self::KeyValueRegion,
         }
     }
 }
@@ -15477,7 +13284,6 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<EmbeddingModelType>()?;
     m.add_class::<CodeContentMode>()?;
     m.add_class::<FracType>()?;
-    m.add_class::<OcrBackendType>()?;
     m.add_class::<ReductionLevel>()?;
     m.add_class::<PdfAnnotationType>()?;
     m.add_class::<BlockType>()?;
@@ -15502,20 +13308,6 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PSMMode>()?;
     m.add_class::<PaddleLanguage>()?;
     m.add_class::<LayoutClass>()?;
-    m.add_function(wrap_pyfunction!(is_cache_valid, m)?)?;
-    m.add_function(wrap_pyfunction!(blake3_hash_bytes, m)?)?;
-    m.add_function(wrap_pyfunction!(blake3_hash_file, m)?)?;
-    m.add_function(wrap_pyfunction!(get_available_disk_space, m)?)?;
-    m.add_function(wrap_pyfunction!(fast_hash, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_cache_key, m)?)?;
-    m.add_function(wrap_pyfunction!(filter_old_cache_entries, m)?)?;
-    m.add_function(wrap_pyfunction!(sanitize_namespace, m)?)?;
-    m.add_function(wrap_pyfunction!(is_batch_mode, m)?)?;
-    m.add_function(wrap_pyfunction!(init_thread_pools, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_port, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_host, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_cors_origin, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_upload_size, m)?)?;
     m.add_function(wrap_pyfunction!(validate_binarization_method, m)?)?;
     m.add_function(wrap_pyfunction!(validate_token_reduction_level, m)?)?;
     m.add_function(wrap_pyfunction!(validate_ocr_backend, m)?)?;
@@ -15541,70 +13333,19 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(detect_mime_type_from_bytes, m)?)?;
     m.add_function(wrap_pyfunction!(get_extensions_for_mime, m)?)?;
     m.add_function(wrap_pyfunction!(list_supported_formats, m)?)?;
-    m.add_function(wrap_pyfunction!(clear_processor_cache, m)?)?;
-    m.add_function(wrap_pyfunction!(is_page_text_blank, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_yaml, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_toml, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_text, m)?)?;
-    m.add_function(wrap_pyfunction!(transform_to_document_structure, m)?)?;
     m.add_function(wrap_pyfunction!(transform_extraction_result_to_elements, m)?)?;
-    m.add_function(wrap_pyfunction!(decompress_stream, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_hwp_text, m)?)?;
-    m.add_function(wrap_pyfunction!(estimate_content_capacity, m)?)?;
-    m.add_function(wrap_pyfunction!(estimate_html_markdown_capacity, m)?)?;
-    m.add_function(wrap_pyfunction!(estimate_spreadsheet_capacity, m)?)?;
-    m.add_function(wrap_pyfunction!(estimate_presentation_capacity, m)?)?;
-    m.add_function(wrap_pyfunction!(estimate_table_markdown_capacity, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_eml_content, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_msg_content, m)?)?;
     m.add_function(wrap_pyfunction!(extract_email_content, m)?)?;
-    m.add_function(wrap_pyfunction!(read_excel_file, m)?)?;
-    m.add_function(wrap_pyfunction!(read_excel_bytes, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_text_from_bytes, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_text, m)?)?;
-    m.add_function(wrap_pyfunction!(detect_page_breaks_from_docx, m)?)?;
-    m.add_function(wrap_pyfunction!(detect_table_page_numbers, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_xml_svg, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_xml, m)?)?;
     m.add_function(wrap_pyfunction!(cells_to_text, m)?)?;
     m.add_function(wrap_pyfunction!(cells_to_markdown, m)?)?;
     m.add_function(wrap_pyfunction!(djot_to_html, m)?)?;
-    m.add_function(wrap_pyfunction!(render_inline_content, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_title_from_content, m)?)?;
-    m.add_function(wrap_pyfunction!(collect_iwa_paths, m)?)?;
-    m.add_function(wrap_pyfunction!(read_iwa_file, m)?)?;
-    m.add_function(wrap_pyfunction!(decode_iwa_stream, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_text_from_proto, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_metadata_from_zip, m)?)?;
     m.add_function(wrap_pyfunction!(dedup_text, m)?)?;
-    m.add_function(wrap_pyfunction!(evaluate_native_text_for_ocr, m)?)?;
-    m.add_function(wrap_pyfunction!(evaluate_per_page_ocr, m)?)?;
-    m.add_function(wrap_pyfunction!(hex_digit_to_u8, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_hex_byte, m)?)?;
     m.add_function(wrap_pyfunction!(normalize_whitespace, m)?)?;
-    m.add_function(wrap_pyfunction!(parse_rtf_datetime, m)?)?;
     m.add_function(wrap_pyfunction!(register_default_extractors, m)?)?;
-    m.add_function(wrap_pyfunction!(unregister_extractor, m)?)?;
-    m.add_function(wrap_pyfunction!(list_extractors, m)?)?;
-    m.add_function(wrap_pyfunction!(clear_extractors, m)?)?;
-    m.add_function(wrap_pyfunction!(unregister_ocr_backend, m)?)?;
-    m.add_function(wrap_pyfunction!(list_ocr_backends, m)?)?;
-    m.add_function(wrap_pyfunction!(clear_ocr_backends, m)?)?;
     m.add_function(wrap_pyfunction!(list_post_processors, m)?)?;
-    m.add_function(wrap_pyfunction!(unregister_renderer, m)?)?;
-    m.add_function(wrap_pyfunction!(list_renderers, m)?)?;
-    m.add_function(wrap_pyfunction!(clear_renderers, m)?)?;
-    m.add_function(wrap_pyfunction!(unregister_validator, m)?)?;
-    m.add_function(wrap_pyfunction!(list_validators, m)?)?;
-    m.add_function(wrap_pyfunction!(clear_validators, m)?)?;
     m.add_function(wrap_pyfunction!(sanitize_filename, m)?)?;
-    m.add_function(wrap_pyfunction!(record_success_on_current_span, m)?)?;
     m.add_function(wrap_pyfunction!(sanitize_path, m)?)?;
-    m.add_function(wrap_pyfunction!(from_utf8, m)?)?;
-    m.add_function(wrap_pyfunction!(string_from_utf8, m)?)?;
     m.add_function(wrap_pyfunction!(is_valid_utf8, m)?)?;
     m.add_function(wrap_pyfunction!(clean_extracted_text, m)?)?;
-    m.add_function(wrap_pyfunction!(normalize_spaces, m)?)?;
     m.add_function(wrap_pyfunction!(reduce_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(batch_reduce_tokens, m)?)?;
     m.add_function(wrap_pyfunction!(bold, m)?)?;
@@ -15621,50 +13362,21 @@ pub fn _kreuzberg(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(classify_uri, m)?)?;
     m.add_function(wrap_pyfunction!(safe_decode, m)?)?;
     m.add_function(wrap_pyfunction!(calculate_text_confidence, m)?)?;
-    m.add_function(wrap_pyfunction!(is_markdown_header, m)?)?;
-    m.add_function(wrap_pyfunction!(create_string_buffer_pool, m)?)?;
-    m.add_function(wrap_pyfunction!(create_byte_buffer_pool, m)?)?;
-    m.add_function(wrap_pyfunction!(table_to_markdown, m)?)?;
-    m.add_function(wrap_pyfunction!(load_server_config, m)?)?;
-    m.add_function(wrap_pyfunction!(openapi_json, m)?)?;
-    m.add_function(wrap_pyfunction!(serve_with_server_config, m)?)?;
-    m.add_function(wrap_pyfunction!(serve_default, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_page_boundaries, m)?)?;
-    m.add_function(wrap_pyfunction!(detect_plain_text_boundaries, m)?)?;
-    m.add_function(wrap_pyfunction!(classify_chunk, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_text, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_text_with_heading_source, m)?)?;
-    m.add_function(wrap_pyfunction!(chunk_text_with_type, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_texts_batch, m)?)?;
     m.add_function(wrap_pyfunction!(chunk_semantic, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_utf8_boundaries, m)?)?;
     m.add_function(wrap_pyfunction!(normalize, m)?)?;
     m.add_function(wrap_pyfunction!(get_preset, m)?)?;
     m.add_function(wrap_pyfunction!(list_presets, m)?)?;
     m.add_function(wrap_pyfunction!(warm_model, m)?)?;
     m.add_function(wrap_pyfunction!(download_model, m)?)?;
-    m.add_function(wrap_pyfunction!(calculate_smart_dpi, m)?)?;
     m.add_function(wrap_pyfunction!(calculate_optimal_dpi, m)?)?;
     m.add_function(wrap_pyfunction!(detect_languages, m)?)?;
-    m.add_function(wrap_pyfunction!(register_language_detection_processor, m)?)?;
     m.add_function(wrap_pyfunction!(extract_keywords, m)?)?;
     m.add_function(wrap_pyfunction!(compute_hash, m)?)?;
-    m.add_function(wrap_pyfunction!(validate_tesseract_version, m)?)?;
-    m.add_function(wrap_pyfunction!(ensure_ort_available, m)?)?;
-    m.add_function(wrap_pyfunction!(is_language_supported, m)?)?;
-    m.add_function(wrap_pyfunction!(language_to_script_family, m)?)?;
-    m.add_function(wrap_pyfunction!(map_language_code, m)?)?;
-    m.add_function(wrap_pyfunction!(apply_heuristics, m)?)?;
-    m.add_function(wrap_pyfunction!(greedy_nms, m)?)?;
-    m.add_function(wrap_pyfunction!(initialize_font_cache, m)?)?;
-    m.add_function(wrap_pyfunction!(cached_font_count, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_images_from_pdf, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_images_from_pdf_with_password, m)?)?;
     m.add_function(wrap_pyfunction!(render_pdf_page_to_png, m)?)?;
-    m.add_function(wrap_pyfunction!(post_process_table, m)?)?;
-    m.add_function(wrap_pyfunction!(is_well_formed_table, m)?)?;
     m.add_function(wrap_pyfunction!(extract_text_from_pdf, m)?)?;
-    m.add_function(wrap_pyfunction!(extract_text_from_pdf_with_password, m)?)?;
     m.add_function(wrap_pyfunction!(serialize_to_toon, m)?)?;
     m.add_function(wrap_pyfunction!(serialize_to_json, m)?)?;
     m.add_function(wrap_pyfunction!(register_ocr_backend, m)?)?;

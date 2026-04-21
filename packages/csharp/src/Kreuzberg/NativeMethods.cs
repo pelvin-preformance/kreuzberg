@@ -8,23 +8,11 @@ internal static partial class NativeMethods
 {
     private const string LibName = "kreuzberg_ffi";
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_from_json")]
-    internal static extern IntPtr BBoxFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_free")]
-    internal static extern void BBoxFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_from_json")]
     internal static extern IntPtr ChunkingConfigFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_free")]
     internal static extern void ChunkingConfigFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_node_from_json")]
-    internal static extern IntPtr DocumentNodeFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_node_free")]
-    internal static extern void DocumentNodeFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_from_json")]
     internal static extern IntPtr ExtractionConfigFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
@@ -37,18 +25,6 @@ internal static partial class NativeMethods
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_result_free")]
     internal static extern void ExtractionResultFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_file_extraction_config_from_json")]
-    internal static extern IntPtr FileExtractionConfigFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_file_extraction_config_free")]
-    internal static extern void FileExtractionConfigFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_heading_context_from_json")]
-    internal static extern IntPtr HeadingContextFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_heading_context_free")]
-    internal static extern void HeadingContextFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_html_metadata_from_json")]
     internal static extern IntPtr HtmlMetadataFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
@@ -68,44 +44,11 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_language_detection_config_free")]
     internal static extern void LanguageDetectionConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_quality_thresholds_from_json")]
-    internal static extern IntPtr OcrQualityThresholdsFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_quality_thresholds_free")]
-    internal static extern void OcrQualityThresholdsFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_rotation_from_json")]
-    internal static extern IntPtr OcrRotationFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_rotation_free")]
-    internal static extern void OcrRotationFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_rake_params_from_json")]
-    internal static extern IntPtr RakeParamsFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_rake_params_free")]
-    internal static extern void RakeParamsFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_server_config_from_json")]
-    internal static extern IntPtr ServerConfigFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_server_config_free")]
-    internal static extern void ServerConfigFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_token_reduction_config_from_json")]
     internal static extern IntPtr TokenReductionConfigFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_token_reduction_config_free")]
     internal static extern void TokenReductionConfigFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_yake_params_from_json")]
-    internal static extern IntPtr YakeParamsFromJson([MarshalAs(UnmanagedType.LPStr)] string json);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_yake_params_free")]
-    internal static extern void YakeParamsFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_byte_buffer_pool_free")]
-    internal static extern void ByteBufferPoolFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_to_json")]
     internal static extern IntPtr ChunkingConfigToJson(IntPtr ptr);
@@ -140,12 +83,6 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_embedding_config_free")]
     internal static extern void EmbeddingConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_excel_workbook_to_json")]
-    internal static extern IntPtr ExcelWorkbookToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_excel_workbook_free")]
-    internal static extern void ExcelWorkbookFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_to_json")]
     internal static extern IntPtr ExtractionConfigToJson(IntPtr ptr);
 
@@ -173,12 +110,6 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_image_preprocessing_config_free")]
     internal static extern void ImagePreprocessingConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_to_json")]
-    internal static extern IntPtr KeywordToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_free")]
-    internal static extern void KeywordFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_to_json")]
     internal static extern IntPtr KeywordConfigToJson(IntPtr ptr);
 
@@ -188,41 +119,17 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_layout_detection_config_free")]
     internal static extern void LayoutDetectionConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_metadata_to_json")]
-    internal static extern IntPtr MetadataToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_metadata_free")]
-    internal static extern void MetadataFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_confidence_to_json")]
-    internal static extern IntPtr OcrConfidenceToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_confidence_free")]
-    internal static extern void OcrConfidenceFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_to_json")]
     internal static extern IntPtr OcrConfigToJson(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_free")]
     internal static extern void OcrConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_to_json")]
-    internal static extern IntPtr OcrElementToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_free")]
-    internal static extern void OcrElementFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_fallback_decision_to_json")]
-    internal static extern IntPtr OcrFallbackDecisionToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_fallback_decision_free")]
-    internal static extern void OcrFallbackDecisionFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_quality_thresholds_to_json")]
     internal static extern IntPtr OcrQualityThresholdsToJson(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_rotation_to_json")]
-    internal static extern IntPtr OcrRotationToJson(IntPtr ptr);
+    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_quality_thresholds_free")]
+    internal static extern void OcrQualityThresholdsFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_to_json")]
     internal static extern IntPtr PaddleOcrConfigToJson(IntPtr ptr);
@@ -242,9 +149,6 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_pdf_config_free")]
     internal static extern void PdfConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_pooled_string_free")]
-    internal static extern void PooledStringFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_post_processor_config_to_json")]
     internal static extern IntPtr PostProcessorConfigToJson(IntPtr ptr);
 
@@ -254,17 +158,14 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_rake_params_to_json")]
     internal static extern IntPtr RakeParamsToJson(IntPtr ptr);
 
+    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_rake_params_free")]
+    internal static extern void RakeParamsFree(IntPtr ptr);
+
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_server_config_to_json")]
     internal static extern IntPtr ServerConfigToJson(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_string_buffer_pool_free")]
-    internal static extern void StringBufferPoolFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_structured_data_result_to_json")]
-    internal static extern IntPtr StructuredDataResultToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_structured_data_result_free")]
-    internal static extern void StructuredDataResultFree(IntPtr ptr);
+    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_server_config_free")]
+    internal static extern void ServerConfigFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tesseract_config_to_json")]
     internal static extern IntPtr TesseractConfigToJson(IntPtr ptr);
@@ -277,12 +178,6 @@ internal static partial class NativeMethods
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_text_annotation_free")]
     internal static extern void TextAnnotationFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_text_extraction_result_to_json")]
-    internal static extern IntPtr TextExtractionResultToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_text_extraction_result_free")]
-    internal static extern void TextExtractionResultFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_token_reduction_config_to_json")]
     internal static extern IntPtr TokenReductionConfigToJson(IntPtr ptr);
@@ -299,91 +194,11 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tree_sitter_process_config_free")]
     internal static extern void TreeSitterProcessConfigFree(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_to_json")]
-    internal static extern IntPtr UriToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_free")]
-    internal static extern void UriFree(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_xml_extraction_result_to_json")]
-    internal static extern IntPtr XmlExtractionResultToJson(IntPtr ptr);
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_xml_extraction_result_free")]
-    internal static extern void XmlExtractionResultFree(IntPtr ptr);
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_yake_params_to_json")]
     internal static extern IntPtr YakeParamsToJson(IntPtr ptr);
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_cache_valid")]
-    internal static extern int IsCacheValid(
-        [MarshalAs(UnmanagedType.LPStr)] string cachePath,
-        double maxAgeDays
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_blake3_hash_bytes")]
-    internal static extern IntPtr Blake3HashBytes(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_blake3_hash_file")]
-    internal static extern IntPtr Blake3HashFile(
-        [MarshalAs(UnmanagedType.LPStr)] string path
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_get_available_disk_space")]
-    internal static extern double GetAvailableDiskSpace(
-        [MarshalAs(UnmanagedType.LPStr)] string path
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_fast_hash")]
-    internal static extern ulong FastHash(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_cache_key")]
-    internal static extern int ValidateCacheKey(
-        [MarshalAs(UnmanagedType.LPStr)] string key
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_filter_old_cache_entries")]
-    internal static extern IntPtr FilterOldCacheEntries(
-        IntPtr cacheTimes,
-        double currentTime,
-        double maxAgeSeconds
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_sanitize_namespace")]
-    internal static extern IntPtr SanitizeNamespace(
-        [MarshalAs(UnmanagedType.LPStr)] string namespace
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_batch_mode")]
-    internal static extern int IsBatchMode();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_init_thread_pools")]
-    internal static extern void InitThreadPools(
-        ulong budget
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_port")]
-    internal static extern void ValidatePort(
-        ushort port
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_host")]
-    internal static extern void ValidateHost(
-        [MarshalAs(UnmanagedType.LPStr)] string host
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_cors_origin")]
-    internal static extern void ValidateCorsOrigin(
-        [MarshalAs(UnmanagedType.LPStr)] string origin
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_upload_size")]
-    internal static extern void ValidateUploadSize(
-        ulong size
-    );
+    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_yake_params_free")]
+    internal static extern void YakeParamsFree(IntPtr ptr);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_binarization_method")]
     internal static extern void ValidateBinarizationMethod(
@@ -522,86 +337,9 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_supported_formats")]
     internal static extern IntPtr ListSupportedFormats();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clear_processor_cache")]
-    internal static extern void ClearProcessorCache();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_page_text_blank")]
-    internal static extern int IsPageTextBlank(
-        [MarshalAs(UnmanagedType.LPStr)] string text
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_yaml")]
-    internal static extern IntPtr ParseYaml(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_toml")]
-    internal static extern IntPtr ParseToml(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_text")]
-    internal static extern IntPtr ParseText(
-        IntPtr textBytes,
-        int isMarkdown
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_transform_to_document_structure")]
-    internal static extern IntPtr TransformToDocumentStructure(
-        IntPtr result
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_transform_extraction_result_to_elements")]
     internal static extern IntPtr TransformExtractionResultToElements(
         IntPtr result
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_decompress_stream")]
-    internal static extern IntPtr DecompressStream(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_hwp_text")]
-    internal static extern IntPtr ExtractHwpText(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_estimate_content_capacity")]
-    internal static extern ulong EstimateContentCapacity(
-        ulong fileSize,
-        [MarshalAs(UnmanagedType.LPStr)] string format
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_estimate_html_markdown_capacity")]
-    internal static extern ulong EstimateHtmlMarkdownCapacity(
-        ulong htmlSize
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_estimate_spreadsheet_capacity")]
-    internal static extern ulong EstimateSpreadsheetCapacity(
-        ulong fileSize
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_estimate_presentation_capacity")]
-    internal static extern ulong EstimatePresentationCapacity(
-        ulong fileSize
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_estimate_table_markdown_capacity")]
-    internal static extern ulong EstimateTableMarkdownCapacity(
-        ulong rowCount,
-        ulong colCount
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_eml_content")]
-    internal static extern IntPtr ParseEmlContent(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_msg_content")]
-    internal static extern IntPtr ParseMsgContent(
-        IntPtr data,
-        uint fallbackCodepage
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_email_content")]
@@ -609,49 +347,6 @@ internal static partial class NativeMethods
         IntPtr data,
         [MarshalAs(UnmanagedType.LPStr)] string mimeType,
         uint fallbackCodepage
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_read_excel_file")]
-    internal static extern IntPtr ReadExcelFile(
-        [MarshalAs(UnmanagedType.LPStr)] string filePath
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_read_excel_bytes")]
-    internal static extern IntPtr ReadExcelBytes(
-        IntPtr data,
-        [MarshalAs(UnmanagedType.LPStr)] string fileExtension
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_text_from_bytes")]
-    internal static extern IntPtr ExtractTextFromBytes(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_text")]
-    internal static extern IntPtr ExtractText(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_detect_page_breaks_from_docx")]
-    internal static extern IntPtr DetectPageBreaksFromDocx(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_detect_table_page_numbers")]
-    internal static extern IntPtr DetectTablePageNumbers(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_xml_svg")]
-    internal static extern IntPtr ParseXmlSvg(
-        IntPtr xmlBytes,
-        int preserveWhitespace
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_xml")]
-    internal static extern IntPtr ParseXml(
-        IntPtr xmlBytes,
-        int preserveWhitespace
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_cells_to_text")]
@@ -669,71 +364,9 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string djotSource
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_render_inline_content")]
-    internal static extern IntPtr RenderInlineContent(
-        IntPtr elements
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_title_from_content")]
-    internal static extern IntPtr ExtractTitleFromContent(
-        [MarshalAs(UnmanagedType.LPStr)] string content
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_collect_iwa_paths")]
-    internal static extern IntPtr CollectIwaPaths(
-        IntPtr content
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_read_iwa_file")]
-    internal static extern IntPtr ReadIwaFile(
-        IntPtr content,
-        [MarshalAs(UnmanagedType.LPStr)] string path
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_decode_iwa_stream")]
-    internal static extern IntPtr DecodeIwaStream(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_text_from_proto")]
-    internal static extern IntPtr ExtractTextFromProto(
-        IntPtr data
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_metadata_from_zip")]
-    internal static extern IntPtr ExtractMetadataFromZip(
-        IntPtr content
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_dedup_text")]
     internal static extern IntPtr DedupText(
         IntPtr texts
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_evaluate_native_text_for_ocr")]
-    internal static extern IntPtr EvaluateNativeTextForOcr(
-        [MarshalAs(UnmanagedType.LPStr)] string nativeText,
-        ulong pageCount,
-        IntPtr thresholds
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_evaluate_per_page_ocr")]
-    internal static extern IntPtr EvaluatePerPageOcr(
-        [MarshalAs(UnmanagedType.LPStr)] string nativeText,
-        IntPtr boundaries,
-        ulong pageCount,
-        IntPtr thresholds
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_hex_digit_to_u8")]
-    internal static extern IntPtr HexDigitToU8(
-        byte c
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_hex_byte")]
-    internal static extern IntPtr ParseHexByte(
-        byte h1,
-        byte h2
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_normalize_whitespace")]
@@ -741,82 +374,20 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string s
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_parse_rtf_datetime")]
-    internal static extern IntPtr ParseRtfDatetime(
-        [MarshalAs(UnmanagedType.LPStr)] string segment
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_register_default_extractors")]
     internal static extern void RegisterDefaultExtractors();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_unregister_extractor")]
-    internal static extern void UnregisterExtractor(
-        [MarshalAs(UnmanagedType.LPStr)] string name
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_extractors")]
-    internal static extern IntPtr ListExtractors();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clear_extractors")]
-    internal static extern void ClearExtractors();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_unregister_ocr_backend")]
-    internal static extern void UnregisterOcrBackend(
-        [MarshalAs(UnmanagedType.LPStr)] string name
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_ocr_backends")]
-    internal static extern IntPtr ListOcrBackends();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clear_ocr_backends")]
-    internal static extern void ClearOcrBackends();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_post_processors")]
     internal static extern IntPtr ListPostProcessors();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_unregister_renderer")]
-    internal static extern void UnregisterRenderer(
-        [MarshalAs(UnmanagedType.LPStr)] string name
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_renderers")]
-    internal static extern IntPtr ListRenderers();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clear_renderers")]
-    internal static extern void ClearRenderers();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_unregister_validator")]
-    internal static extern void UnregisterValidator(
-        [MarshalAs(UnmanagedType.LPStr)] string name
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_list_validators")]
-    internal static extern IntPtr ListValidators();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clear_validators")]
-    internal static extern void ClearValidators();
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_sanitize_filename")]
     internal static extern IntPtr SanitizeFilename(
         [MarshalAs(UnmanagedType.LPStr)] string path
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_record_success_on_current_span")]
-    internal static extern void RecordSuccessOnCurrentSpan();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_sanitize_path")]
     internal static extern IntPtr SanitizePath(
         [MarshalAs(UnmanagedType.LPStr)] string path
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_from_utf8")]
-    internal static extern IntPtr FromUtf8(
-        IntPtr bytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_string_from_utf8")]
-    internal static extern IntPtr StringFromUtf8(
-        IntPtr bytes
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_valid_utf8")]
@@ -826,11 +397,6 @@ internal static partial class NativeMethods
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_clean_extracted_text")]
     internal static extern IntPtr CleanExtractedText(
-        [MarshalAs(UnmanagedType.LPStr)] string text
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_normalize_spaces")]
-    internal static extern IntPtr NormalizeSpaces(
         [MarshalAs(UnmanagedType.LPStr)] string text
     );
 
@@ -934,64 +500,6 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string text
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_markdown_header")]
-    internal static extern int IsMarkdownHeader(
-        [MarshalAs(UnmanagedType.LPStr)] string line
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_create_string_buffer_pool")]
-    internal static extern IntPtr CreateStringBufferPool(
-        ulong poolSize,
-        ulong bufferCapacity
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_create_byte_buffer_pool")]
-    internal static extern IntPtr CreateByteBufferPool(
-        ulong poolSize,
-        ulong bufferCapacity
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_acquire_string_buffer")]
-    internal static extern IntPtr AcquireStringBuffer();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_table_to_markdown")]
-    internal static extern IntPtr TableToMarkdown(
-        IntPtr table
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_load_server_config")]
-    internal static extern IntPtr LoadServerConfig(
-        [MarshalAs(UnmanagedType.LPStr)] string configPath
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_openapi_json")]
-    internal static extern IntPtr OpenapiJson();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_serve_with_server_config")]
-    internal static extern void ServeWithServerConfig(
-        IntPtr extractionConfig,
-        IntPtr serverConfig
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_serve_default")]
-    internal static extern void ServeDefault();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_page_boundaries")]
-    internal static extern void ValidatePageBoundaries(
-        IntPtr boundaries
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_detect_plain_text_boundaries")]
-    internal static extern IntPtr DetectPlainTextBoundaries(
-        [MarshalAs(UnmanagedType.LPStr)] string text
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_classify_chunk")]
-    internal static extern IntPtr ClassifyChunk(
-        [MarshalAs(UnmanagedType.LPStr)] string content,
-        IntPtr headingContext
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunk_text")]
     internal static extern IntPtr ChunkText(
         [MarshalAs(UnmanagedType.LPStr)] string text,
@@ -1007,15 +515,6 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string headingSource
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunk_text_with_type")]
-    internal static extern IntPtr ChunkTextWithType(
-        [MarshalAs(UnmanagedType.LPStr)] string text,
-        ulong maxCharacters,
-        ulong overlap,
-        int trim,
-        IntPtr chunkerType
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunk_texts_batch")]
     internal static extern IntPtr ChunkTextsBatch(
         IntPtr texts,
@@ -1027,12 +526,6 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string text,
         IntPtr config,
         IntPtr pageBoundaries
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_utf8_boundaries")]
-    internal static extern void ValidateUtf8Boundaries(
-        [MarshalAs(UnmanagedType.LPStr)] string text,
-        IntPtr boundaries
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_normalize")]
@@ -1060,15 +553,6 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string cacheDir
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_calculate_smart_dpi")]
-    internal static extern int CalculateSmartDpi(
-        double pageWidth,
-        double pageHeight,
-        int targetDpi,
-        int maxDimension,
-        double maxMemoryMb
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_calculate_optimal_dpi")]
     internal static extern int CalculateOptimalDpi(
         double pageWidth,
@@ -1085,9 +569,6 @@ internal static partial class NativeMethods
         IntPtr config
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_register_language_detection_processor")]
-    internal static extern void RegisterLanguageDetectionProcessor();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_keywords")]
     internal static extern IntPtr ExtractKeywords(
         [MarshalAs(UnmanagedType.LPStr)] string text,
@@ -1099,65 +580,6 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string data
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_validate_tesseract_version")]
-    internal static extern void ValidateTesseractVersion(
-        uint version
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ensure_ort_available")]
-    internal static extern void EnsureOrtAvailable();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_language_supported")]
-    internal static extern int IsLanguageSupported(
-        [MarshalAs(UnmanagedType.LPStr)] string lang
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_language_to_script_family")]
-    internal static extern IntPtr LanguageToScriptFamily(
-        [MarshalAs(UnmanagedType.LPStr)] string paddleLang
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_map_language_code")]
-    internal static extern IntPtr MapLanguageCode(
-        [MarshalAs(UnmanagedType.LPStr)] string kreuzbergCode
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_apply_heuristics")]
-    internal static extern IntPtr ApplyHeuristics(
-        IntPtr detections,
-        float pageWidth,
-        float pageHeight
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_greedy_nms")]
-    internal static extern IntPtr GreedyNms(
-        IntPtr detections,
-        float iouThreshold
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_initialize_font_cache")]
-    internal static extern void InitializeFontCache();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_cached_font_count")]
-    internal static extern ulong CachedFontCount();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_images_from_pdf")]
-    internal static extern IntPtr ExtractImagesFromPdf(
-        IntPtr pdfBytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_images_from_pdf_with_password")]
-    internal static extern IntPtr ExtractImagesFromPdfWithPassword(
-        IntPtr pdfBytes,
-        [MarshalAs(UnmanagedType.LPStr)] string password
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_reextract_raw_images_via_pdfium")]
-    internal static extern uint ReextractRawImagesViaPdfium(
-        IntPtr pdfBytes,
-        IntPtr images
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_render_pdf_page_to_png")]
     internal static extern IntPtr RenderPdfPageToPng(
         IntPtr pdfBytes,
@@ -1166,27 +588,9 @@ internal static partial class NativeMethods
         [MarshalAs(UnmanagedType.LPStr)] string password
     );
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_post_process_table")]
-    internal static extern IntPtr PostProcessTable(
-        IntPtr table,
-        int layoutGuided,
-        int allowSingleColumn
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_is_well_formed_table")]
-    internal static extern int IsWellFormedTable(
-        IntPtr grid
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_text_from_pdf")]
     internal static extern IntPtr ExtractTextFromPdf(
         IntPtr pdfBytes
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extract_text_from_pdf_with_password")]
-    internal static extern IntPtr ExtractTextFromPdfWithPassword(
-        IntPtr pdfBytes,
-        [MarshalAs(UnmanagedType.LPStr)] string password
     );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_serialize_to_toon")]
@@ -1205,23 +609,6 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_default")]
     internal static extern IntPtr ExtractionConfigDefault();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_with_file_overrides")]
-    internal static extern IntPtr ExtractionConfigWithFileOverrides(
-        IntPtr overrides
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_normalized")]
-    internal static extern IntPtr ExtractionConfigNormalized();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_validate")]
-    internal static extern void ExtractionConfigValidate();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_effective_disable_ocr")]
-    internal static extern int ExtractionConfigEffectiveDisableOcr();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_extraction_config_needs_image_processing")]
-    internal static extern int ExtractionConfigNeedsImageProcessing();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_html_output_config_default")]
     internal static extern IntPtr HtmlOutputConfigDefault();
 
@@ -1234,15 +621,6 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_default")]
     internal static extern IntPtr OcrConfigDefault();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_validate")]
-    internal static extern void OcrConfigValidate();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_effective_thresholds")]
-    internal static extern IntPtr OcrConfigEffectiveThresholds();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_config_effective_pipeline")]
-    internal static extern IntPtr OcrConfigEffectivePipeline();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_page_config_default")]
     internal static extern IntPtr PageConfigDefault();
 
@@ -1252,34 +630,8 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_hierarchy_config_default")]
     internal static extern IntPtr HierarchyConfigDefault();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_post_processor_config_build_lookup_sets")]
-    internal static extern void PostProcessorConfigBuildLookupSets();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_post_processor_config_default")]
     internal static extern IntPtr PostProcessorConfigDefault();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_with_chunker_type")]
-    internal static extern IntPtr ChunkingConfigWithChunkerType(
-        IntPtr chunkerType
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_with_sizing")]
-    internal static extern IntPtr ChunkingConfigWithSizing(
-        IntPtr sizing
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_with_prepend_heading_context")]
-    internal static extern IntPtr ChunkingConfigWithPrependHeadingContext(
-        int prepend
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_with_topic_threshold")]
-    internal static extern IntPtr ChunkingConfigWithTopicThreshold(
-        float threshold
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_resolve_preset")]
-    internal static extern IntPtr ChunkingConfigResolvePreset();
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_chunking_config_default")]
     internal static extern IntPtr ChunkingConfigDefault();
@@ -1313,64 +665,8 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_server_config_max_multipart_field_mb")]
     internal static extern ulong ServerConfigMaxMultipartFieldMb();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_stream_reader_position")]
-    internal static extern ulong StreamReaderPosition();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_stream_reader_remaining")]
-    internal static extern ulong StreamReaderRemaining();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_string_growth_validator_current_size")]
-    internal static extern ulong StringGrowthValidatorCurrentSize();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_iteration_validator_current_count")]
-    internal static extern ulong IterationValidatorCurrentCount();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_depth_validator_pop")]
-    internal static extern void DepthValidatorPop();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_depth_validator_current_depth")]
-    internal static extern ulong DepthValidatorCurrentDepth();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_entity_validator_validate")]
-    internal static extern void EntityValidatorValidate(
-        [MarshalAs(UnmanagedType.LPStr)] string content
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_table_validator_current_cells")]
-    internal static extern ulong TableValidatorCurrentCells();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_token_reduction_config_default")]
     internal static extern IntPtr TokenReductionConfigDefault();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_with_capacity")]
-    internal static extern IntPtr DocumentStructureWithCapacity(
-        ulong capacity
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_push_node")]
-    internal static extern uint DocumentStructurePushNode(
-        IntPtr node
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_add_child")]
-    internal static extern void DocumentStructureAddChild(
-        uint parent,
-        uint child
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_validate")]
-    internal static extern void DocumentStructureValidate();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_get")]
-    internal static extern IntPtr DocumentStructureGet(
-        uint index
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_len")]
-    internal static extern ulong DocumentStructureLen();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_is_empty")]
-    internal static extern int DocumentStructureIsEmpty();
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_document_structure_default")]
     internal static extern IntPtr DocumentStructureDefault();
@@ -1381,103 +677,10 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tesseract_config_default")]
     internal static extern IntPtr TesseractConfigDefault();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_html_metadata_is_empty")]
-    internal static extern int HtmlMetadataIsEmpty();
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_html_metadata_from")]
     internal static extern IntPtr HtmlMetadataFrom(
         IntPtr metadata
     );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_confidence_from_tesseract")]
-    internal static extern IntPtr OcrConfidenceFromTesseract(
-        double confidence
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_confidence_from_paddle")]
-    internal static extern IntPtr OcrConfidenceFromPaddle(
-        float boxScore,
-        float textScore
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_rotation_from_paddle")]
-    internal static extern IntPtr OcrRotationFromPaddle(
-        int angleIndex,
-        float angleScore
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_with_level")]
-    internal static extern IntPtr OcrElementWithLevel(
-        IntPtr level
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_with_rotation")]
-    internal static extern IntPtr OcrElementWithRotation(
-        IntPtr rotation
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_with_page_number")]
-    internal static extern IntPtr OcrElementWithPageNumber(
-        ulong pageNumber
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_with_parent_id")]
-    internal static extern IntPtr OcrElementWithParentId(
-        [MarshalAs(UnmanagedType.LPStr)] string parentId
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_ocr_element_with_metadata")]
-    internal static extern IntPtr OcrElementWithMetadata(
-        [MarshalAs(UnmanagedType.LPStr)] string key,
-        [MarshalAs(UnmanagedType.LPStr)] string value
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_hyperlink")]
-    internal static extern IntPtr UriHyperlink(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_image")]
-    internal static extern IntPtr UriImage(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_citation")]
-    internal static extern IntPtr UriCitation(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_anchor")]
-    internal static extern IntPtr UriAnchor(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_email")]
-    internal static extern IntPtr UriEmail(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_reference")]
-    internal static extern IntPtr UriReference(
-        [MarshalAs(UnmanagedType.LPStr)] string url,
-        [MarshalAs(UnmanagedType.LPStr)] string label
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_uri_with_page")]
-    internal static extern IntPtr UriWithPage(
-        uint page
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_pooled_string_as_str")]
-    internal static extern IntPtr PooledStringAsStr();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_pooled_string_drop")]
-    internal static extern void PooledStringDrop();
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_yake_params_default")]
     internal static extern IntPtr YakeParamsDefault();
@@ -1488,154 +691,8 @@ internal static partial class NativeMethods
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_default")]
     internal static extern IntPtr KeywordConfigDefault();
 
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_yake")]
-    internal static extern IntPtr KeywordConfigYake();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_rake")]
-    internal static extern IntPtr KeywordConfigRake();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_max_keywords")]
-    internal static extern IntPtr KeywordConfigWithMaxKeywords(
-        ulong max
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_min_score")]
-    internal static extern IntPtr KeywordConfigWithMinScore(
-        float score
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_ngram_range")]
-    internal static extern IntPtr KeywordConfigWithNgramRange(
-        ulong min,
-        ulong max
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_language")]
-    internal static extern IntPtr KeywordConfigWithLanguage(
-        [MarshalAs(UnmanagedType.LPStr)] string lang
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_yake_params")]
-    internal static extern IntPtr KeywordConfigWithYakeParams(
-        IntPtr params
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_config_with_rake_params")]
-    internal static extern IntPtr KeywordConfigWithRakeParams(
-        IntPtr params
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_keyword_with_positions")]
-    internal static extern IntPtr KeywordWithPositions(
-        [MarshalAs(UnmanagedType.LPStr)] string text,
-        float score,
-        IntPtr algorithm,
-        IntPtr positions
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tessdata_manager_cache_dir")]
-    internal static extern IntPtr TessdataManagerCacheDir();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tessdata_manager_is_language_cached")]
-    internal static extern int TessdataManagerIsLanguageCached(
-        [MarshalAs(UnmanagedType.LPStr)] string lang
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_tessdata_manager_ensure_all_languages")]
-    internal static extern ulong TessdataManagerEnsureAllLanguages();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_cache_dir")]
-    internal static extern IntPtr PaddleOcrConfigWithCacheDir(
-        [MarshalAs(UnmanagedType.LPStr)] string path
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_table_detection")]
-    internal static extern IntPtr PaddleOcrConfigWithTableDetection(
-        int enable
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_angle_cls")]
-    internal static extern IntPtr PaddleOcrConfigWithAngleCls(
-        int enable
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_det_db_thresh")]
-    internal static extern IntPtr PaddleOcrConfigWithDetDbThresh(
-        float threshold
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_det_db_box_thresh")]
-    internal static extern IntPtr PaddleOcrConfigWithDetDbBoxThresh(
-        float threshold
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_det_db_unclip_ratio")]
-    internal static extern IntPtr PaddleOcrConfigWithDetDbUnclipRatio(
-        float ratio
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_det_limit_side_len")]
-    internal static extern IntPtr PaddleOcrConfigWithDetLimitSideLen(
-        uint length
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_rec_batch_num")]
-    internal static extern IntPtr PaddleOcrConfigWithRecBatchNum(
-        uint batchSize
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_drop_score")]
-    internal static extern IntPtr PaddleOcrConfigWithDropScore(
-        float score
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_padding")]
-    internal static extern IntPtr PaddleOcrConfigWithPadding(
-        uint padding
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_with_model_tier")]
-    internal static extern IntPtr PaddleOcrConfigWithModelTier(
-        [MarshalAs(UnmanagedType.LPStr)] string tier
-    );
-
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_paddle_ocr_config_default")]
     internal static extern IntPtr PaddleOcrConfigDefault();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_width")]
-    internal static extern float BBoxWidth();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_height")]
-    internal static extern float BBoxHeight();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_area")]
-    internal static extern float BBoxArea();
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_intersection_area")]
-    internal static extern float BBoxIntersectionArea(
-        IntPtr other
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_iou")]
-    internal static extern float BBoxIou(
-        IntPtr other
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_containment_of")]
-    internal static extern float BBoxContainmentOf(
-        IntPtr other
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_b_box_page_coverage")]
-    internal static extern float BBoxPageCoverage(
-        float pageWidth,
-        float pageHeight
-    );
-
-    [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_layout_detection_sort_by_confidence_desc")]
-    internal static extern IntPtr LayoutDetectionSortByConfidenceDesc(
-        IntPtr detections
-    );
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "kreuzberg_last_error_code")]
     internal static extern int LastErrorCode();

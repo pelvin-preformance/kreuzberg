@@ -362,174 +362,6 @@ impl ExtractionConfig {
         Self { use_cache: use_cache.unwrap_or(true), enable_quality_processing: enable_quality_processing.unwrap_or(true), ocr: ocr, force_ocr: force_ocr.unwrap_or(false), force_ocr_pages: force_ocr_pages, disable_ocr: disable_ocr.unwrap_or(false), chunking: chunking, content_filter: content_filter, images: images, pdf_options: pdf_options, token_reduction: token_reduction, language_detection: language_detection, pages: pages, postprocessor: postprocessor, html_options: html_options, html_output: html_output, extraction_timeout_secs: extraction_timeout_secs, max_concurrent_extractions: max_concurrent_extractions, result_format: result_format.unwrap_or_default(), security_limits: security_limits, output_format: output_format.unwrap_or_default(), layout: layout, include_document_structure: include_document_structure.unwrap_or(false), acceleration: acceleration, cache_namespace: cache_namespace, cache_ttl_secs: cache_ttl_secs, email: email, concurrency: concurrency, max_archive_depth: max_archive_depth.unwrap_or_default(), tree_sitter: tree_sitter, structured_extraction: structured_extraction, cancel_token: cancel_token }
     }
 
-    pub fn with_file_overrides(&self, overrides: FileExtractionConfig) -> ExtractionConfig {
-        let overrides_core: kreuzberg::FileExtractionConfig = overrides.into();
-    let _ = overrides;
-        Default::default()
-    }
-
-    pub fn normalized(&self) -> ExtractionConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.normalized().into_owned().into()
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn validate(&self) -> Result<()> {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        let result = core_self.validate().map_err(|e| e.to_string())?;
-        Ok(result)
-    }
-
-    pub fn effective_disable_ocr(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.effective_disable_ocr()
-    }
-
-    pub fn needs_image_processing(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.needs_image_processing()
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> ExtractionConfig {
         kreuzberg::ExtractionConfig::default().into()
@@ -1271,62 +1103,6 @@ impl OcrConfig {
         Self { enabled: enabled.unwrap_or(true), backend: backend.unwrap_or_default(), language: language.unwrap_or_default(), tesseract_config: tesseract_config, output_format: output_format, paddle_ocr_config: paddle_ocr_config, element_config: element_config, quality_thresholds: quality_thresholds, pipeline: pipeline, auto_rotate: auto_rotate.unwrap_or(false), vlm_config: vlm_config, vlm_prompt: vlm_prompt }
     }
 
-    #[allow(clippy::missing_errors_doc)]
-    pub fn validate(&self) -> Result<()> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self.paddle_ocr_config.as_ref().and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        let result = core_self.validate().map_err(|e| e.to_string())?;
-        Ok(result)
-    }
-
-    pub fn effective_thresholds(&self) -> OcrQualityThresholds {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self.paddle_ocr_config.as_ref().and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_thresholds().into()
-    }
-
-    pub fn effective_pipeline(&self) -> Option<OcrPipelineConfig> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self.paddle_ocr_config.as_ref().and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_pipeline().map(Into::into)
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> OcrConfig {
         kreuzberg::OcrConfig::default().into()
@@ -1568,18 +1344,6 @@ impl PostProcessorConfig {
         Self { enabled: enabled.unwrap_or(true), enabled_processors: enabled_processors, disabled_processors: disabled_processors, enabled_set: enabled_set, disabled_set: disabled_set }
     }
 
-    pub fn build_lookup_sets(&self) -> Self {
-        let mut core_self = kreuzberg::PostProcessorConfig {
-            enabled: self.enabled,
-            enabled_processors: self.enabled_processors.clone(),
-            disabled_processors: self.disabled_processors.clone(),
-            enabled_set: Default::default(),
-            disabled_set: Default::default(),
-        };
-        core_self.build_lookup_sets();
-        core_self.into()
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> PostProcessorConfig {
         kreuzberg::PostProcessorConfig::default().into()
@@ -1668,63 +1432,6 @@ impl ChunkingConfig {
         topic_threshold: Option<f64>,
     ) -> Self {
         Self { max_characters: max_characters.unwrap_or(1000), overlap: overlap.unwrap_or(200), trim: trim.unwrap_or(true), chunker_type: chunker_type.unwrap_or_default(), embedding: embedding, preset: preset, sizing: sizing.unwrap_or_default(), prepend_heading_context: prepend_heading_context.unwrap_or(false), topic_threshold: topic_threshold }
-    }
-
-    pub fn with_chunker_type(&self, chunker_type: ChunkerType) -> ChunkingConfig {
-        let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-    let _ = chunker_type;
-        Default::default()
-    }
-
-    pub fn with_sizing(&self, sizing: ChunkSizing) -> ChunkingConfig {
-        let sizing_core: kreuzberg::ChunkSizing = sizing.into();
-    let _ = sizing;
-        Default::default()
-    }
-
-    pub fn with_prepend_heading_context(&self, prepend: bool) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_prepend_heading_context(prepend).into()
-    }
-
-    pub fn with_topic_threshold(&self, threshold: f64) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_topic_threshold(threshold).into()
-    }
-
-    pub fn resolve_preset(&self) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.resolve_preset().into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -2096,16 +1803,6 @@ impl StructuredDataResult {
 #[derive(Clone)]
 pub struct StreamReader {
     inner: Arc<kreuzberg::extraction::hwp::reader::StreamReader>,
-}
-
-impl StreamReader {
-    pub fn position(&self) -> f64 {
-        self.inner.position()
-    }
-
-    pub fn remaining(&self) -> f64 {
-        self.inner.remaining()
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -2756,36 +2453,14 @@ pub struct StringGrowthValidator {
     inner: Arc<kreuzberg::extractors::security::StringGrowthValidator>,
 }
 
-impl StringGrowthValidator {
-    pub fn current_size(&self) -> f64 {
-        self.inner.current_size()
-    }
-}
-
 #[derive(Clone)]
 pub struct IterationValidator {
     inner: Arc<kreuzberg::extractors::security::IterationValidator>,
 }
 
-impl IterationValidator {
-    pub fn current_count(&self) -> f64 {
-        self.inner.current_count()
-    }
-}
-
 #[derive(Clone)]
 pub struct DepthValidator {
-    inner: Arc<std::sync::Mutex<kreuzberg::extractors::security::DepthValidator>>,
-}
-
-impl DepthValidator {
-    pub fn pop(&self) -> () {
-        self.inner.lock().unwrap().pop()
-    }
-
-    pub fn current_depth(&self) -> f64 {
-        self.inner.lock().unwrap().current_depth()
-    }
+    inner: Arc<kreuzberg::extractors::security::DepthValidator>,
 }
 
 #[derive(Clone)]
@@ -2793,23 +2468,9 @@ pub struct EntityValidator {
     inner: Arc<kreuzberg::extractors::security::EntityValidator>,
 }
 
-impl EntityValidator {
-    #[allow(clippy::missing_errors_doc)]
-    pub fn validate(&self, content: String) -> Result<()> {
-        self.inner.validate(&content).map_err(|e| e.to_string())?;
-        Ok(())
-    }
-}
-
 #[derive(Clone)]
 pub struct TableValidator {
     inner: Arc<kreuzberg::extractors::security::TableValidator>,
-}
-
-impl TableValidator {
-    pub fn current_cells(&self) -> f64 {
-        self.inner.current_cells()
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -3102,69 +2763,6 @@ impl DocumentStructure {
         source_format: Option<String>,
     ) -> Self {
         Self { nodes: nodes.unwrap_or_default(), source_format: source_format, relationships: relationships.unwrap_or_default() }
-    }
-
-    pub fn push_node(&self, node: DocumentNode) -> Self {
-        let node_core: kreuzberg::DocumentNode = node.into();
-    let mut core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.push_node(node_core);
-        core_self.into()
-    }
-
-    pub fn add_child(&self, parent: i32, child: i32) -> Self {
-        let mut core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.add_child(kreuzberg::NodeIndex(parent), kreuzberg::NodeIndex(child));
-        core_self.into()
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn validate(&self) -> Result<()> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        let result = core_self.validate().map_err(|e| e.to_string())?;
-        Ok(result)
-    }
-
-    pub fn get(&self, index: i32) -> Option<DocumentNode> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.get(kreuzberg::NodeIndex(index)).map(|v| v.clone().into())
-    }
-
-    pub fn len(&self) -> f64 {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
-    }
-
-    pub fn with_capacity(capacity: f64) -> DocumentStructure {
-        kreuzberg::DocumentStructure::with_capacity(capacity).into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -4921,27 +4519,6 @@ impl HtmlMetadata {
         Self { title: title, description: description, keywords: keywords.unwrap_or_default(), author: author, canonical_url: canonical_url, base_href: base_href, language: language, text_direction: text_direction, open_graph: open_graph.unwrap_or_default(), twitter_card: twitter_card.unwrap_or_default(), meta_tags: meta_tags.unwrap_or_default(), headers: headers.unwrap_or_default(), links: links.unwrap_or_default(), images: images.unwrap_or_default(), structured_data: structured_data.unwrap_or_default() }
     }
 
-    pub fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::HtmlMetadata {
-            title: self.title.clone(),
-            description: self.description.clone(),
-            keywords: self.keywords.clone(),
-            author: self.author.clone(),
-            canonical_url: self.canonical_url.clone(),
-            base_href: self.base_href.clone(),
-            language: self.language.clone(),
-            text_direction: self.text_direction.clone().map(Into::into),
-            open_graph: self.open_graph.clone().into_iter().collect(),
-            twitter_card: self.twitter_card.clone().into_iter().collect(),
-            meta_tags: self.meta_tags.clone().into_iter().collect(),
-            headers: self.headers.clone().into_iter().map(Into::into).collect(),
-            links: self.links.clone().into_iter().map(Into::into).collect(),
-            images: self.images.clone().into_iter().map(Into::into).collect(),
-            structured_data: self.structured_data.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn from(metadata: HtmlMetadata) -> HtmlMetadata {
         let metadata_core: kreuzberg::HtmlMetadata = metadata.into();
@@ -5490,14 +5067,6 @@ impl OcrConfidence {
     pub fn new(recognition: Option<f64>, detection: Option<f64>) -> Self {
         Self { detection: detection, recognition: recognition.unwrap_or_default() }
     }
-
-    pub fn from_tesseract(confidence: f64) -> OcrConfidence {
-        kreuzberg::OcrConfidence::from_tesseract(confidence).into()
-    }
-
-    pub fn from_paddle(box_score: f64, text_score: f64) -> OcrConfidence {
-        kreuzberg::OcrConfidence::from_paddle(box_score, text_score).into()
-    }
 }
 
 #[extendr]
@@ -5525,11 +5094,6 @@ impl OcrRotation {
     
     pub fn new(angle_degrees: f64, confidence: Option<f64>) -> Self {
         Self { angle_degrees, confidence }
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn from_paddle(angle_index: i32, angle_score: f64) -> Result<OcrRotation> {
-        kreuzberg::OcrRotation::from_paddle(angle_index, angle_score).map(|val| val.into()).map_err(|e| e.to_string())
     }
 }
 
@@ -5570,51 +5134,6 @@ impl OcrElement {
         parent_id: Option<String>,
     ) -> Self {
         Self { text: text.unwrap_or_default(), geometry: geometry.unwrap_or_default(), confidence: confidence.unwrap_or_default(), level: level.unwrap_or_default(), rotation: rotation, page_number: page_number.unwrap_or_default(), parent_id: parent_id, backend_metadata: backend_metadata.unwrap_or_default() }
-    }
-
-    pub fn with_level(&self, level: OcrElementLevel) -> OcrElement {
-        let level_core: kreuzberg::OcrElementLevel = level.into();
-    let _ = level;
-        Default::default()
-    }
-
-    pub fn with_rotation(&self, rotation: OcrRotation) -> OcrElement {
-        let rotation_core: kreuzberg::OcrRotation = rotation.into();
-    let _ = rotation;
-        Default::default()
-    }
-
-    pub fn with_page_number(&self, page_number: f64) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self.backend_metadata.clone().into_iter().map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v)))).collect(),
-        };
-        core_self.with_page_number(page_number).into()
-    }
-
-    pub fn with_parent_id(&self, parent_id: String) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self.backend_metadata.clone().into_iter().map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v)))).collect(),
-        };
-        core_self.with_parent_id(parent_id).into()
-    }
-
-    pub fn with_metadata(&self, key: String, value: String) -> OcrElement {
-        let _ = (key, value);
-        Default::default()
     }
 }
 
@@ -5931,65 +5450,16 @@ impl Uri {
     pub fn new(url: String, kind: UriKind, label: Option<String>, page: Option<i32>) -> Self {
         Self { url, label, page, kind }
     }
-
-    pub fn with_page(&self, page: i32) -> Uri {
-        let core_self = kreuzberg::Uri {
-            url: self.url.clone(),
-            label: self.label.clone(),
-            page: self.page,
-            kind: self.kind.clone().into(),
-        };
-        core_self.with_page(page).into()
-    }
-
-    pub fn hyperlink(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::hyperlink(url, label).into()
-    }
-
-    pub fn image(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::image(url, label).into()
-    }
-
-    pub fn citation(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::citation(url, label).into()
-    }
-
-    pub fn anchor(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::anchor(url, label).into()
-    }
-
-    pub fn email(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::email(url, label).into()
-    }
-
-    pub fn reference(url: String, label: Option<String>) -> Uri {
-        kreuzberg::Uri::reference(url, label).into()
-    }
 }
 
 #[derive(Clone)]
 pub struct StringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 #[derive(Clone)]
 pub struct ByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
-}
-
-#[derive(Clone)]
-pub struct PooledString {
-    inner: Arc<std::sync::Mutex<kreuzberg::utils::string_pool::PooledString>>,
-}
-
-impl PooledString {
-    pub fn as_str(&self) -> String {
-        self.inner.lock().unwrap().as_str().into()
-    }
-
-    pub fn drop(&self) -> () {
-        self.inner.lock().unwrap().drop()
-    }
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 #[derive(Clone)]
@@ -6715,89 +6185,9 @@ impl KeywordConfig {
         Self { algorithm: algorithm.unwrap_or_default(), max_keywords: max_keywords.unwrap_or(10), min_score: min_score.unwrap_or(0.0), ngram_range: ngram_range.unwrap_or_default(), language: language, yake_params: yake_params, rake_params: rake_params }
     }
 
-    pub fn with_max_keywords(&self, max: f64) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_max_keywords(max).into()
-    }
-
-    pub fn with_min_score(&self, score: f64) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_min_score(score).into()
-    }
-
-    pub fn with_ngram_range(&self, min: f64, max: f64) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_ngram_range(min, max).into()
-    }
-
-    pub fn with_language(&self, lang: String) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_language(lang).into()
-    }
-
-    pub fn with_yake_params(&self, params: YakeParams) -> KeywordConfig {
-        let params_core: kreuzberg::YakeParams = params.into();
-    let _ = params;
-        Default::default()
-    }
-
-    pub fn with_rake_params(&self, params: RakeParams) -> KeywordConfig {
-        let params_core: kreuzberg::RakeParams = params.into();
-    let _ = params;
-        Default::default()
-    }
-
     #[allow(clippy::should_implement_trait)]
     pub fn default() -> KeywordConfig {
         kreuzberg::KeywordConfig::default().into()
-    }
-
-    pub fn yake() -> KeywordConfig {
-        kreuzberg::KeywordConfig::yake().into()
-    }
-
-    pub fn rake() -> KeywordConfig {
-        kreuzberg::KeywordConfig::rake().into()
     }
 }
 
@@ -6840,11 +6230,6 @@ impl Keyword {
     
     pub fn new(text: String, score: f64, algorithm: KeywordAlgorithm, positions: Option<Vec<f64>>) -> Self {
         Self { text, score, algorithm, positions }
-    }
-
-    pub fn with_positions(text: String, score: f64, algorithm: KeywordAlgorithm, positions: Vec<f64>) -> Keyword {
-        let algorithm_core: kreuzberg::KeywordAlgorithm = algorithm.into();
-    kreuzberg::Keyword::with_positions(text, score, algorithm_core, positions).into()
     }
 }
 
@@ -6895,22 +6280,6 @@ impl RecognizedTable {
 #[derive(Clone)]
 pub struct TessdataManager {
     inner: Arc<kreuzberg::ocr::TessdataManager>,
-}
-
-impl TessdataManager {
-    pub fn cache_dir(&self) -> String {
-        self.inner.cache_dir().to_string_lossy().to_string()
-    }
-
-    pub fn is_language_cached(&self, lang: String) -> bool {
-        self.inner.is_language_cached(&lang)
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    pub fn ensure_all_languages(&self) -> Result<f64> {
-        let result = self.inner.ensure_all_languages().map_err(|e| e.to_string())?;
-        Ok(result)
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -6972,204 +6341,6 @@ impl PaddleOcrConfig {
         cache_dir: Option<String>,
     ) -> Self {
         Self { language: language.unwrap_or_default(), cache_dir: cache_dir, use_angle_cls: use_angle_cls.unwrap_or_default(), enable_table_detection: enable_table_detection.unwrap_or_default(), det_db_thresh: det_db_thresh.unwrap_or_default(), det_db_box_thresh: det_db_box_thresh.unwrap_or_default(), det_db_unclip_ratio: det_db_unclip_ratio.unwrap_or_default(), det_limit_side_len: det_limit_side_len.unwrap_or_default(), rec_batch_num: rec_batch_num.unwrap_or_default(), padding: padding.unwrap_or_default(), drop_score: drop_score.unwrap_or_default(), model_tier: model_tier.unwrap_or_default() }
-    }
-
-    pub fn with_cache_dir(&self, path: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_cache_dir(std::path::PathBuf::from(path)).into()
-    }
-
-    pub fn with_table_detection(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_table_detection(enable).into()
-    }
-
-    pub fn with_angle_cls(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_angle_cls(enable).into()
-    }
-
-    pub fn with_det_db_thresh(&self, threshold: f64) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_thresh(threshold).into()
-    }
-
-    pub fn with_det_db_box_thresh(&self, threshold: f64) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_box_thresh(threshold).into()
-    }
-
-    pub fn with_det_db_unclip_ratio(&self, ratio: f64) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_unclip_ratio(ratio).into()
-    }
-
-    pub fn with_det_limit_side_len(&self, length: i32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_limit_side_len(length).into()
-    }
-
-    pub fn with_rec_batch_num(&self, batch_size: i32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_rec_batch_num(batch_size).into()
-    }
-
-    pub fn with_drop_score(&self, score: f64) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_drop_score(score).into()
-    }
-
-    pub fn with_padding(&self, padding: i32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_padding(padding).into()
-    }
-
-    pub fn with_model_tier(&self, tier: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_model_tier(tier).into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -7262,64 +6433,6 @@ impl BBox {
     pub fn new(x1: f64, y1: f64, x2: f64, y2: f64) -> Self {
         Self { x1, y1, x2, y2 }
     }
-
-    pub fn width(&self) -> f64 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.width()
-    }
-
-    pub fn height(&self) -> f64 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.height()
-    }
-
-    pub fn area(&self) -> f64 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.area()
-    }
-
-    pub fn intersection_area(&self, other: BBox) -> f64 {
-        let other_core: kreuzberg::BBox = other.into();
-    let _ = other;
-        0.0f32
-    }
-
-    pub fn iou(&self, other: BBox) -> f64 {
-        let other_core: kreuzberg::BBox = other.into();
-    let _ = other;
-        0.0f32
-    }
-
-    pub fn containment_of(&self, other: BBox) -> f64 {
-        let other_core: kreuzberg::BBox = other.into();
-    let _ = other;
-        0.0f32
-    }
-
-    pub fn page_coverage(&self, page_width: f64, page_height: f64) -> f64 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.page_coverage(page_width, page_height)
-    }
 }
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -7334,11 +6447,6 @@ impl LayoutDetection {
     
     pub fn new(class: LayoutClass, confidence: f64, bbox: BBox) -> Self {
         Self { class, confidence, bbox }
-    }
-
-    pub fn sort_by_confidence_desc(detections: Vec<LayoutDetection>) -> Vec<LayoutDetection> {
-        let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::LayoutDetection::sort_by_confidence_desc(detections_core).into_iter().map(Into::into).collect()
     }
 }
 
@@ -7665,16 +6773,6 @@ pub enum FracType {
     NoBar = 1,
     Linear = 2,
     Skewed = 3,
-}
-
-
-#[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
-pub enum OcrBackendType {
-    #[default]
-    Tesseract = 0,
-    EasyOCR = 1,
-    PaddleOCR = 2,
-    Custom = 3,
 }
 
 
@@ -8031,82 +7129,6 @@ pub enum LayoutClass {
 }
 
 
-#[extendr]
-pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[extendr]
-pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn blake3_hash_file(path: String) -> Result<String> {
-    kreuzberg::cache::blake3_hash_file(std::path::Path::new(&path)).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn get_available_disk_space(path: String) -> Result<f64> {
-    kreuzberg::cache::get_available_disk_space(&path).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn fast_hash(data: Vec<u8>) -> f64 {
-    kreuzberg::cache::fast_hash(&data)
-}
-
-#[extendr]
-pub fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-#[extendr]
-pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<f64> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-#[extendr]
-pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace).map(Into::into)
-}
-
-#[extendr]
-pub fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-#[extendr]
-pub fn init_thread_pools(budget: f64) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_port(port: i32) -> Result<()> {
-    kreuzberg::core::config_validation::validate_port(port).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_host(host: String) -> Result<()> {
-    kreuzberg::core::config_validation::validate_host(&host).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_cors_origin(origin: String) -> Result<()> {
-    kreuzberg::core::config_validation::validate_cors_origin(&origin).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_upload_size(size: f64) -> Result<()> {
-    kreuzberg::core::config_validation::validate_upload_size(size).map_err(|e| e.to_string())
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn validate_binarization_method(method: String) -> Result<()> {
@@ -8271,41 +7293,6 @@ pub fn list_supported_formats() -> Vec<SupportedFormat> {
     kreuzberg::list_supported_formats().into_iter().map(Into::into).collect()
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_processor_cache() -> Result<()> {
-    kreuzberg::core::pipeline::clear_processor_cache().map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_yaml(data: Vec<u8>) -> Result<StructuredDataResult> {
-    kreuzberg::extraction::parse_yaml(&data).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_toml(data: Vec<u8>) -> Result<StructuredDataResult> {
-    kreuzberg::extraction::parse_toml(&data).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<TextExtractionResult> {
-    kreuzberg::extraction::parse_text(&text_bytes, is_markdown).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn transform_to_document_structure(result: ExtractionResult) -> DocumentStructure {
-    let _ = result;
-        Default::default()
-}
-
 #[extendr]
 pub fn transform_extraction_result_to_elements(result: ExtractionResult) -> Vec<Element> {
     let _ = result;
@@ -8314,105 +7301,8 @@ pub fn transform_extraction_result_to_elements(result: ExtractionResult) -> Vec<
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>> {
-    kreuzberg::extraction::hwp::reader::decompress_stream(&data).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn estimate_content_capacity(file_size: f64, format: String) -> f64 {
-    kreuzberg::extraction::estimate_content_capacity(file_size, &format)
-}
-
-#[extendr]
-pub fn estimate_html_markdown_capacity(html_size: f64) -> f64 {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size)
-}
-
-#[extendr]
-pub fn estimate_spreadsheet_capacity(file_size: f64) -> f64 {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size)
-}
-
-#[extendr]
-pub fn estimate_presentation_capacity(file_size: f64) -> f64 {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size)
-}
-
-#[extendr]
-pub fn estimate_table_markdown_capacity(row_count: f64, col_count: f64) -> f64 {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count, col_count)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_eml_content(data: Vec<u8>) -> Result<EmailExtractionResult> {
-    kreuzberg::extraction::parse_eml_content(&data).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<i32>) -> Result<EmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn extract_email_content(data: Vec<u8>, mime_type: String, fallback_codepage: Option<i32>) -> Result<EmailExtractionResult> {
     kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn read_excel_file(file_path: String) -> Result<ExcelWorkbook> {
-    kreuzberg::extraction::read_excel_file(&file_path).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWorkbook> {
-    kreuzberg::extraction::read_excel_bytes(&data, &file_extension).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::docx::extract_text(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> Result<Option<Vec<PageBoundary>>> {
-    kreuzberg::extraction::docx::detect_page_breaks_from_docx(&bytes).map(|val| val.map(|v| v.into_iter().map(Into::into).collect())).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<f64>> {
-    kreuzberg::extraction::docx::detect_table_page_numbers(&bytes).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult> {
-    kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult> {
-    kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8432,84 +7322,13 @@ pub fn djot_to_html(djot_source: String) -> Result<String> {
 }
 
 #[extendr]
-pub fn render_inline_content(elements: Vec<InlineElement>) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core).into()
-}
-
-#[extendr]
-pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content).map(Into::into)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>> {
-    kreuzberg::extractors::iwork::collect_iwa_paths(&content).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>> {
-    kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>> {
-    kreuzberg::extractors::iwork::decode_iwa_stream(&data).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data).into_iter().map(Into::into).collect()
-}
-
-#[extendr]
-pub fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
-#[extendr]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts).into_iter().map(Into::into).collect()
 }
 
 #[extendr]
-pub fn evaluate_native_text_for_ocr(native_text: String, page_count: Option<f64>, thresholds: Option<OcrQualityThresholds>) -> OcrFallbackDecision {
-    let _ = (native_text, page_count, thresholds);
-        Default::default()
-}
-
-#[extendr]
-pub fn evaluate_per_page_ocr(
-    native_text: String,
-    boundaries: Option<Vec<PageBoundary>>,
-    page_count: Option<f64>,
-    thresholds: Option<OcrQualityThresholds>
-) -> OcrFallbackDecision {
-    let _ = (native_text, boundaries, page_count, thresholds);
-        Default::default()
-}
-
-#[extendr]
-pub fn hex_digit_to_u8(c: i32) -> Option<i32> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-#[extendr]
-pub fn parse_hex_byte(h1: i32, h2: i32) -> Option<i32> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
-}
-
-#[extendr]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s).into()
-}
-
-#[extendr]
-pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment).map(Into::into)
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8520,79 +7339,8 @@ pub fn register_default_extractors() -> Result<()> {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn unregister_extractor(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_extractor(&name).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn list_extractors() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_extractors().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_extractors() -> Result<()> {
-    kreuzberg::plugins::clear_extractors().map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn unregister_ocr_backend(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_ocr_backend(&name).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn list_ocr_backends() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_ocr_backends().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_ocr_backends() -> Result<()> {
-    kreuzberg::plugins::clear_ocr_backends().map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn list_post_processors() -> Result<Vec<String>> {
     kreuzberg::plugins::list_post_processors().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn unregister_renderer(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_renderer(&name).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers().into_iter().map(Into::into).collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_renderers() -> Result<()> {
-    kreuzberg::plugins::clear_renderers().map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn unregister_validator(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_validator(&name).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn list_validators() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_validators().map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn clear_validators() -> Result<()> {
-    kreuzberg::plugins::clear_validators().map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8601,25 +7349,8 @@ pub fn sanitize_filename(path: String) -> String {
 }
 
 #[extendr]
-pub fn record_success_on_current_span() -> () {
-    kreuzberg::telemetry::spans::record_success_on_current_span()
-}
-
-#[extendr]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path)).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn from_utf8(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::text::utf8_validation::from_utf8(&bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn string_from_utf8(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::text::utf8_validation::string_from_utf8(bytes).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8630,11 +7361,6 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 #[extendr]
 pub fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text).into()
-}
-
-#[extendr]
-pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text).into()
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8724,74 +7450,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-#[extendr]
-pub fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-#[extendr]
-pub fn create_string_buffer_pool(pool_size: f64, buffer_capacity: f64) -> StringBufferPool {
-    StringBufferPool { inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(pool_size, buffer_capacity)) }
-}
-
-#[extendr]
-pub fn create_byte_buffer_pool(pool_size: f64, buffer_capacity: f64) -> ByteBufferPool {
-    ByteBufferPool { inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)) }
-}
-
-#[extendr]
-pub fn acquire_string_buffer() -> PooledString {
-    PooledString { inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()) }
-}
-
-#[extendr]
-pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table).into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn load_server_config(config_path: Option<String>) -> Result<ServerConfig> {
-    kreuzberg::api::load_server_config(config_path.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json().into()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn serve_with_server_config(extraction_config: ExtractionConfig, server_config: ServerConfig) -> Result<()> {
-    let extraction_config_core: kreuzberg::ExtractionConfig = extraction_config.into();
-    let server_config_core: kreuzberg::ServerConfig = server_config.into();
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub async fn serve_default() -> Result<()> {
-    todo!("async not supported by backend")
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_page_boundaries(boundaries: Vec<PageBoundary>) -> Result<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_page_boundaries(&boundaries_core).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn detect_plain_text_boundaries(text: String) -> Vec<DetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text).into_iter().map(Into::into).collect()
-}
-
-#[extendr]
-pub fn classify_chunk(content: String, heading_context: Option<HeadingContext>) -> ChunkType {
-    let _ = (content, heading_context);
-        Default::default()
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn chunk_text(text: String, config: ChunkingConfig, page_boundaries: Option<Vec<PageBoundary>>) -> Result<ChunkingResult> {
@@ -8823,13 +7481,6 @@ pub fn chunk_text_with_heading_source(
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn chunk_text_with_type(text: String, max_characters: f64, overlap: f64, trim: bool, chunker_type: ChunkerType) -> Result<ChunkingResult> {
-    let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-    kreuzberg::chunking::chunk_text_with_type(&text, max_characters, overlap, trim, chunker_type_core).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn chunk_texts_batch(texts: Vec<String>, config: ChunkingConfig) -> Result<Vec<ChunkingResult>> {
     let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
@@ -8847,13 +7498,6 @@ pub fn chunk_semantic(text: String, config: ChunkingConfig, page_boundaries: Opt
         serde_json::from_str(&json).map_err(|e| e.to_string())
     }).transpose()?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref()).map(|val| ChunkingResult::from(val)).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn validate_utf8_boundaries(text: String, boundaries: Vec<PageBoundary>) -> Result<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core).map_err(|e| e.to_string())
 }
 
 #[extendr]
@@ -8891,11 +7535,6 @@ pub fn download_model(model_type: EmbeddingModelType, cache_dir: Option<String>)
 }
 
 #[extendr]
-pub fn calculate_smart_dpi(page_width: f64, page_height: f64, target_dpi: i32, max_dimension: i32, max_memory_mb: f64) -> i32 {
-    kreuzberg::image::dpi::calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
-#[extendr]
 pub fn calculate_optimal_dpi(page_width: f64, page_height: f64, target_dpi: i32, max_dimension: i32, min_dpi: i32, max_dpi: i32) -> i32 {
     kreuzberg::image::calculate_optimal_dpi(page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi)
 }
@@ -8906,12 +7545,6 @@ pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> Result
     let config_json = serde_json::to_string(&config).map_err(|e| e.to_string())?;
     let config_core: kreuzberg::LanguageDetectionConfig = serde_json::from_str(&config_json).map_err(|e| e.to_string())?;
     kreuzberg::language_detection::detect_languages(&text, &config_core).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn register_language_detection_processor() -> Result<()> {
-    kreuzberg::language_detection::register_language_detection_processor().map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -8929,98 +7562,14 @@ pub fn compute_hash(data: String) -> String {
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
-pub fn validate_tesseract_version(version: i32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn ensure_ort_available() -> () {
-    kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[extendr]
-pub fn is_language_supported(lang: String) -> bool {
-    kreuzberg::paddle_ocr::is_language_supported(&lang)
-}
-
-#[extendr]
-pub fn language_to_script_family(paddle_lang: String) -> String {
-    kreuzberg::paddle_ocr::language_to_script_family(&paddle_lang).into()
-}
-
-#[extendr]
-pub fn map_language_code(kreuzberg_code: String) -> Option<String> {
-    kreuzberg::paddle_ocr::map_language_code(&kreuzberg_code).map(Into::into)
-}
-
-#[extendr]
-pub fn apply_heuristics(detections: Vec<LayoutDetection>, page_width: f64, page_height: f64) -> Vec<LayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::heuristics::apply_heuristics(detections_core, page_width, page_height).into_iter().map(Into::into).collect()
-}
-
-#[extendr]
-pub fn greedy_nms(detections: Vec<LayoutDetection>, iou_threshold: f64) -> Vec<LayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::nms::greedy_nms(detections_core, iou_threshold).into_iter().map(Into::into).collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn initialize_font_cache() -> Result<()> {
-    kreuzberg::pdf::initialize_font_cache().map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn cached_font_count() -> f64 {
-    kreuzberg::pdf::cached_font_count()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<PdfImage>> {
-    kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<Vec<PdfImage>> {
-    kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password).map(|val| val.into_iter().map(Into::into).collect()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>) -> Result<i32> {
-    let images_core: Vec<_> = images.into_iter().map(Into::into).collect();
-    kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images_core).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
 pub fn render_pdf_page_to_png(pdf_bytes: Vec<u8>, page_index: f64, dpi: Option<i32>, password: Option<String>) -> Result<Vec<u8>> {
     kreuzberg::pdf::render_pdf_page_to_png(&pdf_bytes, page_index, dpi, password.as_deref()).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[extendr]
-pub fn post_process_table(table: Vec<Vec<String>>, layout_guided: bool, allow_single_column: bool) -> Option<Vec<Vec<String>>> {
-    kreuzberg::pdf::table_reconstruct::post_process_table(table, layout_guided, allow_single_column)
-}
-
-#[extendr]
-pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
-    kreuzberg::pdf::table_reconstruct::is_well_formed_table(&grid)
 }
 
 #[allow(clippy::missing_errors_doc)]
 #[extendr]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String> {
     kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map(|val| val.into()).map_err(|e| e.to_string())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[extendr]
-pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String> {
-    kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map(|val| val.into()).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -9038,8 +7587,6 @@ pub fn serialize_to_json(result: ExtractionResult) -> Result<String> {
     let result_core: kreuzberg::ExtractionResult = serde_json::from_str(&result_json).map_err(|e| e.to_string())?;
     kreuzberg::serialize_to_json(&result_core).map(|val| val.into()).map_err(|e| e.to_string())
 }
-
-
 
 extendr_module! {
     mod kreuzberg;
@@ -9094,7 +7641,6 @@ extendr_module! {
     impl EntityValidator;
     impl TableValidator;
     impl OcrFallbackDecision;
-    impl OcrBackend;
     impl Plugin;
     impl TokenReductionConfig;
     impl PdfAnnotation;
@@ -9174,7 +7720,6 @@ extendr_module! {
     impl Recyclable;
     impl StringBufferPool;
     impl ByteBufferPool;
-    impl PooledString;
     impl TracingLayer;
     impl ApiDoc;
     impl HealthResponse;
@@ -9229,20 +7774,6 @@ extendr_module! {
     impl PageTiming;
     impl CommonPdfMetadata;
     impl PdfUnifiedExtractionResult;
-    fn is_cache_valid;
-    fn blake3_hash_bytes;
-    fn blake3_hash_file;
-    fn get_available_disk_space;
-    fn fast_hash;
-    fn validate_cache_key;
-    fn filter_old_cache_entries;
-    fn sanitize_namespace;
-    fn is_batch_mode;
-    fn init_thread_pools;
-    fn validate_port;
-    fn validate_host;
-    fn validate_cors_origin;
-    fn validate_upload_size;
     fn validate_binarization_method;
     fn validate_token_reduction_level;
     fn validate_ocr_backend;
@@ -9268,70 +7799,19 @@ extendr_module! {
     fn detect_mime_type_from_bytes;
     fn get_extensions_for_mime;
     fn list_supported_formats;
-    fn clear_processor_cache;
-    fn is_page_text_blank;
-    fn parse_yaml;
-    fn parse_toml;
-    fn parse_text;
-    fn transform_to_document_structure;
     fn transform_extraction_result_to_elements;
-    fn decompress_stream;
-    fn extract_hwp_text;
-    fn estimate_content_capacity;
-    fn estimate_html_markdown_capacity;
-    fn estimate_spreadsheet_capacity;
-    fn estimate_presentation_capacity;
-    fn estimate_table_markdown_capacity;
-    fn parse_eml_content;
-    fn parse_msg_content;
     fn extract_email_content;
-    fn read_excel_file;
-    fn read_excel_bytes;
-    fn extract_text_from_bytes;
-    fn extract_text;
-    fn detect_page_breaks_from_docx;
-    fn detect_table_page_numbers;
-    fn parse_xml_svg;
-    fn parse_xml;
     fn cells_to_text;
     fn cells_to_markdown;
     fn djot_to_html;
-    fn render_inline_content;
-    fn extract_title_from_content;
-    fn collect_iwa_paths;
-    fn read_iwa_file;
-    fn decode_iwa_stream;
-    fn extract_text_from_proto;
-    fn extract_metadata_from_zip;
     fn dedup_text;
-    fn evaluate_native_text_for_ocr;
-    fn evaluate_per_page_ocr;
-    fn hex_digit_to_u8;
-    fn parse_hex_byte;
     fn normalize_whitespace;
-    fn parse_rtf_datetime;
     fn register_default_extractors;
-    fn unregister_extractor;
-    fn list_extractors;
-    fn clear_extractors;
-    fn unregister_ocr_backend;
-    fn list_ocr_backends;
-    fn clear_ocr_backends;
     fn list_post_processors;
-    fn unregister_renderer;
-    fn list_renderers;
-    fn clear_renderers;
-    fn unregister_validator;
-    fn list_validators;
-    fn clear_validators;
     fn sanitize_filename;
-    fn record_success_on_current_span;
     fn sanitize_path;
-    fn from_utf8;
-    fn string_from_utf8;
     fn is_valid_utf8;
     fn clean_extracted_text;
-    fn normalize_spaces;
     fn reduce_tokens;
     fn batch_reduce_tokens;
     fn bold;
@@ -9348,52 +7828,21 @@ extendr_module! {
     fn classify_uri;
     fn safe_decode;
     fn calculate_text_confidence;
-    fn is_markdown_header;
-    fn create_string_buffer_pool;
-    fn create_byte_buffer_pool;
-    fn acquire_string_buffer;
-    fn table_to_markdown;
-    fn load_server_config;
-    fn openapi_json;
-    fn serve_with_server_config;
-    fn serve_default;
-    fn validate_page_boundaries;
-    fn detect_plain_text_boundaries;
-    fn classify_chunk;
     fn chunk_text;
     fn chunk_text_with_heading_source;
-    fn chunk_text_with_type;
     fn chunk_texts_batch;
     fn chunk_semantic;
-    fn validate_utf8_boundaries;
     fn normalize;
     fn get_preset;
     fn list_presets;
     fn warm_model;
     fn download_model;
-    fn calculate_smart_dpi;
     fn calculate_optimal_dpi;
     fn detect_languages;
-    fn register_language_detection_processor;
     fn extract_keywords;
     fn compute_hash;
-    fn validate_tesseract_version;
-    fn ensure_ort_available;
-    fn is_language_supported;
-    fn language_to_script_family;
-    fn map_language_code;
-    fn apply_heuristics;
-    fn greedy_nms;
-    fn initialize_font_cache;
-    fn cached_font_count;
-    fn extract_images_from_pdf;
-    fn extract_images_from_pdf_with_password;
-    fn reextract_raw_images_via_pdfium;
     fn render_pdf_page_to_png;
-    fn post_process_table;
-    fn is_well_formed_table;
     fn extract_text_from_pdf;
-    fn extract_text_from_pdf_with_password;
     fn serialize_to_toon;
     fn serialize_to_json;
 }

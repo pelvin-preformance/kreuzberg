@@ -202,62 +202,6 @@ final class NativeLib {
         return os + "-" + arch;
     }
 
-    static final MethodHandle KREUZBERG_IS_CACHE_VALID = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_cache_valid").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE)
-    );
-    static final MethodHandle KREUZBERG_BLAKE3_HASH_BYTES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_blake3_hash_bytes").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_BLAKE3_HASH_FILE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_blake3_hash_file").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_GET_AVAILABLE_DISK_SPACE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_get_available_disk_space").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_FAST_HASH = LINKER.downcallHandle(
-        LIB.find("kreuzberg_fast_hash").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_CACHE_KEY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_cache_key").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_FILTER_OLD_CACHE_ENTRIES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_filter_old_cache_entries").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE)
-    );
-    static final MethodHandle KREUZBERG_SANITIZE_NAMESPACE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_sanitize_namespace").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_IS_BATCH_MODE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_batch_mode").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN)
-    );
-    static final MethodHandle KREUZBERG_INIT_THREAD_POOLS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_init_thread_pools").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_PORT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_port").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.JAVA_SHORT)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_HOST = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_host").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_CORS_ORIGIN = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_cors_origin").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_UPLOAD_SIZE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_upload_size").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG)
-    );
     static final MethodHandle KREUZBERG_VALIDATE_BINARIZATION_METHOD = LINKER.downcallHandle(
         LIB.find("kreuzberg_validate_binarization_method").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
@@ -358,105 +302,13 @@ final class NativeLib {
         LIB.find("kreuzberg_list_supported_formats").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_CLEAR_PROCESSOR_CACHE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_clear_processor_cache").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_IS_PAGE_TEXT_BLANK = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_page_text_blank").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_YAML = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_yaml").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_TOML = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_toml").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_TEXT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_text").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_BOOLEAN)
-    );
-    static final MethodHandle KREUZBERG_TRANSFORM_TO_DOCUMENT_STRUCTURE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_transform_to_document_structure").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_TRANSFORM_EXTRACTION_RESULT_TO_ELEMENTS = LINKER.downcallHandle(
         LIB.find("kreuzberg_transform_extraction_result_to_elements").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_DECOMPRESS_STREAM = LINKER.downcallHandle(
-        LIB.find("kreuzberg_decompress_stream").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_HWP_TEXT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_hwp_text").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_ESTIMATE_CONTENT_CAPACITY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_estimate_content_capacity").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_ESTIMATE_HTML_MARKDOWN_CAPACITY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_estimate_html_markdown_capacity").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_ESTIMATE_SPREADSHEET_CAPACITY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_estimate_spreadsheet_capacity").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_ESTIMATE_PRESENTATION_CAPACITY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_estimate_presentation_capacity").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_ESTIMATE_TABLE_MARKDOWN_CAPACITY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_estimate_table_markdown_capacity").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_PARSE_EML_CONTENT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_eml_content").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_MSG_CONTENT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_msg_content").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)
-    );
     static final MethodHandle KREUZBERG_EXTRACT_EMAIL_CONTENT = LINKER.downcallHandle(
         LIB.find("kreuzberg_extract_email_content").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)
-    );
-    static final MethodHandle KREUZBERG_READ_EXCEL_FILE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_read_excel_file").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_READ_EXCEL_BYTES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_read_excel_bytes").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_TEXT_FROM_BYTES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_text_from_bytes").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_TEXT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_text").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_DETECT_PAGE_BREAKS_FROM_DOCX = LINKER.downcallHandle(
-        LIB.find("kreuzberg_detect_page_breaks_from_docx").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_DETECT_TABLE_PAGE_NUMBERS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_detect_table_page_numbers").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_XML_SVG = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_xml_svg").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_BOOLEAN)
-    );
-    static final MethodHandle KREUZBERG_PARSE_XML = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_xml").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_BOOLEAN)
     );
     static final MethodHandle KREUZBERG_CELLS_TO_TEXT = LINKER.downcallHandle(
         LIB.find("kreuzberg_cells_to_text").orElseThrow(),
@@ -470,136 +322,28 @@ final class NativeLib {
         LIB.find("kreuzberg_djot_to_html").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_RENDER_INLINE_CONTENT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_render_inline_content").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_TITLE_FROM_CONTENT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_title_from_content").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_COLLECT_IWA_PATHS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_collect_iwa_paths").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_READ_IWA_FILE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_read_iwa_file").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_DECODE_IWA_STREAM = LINKER.downcallHandle(
-        LIB.find("kreuzberg_decode_iwa_stream").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_TEXT_FROM_PROTO = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_text_from_proto").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_METADATA_FROM_ZIP = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_metadata_from_zip").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_DEDUP_TEXT = LINKER.downcallHandle(
         LIB.find("kreuzberg_dedup_text").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_EVALUATE_NATIVE_TEXT_FOR_OCR = LINKER.downcallHandle(
-        LIB.find("kreuzberg_evaluate_native_text_for_ocr").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EVALUATE_PER_PAGE_OCR = LINKER.downcallHandle(
-        LIB.find("kreuzberg_evaluate_per_page_ocr").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_HEX_DIGIT_TO_U8 = LINKER.downcallHandle(
-        LIB.find("kreuzberg_hex_digit_to_u8").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE)
-    );
-    static final MethodHandle KREUZBERG_PARSE_HEX_BYTE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_hex_byte").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE)
-    );
     static final MethodHandle KREUZBERG_NORMALIZE_WHITESPACE = LINKER.downcallHandle(
         LIB.find("kreuzberg_normalize_whitespace").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_PARSE_RTF_DATETIME = LINKER.downcallHandle(
-        LIB.find("kreuzberg_parse_rtf_datetime").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_REGISTER_DEFAULT_EXTRACTORS = LINKER.downcallHandle(
         LIB.find("kreuzberg_register_default_extractors").orElseThrow(),
         FunctionDescriptor.ofVoid()
     );
-    static final MethodHandle KREUZBERG_UNREGISTER_EXTRACTOR = LINKER.downcallHandle(
-        LIB.find("kreuzberg_unregister_extractor").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LIST_EXTRACTORS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_list_extractors").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CLEAR_EXTRACTORS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_clear_extractors").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_UNREGISTER_OCR_BACKEND = LINKER.downcallHandle(
-        LIB.find("kreuzberg_unregister_ocr_backend").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LIST_OCR_BACKENDS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_list_ocr_backends").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CLEAR_OCR_BACKENDS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_clear_ocr_backends").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
     static final MethodHandle KREUZBERG_LIST_POST_PROCESSORS = LINKER.downcallHandle(
         LIB.find("kreuzberg_list_post_processors").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_UNREGISTER_RENDERER = LINKER.downcallHandle(
-        LIB.find("kreuzberg_unregister_renderer").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LIST_RENDERERS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_list_renderers").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CLEAR_RENDERERS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_clear_renderers").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_UNREGISTER_VALIDATOR = LINKER.downcallHandle(
-        LIB.find("kreuzberg_unregister_validator").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LIST_VALIDATORS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_list_validators").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CLEAR_VALIDATORS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_clear_validators").orElseThrow(),
-        FunctionDescriptor.ofVoid()
     );
     static final MethodHandle KREUZBERG_SANITIZE_FILENAME = LINKER.downcallHandle(
         LIB.find("kreuzberg_sanitize_filename").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_RECORD_SUCCESS_ON_CURRENT_SPAN = LINKER.downcallHandle(
-        LIB.find("kreuzberg_record_success_on_current_span").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
     static final MethodHandle KREUZBERG_SANITIZE_PATH = LINKER.downcallHandle(
         LIB.find("kreuzberg_sanitize_path").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_FROM_UTF8 = LINKER.downcallHandle(
-        LIB.find("kreuzberg_from_utf8").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_STRING_FROM_UTF8 = LINKER.downcallHandle(
-        LIB.find("kreuzberg_string_from_utf8").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_IS_VALID_UTF8 = LINKER.downcallHandle(
@@ -608,10 +352,6 @@ final class NativeLib {
     );
     static final MethodHandle KREUZBERG_CLEAN_EXTRACTED_TEXT = LINKER.downcallHandle(
         LIB.find("kreuzberg_clean_extracted_text").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_NORMALIZE_SPACES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_normalize_spaces").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_REDUCE_TOKENS = LINKER.downcallHandle(
@@ -678,54 +418,6 @@ final class NativeLib {
         LIB.find("kreuzberg_calculate_text_confidence").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_IS_MARKDOWN_HEADER = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_markdown_header").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CREATE_STRING_BUFFER_POOL = LINKER.downcallHandle(
-        LIB.find("kreuzberg_create_string_buffer_pool").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_CREATE_BYTE_BUFFER_POOL = LINKER.downcallHandle(
-        LIB.find("kreuzberg_create_byte_buffer_pool").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_ACQUIRE_STRING_BUFFER = LINKER.downcallHandle(
-        LIB.find("kreuzberg_acquire_string_buffer").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_TABLE_TO_MARKDOWN = LINKER.downcallHandle(
-        LIB.find("kreuzberg_table_to_markdown").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LOAD_SERVER_CONFIG = LINKER.downcallHandle(
-        LIB.find("kreuzberg_load_server_config").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_OPENAPI_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_openapi_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_SERVE_WITH_SERVER_CONFIG = LINKER.downcallHandle(
-        LIB.find("kreuzberg_serve_with_server_config").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_SERVE_DEFAULT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_serve_default").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_PAGE_BOUNDARIES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_page_boundaries").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_DETECT_PLAIN_TEXT_BOUNDARIES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_detect_plain_text_boundaries").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_CLASSIFY_CHUNK = LINKER.downcallHandle(
-        LIB.find("kreuzberg_classify_chunk").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_CHUNK_TEXT = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunk_text").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -734,10 +426,6 @@ final class NativeLib {
         LIB.find("kreuzberg_chunk_text_with_heading_source").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_CHUNK_TEXT_WITH_TYPE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunk_text_with_type").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_CHUNK_TEXTS_BATCH = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunk_texts_batch").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -745,10 +433,6 @@ final class NativeLib {
     static final MethodHandle KREUZBERG_CHUNK_SEMANTIC = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunk_semantic").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_VALIDATE_UTF8_BOUNDARIES = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_utf8_boundaries").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_NORMALIZE = LINKER.downcallHandle(
         LIB.find("kreuzberg_normalize").orElseThrow(),
@@ -770,10 +454,6 @@ final class NativeLib {
         LIB.find("kreuzberg_download_model").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_CALCULATE_SMART_DPI = LINKER.downcallHandle(
-        LIB.find("kreuzberg_calculate_smart_dpi").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE)
-    );
     static final MethodHandle KREUZBERG_CALCULATE_OPTIMAL_DPI = LINKER.downcallHandle(
         LIB.find("kreuzberg_calculate_optimal_dpi").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)
@@ -781,10 +461,6 @@ final class NativeLib {
     static final MethodHandle KREUZBERG_DETECT_LANGUAGES = LINKER.downcallHandle(
         LIB.find("kreuzberg_detect_languages").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_REGISTER_LANGUAGE_DETECTION_PROCESSOR = LINKER.downcallHandle(
-        LIB.find("kreuzberg_register_language_detection_processor").orElseThrow(),
-        FunctionDescriptor.ofVoid()
     );
     static final MethodHandle KREUZBERG_EXTRACT_KEYWORDS = LINKER.downcallHandle(
         LIB.find("kreuzberg_extract_keywords").orElseThrow(),
@@ -794,73 +470,13 @@ final class NativeLib {
         LIB.find("kreuzberg_compute_hash").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_VALIDATE_TESSERACT_VERSION = LINKER.downcallHandle(
-        LIB.find("kreuzberg_validate_tesseract_version").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT)
-    );
-    static final MethodHandle KREUZBERG_ENSURE_ORT_AVAILABLE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ensure_ort_available").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_IS_LANGUAGE_SUPPORTED = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_language_supported").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_LANGUAGE_TO_SCRIPT_FAMILY = LINKER.downcallHandle(
-        LIB.find("kreuzberg_language_to_script_family").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_MAP_LANGUAGE_CODE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_map_language_code").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_APPLY_HEURISTICS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_apply_heuristics").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT)
-    );
-    static final MethodHandle KREUZBERG_GREEDY_NMS = LINKER.downcallHandle(
-        LIB.find("kreuzberg_greedy_nms").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_FLOAT)
-    );
-    static final MethodHandle KREUZBERG_INITIALIZE_FONT_CACHE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_initialize_font_cache").orElseThrow(),
-        FunctionDescriptor.ofVoid()
-    );
-    static final MethodHandle KREUZBERG_CACHED_FONT_COUNT = LINKER.downcallHandle(
-        LIB.find("kreuzberg_cached_font_count").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_LONG)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_IMAGES_FROM_PDF = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_images_from_pdf").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_IMAGES_FROM_PDF_WITH_PASSWORD = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_images_from_pdf_with_password").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_REEXTRACT_RAW_IMAGES_VIA_PDFIUM = LINKER.downcallHandle(
-        LIB.find("kreuzberg_reextract_raw_images_via_pdfium").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_RENDER_PDF_PAGE_TO_PNG = LINKER.downcallHandle(
         LIB.find("kreuzberg_render_pdf_page_to_png").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.ADDRESS)
     );
-    static final MethodHandle KREUZBERG_POST_PROCESS_TABLE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_post_process_table").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_BOOLEAN, ValueLayout.JAVA_BOOLEAN)
-    );
-    static final MethodHandle KREUZBERG_IS_WELL_FORMED_TABLE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_is_well_formed_table").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, ValueLayout.ADDRESS)
-    );
     static final MethodHandle KREUZBERG_EXTRACT_TEXT_FROM_PDF = LINKER.downcallHandle(
         LIB.find("kreuzberg_extract_text_from_pdf").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-    static final MethodHandle KREUZBERG_EXTRACT_TEXT_FROM_PDF_WITH_PASSWORD = LINKER.downcallHandle(
-        LIB.find("kreuzberg_extract_text_from_pdf_with_password").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
     static final MethodHandle KREUZBERG_SERIALIZE_TO_TOON = LINKER.downcallHandle(
         LIB.find("kreuzberg_serialize_to_toon").orElseThrow(),
@@ -909,41 +525,6 @@ final class NativeLib {
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
 
-    static final MethodHandle KREUZBERG_STRUCTURED_DATA_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_structured_data_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_STRUCTURED_DATA_RESULT_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_structured_data_result_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_STRUCTURED_DATA_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_structured_data_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_TEXT_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_text_extraction_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_TEXT_EXTRACTION_RESULT_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_text_extraction_result_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_DOCUMENT_STRUCTURE_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_document_structure_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_DOCUMENT_STRUCTURE_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_document_structure_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
     static final MethodHandle KREUZBERG_EMAIL_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
         LIB.find("kreuzberg_email_extraction_result_to_json").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -952,71 +533,6 @@ final class NativeLib {
     static final MethodHandle KREUZBERG_EMAIL_EXTRACTION_RESULT_FREE = LINKER.downcallHandle(
         LIB.find("kreuzberg_email_extraction_result_free").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_EMAIL_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_email_extraction_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_EMAIL_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_email_extraction_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_EXCEL_WORKBOOK_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_excel_workbook_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_EXCEL_WORKBOOK_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_excel_workbook_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_EXCEL_WORKBOOK_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_excel_workbook_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_XML_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_xml_extraction_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_XML_EXTRACTION_RESULT_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_xml_extraction_result_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_XML_EXTRACTION_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_xml_extraction_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_METADATA_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_metadata_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_METADATA_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_metadata_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_OCR_FALLBACK_DECISION_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ocr_fallback_decision_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_OCR_FALLBACK_DECISION_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ocr_fallback_decision_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_OCR_FALLBACK_DECISION_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ocr_fallback_decision_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
 
     static final MethodHandle KREUZBERG_TEXT_ANNOTATION_TO_JSON = LINKER.downcallHandle(
@@ -1089,41 +605,6 @@ final class NativeLib {
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
     );
 
-    static final MethodHandle KREUZBERG_STRING_BUFFER_POOL_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_string_buffer_pool_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_BYTE_BUFFER_POOL_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_byte_buffer_pool_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_POOLED_STRING_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_pooled_string_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_SERVER_CONFIG_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_server_config_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_SERVER_CONFIG_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_server_config_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_CHUNK_TYPE_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunk_type_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_CHUNK_TYPE_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunk_type_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
     static final MethodHandle KREUZBERG_CHUNKING_RESULT_TO_JSON = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunking_result_to_json").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -1132,11 +613,6 @@ final class NativeLib {
     static final MethodHandle KREUZBERG_CHUNKING_RESULT_FREE = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunking_result_free").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_CHUNKING_RESULT_TO_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunking_result_to_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
 
     static final MethodHandle KREUZBERG_CHUNKING_RESULT_TO_JSON = LINKER.downcallHandle(
@@ -1164,16 +640,6 @@ final class NativeLib {
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
     );
 
-    static final MethodHandle KREUZBERG_OCR_QUALITY_THRESHOLDS_FROM_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ocr_quality_thresholds_from_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_OCR_QUALITY_THRESHOLDS_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_ocr_quality_thresholds_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
     static final MethodHandle KREUZBERG_TOKEN_REDUCTION_CONFIG_FROM_JSON = LINKER.downcallHandle(
         LIB.find("kreuzberg_token_reduction_config_from_json").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -1184,21 +650,6 @@ final class NativeLib {
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
     );
 
-    static final MethodHandle KREUZBERG_SERVER_CONFIG_FROM_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_server_config_from_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_HEADING_CONTEXT_FROM_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_heading_context_from_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_HEADING_CONTEXT_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_heading_context_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
     static final MethodHandle KREUZBERG_CHUNKING_CONFIG_FROM_JSON = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunking_config_from_json").orElseThrow(),
         FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
@@ -1206,16 +657,6 @@ final class NativeLib {
 
     static final MethodHandle KREUZBERG_CHUNKING_CONFIG_FREE = LINKER.downcallHandle(
         LIB.find("kreuzberg_chunking_config_free").orElseThrow(),
-        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_CHUNKER_TYPE_FROM_JSON = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunker_type_from_json").orElseThrow(),
-        FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-    );
-
-    static final MethodHandle KREUZBERG_CHUNKER_TYPE_FREE = LINKER.downcallHandle(
-        LIB.find("kreuzberg_chunker_type_free").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
     );
 
@@ -1286,6 +727,16 @@ final class NativeLib {
 
     static final MethodHandle KREUZBERG_TABLE_VALIDATOR_FREE = LINKER.downcallHandle(
         LIB.find("kreuzberg_table_validator_free").orElseThrow(),
+        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
+    );
+
+    static final MethodHandle KREUZBERG_STRING_BUFFER_POOL_FREE = LINKER.downcallHandle(
+        LIB.find("kreuzberg_string_buffer_pool_free").orElseThrow(),
+        FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
+    );
+
+    static final MethodHandle KREUZBERG_BYTE_BUFFER_POOL_FREE = LINKER.downcallHandle(
+        LIB.find("kreuzberg_byte_buffer_pool_free").orElseThrow(),
         FunctionDescriptor.ofVoid(ValueLayout.ADDRESS)
     );
 

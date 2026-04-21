@@ -714,16 +714,7 @@ pub struct JsEntityValidator {
 }
 
 #[napi]
-impl JsEntityValidator {
-    #[allow(clippy::missing_errors_doc)]
-    #[napi]
-    pub fn validate(&self, content: String) -> Result<()> {
-        self.inner
-            .validate(&content)
-            .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-        Ok(())
-    }
-}
+impl JsEntityValidator {}
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[napi(object)]
@@ -1760,7 +1751,7 @@ pub struct JsUri {
 #[derive(Clone)]
 #[napi]
 pub struct JsStringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 #[napi]
@@ -1769,7 +1760,7 @@ impl JsStringBufferPool {}
 #[derive(Clone)]
 #[napi]
 pub struct JsByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 #[napi]
@@ -2162,27 +2153,7 @@ pub struct JsTessdataManager {
 }
 
 #[napi]
-impl JsTessdataManager {
-    #[napi(js_name = "cacheDir")]
-    pub fn cache_dir(&self) -> String {
-        self.inner.cache_dir().to_string_lossy().to_string()
-    }
-
-    #[napi(js_name = "isLanguageCached")]
-    pub fn is_language_cached(&self, lang: String) -> bool {
-        self.inner.is_language_cached(&lang)
-    }
-
-    #[allow(clippy::missing_errors_doc)]
-    #[napi(js_name = "ensureAllLanguages")]
-    pub fn ensure_all_languages(&self) -> Result<i64> {
-        let result = self
-            .inner
-            .ensure_all_languages()
-            .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-        Ok(result as i64)
-    }
-}
+impl JsTessdataManager {}
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 #[napi(object)]
@@ -2536,22 +2507,6 @@ pub enum JsFracType {
 impl Default for JsFracType {
     fn default() -> Self {
         Self::Bar
-    }
-}
-
-#[napi(string_enum)]
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
-pub enum JsOcrBackendType {
-    Tesseract,
-    EasyOCR,
-    PaddleOCR,
-    Custom,
-}
-
-#[allow(clippy::derivable_impls)]
-impl Default for JsOcrBackendType {
-    fn default() -> Self {
-        Self::Tesseract
     }
 }
 
@@ -3078,91 +3033,6 @@ impl Default for JsLayoutClass {
     }
 }
 
-#[napi(js_name = "isCacheValid")]
-pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[napi(js_name = "blake3HashBytes")]
-pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "blake3HashFile")]
-pub fn blake3_hash_file(path: String) -> Result<String> {
-    kreuzberg::cache::blake3_hash_file(std::path::Path::new(&path))
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "getAvailableDiskSpace")]
-pub fn get_available_disk_space(path: String) -> Result<f64> {
-    kreuzberg::cache::get_available_disk_space(&path)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "fastHash")]
-pub fn fast_hash(data: Vec<u8>) -> i64 {
-    kreuzberg::cache::fast_hash(&data) as i64
-}
-
-#[napi(js_name = "validateCacheKey")]
-pub fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-#[napi(js_name = "filterOldCacheEntries")]
-pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<i64> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-        .into_iter()
-        .map(|v| v as i64)
-        .collect()
-}
-
-#[napi(js_name = "sanitizeNamespace")]
-pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace)
-}
-
-#[napi(js_name = "isBatchMode")]
-pub fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-#[napi(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: i64) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget as usize)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validatePort")]
-pub fn validate_port(port: u16) -> Result<()> {
-    kreuzberg::core::config_validation::validate_port(port)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateHost")]
-pub fn validate_host(host: String) -> Result<()> {
-    kreuzberg::core::config_validation::validate_host(&host)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateCorsOrigin")]
-pub fn validate_cors_origin(origin: String) -> Result<()> {
-    kreuzberg::core::config_validation::validate_cors_origin(&origin)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateUploadSize")]
-pub fn validate_upload_size(size: i64) -> Result<()> {
-    kreuzberg::core::config_validation::validate_upload_size(size as usize)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "validateBinarizationMethod")]
 pub fn validate_binarization_method(method: String) -> Result<()> {
@@ -3395,107 +3265,10 @@ pub fn list_supported_formats() -> Vec<JsSupportedFormat> {
         .collect()
 }
 
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearProcessorCache")]
-pub fn clear_processor_cache() -> Result<()> {
-    kreuzberg::core::pipeline::clear_processor_cache()
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "isPageTextBlank")]
-pub fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseYaml")]
-pub fn parse_yaml(data: Vec<u8>) -> Result<JsStructuredDataResult> {
-    kreuzberg::extraction::parse_yaml(&data)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseToml")]
-pub fn parse_toml(data: Vec<u8>) -> Result<JsStructuredDataResult> {
-    kreuzberg::extraction::parse_toml(&data)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseText")]
-pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<JsTextExtractionResult> {
-    kreuzberg::extraction::parse_text(&text_bytes, is_markdown)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "transformToDocumentStructure")]
-pub fn transform_to_document_structure(result: JsExtractionResult) -> JsDocumentStructure {
-    let _ = result;
-    Default::default()
-}
-
 #[napi(js_name = "transformExtractionResultToElements")]
 pub fn transform_extraction_result_to_elements(result: JsExtractionResult) -> Vec<JsElement> {
     let _ = result;
     Vec::new()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "decompressStream")]
-pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>> {
-    kreuzberg::extraction::hwp::reader::decompress_stream(&data)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractHwpText")]
-pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::hwp::extract_hwp_text(&bytes)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "estimateContentCapacity")]
-pub fn estimate_content_capacity(file_size: i64, format: String) -> i64 {
-    kreuzberg::extraction::estimate_content_capacity(file_size as u64, &format) as i64
-}
-
-#[napi(js_name = "estimateHtmlMarkdownCapacity")]
-pub fn estimate_html_markdown_capacity(html_size: i64) -> i64 {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size as u64) as i64
-}
-
-#[napi(js_name = "estimateSpreadsheetCapacity")]
-pub fn estimate_spreadsheet_capacity(file_size: i64) -> i64 {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size as u64) as i64
-}
-
-#[napi(js_name = "estimatePresentationCapacity")]
-pub fn estimate_presentation_capacity(file_size: i64) -> i64 {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size as u64) as i64
-}
-
-#[napi(js_name = "estimateTableMarkdownCapacity")]
-pub fn estimate_table_markdown_capacity(row_count: i64, col_count: i64) -> i64 {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count as usize, col_count as usize) as i64
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseEmlContent")]
-pub fn parse_eml_content(data: Vec<u8>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_eml_content(&data)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseMsgContent")]
-pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<JsEmailExtractionResult> {
-    kreuzberg::extraction::parse_msg_content(&data, fallback_codepage.map(|v| v as u32))
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3506,68 +3279,6 @@ pub fn extract_email_content(
     fallback_codepage: Option<u32>,
 ) -> Result<JsEmailExtractionResult> {
     kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage.map(|v| v as u32))
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "readExcelFile")]
-pub fn read_excel_file(file_path: String) -> Result<JsExcelWorkbook> {
-    kreuzberg::extraction::read_excel_file(&file_path)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "readExcelBytes")]
-pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<JsExcelWorkbook> {
-    kreuzberg::extraction::read_excel_bytes(&data, &file_extension)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTextFromBytes")]
-pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractText")]
-pub fn extract_text(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::extraction::docx::extract_text(&bytes)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "detectPageBreaksFromDocx")]
-pub fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> Result<Option<Vec<JsPageBoundary>>> {
-    kreuzberg::extraction::docx::detect_page_breaks_from_docx(&bytes)
-        .map(|val| val.map(|v| v.into_iter().map(Into::into).collect()))
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "detectTablePageNumbers")]
-pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<i64>> {
-    kreuzberg::extraction::docx::detect_table_page_numbers(&bytes)
-        .map(|val| val.into_iter().map(|v| v as i64).collect())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseXmlSvg")]
-pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<JsXmlExtractionResult> {
-    kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "parseXml")]
-pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<JsXmlExtractionResult> {
-    kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace)
         .map(|val| val.into())
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
@@ -3589,92 +3300,14 @@ pub fn djot_to_html(djot_source: String) -> Result<String> {
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[napi(js_name = "renderInlineContent")]
-pub fn render_inline_content(elements: Vec<JsInlineElement>) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core)
-}
-
-#[napi(js_name = "extractTitleFromContent")]
-pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "collectIwaPaths")]
-pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>> {
-    kreuzberg::extractors::iwork::collect_iwa_paths(&content)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "readIwaFile")]
-pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>> {
-    kreuzberg::extractors::iwork::read_iwa_file(&content, &path)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "decodeIwaStream")]
-pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>> {
-    kreuzberg::extractors::iwork::decode_iwa_stream(&data)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "extractTextFromProto")]
-pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-#[napi(js_name = "extractMetadataFromZip")]
-pub fn extract_metadata_from_zip(content: Vec<u8>) -> JsMetadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
 #[napi(js_name = "dedupText")]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
 }
 
-#[napi(js_name = "evaluateNativeTextForOcr")]
-pub fn evaluate_native_text_for_ocr(
-    native_text: String,
-    page_count: Option<i64>,
-    thresholds: Option<JsOcrQualityThresholds>,
-) -> JsOcrFallbackDecision {
-    let _ = (native_text, page_count, thresholds);
-    Default::default()
-}
-
-#[napi(js_name = "evaluatePerPageOcr")]
-pub fn evaluate_per_page_ocr(
-    native_text: String,
-    boundaries: Option<Vec<JsPageBoundary>>,
-    page_count: Option<i64>,
-    thresholds: Option<JsOcrQualityThresholds>,
-) -> JsOcrFallbackDecision {
-    let _ = (native_text, boundaries, page_count, thresholds);
-    Default::default()
-}
-
-#[napi(js_name = "hexDigitToU8")]
-pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-#[napi(js_name = "parseHexByte")]
-pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
-}
-
 #[napi(js_name = "normalizeWhitespace")]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s)
-}
-
-#[napi(js_name = "parseRtfDatetime")]
-pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3685,85 +3318,10 @@ pub fn register_default_extractors() -> Result<()> {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "unregisterExtractor")]
-pub fn unregister_extractor(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_extractor(&name)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "listExtractors")]
-pub fn list_extractors() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_extractors().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearExtractors")]
-pub fn clear_extractors() -> Result<()> {
-    kreuzberg::plugins::clear_extractors().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "unregisterOcrBackend")]
-pub fn unregister_ocr_backend(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_ocr_backend(&name)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "listOcrBackends")]
-pub fn list_ocr_backends() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_ocr_backends().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearOcrBackends")]
-pub fn clear_ocr_backends() -> Result<()> {
-    kreuzberg::plugins::clear_ocr_backends().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "listPostProcessors")]
 pub fn list_post_processors() -> Result<Vec<String>> {
     kreuzberg::plugins::list_post_processors()
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "unregisterRenderer")]
-pub fn unregister_renderer(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_renderer(&name)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "listRenderers")]
-pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearRenderers")]
-pub fn clear_renderers() -> Result<()> {
-    kreuzberg::plugins::clear_renderers().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "unregisterValidator")]
-pub fn unregister_validator(name: String) -> Result<()> {
-    kreuzberg::plugins::unregister_validator(&name)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "listValidators")]
-pub fn list_validators() -> Result<Vec<String>> {
-    kreuzberg::plugins::list_validators().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "clearValidators")]
-pub fn clear_validators() -> Result<()> {
-    kreuzberg::plugins::clear_validators().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "sanitizeFilename")]
@@ -3771,29 +3329,9 @@ pub fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(std::path::Path::new(&path)).into()
 }
 
-#[napi(js_name = "recordSuccessOnCurrentSpan")]
-pub fn record_success_on_current_span() -> () {
-    kreuzberg::telemetry::spans::record_success_on_current_span()
-}
-
 #[napi(js_name = "sanitizePath")]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "fromUtf8")]
-pub fn from_utf8(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::text::utf8_validation::from_utf8(&bytes)
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "stringFromUtf8")]
-pub fn string_from_utf8(bytes: Vec<u8>) -> Result<String> {
-    kreuzberg::text::utf8_validation::string_from_utf8(bytes)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
 #[napi(js_name = "isValidUtf8")]
@@ -3804,11 +3342,6 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 #[napi(js_name = "cleanExtractedText")]
 pub fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text)
-}
-
-#[napi(js_name = "normalizeSpaces")]
-pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text)
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -3908,94 +3441,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-#[napi(js_name = "isMarkdownHeader")]
-pub fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-#[napi(js_name = "createStringBufferPool")]
-pub fn create_string_buffer_pool(pool_size: i64, buffer_capacity: i64) -> JsStringBufferPool {
-    JsStringBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(
-            pool_size as usize,
-            buffer_capacity as usize,
-        )),
-    }
-}
-
-#[napi(js_name = "createByteBufferPool")]
-pub fn create_byte_buffer_pool(pool_size: i64, buffer_capacity: i64) -> JsByteBufferPool {
-    JsByteBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(
-            pool_size as usize,
-            buffer_capacity as usize,
-        )),
-    }
-}
-
-#[napi(js_name = "tableToMarkdown")]
-pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "loadServerConfig")]
-pub fn load_server_config(config_path: Option<String>) -> Result<JsServerConfig> {
-    kreuzberg::api::load_server_config(config_path.as_deref())
-        .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "openapiJson")]
-pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "serveWithServerConfig")]
-pub async fn serve_with_server_config(
-    extraction_config: JsExtractionConfig,
-    server_config: JsServerConfig,
-) -> Result<()> {
-    let extraction_config_core: kreuzberg::ExtractionConfig = extraction_config.into();
-    let server_config_core: kreuzberg::ServerConfig = server_config.into();
-    let result = kreuzberg::api::serve_with_server_config(extraction_config_core, server_config_core)
-        .await
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "serveDefault")]
-pub async fn serve_default() -> Result<()> {
-    let result = kreuzberg::api::serve_default()
-        .await
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validatePageBoundaries")]
-pub fn validate_page_boundaries(boundaries: Vec<JsPageBoundary>) -> Result<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_page_boundaries(&boundaries_core)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "detectPlainTextBoundaries")]
-pub fn detect_plain_text_boundaries(text: String) -> Vec<JsDetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[napi(js_name = "classifyChunk")]
-pub fn classify_chunk(content: String, heading_context: Option<JsHeadingContext>) -> JsChunkType {
-    let _ = (content, heading_context);
-    Default::default()
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "chunkText")]
 pub fn chunk_text(
@@ -4049,27 +3494,6 @@ pub fn chunk_text_with_heading_source(
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "chunkTextWithType")]
-pub fn chunk_text_with_type(
-    text: String,
-    max_characters: i64,
-    overlap: i64,
-    trim: bool,
-    chunker_type: JsChunkerType,
-) -> Result<JsChunkingResult> {
-    let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-    kreuzberg::chunking::chunk_text_with_type(
-        &text,
-        max_characters as usize,
-        overlap as usize,
-        trim,
-        chunker_type_core,
-    )
-    .map(|val| val.into())
-    .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "chunkTextsBatch")]
 pub fn chunk_texts_batch(texts: Vec<String>, config: JsChunkingConfig) -> Result<Vec<JsChunkingResult>> {
     let texts_refs: Vec<&str> = texts.iter().map(|s| s.as_str()).collect();
@@ -4102,14 +3526,6 @@ pub fn chunk_semantic(
         .transpose()?;
     kreuzberg::chunking::semantic::chunk_semantic(&text, &config_core, page_boundaries_core.as_deref())
         .map(|val| val.into())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateUtf8Boundaries")]
-pub fn validate_utf8_boundaries(text: String, boundaries: Vec<JsPageBoundary>) -> Result<()> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
@@ -4157,17 +3573,6 @@ pub fn download_model(model_type: JsEmbeddingModelType, cache_dir: Option<String
     Ok(())
 }
 
-#[napi(js_name = "calculateSmartDpi")]
-pub fn calculate_smart_dpi(
-    page_width: f64,
-    page_height: f64,
-    target_dpi: i32,
-    max_dimension: i32,
-    max_memory_mb: f64,
-) -> i32 {
-    kreuzberg::image::dpi::calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
 #[napi(js_name = "calculateOptimalDpi")]
 pub fn calculate_optimal_dpi(
     page_width: f64,
@@ -4192,13 +3597,6 @@ pub fn detect_languages(text: String, config: JsLanguageDetectionConfig) -> Resu
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "registerLanguageDetectionProcessor")]
-pub fn register_language_detection_processor() -> Result<()> {
-    kreuzberg::language_detection::register_language_detection_processor()
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractKeywords")]
 pub fn extract_keywords(text: String, config: JsKeywordConfig) -> Result<Vec<JsKeyword>> {
     let config_json =
@@ -4216,86 +3614,6 @@ pub fn compute_hash(data: String) -> String {
 }
 
 #[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "validateTesseractVersion")]
-pub fn validate_tesseract_version(version: u32) -> Result<()> {
-    kreuzberg::ocr::validate_tesseract_version(version as u32)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "ensureOrtAvailable")]
-pub fn ensure_ort_available() -> () {
-    kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[napi(js_name = "isLanguageSupported")]
-pub fn is_language_supported(lang: String) -> bool {
-    kreuzberg::paddle_ocr::is_language_supported(&lang)
-}
-
-#[napi(js_name = "languageToScriptFamily")]
-pub fn language_to_script_family(paddle_lang: String) -> String {
-    kreuzberg::paddle_ocr::language_to_script_family(&paddle_lang).into()
-}
-
-#[napi(js_name = "mapLanguageCode")]
-pub fn map_language_code(kreuzberg_code: String) -> Option<String> {
-    kreuzberg::paddle_ocr::map_language_code(&kreuzberg_code).map(Into::into)
-}
-
-#[napi(js_name = "applyHeuristics")]
-pub fn apply_heuristics(
-    detections: Vec<JsLayoutDetection>,
-    page_width: f64,
-    page_height: f64,
-) -> Vec<JsLayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::heuristics::apply_heuristics(
-        detections_core,
-        page_width as f32,
-        page_height as f32,
-    )
-    .into_iter()
-    .map(Into::into)
-    .collect()
-}
-
-#[napi(js_name = "greedyNms")]
-pub fn greedy_nms(detections: Vec<JsLayoutDetection>, iou_threshold: f64) -> Vec<JsLayoutDetection> {
-    let detections_core: Vec<_> = detections.into_iter().map(Into::into).collect();
-    kreuzberg::layout::postprocessing::nms::greedy_nms(detections_core, iou_threshold as f32)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "initializeFontCache")]
-pub fn initialize_font_cache() -> Result<()> {
-    kreuzberg::pdf::initialize_font_cache().map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[napi(js_name = "cachedFontCount")]
-pub fn cached_font_count() -> i64 {
-    kreuzberg::pdf::cached_font_count() as i64
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractImagesFromPdf")]
-pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<JsPdfImage>> {
-    kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes)
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractImagesFromPdfWithPassword")]
-pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<Vec<JsPdfImage>> {
-    kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
-        .map(|val| val.into_iter().map(Into::into).collect())
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "renderPdfPageToPng")]
 pub fn render_pdf_page_to_png(
     pdf_bytes: Vec<u8>,
@@ -4307,31 +3625,10 @@ pub fn render_pdf_page_to_png(
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
-#[napi(js_name = "postProcessTable")]
-pub fn post_process_table(
-    table: Vec<Vec<String>>,
-    layout_guided: bool,
-    allow_single_column: bool,
-) -> Option<Vec<Vec<String>>> {
-    kreuzberg::pdf::table_reconstruct::post_process_table(table, layout_guided, allow_single_column)
-}
-
-#[napi(js_name = "isWellFormedTable")]
-pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
-    kreuzberg::pdf::table_reconstruct::is_well_formed_table(&grid)
-}
-
 #[allow(clippy::missing_errors_doc)]
 #[napi(js_name = "extractTextFromPdf")]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String> {
     kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes)
-        .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[napi(js_name = "extractTextFromPdfWithPassword")]
-pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String> {
-    kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password)
         .map_err(|e| napi::Error::new(napi::Status::GenericFailure, e.to_string()))
 }
 
@@ -4492,36 +3789,6 @@ impl From<kreuzberg::ExtractionConfig> for JsExtractionConfig {
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
             cancel_token: val.cancel_token.as_ref().map(|v| format!("{v:?}")),
-        }
-    }
-}
-
-#[allow(clippy::needless_update)]
-impl From<JsFileExtractionConfig> for kreuzberg::FileExtractionConfig {
-    fn from(val: JsFileExtractionConfig) -> Self {
-        Self {
-            enable_quality_processing: val.enable_quality_processing,
-            ocr: val.ocr.map(Into::into),
-            force_ocr: val.force_ocr,
-            force_ocr_pages: val.force_ocr_pages.map(|v| v.into_iter().map(|x| x as usize).collect()),
-            disable_ocr: val.disable_ocr,
-            chunking: val.chunking.map(Into::into),
-            content_filter: val.content_filter.map(Into::into),
-            images: val.images.map(Into::into),
-            pdf_options: val.pdf_options.map(Into::into),
-            token_reduction: val.token_reduction.map(Into::into),
-            language_detection: val.language_detection.map(Into::into),
-            pages: val.pages.map(Into::into),
-            postprocessor: val.postprocessor.map(Into::into),
-            html_options: Default::default(),
-            result_format: Default::default(),
-            output_format: Default::default(),
-            include_document_structure: val.include_document_structure,
-            layout: val.layout.map(Into::into),
-            timeout_secs: val.timeout_secs.map(|v| v as u64),
-            tree_sitter: val.tree_sitter.map(Into::into),
-            structured_extraction: val.structured_extraction.map(Into::into),
-            ..Default::default()
         }
     }
 }
@@ -5114,19 +4381,8 @@ impl From<kreuzberg::ServerConfig> for JsServerConfig {
     }
 }
 
-impl From<JsStructuredDataResult> for kreuzberg::extraction::StructuredDataResult {
-    fn from(val: JsStructuredDataResult) -> Self {
-        Self {
-            content: val.content,
-            format: Default::default(),
-            metadata: val.metadata.into_iter().collect(),
-            text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<kreuzberg::extraction::StructuredDataResult> for JsStructuredDataResult {
-    fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
+impl From<kreuzberg::extraction::structured::StructuredDataResult> for JsStructuredDataResult {
+    fn from(val: kreuzberg::extraction::structured::StructuredDataResult) -> Self {
         Self {
             content: val.content,
             format: format!("{:?}", val.format),
@@ -5326,17 +4582,6 @@ impl From<kreuzberg::extraction::OdtProperties> for JsOdtProperties {
             paragraph_count: val.paragraph_count,
             table_count: val.table_count,
             image_count: val.image_count,
-        }
-    }
-}
-
-impl From<JsOcrFallbackDecision> for kreuzberg::extractors::pdf::OcrFallbackDecision {
-    fn from(val: JsOcrFallbackDecision) -> Self {
-        Self {
-            stats: Default::default(),
-            avg_non_whitespace: val.avg_non_whitespace,
-            avg_alnum: val.avg_alnum,
-            fallback: val.fallback,
         }
     }
 }
@@ -5970,33 +5215,11 @@ impl From<kreuzberg::Element> for JsElement {
     }
 }
 
-impl From<JsExcelWorkbook> for kreuzberg::ExcelWorkbook {
-    fn from(val: JsExcelWorkbook) -> Self {
-        Self {
-            sheets: val.sheets.into_iter().map(Into::into).collect(),
-            metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::ExcelWorkbook> for JsExcelWorkbook {
     fn from(val: kreuzberg::ExcelWorkbook) -> Self {
         Self {
             sheets: val.sheets.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
-impl From<JsExcelSheet> for kreuzberg::ExcelSheet {
-    fn from(val: JsExcelSheet) -> Self {
-        Self {
-            name: val.name,
-            markdown: val.markdown,
-            row_count: val.row_count as usize,
-            col_count: val.col_count as usize,
-            cell_count: val.cell_count as usize,
-            table_cells: val.table_cells,
         }
     }
 }
@@ -6014,36 +5237,12 @@ impl From<kreuzberg::ExcelSheet> for JsExcelSheet {
     }
 }
 
-impl From<JsXmlExtractionResult> for kreuzberg::XmlExtractionResult {
-    fn from(val: JsXmlExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            element_count: val.element_count as usize,
-            unique_elements: val.unique_elements,
-        }
-    }
-}
-
 impl From<kreuzberg::XmlExtractionResult> for JsXmlExtractionResult {
     fn from(val: kreuzberg::XmlExtractionResult) -> Self {
         Self {
             content: val.content,
             element_count: val.element_count as i64,
             unique_elements: val.unique_elements,
-        }
-    }
-}
-
-impl From<JsTextExtractionResult> for kreuzberg::TextExtractionResult {
-    fn from(val: JsTextExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            line_count: val.line_count as usize,
-            word_count: val.word_count as usize,
-            character_count: val.character_count as usize,
-            headers: val.headers,
-            links: Default::default(),
-            code_blocks: Default::default(),
         }
     }
 }
@@ -7528,15 +6727,6 @@ impl From<kreuzberg::mcp::ChunkTextParams> for JsChunkTextParams {
     }
 }
 
-impl From<JsDetectedBoundary> for kreuzberg::chunking::boundary_detection::DetectedBoundary {
-    fn from(val: JsDetectedBoundary) -> Self {
-        Self {
-            byte_offset: val.byte_offset as usize,
-            is_header: val.is_header,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::boundary_detection::DetectedBoundary> for JsDetectedBoundary {
     fn from(val: kreuzberg::chunking::boundary_detection::DetectedBoundary) -> Self {
         Self {
@@ -7737,17 +6927,6 @@ impl From<kreuzberg::OrientationResult> for JsOrientationResult {
     }
 }
 
-impl From<JsBBox> for kreuzberg::BBox {
-    fn from(val: JsBBox) -> Self {
-        Self {
-            x1: val.x1 as f32,
-            y1: val.y1 as f32,
-            x2: val.x2 as f32,
-            y2: val.y2 as f32,
-        }
-    }
-}
-
 impl From<kreuzberg::BBox> for JsBBox {
     fn from(val: kreuzberg::BBox) -> Self {
         Self {
@@ -7755,16 +6934,6 @@ impl From<kreuzberg::BBox> for JsBBox {
             y1: val.y1 as f64,
             x2: val.x2 as f64,
             y2: val.y2 as f64,
-        }
-    }
-}
-
-impl From<JsLayoutDetection> for kreuzberg::LayoutDetection {
-    fn from(val: JsLayoutDetection) -> Self {
-        Self {
-            class: val.class.into(),
-            confidence: val.confidence as f32,
-            bbox: val.bbox.into(),
         }
     }
 }
@@ -7831,22 +7000,6 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for JsHierarchyBlock {
             bbox: format!("{:?}", val.bbox),
             font_size: val.font_size as f64,
             hierarchy_level: format!("{:?}", val.hierarchy_level),
-        }
-    }
-}
-
-impl From<JsPdfImage> for kreuzberg::pdf::PdfImage {
-    fn from(val: JsPdfImage) -> Self {
-        Self {
-            page_number: val.page_number as usize,
-            image_index: val.image_index as usize,
-            width: val.width,
-            height: val.height,
-            color_space: val.color_space,
-            bits_per_component: val.bits_per_component,
-            filters: val.filters,
-            data: val.data.into(),
-            decoded_format: val.decoded_format,
         }
     }
 }
@@ -8128,17 +7281,6 @@ impl From<kreuzberg::extraction::docx::math::FracType> for JsFracType {
             kreuzberg::extraction::docx::math::FracType::NoBar => Self::NoBar,
             kreuzberg::extraction::docx::math::FracType::Linear => Self::Linear,
             kreuzberg::extraction::docx::math::FracType::Skewed => Self::Skewed,
-        }
-    }
-}
-
-impl From<kreuzberg::plugins::OcrBackendType> for JsOcrBackendType {
-    fn from(val: kreuzberg::plugins::OcrBackendType) -> Self {
-        match val {
-            kreuzberg::plugins::OcrBackendType::Tesseract => Self::Tesseract,
-            kreuzberg::plugins::OcrBackendType::EasyOCR => Self::EasyOCR,
-            kreuzberg::plugins::OcrBackendType::PaddleOCR => Self::PaddleOCR,
-            kreuzberg::plugins::OcrBackendType::Custom => Self::Custom,
         }
     }
 }
@@ -9473,10 +8615,10 @@ impl From<kreuzberg::UriKind> for JsUriKind {
     }
 }
 
-impl From<kreuzberg::utils::PoolError> for JsPoolError {
-    fn from(val: kreuzberg::utils::PoolError) -> Self {
+impl From<kreuzberg::utils::pool::PoolError> for JsPoolError {
+    fn from(val: kreuzberg::utils::pool::PoolError) -> Self {
         match val {
-            kreuzberg::utils::PoolError::LockPoisoned => Self::LockPoisoned,
+            kreuzberg::utils::pool::PoolError::LockPoisoned => Self::LockPoisoned,
         }
     }
 }
@@ -9536,30 +8678,6 @@ impl From<kreuzberg::PaddleLanguage> for JsPaddleLanguage {
             kreuzberg::PaddleLanguage::Devanagari => Self::Devanagari,
             kreuzberg::PaddleLanguage::Tamil => Self::Tamil,
             kreuzberg::PaddleLanguage::Telugu => Self::Telugu,
-        }
-    }
-}
-
-impl From<JsLayoutClass> for kreuzberg::LayoutClass {
-    fn from(val: JsLayoutClass) -> Self {
-        match val {
-            JsLayoutClass::Caption => Self::Caption,
-            JsLayoutClass::Footnote => Self::Footnote,
-            JsLayoutClass::Formula => Self::Formula,
-            JsLayoutClass::ListItem => Self::ListItem,
-            JsLayoutClass::PageFooter => Self::PageFooter,
-            JsLayoutClass::PageHeader => Self::PageHeader,
-            JsLayoutClass::Picture => Self::Picture,
-            JsLayoutClass::SectionHeader => Self::SectionHeader,
-            JsLayoutClass::Table => Self::Table,
-            JsLayoutClass::Text => Self::Text,
-            JsLayoutClass::Title => Self::Title,
-            JsLayoutClass::DocumentIndex => Self::DocumentIndex,
-            JsLayoutClass::Code => Self::Code,
-            JsLayoutClass::CheckboxSelected => Self::CheckboxSelected,
-            JsLayoutClass::CheckboxUnselected => Self::CheckboxUnselected,
-            JsLayoutClass::Form => Self::Form,
-            JsLayoutClass::KeyValueRegion => Self::KeyValueRegion,
         }
     }
 }

@@ -98,44 +98,44 @@ class KeywordAlgorithm(str, Enum):
     RAKE = "rake"
 
 
-class ImagePreprocessingMetadata:
-    """Placeholder for ImagePreprocessingMetadata type."""
+class PageStructure:
+    """Placeholder for PageStructure type."""
 
 
 class StructuredExtractionConfig:
     """Placeholder for StructuredExtractionConfig type."""
 
 
-class YearRange:
-    """Placeholder for YearRange type."""
-
-
-class OcrPipelineConfig:
-    """Placeholder for OcrPipelineConfig type."""
-
-
-class PageStructure:
-    """Placeholder for PageStructure type."""
+class LanguageDetectionConfig:
+    """Placeholder for LanguageDetectionConfig type."""
 
 
 class DjotContent:
     """Placeholder for DjotContent type."""
 
 
-class ErrorMetadata:
-    """Placeholder for ErrorMetadata type."""
+class ImagePreprocessingMetadata:
+    """Placeholder for ImagePreprocessingMetadata type."""
+
+
+class OcrPipelineConfig:
+    """Placeholder for OcrPipelineConfig type."""
+
+
+class YearRange:
+    """Placeholder for YearRange type."""
 
 
 class TokenReductionOptions:
     """Placeholder for TokenReductionOptions type."""
 
 
-class LanguageDetectionConfig:
-    """Placeholder for LanguageDetectionConfig type."""
-
-
 class OcrRotation:
     """Placeholder for OcrRotation type."""
+
+
+class ErrorMetadata:
+    """Placeholder for ErrorMetadata type."""
 
 
 @dataclass
@@ -174,103 +174,104 @@ class EmailConfig:
     """Windows codepage number to use when an MSG file contains no codepage property."""
 
 
-class ExtractionConfig(TypedDict, total=False):
+@dataclass
+class ExtractionConfig:
     """Main extraction configuration."""
 
-    use_cache: bool
+    use_cache: bool = True
     """Enable caching of extraction results"""
 
-    enable_quality_processing: bool
+    enable_quality_processing: bool = True
     """Enable quality post-processing"""
 
-    ocr: Any | None
+    ocr: Any | None = None
     """OCR configuration (None = OCR disabled)"""
 
-    force_ocr: bool
+    force_ocr: bool = False
     """Force OCR even for searchable PDFs"""
 
-    force_ocr_pages: list[int] | None
+    force_ocr_pages: list[int] | None = None
     """Force OCR on specific pages only (1-indexed page numbers, must be >= 1)."""
 
-    disable_ocr: bool
+    disable_ocr: bool = False
     """Disable OCR entirely, even for images."""
 
-    chunking: Any | None
+    chunking: Any | None = None
     """Text chunking configuration (None = chunking disabled)"""
 
-    content_filter: Any | None
+    content_filter: Any | None = None
     """Content filtering configuration (None = use extractor defaults)."""
 
-    images: Any | None
+    images: Any | None = None
     """Image extraction configuration (None = no image extraction)"""
 
-    pdf_options: Any | None
+    pdf_options: Any | None = None
     """PDF-specific options (None = use defaults)"""
 
-    token_reduction: Any | None
+    token_reduction: Any | None = None
     """Token reduction configuration (None = no token reduction)"""
 
-    language_detection: Any | None
+    language_detection: Any | None = None
     """Language detection configuration (None = no language detection)"""
 
-    pages: Any | None
+    pages: Any | None = None
     """Page extraction configuration (None = no page tracking)"""
 
-    postprocessor: Any | None
+    postprocessor: Any | None = None
     """Post-processor configuration (None = use defaults)"""
 
-    html_options: str | None
+    html_options: str | None = None
     """HTML to Markdown conversion options (None = use defaults)"""
 
-    html_output: Any | None
+    html_output: Any | None = None
     """Styled HTML output configuration."""
 
-    extraction_timeout_secs: int | None
+    extraction_timeout_secs: int | None = None
     """Default per-file timeout in seconds for batch extraction."""
 
-    max_concurrent_extractions: int | None
+    max_concurrent_extractions: int | None = None
     """Maximum concurrent extractions in batch operations (None = (num_cpus × 1.5).ceil())."""
 
-    result_format: str
+    result_format: str = ""
     """Result structure format"""
 
-    security_limits: str | None
+    security_limits: str | None = None
     """Security limits for archive extraction."""
 
-    output_format: str
+    output_format: str = "plain"
     """Content text format (default: Plain)."""
 
-    layout: Any | None
+    layout: Any | None = None
     """Layout detection configuration (None = layout detection disabled)."""
 
-    include_document_structure: bool
+    include_document_structure: bool = False
     """Enable structured document tree output."""
 
-    acceleration: Any | None
+    acceleration: Any | None = None
     """Hardware acceleration configuration for ONNX Runtime models."""
 
-    cache_namespace: str | None
+    cache_namespace: str | None = None
     """Cache namespace for tenant isolation."""
 
-    cache_ttl_secs: int | None
+    cache_ttl_secs: int | None = None
     """Per-request cache TTL in seconds."""
 
-    email: Any | None
+    email: Any | None = None
     """Email extraction configuration (None = use defaults)."""
 
-    concurrency: str | None
+    concurrency: str | None = None
     """Concurrency limits for constrained environments (None = use defaults)."""
 
-    max_archive_depth: int
+    max_archive_depth: int = 0
     """Maximum recursion depth for archive extraction (default: 3)."""
 
-    tree_sitter: Any | None
+    tree_sitter: Any | None = None
     """Tree-sitter language pack configuration (None = tree-sitter disabled)."""
 
-    structured_extraction: Any | None
+    structured_extraction: Any | None = None
     """Structured extraction via LLM (None = disabled)."""
 
-    cancel_token: str | None
+    cancel_token: str | None = None
     """Cancellation token for this extraction (None = no external cancellation)."""
 
 
@@ -715,32 +716,34 @@ class TreeSitterProcessConfig:
     """Content rendering mode for code extraction."""
 
 
-class ServerConfig(TypedDict, total=False):
+@dataclass
+class ServerConfig:
     """API server configuration."""
 
-    host: str
+    host: str = ""
     """Server host address (e.g., "127.0.0.1", "0.0.0.0")"""
 
-    port: int
+    port: int = 0
     """Server port number"""
 
-    cors_origins: list[str]
+    cors_origins: list[str] = field(default_factory=list)
     """CORS allowed origins. Empty vector means allow all origins."""
 
-    max_request_body_bytes: int
+    max_request_body_bytes: int = 0
     """Maximum size of request body in bytes (default: 100 MB)"""
 
-    max_multipart_field_bytes: int
+    max_multipart_field_bytes: int = 0
     """Maximum size of multipart fields in bytes (default: 100 MB)"""
 
 
-class Drawing(TypedDict, total=False):
+@dataclass
+class Drawing:
     """A drawing object extracted from `<w:drawing>`."""
 
-    drawing_type: str
-    extent: str | None
-    doc_properties: str | None
-    image_ref: str | None
+    drawing_type: str = ""
+    extent: str | None = None
+    doc_properties: str | None = None
+    image_ref: str | None = None
 
 @dataclass
 class AnchorProperties:
@@ -780,18 +783,19 @@ class ResolvedStyle:
     paragraph_properties: str = ""
     run_properties: str = ""
 
-class TableProperties(TypedDict, total=False):
+@dataclass
+class TableProperties:
     """Table-level properties from `<w:tblPr>`."""
 
-    style_id: str | None
-    width: str | None
-    alignment: str | None
-    layout: str | None
-    look: str | None
-    borders: str | None
-    cell_margins: str | None
-    indent: str | None
-    caption: str | None
+    style_id: str | None = None
+    width: str | None = None
+    alignment: str | None = None
+    layout: str | None = None
+    look: str | None = None
+    borders: str | None = None
+    cell_margins: str | None = None
+    indent: str | None = None
+    caption: str | None = None
 
 @dataclass
 class XlsxAppProperties:
@@ -950,16 +954,17 @@ class TokenReductionConfig:
     target_reduction: float | None = None
     enable_semantic_clustering: bool = False
 
-class DocumentStructure(TypedDict, total=False):
+@dataclass
+class DocumentStructure:
     """Top-level structured document representation."""
 
-    nodes: list[Any]
+    nodes: list[Any] = field(default_factory=list)
     """All nodes in document/reading order."""
 
-    source_format: str | None
+    source_format: str | None = None
     """Origin format identifier (e.g. "docx", "pptx", "html", "pdf")."""
 
-    relationships: list[Any]
+    relationships: list[Any] = field(default_factory=list)
     """Resolved relationships between nodes (footnote refs, citations, anchor links, etc.)."""
 
 
@@ -1143,70 +1148,71 @@ class TesseractConfig:
     """Use adaptive thresholding method"""
 
 
-class Metadata(TypedDict, total=False):
+@dataclass
+class Metadata:
     """Extraction result metadata."""
 
-    title: str | None
+    title: str | None = None
     """Document title"""
 
-    subject: str | None
+    subject: str | None = None
     """Document subject or description"""
 
-    authors: list[str] | None
+    authors: list[str] | None = None
     """Primary author(s) - always Vec for consistency"""
 
-    keywords: list[str] | None
+    keywords: list[str] | None = None
     """Keywords/tags - always Vec for consistency"""
 
-    language: str | None
+    language: str | None = None
     """Primary language (ISO 639 code)"""
 
-    created_at: str | None
+    created_at: str | None = None
     """Creation timestamp (ISO 8601 format)"""
 
-    modified_at: str | None
+    modified_at: str | None = None
     """Last modification timestamp (ISO 8601 format)"""
 
-    created_by: str | None
+    created_by: str | None = None
     """User who created the document"""
 
-    modified_by: str | None
+    modified_by: str | None = None
     """User who last modified the document"""
 
-    pages: Any | None
+    pages: Any | None = None
     """Page/slide/sheet structure with boundaries"""
 
-    format: dict[str, Any] | None
+    format: dict[str, Any] | None = None
     """Format-specific metadata (discriminated union)"""
 
-    image_preprocessing: Any | None
+    image_preprocessing: Any | None = None
     """Image preprocessing metadata (when OCR preprocessing was applied)"""
 
-    json_schema: str | None
+    json_schema: str | None = None
     """JSON schema (for structured data extraction)"""
 
-    error: Any | None
+    error: Any | None = None
     """Error metadata (for batch operations)"""
 
-    extraction_duration_ms: int | None
+    extraction_duration_ms: int | None = None
     """Extraction duration in milliseconds (for benchmarking)."""
 
-    category: str | None
+    category: str | None = None
     """Document category (from frontmatter or classification)."""
 
-    tags: list[str] | None
+    tags: list[str] | None = None
     """Document tags (from frontmatter)."""
 
-    document_version: str | None
+    document_version: str | None = None
     """Document version string (from frontmatter)."""
 
-    abstract_text: str | None
+    abstract_text: str | None = None
     """Abstract or summary text (from frontmatter)."""
 
-    output_format: str | None
+    output_format: str | None = None
     """Output format identifier (e.g., "markdown", "html", "text")."""
 
-    additional: str
+    additional: str = ""
     """Additional custom fields from postprocessors."""
 
 
@@ -1247,22 +1253,23 @@ class EmailMetadata:
     """List of attachment filenames"""
 
 
-class ArchiveMetadata(TypedDict, total=False):
+@dataclass
+class ArchiveMetadata:
     """Archive (ZIP/TAR/7Z) metadata."""
 
-    format: str
+    format: str = ""
     """Archive format ("ZIP", "TAR", "7Z", etc.)"""
 
-    file_count: int
+    file_count: int = 0
     """Total number of files in the archive"""
 
-    file_list: list[str]
+    file_list: list[str] = field(default_factory=list)
     """List of file paths within the archive"""
 
-    total_size: int
+    total_size: int = 0
     """Total uncompressed size in bytes"""
 
-    compressed_size: int | None
+    compressed_size: int | None = None
     """Compressed size in bytes (if available)"""
 
 
@@ -1484,31 +1491,32 @@ class OcrConfidence:
     """Recognition confidence: how confident about the text content."""
 
 
-class OcrElement(TypedDict, total=False):
+@dataclass
+class OcrElement:
     """A unified OCR element representing detected text with full metadata."""
 
-    text: str
+    text: str = ""
     """The recognized text content."""
 
-    geometry: dict[str, Any]
+    geometry: dict[str, Any] | None = None
     """Bounding geometry (rectangle or quadrilateral)."""
 
-    confidence: Any
+    confidence: Any | None = None
     """Confidence scores for detection and recognition."""
 
-    level: str
+    level: str = "line"
     """Hierarchical level (word, line, block, page)."""
 
-    rotation: Any | None
+    rotation: Any | None = None
     """Rotation information (if detected)."""
 
-    page_number: int
+    page_number: int = 0
     """Page number (1-indexed)."""
 
-    parent_id: str | None
+    parent_id: str | None = None
     """Parent element ID for hierarchical relationships."""
 
-    backend_metadata: dict[str, str]
+    backend_metadata: dict[str, str] = field(default_factory=dict)
     """Backend-specific metadata that doesn't fit the unified schema."""
 
 

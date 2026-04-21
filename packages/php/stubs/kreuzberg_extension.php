@@ -84,15 +84,6 @@ class ByteBufferPool
 }
 
 /**
- * RAII wrapper for a pooled string buffer.
- *
- * Automatically returns the buffer to the pool when dropped.
- */
-class PooledString
-{
-}
-
-/**
  * A [`tower::Layer`] that wraps each extraction in a semantic tracing span.
  */
 class TracingLayer
@@ -5655,14 +5646,6 @@ enum FracType: string
     case Skewed = 'Skewed';
 }
 
-enum OcrBackendType: string
-{
-    case Tesseract = 'Tesseract';
-    case EasyOCR = 'EasyOCR';
-    case PaddleOCR = 'PaddleOCR';
-    case Custom = 'Custom';
-}
-
 enum ReductionLevel: string
 {
     case Off = 'Off';
@@ -5970,26 +5953,6 @@ enum LayoutClass: string
 
 class KreuzbergApi
 {
-    public static function isCacheValid(string $cache_path, float $max_age_days): bool { }
-    public static function blake3HashBytes(string $data): string { }
-    public static function blake3HashFile(string $path): string { }
-    public static function getAvailableDiskSpace(string $path): float { }
-    public static function fastHash(string $data): int { }
-    public static function validateCacheKey(string $key): bool { }
-    /**
-     * @param array<float> $cache_times
-     * @param float $current_time
-     * @param float $max_age_seconds
-     * @return array<int>
-     */
-    public static function filterOldCacheEntries(array $cache_times, float $current_time, float $max_age_seconds): array { }
-    public static function sanitizeNamespace(string $namespace): ?string { }
-    public static function isBatchMode(): bool { }
-    public static function initThreadPools(int $budget): void { }
-    public static function validatePort(int $port): void { }
-    public static function validateHost(string $host): void { }
-    public static function validateCorsOrigin(string $origin): void { }
-    public static function validateUploadSize(int $size): void { }
     public static function validateBinarizationMethod(string $method): void { }
     public static function validateTokenReductionLevel(string $level): void { }
     public static function validateOcrBackend(string $backend): void { }
@@ -6035,31 +5998,8 @@ class KreuzbergApi
     public static function detectMimeTypeFromBytes(string $content): string { }
     public static function getExtensionsForMime(string $mime_type): array { }
     public static function listSupportedFormats(): array { }
-    public static function clearProcessorCache(): void { }
-    public static function isPageTextBlank(string $text): bool { }
-    public static function parseYaml(string $data): \Kreuzberg\StructuredDataResult { }
-    public static function parseToml(string $data): \Kreuzberg\StructuredDataResult { }
-    public static function parseText(string $text_bytes, bool $is_markdown): \Kreuzberg\TextExtractionResult { }
-    public static function transformToDocumentStructure(\Kreuzberg\ExtractionResult $result): \Kreuzberg\DocumentStructure { }
     public static function transformExtractionResultToElements(\Kreuzberg\ExtractionResult $result): array { }
-    public static function decompressStream(string $data): string { }
-    public static function extractHwpText(string $bytes): string { }
-    public static function estimateContentCapacity(int $file_size, string $format): int { }
-    public static function estimateHtmlMarkdownCapacity(int $html_size): int { }
-    public static function estimateSpreadsheetCapacity(int $file_size): int { }
-    public static function estimatePresentationCapacity(int $file_size): int { }
-    public static function estimateTableMarkdownCapacity(int $row_count, int $col_count): int { }
-    public static function parseEmlContent(string $data): \Kreuzberg\EmailExtractionResult { }
-    public static function parseMsgContent(string $data, ?int $fallback_codepage = null): \Kreuzberg\EmailExtractionResult { }
     public static function extractEmailContent(string $data, string $mime_type, ?int $fallback_codepage = null): \Kreuzberg\EmailExtractionResult { }
-    public static function readExcelFile(string $file_path): \Kreuzberg\ExcelWorkbook { }
-    public static function readExcelBytes(string $data, string $file_extension): \Kreuzberg\ExcelWorkbook { }
-    public static function extractTextFromBytes(string $bytes): string { }
-    public static function extractText(string $bytes): string { }
-    public static function detectPageBreaksFromDocx(string $bytes): ?array { }
-    public static function detectTablePageNumbers(string $bytes): array { }
-    public static function parseXmlSvg(string $xml_bytes, bool $preserve_whitespace): \Kreuzberg\XmlExtractionResult { }
-    public static function parseXml(string $xml_bytes, bool $preserve_whitespace): \Kreuzberg\XmlExtractionResult { }
     /**
      * @param array<array<string>> $cells
      * @return string
@@ -6072,56 +6012,17 @@ class KreuzbergApi
     public static function cellsToMarkdown(array $cells): string { }
     public static function djotToHtml(string $djot_source): string { }
     /**
-     * @param array<\Kreuzberg\InlineElement> $elements
-     * @return string
-     */
-    public static function renderInlineContent(array $elements): string { }
-    public static function extractTitleFromContent(string $content): ?string { }
-    public static function collectIwaPaths(string $content): array { }
-    public static function readIwaFile(string $content, string $path): string { }
-    public static function decodeIwaStream(string $data): string { }
-    public static function extractTextFromProto(string $data): array { }
-    public static function extractMetadataFromZip(string $content): \Kreuzberg\Metadata { }
-    /**
      * @param array<string> $texts
      * @return array<string>
      */
     public static function dedupText(array $texts): array { }
-    public static function evaluateNativeTextForOcr(string $native_text, ?int $page_count = null, \Kreuzberg\OcrQualityThresholds $thresholds): \Kreuzberg\OcrFallbackDecision { }
-    /**
-     * @param string $native_text
-     * @param ?array<\Kreuzberg\PageBoundary> $boundaries
-     * @param ?int $page_count
-     * @param \Kreuzberg\OcrQualityThresholds $thresholds
-     * @return \Kreuzberg\OcrFallbackDecision
-     */
-    public static function evaluatePerPageOcr(string $native_text, ?array $boundaries = null, ?int $page_count = null, \Kreuzberg\OcrQualityThresholds $thresholds): \Kreuzberg\OcrFallbackDecision { }
-    public static function hexDigitToU8(int $c): ?int { }
-    public static function parseHexByte(int $h1, int $h2): ?int { }
     public static function normalizeWhitespace(string $s): string { }
-    public static function parseRtfDatetime(string $segment): ?string { }
     public static function registerDefaultExtractors(): void { }
-    public static function unregisterExtractor(string $name): void { }
-    public static function listExtractors(): array { }
-    public static function clearExtractors(): void { }
-    public static function unregisterOcrBackend(string $name): void { }
-    public static function listOcrBackends(): array { }
-    public static function clearOcrBackends(): void { }
     public static function listPostProcessors(): array { }
-    public static function unregisterRenderer(string $name): void { }
-    public static function listRenderers(): array { }
-    public static function clearRenderers(): void { }
-    public static function unregisterValidator(string $name): void { }
-    public static function listValidators(): array { }
-    public static function clearValidators(): void { }
     public static function sanitizeFilename(string $path): string { }
-    public static function recordSuccessOnCurrentSpan(): void { }
     public static function sanitizePath(string $path): string { }
-    public static function fromUtf8(string $bytes): string { }
-    public static function stringFromUtf8(string $bytes): string { }
     public static function isValidUtf8(string $bytes): bool { }
     public static function cleanExtractedText(string $text): string { }
-    public static function normalizeSpaces(string $text): string { }
     public static function reduceTokens(string $text, \Kreuzberg\TokenReductionConfig $config, ?string $language_hint = null): string { }
     /**
      * @param array<string> $texts
@@ -6144,26 +6045,6 @@ class KreuzbergApi
     public static function classifyUri(string $url): \Kreuzberg\UriKind { }
     public static function safeDecode(string $byte_data, ?string $encoding = null): string { }
     public static function calculateTextConfidence(string $text): float { }
-    public static function isMarkdownHeader(string $line): bool { }
-    public static function createStringBufferPool(int $pool_size, int $buffer_capacity): \Kreuzberg\StringBufferPool { }
-    public static function createByteBufferPool(int $pool_size, int $buffer_capacity): \Kreuzberg\ByteBufferPool { }
-    public static function acquireStringBuffer(): \Kreuzberg\PooledString { }
-    /**
-     * @param array<array<string>> $table
-     * @return string
-     */
-    public static function tableToMarkdown(array $table): string { }
-    public static function loadServerConfig(?string $config_path = null): \Kreuzberg\ServerConfig { }
-    public static function openapiJson(): string { }
-    public static function serveWithServerConfigAsync(\Kreuzberg\ExtractionConfig $extraction_config, \Kreuzberg\ServerConfig $server_config): void { }
-    public static function serveDefaultAsync(): void { }
-    /**
-     * @param array<\Kreuzberg\PageBoundary> $boundaries
-     * @return void
-     */
-    public static function validatePageBoundaries(array $boundaries): void { }
-    public static function detectPlainTextBoundaries(string $text): array { }
-    public static function classifyChunk(string $content, ?\Kreuzberg\HeadingContext $heading_context = null): \Kreuzberg\ChunkType { }
     /**
      * @param string $text
      * @param \Kreuzberg\ChunkingConfig $config
@@ -6179,7 +6060,6 @@ class KreuzbergApi
      * @return \Kreuzberg\ChunkingResult
      */
     public static function chunkTextWithHeadingSource(string $text, \Kreuzberg\ChunkingConfig $config, ?array $page_boundaries = null, ?string $heading_source = null): \Kreuzberg\ChunkingResult { }
-    public static function chunkTextWithType(string $text, int $max_characters, int $overlap, bool $trim, \Kreuzberg\ChunkerType $chunker_type): \Kreuzberg\ChunkingResult { }
     /**
      * @param array<string> $texts
      * @param \Kreuzberg\ChunkingConfig $config
@@ -6194,12 +6074,6 @@ class KreuzbergApi
      */
     public static function chunkSemantic(string $text, \Kreuzberg\ChunkingConfig $config, ?array $page_boundaries = null): \Kreuzberg\ChunkingResult { }
     /**
-     * @param string $text
-     * @param array<\Kreuzberg\PageBoundary> $boundaries
-     * @return void
-     */
-    public static function validateUtf8Boundaries(string $text, array $boundaries): void { }
-    /**
      * @param array<float> $v
      * @return array<float>
      */
@@ -6208,55 +6082,12 @@ class KreuzbergApi
     public static function listPresets(): array { }
     public static function warmModel(\Kreuzberg\EmbeddingModelType $model_type, ?string $cache_dir = null): void { }
     public static function downloadModel(\Kreuzberg\EmbeddingModelType $model_type, ?string $cache_dir = null): void { }
-    public static function calculateSmartDpi(float $page_width, float $page_height, int $target_dpi, int $max_dimension, float $max_memory_mb): int { }
     public static function calculateOptimalDpi(float $page_width, float $page_height, int $target_dpi, int $max_dimension, int $min_dpi, int $max_dpi): int { }
     public static function detectLanguages(string $text, \Kreuzberg\LanguageDetectionConfig $config): ?array { }
-    public static function registerLanguageDetectionProcessor(): void { }
     public static function extractKeywords(string $text, \Kreuzberg\KeywordConfig $config): array { }
     public static function computeHash(string $data): string { }
-    public static function validateTesseractVersion(int $version): void { }
-    public static function ensureOrtAvailable(): void { }
-    public static function isLanguageSupported(string $lang): bool { }
-    public static function languageToScriptFamily(string $paddle_lang): string { }
-    public static function mapLanguageCode(string $kreuzberg_code): ?string { }
-    /**
-     * @param array<\Kreuzberg\LayoutDetection> $detections
-     * @param float $page_width
-     * @param float $page_height
-     * @return array<\Kreuzberg\LayoutDetection>
-     */
-    public static function applyHeuristics(array $detections, float $page_width, float $page_height): array { }
-    /**
-     * @param array<\Kreuzberg\LayoutDetection> $detections
-     * @param float $iou_threshold
-     * @return array<\Kreuzberg\LayoutDetection>
-     */
-    public static function greedyNms(array $detections, float $iou_threshold): array { }
-    public static function initializeFontCache(): void { }
-    public static function cachedFontCount(): int { }
-    public static function extractImagesFromPdf(string $pdf_bytes): array { }
-    public static function extractImagesFromPdfWithPassword(string $pdf_bytes, string $password): array { }
-    /**
-     * @param string $pdf_bytes
-     * @param array<\Kreuzberg\PdfImage> $images
-     * @return int
-     */
-    public static function reextractRawImagesViaPdfium(string $pdf_bytes, array $images): int { }
     public static function renderPdfPageToPng(string $pdf_bytes, int $page_index, ?int $dpi = null, ?string $password = null): string { }
-    /**
-     * @param array<array<string>> $table
-     * @param bool $layout_guided
-     * @param bool $allow_single_column
-     * @return ?array<array<string>>
-     */
-    public static function postProcessTable(array $table, bool $layout_guided, bool $allow_single_column): ?array { }
-    /**
-     * @param array<array<string>> $grid
-     * @return bool
-     */
-    public static function isWellFormedTable(array $grid): bool { }
     public static function extractTextFromPdf(string $pdf_bytes): string { }
-    public static function extractTextFromPdfWithPassword(string $pdf_bytes, string $password): string { }
     public static function serializeToToon(\Kreuzberg\ExtractionResult $result): string { }
     public static function serializeToJson(\Kreuzberg\ExtractionResult $result): string { }
 }

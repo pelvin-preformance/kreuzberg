@@ -138,8 +138,6 @@ typedef struct KREUZBERGMetadata KREUZBERGMetadata;
 typedef struct KREUZBERGModelPaths KREUZBERGModelPaths;
 typedef struct KREUZBERGNodeContent KREUZBERGNodeContent;
 typedef struct KREUZBERGNote KREUZBERGNote;
-typedef struct KREUZBERGOcrBackend KREUZBERGOcrBackend;
-typedef struct KREUZBERGOcrBackendType KREUZBERGOcrBackendType;
 typedef struct KREUZBERGOcrBoundingGeometry KREUZBERGOcrBoundingGeometry;
 typedef struct KREUZBERGOcrCacheStats KREUZBERGOcrCacheStats;
 typedef struct KREUZBERGOcrConfidence KREUZBERGOcrConfidence;
@@ -179,7 +177,6 @@ typedef struct KREUZBERGPdfImage KREUZBERGPdfImage;
 typedef struct KREUZBERGPdfUnifiedExtractionResult KREUZBERGPdfUnifiedExtractionResult;
 typedef struct KREUZBERGPlugin KREUZBERGPlugin;
 typedef struct KREUZBERGPoolError KREUZBERGPoolError;
-typedef struct KREUZBERGPooledString KREUZBERGPooledString;
 typedef struct KREUZBERGPostProcessorConfig KREUZBERGPostProcessorConfig;
 typedef struct KREUZBERGPptxAppProperties KREUZBERGPptxAppProperties;
 typedef struct KREUZBERGPptxExtractionResult KREUZBERGPptxExtractionResult;
@@ -599,94 +596,6 @@ KREUZBERGStructuredExtractionConfig *kreuzberg_extraction_config_structured_extr
  * Returned pointers must be freed with the appropriate free function.
  */
 KREUZBERGExtractionConfig *kreuzberg_extraction_config_default(void);
-
-/**
- * Create a new `ExtractionConfig` by applying per-file overrides from a
- * [`FileExtractionConfig`]. Fields that are `Some` in the override replace the
- * corresponding field in `self`; `None` fields keep the original value.
- *
- * Batch-level fields (`max_concurrent_extractions`, `use_cache`, `acceleration`,
- * `security_limits`) are never affected by overrides.
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::{ExtractionConfig, FileExtractionConfig};
- *
- * let base = ExtractionConfig::default();
- * let override_config = FileExtractionConfig {
- *     force_ocr: Some(true),
- *     ..Default::default()
- * };
- * let resolved = base.with_file_overrides(&override_config);
- * assert!(resolved.force_ocr);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGExtractionConfig *kreuzberg_extraction_config_with_file_overrides(const KREUZBERGExtractionConfig *this_,
-                                                                           const KREUZBERGFileExtractionConfig *overrides);
-
-/**
- * Normalize configuration for implicit requirements.
- *
- * Currently handles:
- * - Auto-enabling `extract_pages` when `result_format` is `ElementBased`, because
- *   the element transformation requires per-page data to assign correct page numbers.
- *   Without this, all elements would incorrectly get `page_number=1`.
- * - Auto-enabling `extract_pages` when chunking is configured, because the chunker
- *   needs page boundaries to assign correct page numbers to chunks.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGExtractionConfig *kreuzberg_extraction_config_normalized(const KREUZBERGExtractionConfig *this_);
-
-/**
- * Validate the configuration, returning an error if any settings are invalid.
- *
- * Checks:
- * - OCR backend name is supported (catches typos early)
- * - VLM backend config is present when backend is "vlm"
- * - Pipeline stage backends and VLM configs are valid
- * - Structured extraction schema and LLM model are non-empty
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_extraction_config_validate(const KREUZBERGExtractionConfig *this_);
-
-/**
- * Returns the effective disable-OCR value, accounting for both the top-level
- * `disable_ocr` flag and the `ocr.enabled` shorthand on [`OcrConfig`].
- *
- * Setting `ocr.enabled = false` in configuration is treated as equivalent to
- * `disable_ocr = true`. This method is the single source of truth for whether
- * OCR should be skipped.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_extraction_config_effective_disable_ocr(const KREUZBERGExtractionConfig *this_);
-
-/**
- * Check if image processing is needed by examining OCR and image extraction settings.
- *
- * Returns `true` if either OCR is enabled or image extraction is configured,
- * indicating that image decompression and processing should occur.
- * Returns `false` if both are disabled, allowing optimization to skip unnecessary
- * image decompression for text-only extraction workflows.
- *
- * # Optimization Impact
- * For text-only extractions (no OCR, no image extraction), skipping image
- * decompression can improve CPU utilization by 5-10% by avoiding wasteful
- * image I/O and processing when results won't be used.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_extraction_config_needs_image_processing(const KREUZBERGExtractionConfig *this_);
 
 /**
  * Create a `FileExtractionConfig` from a JSON string. Returns null on failure.
@@ -1602,46 +1511,6 @@ char *kreuzberg_ocr_config_vlm_prompt(const KREUZBERGOcrConfig *ptr);
 KREUZBERGOcrConfig *kreuzberg_ocr_config_default(void);
 
 /**
- * Validates that the configured backend is supported.
- *
- * This method checks that the backend name is one of the supported OCR backends:
- * - tesseract
- * - easyocr
- * - paddleocr
- *
- * Typos in backend names are caught at configuration validation time, not at runtime.
- * Also validates pipeline stage backends when a pipeline is configured.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_ocr_config_validate(const KREUZBERGOcrConfig *this_);
-
-/**
- * Returns the effective quality thresholds, using configured values or defaults.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrQualityThresholds *kreuzberg_ocr_config_effective_thresholds(const KREUZBERGOcrConfig *this_);
-
-/**
- * Returns the effective pipeline config.
- *
- * - If `pipeline` is explicitly set, returns it.
- * - If `paddle-ocr` is compiled in and the backend is the default
- *   (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
- * - Otherwise returns `None` (single-backend mode).
- *
- * Explicit non-default backend selections are honored as-is — a silent
- * paddleocr fallback would mask errors from the chosen backend.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrPipelineConfig *kreuzberg_ocr_config_effective_pipeline(const KREUZBERGOcrConfig *this_);
-
-/**
  * Create a `PageConfig` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -1888,17 +1757,6 @@ char *kreuzberg_post_processor_config_enabled_processors(const KREUZBERGPostProc
 char *kreuzberg_post_processor_config_disabled_processors(const KREUZBERGPostProcessorConfig *ptr);
 
 /**
- * Pre-compute HashSets for O(1) processor name lookups.
- *
- * This method converts the enabled/disabled processor Vec to HashSet
- * for constant-time lookups in the pipeline.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_post_processor_config_build_lookup_sets(KREUZBERGPostProcessorConfig *this_);
-
-/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -1990,64 +1848,6 @@ int32_t kreuzberg_chunking_config_prepend_heading_context(const KREUZBERGChunkin
  * Pointer must be a valid handle returned by this library.
  */
 float kreuzberg_chunking_config_topic_threshold(const KREUZBERGChunkingConfig *ptr);
-
-/**
- * Set the chunker type.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingConfig *kreuzberg_chunking_config_with_chunker_type(KREUZBERGChunkingConfig *this_,
-                                                                     const KREUZBERGChunkerType *chunker_type);
-
-/**
- * Set the sizing strategy.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingConfig *kreuzberg_chunking_config_with_sizing(KREUZBERGChunkingConfig *this_,
-                                                               const KREUZBERGChunkSizing *sizing);
-
-/**
- * Enable or disable prepending heading context to chunk content.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingConfig *kreuzberg_chunking_config_with_prepend_heading_context(KREUZBERGChunkingConfig *this_,
-                                                                                int32_t prepend);
-
-/**
- * Set the cosine similarity threshold for semantic topic boundary detection.
- *
- * # Panics
- *
- * Panics if `threshold` is outside `[0.0, 1.0]`.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingConfig *kreuzberg_chunking_config_with_topic_threshold(KREUZBERGChunkingConfig *this_,
-                                                                        float threshold);
-
-/**
- * Resolve a preset name into concrete chunking and embedding configuration.
- *
- * When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
- * `overlap` from the preset definition, and configures the embedding model if
- * no embedding config was explicitly provided.
- *
- * If the preset name is not recognized, a warning is logged and the config
- * is returned unchanged.
- *
- * Requires the `embeddings` feature. Without it, this is a no-op that returns
- * the config unchanged.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingConfig *kreuzberg_chunking_config_resolve_preset(const KREUZBERGChunkingConfig *this_);
 
 /**
  * # Safety
@@ -2542,22 +2342,6 @@ char *kreuzberg_structured_data_result_text_fields(const KREUZBERGStructuredData
  * Pointer must have been returned by this library, or be null.
  */
 void kreuzberg_stream_reader_free(KREUZBERGStreamReader *ptr);
-
-/**
- * Current byte position within the stream.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint64_t kreuzberg_stream_reader_position(const KREUZBERGStreamReader *this_);
-
-/**
- * Number of bytes remaining from the current position to the end.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_stream_reader_remaining(const KREUZBERGStreamReader *this_);
 
 /**
  * Free a `ImageOcrResult` handle.
@@ -3271,27 +3055,11 @@ void kreuzberg_zip_bomb_validator_free(KREUZBERGZipBombValidator *ptr);
 void kreuzberg_string_growth_validator_free(KREUZBERGStringGrowthValidator *ptr);
 
 /**
- * Get current size.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_string_growth_validator_current_size(const KREUZBERGStringGrowthValidator *this_);
-
-/**
  * Free a `IterationValidator` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
  */
 void kreuzberg_iteration_validator_free(KREUZBERGIterationValidator *ptr);
-
-/**
- * Get current iteration count.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_iteration_validator_current_count(const KREUZBERGIterationValidator *this_);
 
 /**
  * Free a `DepthValidator` handle.
@@ -3301,22 +3069,6 @@ uintptr_t kreuzberg_iteration_validator_current_count(const KREUZBERGIterationVa
 void kreuzberg_depth_validator_free(KREUZBERGDepthValidator *ptr);
 
 /**
- * Pop a level (decrease depth).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_depth_validator_pop(KREUZBERGDepthValidator *this_);
-
-/**
- * Get current depth.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_depth_validator_current_depth(const KREUZBERGDepthValidator *this_);
-
-/**
  * Free a `EntityValidator` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
@@ -3324,32 +3076,11 @@ uintptr_t kreuzberg_depth_validator_current_depth(const KREUZBERGDepthValidator 
 void kreuzberg_entity_validator_free(KREUZBERGEntityValidator *ptr);
 
 /**
- * Validate entity length.
- *
- * # Returns
- * * `Ok(())` if length is within limits
- * * `Err(SecurityError)` if length exceeds limit
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_entity_validator_validate(const KREUZBERGEntityValidator *this_,
-                                            const char *content);
-
-/**
  * Free a `TableValidator` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
  */
 void kreuzberg_table_validator_free(KREUZBERGTableValidator *ptr);
-
-/**
- * Get current cell count.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_table_validator_current_cells(const KREUZBERGTableValidator *this_);
 
 /**
  * Free a `OcrFallbackDecision` handle.
@@ -3872,77 +3603,6 @@ char *kreuzberg_document_structure_source_format(const KREUZBERGDocumentStructur
  * Pointer must be a valid handle returned by this library.
  */
 char *kreuzberg_document_structure_relationships(const KREUZBERGDocumentStructure *ptr);
-
-/**
- * Create a `DocumentStructure` with pre-allocated capacity.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGDocumentStructure *kreuzberg_document_structure_with_capacity(uintptr_t capacity);
-
-/**
- * Push a node and return its `NodeIndex`.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint32_t kreuzberg_document_structure_push_node(KREUZBERGDocumentStructure *this_,
-                                                const KREUZBERGDocumentNode *node);
-
-/**
- * Add a child to an existing parent node.
- *
- * Updates both the parent's `children` list and the child's `parent` field.
- *
- * # Panics
- *
- * Panics if either index is out of bounds.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_document_structure_add_child(KREUZBERGDocumentStructure *this_,
-                                            uint32_t parent,
-                                            uint32_t child);
-
-/**
- * Validate all node indices are in bounds and parent-child relationships
- * are bidirectionally consistent.
- *
- * # Errors
- *
- * Returns a descriptive error string if validation fails.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_document_structure_validate(const KREUZBERGDocumentStructure *this_);
-
-/**
- * Get a node by index.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGDocumentNode *kreuzberg_document_structure_get(const KREUZBERGDocumentStructure *this_,
-                                                        uint32_t index);
-
-/**
- * Get the total number of nodes.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_document_structure_len(const KREUZBERGDocumentStructure *this_);
-
-/**
- * Check if the document structure is empty.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_document_structure_is_empty(const KREUZBERGDocumentStructure *this_);
 
 /**
  * # Safety
@@ -6586,14 +6246,6 @@ char *kreuzberg_html_metadata_images(const KREUZBERGHtmlMetadata *ptr);
 char *kreuzberg_html_metadata_structured_data(const KREUZBERGHtmlMetadata *ptr);
 
 /**
- * Check if metadata is empty (no meaningful content extracted).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_html_metadata_is_empty(const KREUZBERGHtmlMetadata *this_);
-
-/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
@@ -7354,29 +7006,6 @@ double kreuzberg_ocr_confidence_detection(const KREUZBERGOcrConfidence *ptr);
 double kreuzberg_ocr_confidence_recognition(const KREUZBERGOcrConfidence *ptr);
 
 /**
- * Create confidence from Tesseract's single confidence value.
- *
- * Tesseract provides confidence as 0-100, which we normalize to 0.0-1.0.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrConfidence *kreuzberg_ocr_confidence_from_tesseract(double confidence);
-
-/**
- * Create confidence from PaddleOCR scores.
- *
- * Both scores should be in 0.0-1.0 range, but PaddleOCR may occasionally return
- * values slightly above 1.0 due to model calibration. This method clamps both
- * values to ensure they stay within the valid 0.0-1.0 range.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrConfidence *kreuzberg_ocr_confidence_from_paddle(float box_score,
-                                                             float text_score);
-
-/**
  * Create a `OcrRotation` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -7412,26 +7041,6 @@ double kreuzberg_ocr_rotation_angle_degrees(const KREUZBERGOcrRotation *ptr);
  * Pointer must be a valid handle returned by this library.
  */
 double kreuzberg_ocr_rotation_confidence(const KREUZBERGOcrRotation *ptr);
-
-/**
- * Create rotation from PaddleOCR angle classification.
- *
- * PaddleOCR uses angle_index (0-3) representing 0, 90, 180, 270 degrees.
- *
- * # Arguments
- *
- * * `angle_index` - Must be in range 0..=3; invalid values return an error
- * * `angle_score` - Confidence score for rotation detection
- *
- * # Errors
- *
- * Returns an error if `angle_index` is not in the valid range (0-3).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrRotation *kreuzberg_ocr_rotation_from_paddle(int32_t angle_index,
-                                                         float angle_score);
 
 /**
  * Create a `OcrElement` from a JSON string. Returns null on failure.
@@ -7511,52 +7120,6 @@ char *kreuzberg_ocr_element_parent_id(const KREUZBERGOcrElement *ptr);
  * Pointer must be a valid handle returned by this library.
  */
 char *kreuzberg_ocr_element_backend_metadata(const KREUZBERGOcrElement *ptr);
-
-/**
- * Set the hierarchical level.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrElement *kreuzberg_ocr_element_with_level(KREUZBERGOcrElement *this_,
-                                                      const KREUZBERGOcrElementLevel *level);
-
-/**
- * Set rotation information.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrElement *kreuzberg_ocr_element_with_rotation(KREUZBERGOcrElement *this_,
-                                                         const KREUZBERGOcrRotation *rotation);
-
-/**
- * Set page number.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrElement *kreuzberg_ocr_element_with_page_number(KREUZBERGOcrElement *this_,
-                                                            uintptr_t page_number);
-
-/**
- * Set parent element ID.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrElement *kreuzberg_ocr_element_with_parent_id(KREUZBERGOcrElement *this_,
-                                                          const char *parent_id);
-
-/**
- * Add backend-specific metadata.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrElement *kreuzberg_ocr_element_with_metadata(KREUZBERGOcrElement *this_,
-                                                         const char *key,
-                                                         const char *value);
 
 /**
  * Create a `OcrElementConfig` from a JSON string. Returns null on failure.
@@ -8011,69 +7574,6 @@ uint32_t kreuzberg_uri_page(const KREUZBERGUri *ptr);
 KREUZBERGUriKind *kreuzberg_uri_kind(const KREUZBERGUri *ptr);
 
 /**
- * Create a new hyperlink URI, auto-classifying `mailto:` as Email and `#` as Anchor.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_hyperlink(const char *url,
-                                      const char *label);
-
-/**
- * Create a new image URI.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_image(const char *url,
-                                  const char *label);
-
-/**
- * Create a new citation URI (for DOIs, academic references).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_citation(const char *url,
-                                     const char *label);
-
-/**
- * Create a new anchor/cross-reference URI.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_anchor(const char *url,
-                                   const char *label);
-
-/**
- * Create a new email URI.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_email(const char *url,
-                                  const char *label);
-
-/**
- * Create a new reference URI.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_reference(const char *url,
-                                      const char *label);
-
-/**
- * Set the page number.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGUri *kreuzberg_uri_with_page(KREUZBERGUri *this_,
-                                      uint32_t page);
-
-/**
  * Free a `StringBufferPool` handle.
  * # Safety
  * Pointer must have been returned by this library, or be null.
@@ -8086,28 +7586,6 @@ void kreuzberg_string_buffer_pool_free(KREUZBERGStringBufferPool *ptr);
  * Pointer must have been returned by this library, or be null.
  */
 void kreuzberg_byte_buffer_pool_free(KREUZBERGByteBufferPool *ptr);
-
-/**
- * Free a `PooledString` handle.
- * # Safety
- * Pointer must have been returned by this library, or be null.
- */
-void kreuzberg_pooled_string_free(KREUZBERGPooledString *ptr);
-
-/**
- * Get immutable access to the underlying string buffer.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_pooled_string_as_str(const KREUZBERGPooledString *this_);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_pooled_string_drop(KREUZBERGPooledString *this_);
 
 /**
  * Free a `TracingLayer` handle.
@@ -9414,77 +8892,6 @@ KREUZBERGRakeParams *kreuzberg_keyword_config_rake_params(const KREUZBERGKeyword
 KREUZBERGKeywordConfig *kreuzberg_keyword_config_default(void);
 
 /**
- * Create a new configuration with YAKE algorithm.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_yake(void);
-
-/**
- * Create a new configuration with RAKE algorithm.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_rake(void);
-
-/**
- * Set maximum number of keywords to extract.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_max_keywords(KREUZBERGKeywordConfig *this_,
-                                                                   uintptr_t max);
-
-/**
- * Set minimum score threshold.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_min_score(KREUZBERGKeywordConfig *this_,
-                                                                float score);
-
-/**
- * Set n-gram range.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_ngram_range(KREUZBERGKeywordConfig *this_,
-                                                                  uintptr_t min,
-                                                                  uintptr_t max);
-
-/**
- * Set language for stopword filtering.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_language(KREUZBERGKeywordConfig *this_,
-                                                               const char *lang);
-
-/**
- * Set YAKE-specific parameters.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_yake_params(KREUZBERGKeywordConfig *this_,
-                                                                  const KREUZBERGYakeParams *params);
-
-/**
- * Set RAKE-specific parameters.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeywordConfig *kreuzberg_keyword_config_with_rake_params(KREUZBERGKeywordConfig *this_,
-                                                                  const KREUZBERGRakeParams *params);
-
-/**
  * Create a `Keyword` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -9534,17 +8941,6 @@ KREUZBERGKeywordAlgorithm *kreuzberg_keyword_algorithm(const KREUZBERGKeyword *p
  * Pointer must be a valid handle returned by this library.
  */
 char *kreuzberg_keyword_positions(const KREUZBERGKeyword *ptr);
-
-/**
- * Create a new keyword with positions.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGKeyword *kreuzberg_keyword_with_positions(const char *text,
-                                                   float score,
-                                                   const KREUZBERGKeywordAlgorithm *algorithm,
-                                                   const char *positions);
 
 /**
  * Free a `OcrCacheStats` handle.
@@ -9601,35 +8997,6 @@ char *kreuzberg_recognized_table_markdown(const KREUZBERGRecognizedTable *ptr);
  * Pointer must have been returned by this library, or be null.
  */
 void kreuzberg_tessdata_manager_free(KREUZBERGTessdataManager *ptr);
-
-/**
- * Get the cache directory path.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_tessdata_manager_cache_dir(const KREUZBERGTessdataManager *this_);
-
-/**
- * Check if a specific language traineddata file is cached.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_tessdata_manager_is_language_cached(const KREUZBERGTessdataManager *this_,
-                                                      const char *lang);
-
-/**
- * Downloads all tessdata_fast traineddata files to the cache directory.
- *
- * Skips files that already exist. Returns the count of newly downloaded files.
- *
- * Requires the `paddle-ocr` feature for HTTP download support (ureq).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_tessdata_manager_ensure_all_languages(const KREUZBERGTessdataManager *this_);
 
 /**
  * Create a `PaddleOcrConfig` from a JSON string. Returns null on failure.
@@ -9737,168 +9104,6 @@ float kreuzberg_paddle_ocr_config_drop_score(const KREUZBERGPaddleOcrConfig *ptr
  * Pointer must be a valid handle returned by this library.
  */
 char *kreuzberg_paddle_ocr_config_model_tier(const KREUZBERGPaddleOcrConfig *ptr);
-
-/**
- * Sets a custom cache directory for model files.
- *
- * # Arguments
- *
- * * `path` - Path to cache directory
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::PaddleOcrConfig;
- * use std::path::PathBuf;
- *
- * let config = PaddleOcrConfig::new("en")
- *     .with_cache_dir(PathBuf::from("/tmp/paddle-cache"));
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_cache_dir(KREUZBERGPaddleOcrConfig *this_,
-                                                                     const char *path);
-
-/**
- * Enables or disables table structure detection.
- *
- * # Arguments
- *
- * * `enable` - Whether to enable table detection
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::PaddleOcrConfig;
- *
- * let config = PaddleOcrConfig::new("en")
- *     .with_table_detection(true);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_table_detection(KREUZBERGPaddleOcrConfig *this_,
-                                                                           int32_t enable);
-
-/**
- * Enables or disables angle classification for rotated text.
- *
- * # Arguments
- *
- * * `enable` - Whether to enable angle classification
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_angle_cls(KREUZBERGPaddleOcrConfig *this_,
-                                                                     int32_t enable);
-
-/**
- * Sets the database threshold for text detection.
- *
- * # Arguments
- *
- * * `threshold` - Detection threshold (0.0-1.0)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_det_db_thresh(KREUZBERGPaddleOcrConfig *this_,
-                                                                         float threshold);
-
-/**
- * Sets the box threshold for text bounding box refinement.
- *
- * # Arguments
- *
- * * `threshold` - Box threshold (0.0-1.0)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_det_db_box_thresh(KREUZBERGPaddleOcrConfig *this_,
-                                                                             float threshold);
-
-/**
- * Sets the unclip ratio for expanding text bounding boxes.
- *
- * # Arguments
- *
- * * `ratio` - Unclip ratio (typically 1.5-2.0)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_det_db_unclip_ratio(KREUZBERGPaddleOcrConfig *this_,
-                                                                               float ratio);
-
-/**
- * Sets the maximum side length for detection images.
- *
- * # Arguments
- *
- * * `length` - Maximum side length in pixels
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_det_limit_side_len(KREUZBERGPaddleOcrConfig *this_,
-                                                                              uint32_t length);
-
-/**
- * Sets the batch size for recognition inference.
- *
- * # Arguments
- *
- * * `batch_size` - Number of text regions to process simultaneously
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_rec_batch_num(KREUZBERGPaddleOcrConfig *this_,
-                                                                         uint32_t batch_size);
-
-/**
- * Sets the minimum recognition confidence threshold.
- *
- * # Arguments
- *
- * * `score` - Minimum confidence (0.0-1.0), text below this is dropped
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_drop_score(KREUZBERGPaddleOcrConfig *this_,
-                                                                      float score);
-
-/**
- * Sets padding in pixels added around images before detection.
- *
- * # Arguments
- *
- * * `padding` - Padding in pixels (0-100)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_padding(KREUZBERGPaddleOcrConfig *this_,
-                                                                   uint32_t padding);
-
-/**
- * Sets the model tier controlling detection/recognition model size.
- *
- * # Arguments
- *
- * * `tier` - `"mobile"` (default, lightweight, faster) or `"server"` (high accuracy, GPU/complex documents)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPaddleOcrConfig *kreuzberg_paddle_ocr_config_with_model_tier(KREUZBERGPaddleOcrConfig *this_,
-                                                                      const char *tier);
 
 /**
  * Creates a default configuration with English language support.
@@ -10016,65 +9221,6 @@ float kreuzberg_b_box_x2(const KREUZBERGBBox *ptr);
 float kreuzberg_b_box_y2(const KREUZBERGBBox *ptr);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_width(const KREUZBERGBBox *this_);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_height(const KREUZBERGBBox *this_);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_area(const KREUZBERGBBox *this_);
-
-/**
- * Area of intersection with another bounding box.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_intersection_area(const KREUZBERGBBox *this_,
-                                        const KREUZBERGBBox *other);
-
-/**
- * Intersection over Union with another bounding box.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_iou(const KREUZBERGBBox *this_,
-                          const KREUZBERGBBox *other);
-
-/**
- * Fraction of `other` that is contained within `self`.
- * Returns 0.0..=1.0 where 1.0 means `other` is fully inside `self`.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_containment_of(const KREUZBERGBBox *this_,
-                                     const KREUZBERGBBox *other);
-
-/**
- * Fraction of page area this bbox covers.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-float kreuzberg_b_box_page_coverage(const KREUZBERGBBox *this_,
-                                    float page_width,
-                                    float page_height);
-
-/**
  * Create a `LayoutDetection` from a JSON string. Returns null on failure.
  * # Safety
  * JSON string must be valid UTF-8 and null-terminated.
@@ -10117,14 +9263,6 @@ float kreuzberg_layout_detection_confidence(const KREUZBERGLayoutDetection *ptr)
  * Pointer must be a valid handle returned by this library.
  */
 KREUZBERGBBox *kreuzberg_layout_detection_bbox(const KREUZBERGLayoutDetection *ptr);
-
-/**
- * Sort detections by confidence in descending order.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_layout_detection_sort_by_confidence_desc(const char *detections);
 
 /**
  * Create a `DetectionResult` from a JSON string. Returns null on failure.
@@ -10681,21 +9819,6 @@ int32_t kreuzberg_frac_type_from_i32(int32_t value);
 int32_t kreuzberg_frac_type_from_str(const char *name);
 
 /**
- * Convert an integer to a `OcrBackendType` variant. Returns -1 on invalid input.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_ocr_backend_type_from_i32(int32_t value);
-
-/**
- * Convert a `OcrBackendType` variant name (C string) to its integer value. Returns -1 on invalid input.
- * # Safety
- * Caller must ensure `ptr` is a valid pointer to a `c_char` or null.
- */
-int32_t kreuzberg_ocr_backend_type_from_str(const char *name);
-
-/**
  * Convert an integer to a `ReductionLevel` variant. Returns -1 on invalid input.
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
@@ -11054,228 +10177,6 @@ int32_t kreuzberg_layout_class_from_i32(int32_t value);
  * Caller must ensure `ptr` is a valid pointer to a `c_char` or null.
  */
 int32_t kreuzberg_layout_class_from_str(const char *name);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_cache_valid(const char *cache_path,
-                                 double max_age_days);
-
-/**
- * Hash arbitrary bytes with blake3, returning a 32-char hex string.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_blake3_hash_bytes(const uint8_t *data,
-                                  uintptr_t data_len);
-
-/**
- * Hash a file's content with blake3 using streaming 64 KiB reads.
- *
- * Returns a 32-char hex string (128 bits of blake3 output).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_blake3_hash_file(const char *path);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-double kreuzberg_get_available_disk_space(const char *path);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint64_t kreuzberg_fast_hash(const uint8_t *data,
-                             uintptr_t data_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_cache_key(const char *key);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_filter_old_cache_entries(const char *cache_times,
-                                         double current_time,
-                                         double max_age_seconds);
-
-/**
- * Validate and sanitize a cache namespace string.
- *
- * Namespace must be alphanumeric, hyphens, or underscores only, max 64 chars.
- * Returns `None` if the input is invalid.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_sanitize_namespace(const char *namespace_);
-
-/**
- * Check if we're currently in batch processing mode.
- *
- * Returns `false` if the task-local is not set (single-file mode).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_batch_mode(void);
-
-/**
- * Initialize the global Rayon thread pool with the given budget.
- *
- * Safe to call multiple times — only the first call takes effect (subsequent
- * calls are silently ignored).
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::core::config::concurrency::init_thread_pools;
- *
- * init_thread_pools(4);
- * init_thread_pools(2); // no-op: pool already initialized
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_init_thread_pools(uintptr_t budget);
-
-/**
- * Validate a port number for server configuration.
- *
- * Port must be in the range 1-65535. While ports 1-1023 are privileged and may require
- * special permissions on some systems, they are still valid port numbers.
- *
- * # Arguments
- *
- * * `port` - The port number to validate
- *
- * # Returns
- *
- * `Ok(())` if the port is valid, or a `ValidationError` with details about valid ranges.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::core::config_validation::validate_port;
- *
- * assert!(validate_port(8000).is_ok());
- * assert!(validate_port(80).is_ok());
- * assert!(validate_port(1).is_ok());
- * assert!(validate_port(65535).is_ok());
- * assert!(validate_port(0).is_err());
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_port(uint16_t port);
-
-/**
- * Validate a host/IP address string for server configuration.
- *
- * Accepts valid IPv4 addresses (e.g., "127.0.0.1", "0.0.0.0"), valid IPv6 addresses
- * (e.g., "::1", "::"), and hostnames (e.g., "localhost", "example.com").
- *
- * # Arguments
- *
- * * `host` - The host/IP address string to validate
- *
- * # Returns
- *
- * `Ok(())` if the host is valid, or a `ValidationError` with details about valid formats.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::core::config_validation::validate_host;
- *
- * assert!(validate_host("127.0.0.1").is_ok());
- * assert!(validate_host("0.0.0.0").is_ok());
- * assert!(validate_host("::1").is_ok());
- * assert!(validate_host("::").is_ok());
- * assert!(validate_host("localhost").is_ok());
- * assert!(validate_host("example.com").is_ok());
- * assert!(validate_host("").is_err());
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_host(const char *host);
-
-/**
- * Validate a CORS (Cross-Origin Resource Sharing) origin URL.
- *
- * Accepts valid HTTP/HTTPS URLs (e.g., "https://example.com") or the wildcard "*"
- * to allow all origins. URLs must start with "http://" or "https://", or be exactly "*".
- *
- * # Arguments
- *
- * * `origin` - The CORS origin URL to validate
- *
- * # Returns
- *
- * `Ok(())` if the origin is valid, or a `ValidationError` with details about valid formats.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::core::config_validation::validate_cors_origin;
- *
- * assert!(validate_cors_origin("https://example.com").is_ok());
- * assert!(validate_cors_origin("http://localhost:3000").is_ok());
- * assert!(validate_cors_origin("*").is_ok());
- * assert!(validate_cors_origin("not-a-url").is_err());
- * assert!(validate_cors_origin("ftp://example.com").is_err());
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_cors_origin(const char *origin);
-
-/**
- * Validate an upload size limit for server configuration.
- *
- * Upload size must be greater than 0 (measured in bytes).
- *
- * # Arguments
- *
- * * `size` - The maximum upload size in bytes to validate
- *
- * # Returns
- *
- * `Ok(())` if the size is valid, or a `ValidationError` with details about constraints.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::core::config_validation::validate_upload_size;
- *
- * assert!(validate_upload_size(1024).is_ok());
- * assert!(validate_upload_size(1_000_000).is_ok());
- * assert!(validate_upload_size(0).is_err());
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_upload_size(uintptr_t size);
 
 /**
  * Validate a binarization method string.
@@ -12095,74 +10996,6 @@ char *kreuzberg_get_extensions_for_mime(const char *mime_type);
 char *kreuzberg_list_supported_formats(void);
 
 /**
- * Clear the processor cache (primarily for testing when registry changes).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_clear_processor_cache(void);
-
-/**
- * Determine if a page's text content indicates a blank page.
- *
- * A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
- *
- * # Arguments
- *
- * * `text` - The extracted text content of the page
- *
- * # Returns
- *
- * `true` if the page is considered blank, `false` otherwise
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_page_text_blank(const char *text);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGStructuredDataResult *kreuzberg_parse_yaml(const uint8_t *data,
-                                                    uintptr_t data_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGStructuredDataResult *kreuzberg_parse_toml(const uint8_t *data,
-                                                    uintptr_t data_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGTextExtractionResult *kreuzberg_parse_text(const uint8_t *text_bytes,
-                                                    uintptr_t text_bytes_len,
-                                                    int32_t is_markdown);
-
-/**
- * Transform an `ExtractionResult` into a `DocumentStructure`.
- *
- * Processes pages (if available) or unified content to build a hierarchical tree:
- * - Heading-driven section nesting via `Group` nodes
- * - Table conversion from `Vec<Vec<String>>` to `TableGrid`
- * - List detection and grouping into `List` containers
- * - Image and page break nodes
- * - Body/furniture content layer classification
- *
- * The resulting structure is validated before returning.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGDocumentStructure *kreuzberg_transform_to_document_structure(const KREUZBERGExtractionResult *result);
-
-/**
  * Transform an extraction result into semantic elements.
  *
  * This function takes a reference to an ExtractionResult and generates
@@ -12192,187 +11025,6 @@ KREUZBERGDocumentStructure *kreuzberg_transform_to_document_structure(const KREU
 char *kreuzberg_transform_extraction_result_to_elements(const KREUZBERGExtractionResult *result);
 
 /**
- * Decompress a raw-deflate stream from an HWP section.
- *
- * HWP 5.0 compresses sections with raw deflate (no zlib header). Falls back
- * to zlib if raw deflate fails, and returns the data as-is if both fail.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint8_t *kreuzberg_decompress_stream(const uint8_t *data,
-                                     uintptr_t data_len);
-
-/**
- * Extract all plain text from an HWP 5.0 document given its raw bytes.
- *
- * # Errors
- *
- * Returns `HwpError` if the bytes do not form a valid HWP 5.0 compound file,
- * if the document is password-encrypted, or if a critical parsing step fails.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_hwp_text(const uint8_t *bytes,
-                                 uintptr_t bytes_len);
-
-/**
- * Estimate the capacity needed for content extracted from a file.
- *
- * Returns an estimated byte capacity for a string buffer that will accumulate
- * extracted content. The estimation is based on:
- * - The original file size
- * - The content type/format
- * - Empirical ratios of final content size to original file size
- *
- * # Arguments
- *
- * * `file_size` - The size of the original file in bytes
- * * `format` - The file format/extension (e.g., "txt", "html", "docx", "xlsx", "pptx")
- *
- * # Returns
- *
- * An estimated capacity in bytes suitable for `String::with_capacity()`
- *
- * # Minimum Capacity
- *
- * All estimates have a minimum of 64 bytes to prevent over-optimization for very
- * small files where the overhead of capacity estimation outweighs benefits.
- *
- * # Example
- *
- * ```
- * use kreuzberg::extraction::capacity::estimate_content_capacity;
- *
- * // 1MB text file → expect ~950KB of extracted content
- * let txt_cap = estimate_content_capacity(1_000_000, "txt");
- * assert_eq!(txt_cap, 950_000);
- *
- * // 1MB HTML → expect ~650KB of extracted markdown
- * let html_cap = estimate_content_capacity(1_000_000, "html");
- * assert_eq!(html_cap, 650_000);
- *
- * // 1MB DOCX → expect ~450KB of extracted text
- * let docx_cap = estimate_content_capacity(1_000_000, "docx");
- * assert_eq!(docx_cap, 450_000);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_estimate_content_capacity(uint64_t file_size,
-                                              const char *format);
-
-/**
- * Estimate capacity for HTML to Markdown conversion.
- *
- * HTML documents typically convert to Markdown with 60-70% of the original size.
- * This function estimates capacity specifically for HTML→Markdown conversion.
- *
- * # Arguments
- *
- * * `html_size` - The size of the HTML file in bytes
- *
- * # Returns
- *
- * An estimated capacity for the Markdown output
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_estimate_html_markdown_capacity(uint64_t html_size);
-
-/**
- * Estimate capacity for cell extraction from spreadsheets.
- *
- * When extracting cell data from Excel/ODS files, the extracted cells are typically
- * 40% of the compressed file size (since the file is ZIP-compressed).
- *
- * # Arguments
- *
- * * `file_size` - Size of the spreadsheet file (XLSX, ODS, etc.)
- *
- * # Returns
- *
- * An estimated capacity for cell value accumulation
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_estimate_spreadsheet_capacity(uint64_t file_size);
-
-/**
- * Estimate capacity for slide content extraction from presentations.
- *
- * PPTX files when extracted have slide content at approximately 35% of the file size.
- * This accounts for XML overhead, compression, and embedded assets.
- *
- * # Arguments
- *
- * * `file_size` - Size of the PPTX file in bytes
- *
- * # Returns
- *
- * An estimated capacity for slide content accumulation
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_estimate_presentation_capacity(uint64_t file_size);
-
-/**
- * Estimate capacity for markdown table generation.
- *
- * Markdown tables have predictable size: ~12 bytes per cell on average
- * (accounting for separators, pipes, padding, and cell content).
- *
- * # Arguments
- *
- * * `row_count` - Number of rows in the table
- * * `col_count` - Number of columns in the table
- *
- * # Returns
- *
- * An estimated capacity for the markdown table output
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_estimate_table_markdown_capacity(uintptr_t row_count,
-                                                     uintptr_t col_count);
-
-/**
- * Parse .eml file content (RFC822 format)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGEmailExtractionResult *kreuzberg_parse_eml_content(const uint8_t *data,
-                                                            uintptr_t data_len);
-
-/**
- * Parse .msg file content (Outlook format).
- *
- * Reads MSG files directly via the CFB (OLE Compound Document) format,
- * extracting text properties and attachment metadata without the overhead
- * of hex-encoding attachment binary data (which caused hangs on large files
- * with the previous `msg_parser` dependency).
- *
- * Some MSG files have FAT headers declaring more sectors than the file
- * actually contains.  The strict `cfb` crate rejects these.  When that
- * happens we pad the data with zero bytes so the sector count matches
- * the FAT and retry – the real streams are still within the original
- * data range and parse correctly.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGEmailExtractionResult *kreuzberg_parse_msg_content(const uint8_t *data,
-                                                            uintptr_t data_len,
-                                                            uint32_t fallback_codepage);
-
-/**
  * Extract email content from either .eml or .msg format
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
@@ -12382,106 +11034,6 @@ KREUZBERGEmailExtractionResult *kreuzberg_extract_email_content(const uint8_t *d
                                                                 uintptr_t data_len,
                                                                 const char *mime_type,
                                                                 uint32_t fallback_codepage);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGExcelWorkbook *kreuzberg_read_excel_file(const char *file_path);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGExcelWorkbook *kreuzberg_read_excel_bytes(const uint8_t *data,
-                                                   uintptr_t data_len,
-                                                   const char *file_extension);
-
-/**
- * Extract text from DOCX bytes.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text_from_bytes(const uint8_t *bytes,
-                                        uintptr_t bytes_len);
-
-/**
- * Extract text from DOCX bytes.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text(const uint8_t *bytes,
-                             uintptr_t bytes_len);
-
-/**
- * Detect explicit page break positions in document.xml and extract full text with page boundaries.
- *
- * This is a convenience function for the extractor that combines text extraction with page
- * break detection. It returns the extracted text along with page boundaries.
- *
- * # Arguments
- * * `bytes` - The DOCX file contents (ZIP archive)
- *
- * # Returns
- * * `Ok(Option<Vec<PageBoundary>>)` - Optional page boundaries
- * * `Err(KreuzbergError)` - If extraction fails
- *
- * # Limitations
- * - Only detects explicit page breaks, not reflowed content
- * - Page numbers are estimates based on detected breaks
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_detect_page_breaks_from_docx(const uint8_t *bytes,
-                                             uintptr_t bytes_len);
-
-/**
- * Compute the 1-based page number for each top-level table in the document.
- *
- * Scans `word/document.xml` for page-break markers (`<w:br w:type="page"/>`) and
- * top-level table opens (`<w:tbl>`), walking them in document order. Nested tables
- * (tables inside table cells) are skipped by tracking the nesting depth.
- *
- * Returns a `Vec<usize>` with one entry per top-level table in document order.
- * If the document cannot be read or parsed, returns an empty Vec (callers should
- * fall back to page 1 for all tables).
- *
- * # Limitations
- * - Only detects explicit page breaks, not reflowed/automatic pagination.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_detect_table_page_numbers(const uint8_t *bytes,
-                                          uintptr_t bytes_len);
-
-/**
- * Parse XML with optional SVG mode.
- *
- * In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
- * `<title>`, `<desc>`, `<textPath>`) is extracted, without element name prefixes.
- * Attribute values are also omitted in SVG mode.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGXmlExtractionResult *kreuzberg_parse_xml_svg(const uint8_t *xml_bytes,
-                                                      uintptr_t xml_bytes_len,
-                                                      int32_t preserve_whitespace);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGXmlExtractionResult *kreuzberg_parse_xml(const uint8_t *xml_bytes,
-                                                  uintptr_t xml_bytes_len,
-                                                  int32_t preserve_whitespace);
 
 /**
  * Converts a 2D vector of cell strings into a GitHub-Flavored Markdown table.
@@ -12576,106 +11128,6 @@ char *kreuzberg_cells_to_markdown(const char *cells);
 char *kreuzberg_djot_to_html(const char *djot_source);
 
 /**
- * Extract first heading as title from content.
- *
- * Searches for the first level-1 heading (# Title) in the content
- * and returns it as a potential title if no title was found in frontmatter.
- *
- * # Arguments
- *
- * * `content` - The document content to search
- *
- * # Returns
- *
- * Some(title) if a heading is found, None otherwise
- *
- * # Examples
- *
- * ```rust,ignore
- * let content = "# My Document\n\nContent here";
- * assert_eq!(extract_title_from_content(content), Some("My Document".to_string()));
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_title_from_content(const char *content);
-
-/**
- * Collects all .iwa file paths from a ZIP archive.
- *
- * Opens the ZIP from `content`, iterates every entry, and returns the names of
- * all entries whose path ends with `.iwa`. Entries that cannot be read are
- * silently skipped (consistent with the per-extractor `filter_map` pattern).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_collect_iwa_paths(const uint8_t *content,
-                                  uintptr_t content_len);
-
-/**
- * Read and Snappy-decompress a single `.iwa` file from the ZIP archive.
- *
- * Apple IWA files use a custom framing format:
- * Each block in the file is: `[type: u8][length: u24 LE][payload: length bytes]`
- * - type `0x00`: Snappy-compressed block → decompress payload with raw Snappy
- * - type `0x01`: Uncompressed block → use payload as-is
- *
- * Multiple blocks are concatenated to form the decompressed IWA stream.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint8_t *kreuzberg_read_iwa_file(const uint8_t *content,
-                                 uintptr_t content_len,
-                                 const char *path);
-
-/**
- * Decode an Apple IWA byte stream into the raw protobuf payload.
- *
- * IWA framing: each block = 1 byte type + 3 bytes LE length + N bytes payload
- * - type 0x00 → Snappy-compressed, decompress with `snap::raw::Decoder`
- * - type 0x01 → Uncompressed, use as-is
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint8_t *kreuzberg_decode_iwa_stream(const uint8_t *data,
-                                     uintptr_t data_len);
-
-/**
- * Extract all UTF-8 text strings from a raw protobuf byte slice.
- *
- * This uses a simple wire-format scanner without a full schema:
- * - Field type 2 (length-delimited) with a valid UTF-8 payload of ≥3 bytes is
- *   treated as a text string candidate.
- * - We skip binary blobs (non-UTF-8) and very short noise strings.
- *
- * This approach avoids the need for `prost-build` and generated proto code while
- * still extracting human-readable text reliably from iWork documents.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text_from_proto(const uint8_t *data,
-                                        uintptr_t data_len);
-
-/**
- * Extract metadata from an iWork ZIP archive.
- *
- * Attempts to read `Metadata/Properties.plist` and
- * `Metadata/BuildVersionHistory.plist` from the ZIP. These files are XML plists
- * containing authorship and creation information. If the files cannot be read
- * or parsed, an empty `Metadata` is returned.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGMetadata *kreuzberg_extract_metadata_from_zip(const uint8_t *content,
-                                                       uintptr_t content_len);
-
-/**
  * Deduplicate a list of text strings while preserving order.
  * Adjacent duplicates and near-duplicates are removed.
  * # Safety
@@ -12683,39 +11135,6 @@ KREUZBERGMetadata *kreuzberg_extract_metadata_from_zip(const uint8_t *content,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_dedup_text(const char *texts);
-
-/**
- * Evaluates native PDF text quality to determine if OCR fallback is needed.
- *
- * Uses the provided quality thresholds (or defaults) to make the decision.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGOcrFallbackDecision *kreuzberg_evaluate_native_text_for_ocr(const char *native_text,
-                                                                     uintptr_t page_count,
-                                                                     const KREUZBERGOcrQualityThresholds *thresholds);
-
-/**
- * Convert a hex digit character to its numeric value.
- *
- * Returns None if the character is not a valid hex digit.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint8_t kreuzberg_hex_digit_to_u8(uint8_t c);
-
-/**
- * Parse a hex-encoded byte from two bytes.
- *
- * Returns the decoded byte if both bytes are valid hex digits.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uint8_t kreuzberg_parse_hex_byte(uint8_t h1,
-                                 uint8_t h2);
 
 /**
  * Normalize whitespace in a string.
@@ -12730,14 +11149,6 @@ uint8_t kreuzberg_parse_hex_byte(uint8_t h1,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_normalize_whitespace(const char *s);
-
-/**
- * Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_parse_rtf_datetime(const char *segment);
 
 /**
  * Register all built-in extractors with the global registry.
@@ -12763,174 +11174,6 @@ char *kreuzberg_parse_rtf_datetime(const char *segment);
  * Returned pointers must be freed with the appropriate free function.
  */
 int32_t kreuzberg_register_default_extractors(void);
-
-/**
- * Unregister a document extractor by name.
- *
- * Removes the extractor from the global registry and calls its `shutdown()` method.
- *
- * # Arguments
- *
- * * `name` - Name of the extractor to unregister
- *
- * # Returns
- *
- * - `Ok(())` if the extractor was unregistered or didn't exist
- * - `Err(...)` if the shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::unregister_extractor;
- *
- * # tokio_test::block_on(async {
- * unregister_extractor("custom-extractor")?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_unregister_extractor(const char *name);
-
-/**
- * List all registered extractors.
- *
- * Returns the names of all extractors currently registered in the global registry.
- *
- * # Returns
- *
- * A vector of extractor names.
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::list_extractors;
- *
- * # tokio_test::block_on(async {
- * let extractors = list_extractors()?;
- * for name in extractors {
- *     println!("Registered extractor: {}", name);
- * }
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_list_extractors(void);
-
-/**
- * Clear all extractors from the global registry.
- *
- * Removes all extractors and calls their `shutdown()` methods.
- *
- * # Returns
- *
- * - `Ok(())` if all extractors were cleared successfully
- * - `Err(...)` if any shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::clear_extractors;
- *
- * # tokio_test::block_on(async {
- * clear_extractors()?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_clear_extractors(void);
-
-/**
- * Unregister an OCR backend by name.
- *
- * Removes the OCR backend from the global registry and calls its `shutdown()` method.
- *
- * # Arguments
- *
- * * `name` - Name of the OCR backend to unregister
- *
- * # Returns
- *
- * - `Ok(())` if the backend was unregistered or didn't exist
- * - `Err(...)` if the shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::unregister_ocr_backend;
- *
- * # tokio_test::block_on(async {
- * unregister_ocr_backend("custom-ocr")?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_unregister_ocr_backend(const char *name);
-
-/**
- * List all registered OCR backends.
- *
- * Returns the names of all OCR backends currently registered in the global registry.
- *
- * # Returns
- *
- * A vector of OCR backend names.
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::list_ocr_backends;
- *
- * # tokio_test::block_on(async {
- * let backends = list_ocr_backends()?;
- * for name in backends {
- *     println!("Registered OCR backend: {}", name);
- * }
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_list_ocr_backends(void);
-
-/**
- * Clear all OCR backends from the global registry.
- *
- * Removes all OCR backends and calls their `shutdown()` methods.
- *
- * # Returns
- *
- * - `Ok(())` if all backends were cleared successfully
- * - `Err(...)` if any shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::clear_ocr_backends;
- *
- * # tokio_test::block_on(async {
- * clear_ocr_backends()?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_clear_ocr_backends(void);
 
 /**
  * List all registered post-processor names.
@@ -12963,145 +11206,6 @@ int32_t kreuzberg_clear_ocr_backends(void);
 char *kreuzberg_list_post_processors(void);
 
 /**
- * Unregister a renderer by name.
- *
- * Removes the renderer from the global registry.
- *
- * # Arguments
- *
- * * `name` - Name of the renderer to unregister
- *
- * # Returns
- *
- * - `Ok(())` if the renderer was unregistered or didn't exist
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_unregister_renderer(const char *name);
-
-/**
- * List all registered renderers.
- *
- * Returns the names of all renderers currently registered in the global registry.
- *
- * # Returns
- *
- * A vector of renderer names.
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::list_renderers;
- *
- * let renderers = list_renderers();
- * for name in renderers {
- *     println!("Registered renderer: {}", name);
- * }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_list_renderers(void);
-
-/**
- * Clear all renderers from the global registry and re-register built-in defaults.
- *
- * # Returns
- *
- * - `Ok(())` if all renderers were cleared and defaults re-registered
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_clear_renderers(void);
-
-/**
- * Unregister a validator by name.
- *
- * Removes the validator from the global registry and calls its `shutdown()` method.
- *
- * # Arguments
- *
- * * `name` - Name of the validator to unregister
- *
- * # Returns
- *
- * - `Ok(())` if the validator was unregistered or didn't exist
- * - `Err(...)` if the shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::unregister_validator;
- *
- * # tokio_test::block_on(async {
- * unregister_validator("min-length")?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_unregister_validator(const char *name);
-
-/**
- * List all registered validators.
- *
- * Returns the names of all validators currently registered in the global registry.
- *
- * # Returns
- *
- * A vector of validator names.
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::list_validators;
- *
- * # tokio_test::block_on(async {
- * let validators = list_validators()?;
- * for name in validators {
- *     println!("Registered validator: {}", name);
- * }
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_list_validators(void);
-
-/**
- * Clear all validators from the global registry.
- *
- * Removes all validators and calls their `shutdown()` methods.
- *
- * # Returns
- *
- * - `Ok(())` if all validators were cleared successfully
- * - `Err(...)` if any shutdown method failed
- *
- * # Example
- *
- * ```rust
- * use kreuzberg::plugins::clear_validators;
- *
- * # tokio_test::block_on(async {
- * clear_validators()?;
- * # Ok::<(), kreuzberg::KreuzbergError>(())
- * # });
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_clear_validators(void);
-
-/**
  * Sanitize a file path to return only the filename (no directory).
  *
  * Prevents PII from appearing in traces.
@@ -13110,14 +11214,6 @@ int32_t kreuzberg_clear_validators(void);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_sanitize_filename(const char *path);
-
-/**
- * Record extraction success on the current span.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_record_success_on_current_span(void);
 
 /**
  * Sanitize a file path to return only the filename.
@@ -13129,57 +11225,6 @@ void kreuzberg_record_success_on_current_span(void);
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_sanitize_path(const char *path);
-
-/**
- * Validates and converts bytes to string using SIMD when available.
- *
- * This function attempts to use SIMD UTF-8 validation if the `simd-utf8` feature
- * is enabled and the platform supports it. Otherwise, it falls back to the standard
- * `std::str::from_utf8()` validation.
- *
- * # Arguments
- *
- * * `bytes` - The byte slice to validate and convert
- *
- * # Returns
- *
- * `Ok(&str)` if the bytes are valid UTF-8, `Err(std::str::Utf8Error)` otherwise.
- *
- * # Safety
- *
- * This function is safe and does not use any unsafe code directly. The underlying
- * SIMD validation (when enabled) is contained within the simdutf8 crate and is safe.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_from_utf8(const uint8_t *bytes,
-                          uintptr_t bytes_len);
-
-/**
- * Validates and converts owned bytes to String using SIMD when available.
- *
- * This function converts bytes to an owned String, validating UTF-8 using SIMD
- * when available. The caller's bytes are consumed to create the String.
- *
- * # Arguments
- *
- * * `bytes` - The byte vector to validate and convert
- *
- * # Returns
- *
- * `Ok(String)` if the bytes are valid UTF-8, `Err(std::string::FromUtf8Error)` otherwise.
- *
- * # Performance
- *
- * When enabled, SIMD validation significantly reduces the time spent on validation,
- * especially for large text documents.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_string_from_utf8(const uint8_t *bytes,
-                                 uintptr_t bytes_len);
 
 /**
  * Validates bytes as UTF-8 without conversion to string slice.
@@ -13211,13 +11256,6 @@ int32_t kreuzberg_is_valid_utf8(const uint8_t *bytes,
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_clean_extracted_text(const char *text);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_normalize_spaces(const char *text);
 
 /**
  * Reduces token count in text while preserving meaning and structure.
@@ -13444,225 +11482,6 @@ char *kreuzberg_safe_decode(const uint8_t *byte_data,
 double kreuzberg_calculate_text_confidence(const char *text);
 
 /**
- * Check whether a line is a markdown ATX header (`# ...` through `###### ...`).
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_markdown_header(const char *line);
-
-/**
- * Create a pre-configured string buffer pool for batch processing.
- *
- * # Arguments
- *
- * * `pool_size` - Maximum number of buffers to keep in the pool
- * * `buffer_capacity` - Initial capacity for each buffer in bytes
- *
- * # Returns
- *
- * A pool configured for text accumulation with reasonable defaults.
- *
- * # Example
- *
- * ```rust,no_run
- * use kreuzberg::utils::pool::create_string_buffer_pool;
- *
- * let pool = create_string_buffer_pool(10, 8192);
- * let mut buffer = pool.acquire().unwrap();
- * buffer.push_str("content");
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGStringBufferPool *kreuzberg_create_string_buffer_pool(uintptr_t pool_size,
-                                                               uintptr_t buffer_capacity);
-
-/**
- * Create a pre-configured byte buffer pool for batch processing.
- *
- * # Arguments
- *
- * * `pool_size` - Maximum number of buffers to keep in the pool
- * * `buffer_capacity` - Initial capacity for each buffer in bytes
- *
- * # Returns
- *
- * A pool configured for binary data handling with reasonable defaults.
- *
- * # Example
- *
- * ```rust,no_run
- * use kreuzberg::utils::pool::create_byte_buffer_pool;
- *
- * let pool = create_byte_buffer_pool(10, 65536);
- * let mut buffer = pool.acquire().unwrap();
- * buffer.extend_from_slice(b"binary data");
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGByteBufferPool *kreuzberg_create_byte_buffer_pool(uintptr_t pool_size,
-                                                           uintptr_t buffer_capacity);
-
-/**
- * Acquire a string buffer from the global pool.
- *
- * The returned buffer is automatically returned to the pool when dropped.
- *
- * # Example
- *
- * ```rust,ignore
- * let mut buffer = acquire_string_buffer();
- * buffer.push_str("content");
- * // Automatically returned to pool when buffer goes out of scope
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGPooledString *kreuzberg_acquire_string_buffer(void);
-
-/**
- * Convert a table grid to markdown format.
- *
- * The first row is treated as the header row, with a separator line added after it.
- * Pipe characters in cell content are escaped.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_table_to_markdown(const char *table);
-
-/**
- * Load ServerConfig with proper precedence order.
- *
- * This function implements the configuration hierarchy:
- * 1. File (if provided)
- * 2. Environment variables (via apply_env_overrides)
- * 3. Defaults
- *
- * The config file can be in flat format (server settings at root) or nested format
- * (server settings under [server] section alongside other configs like [ocr]).
- *
- * # Arguments
- *
- * * `config_path` - Optional path to a ServerConfig file (TOML, YAML, or JSON)
- *
- * # Returns
- *
- * A configured ServerConfig with proper precedence applied.
- *
- * # Errors
- *
- * Returns an error if:
- * - The config file path is provided but cannot be read
- * - The config file contains invalid server configuration
- * - Environment variable overrides contain invalid values
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::api::load_server_config;
- *
- * # fn example() -> kreuzberg::Result<()> {
- * // Load from file with env overrides
- * let config = load_server_config(Some("server.toml"))?;
- *
- * // Or use defaults with env overrides
- * let config = load_server_config(None)?;
- * # Ok(())
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGServerConfig *kreuzberg_load_server_config(const char *config_path);
-
-/**
- * Generate OpenAPI JSON schema.
- *
- * Returns the complete OpenAPI 3.1 specification as a JSON string.
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::api::openapi::openapi_json;
- *
- * let schema = openapi_json();
- * println!("{}", schema);
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_openapi_json(void);
-
-/**
- * Start the API server with explicit extraction config and server config.
- *
- * This function accepts a fully-configured ServerConfig, including CORS origins,
- * size limits, host, and port. It respects all ServerConfig fields without
- * re-parsing environment variables, making it ideal for CLI usage where
- * configuration precedence has already been applied.
- *
- * # Arguments
- *
- * * `extraction_config` - Default extraction configuration for all requests
- * * `server_config` - Server configuration including host, port, CORS, and size limits
- *
- * # Examples
- *
- * ```no_run
- * use kreuzberg::{ExtractionConfig, api::serve_with_server_config, core::ServerConfig};
- *
- * #[tokio::main]
- * async fn main() -> kreuzberg::Result<()> {
- *     let extraction_config = ExtractionConfig::default();
- *     let mut server_config = ServerConfig::default();
- *     server_config.host = "0.0.0.0".to_string();
- *     server_config.port = 3000;
- *     server_config.cors_origins = vec!["https://example.com".to_string()];
- *
- *     serve_with_server_config(extraction_config, server_config).await?;
- *     Ok(())
- * }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_serve_with_server_config(const KREUZBERGExtractionConfig *extraction_config,
-                                           const KREUZBERGServerConfig *server_config);
-
-/**
- * Start the API server with default host and port.
- *
- * Defaults: host = "127.0.0.1", port = 8000
- *
- * Uses config file discovery (searches current/parent directories for kreuzberg.toml/yaml/json).
- * Validates plugins at startup to help diagnose configuration issues.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_serve_default(void);
-
-/**
- * Detect structural boundaries in plain text.
- *
- * Iterates lines and checks each against heuristics for ALL-CAPS headers,
- * numbered sections, and title lines. Returns boundaries sorted by byte offset.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_detect_plain_text_boundaries(const char *text);
-
-/**
  * Split text into chunks with optional page boundary tracking.
  *
  * This is the primary API function for chunking text. It supports both plain text
@@ -13718,45 +11537,6 @@ KREUZBERGChunkingResult *kreuzberg_chunk_text_with_heading_source(const char *te
                                                                   const KREUZBERGChunkingConfig *config,
                                                                   const char *page_boundaries,
                                                                   const char *heading_source);
-
-/**
- * Chunk text with explicit type specification.
- *
- * This is a convenience function that constructs a ChunkingConfig from individual
- * parameters and calls `chunk_text`.
- *
- * # Arguments
- *
- * * `text` - The text to split into chunks
- * * `max_characters` - Maximum characters per chunk
- * * `overlap` - Character overlap between consecutive chunks
- * * `trim` - Whether to trim whitespace from boundaries
- * * `chunker_type` - Type of chunker to use (Text or Markdown)
- *
- * # Returns
- *
- * A ChunkingResult containing all chunks and their metadata.
- *
- * # Examples
- *
- * ```rust
- * use kreuzberg::chunking::{chunk_text_with_type, ChunkerType};
- *
- * # fn example() -> kreuzberg::Result<()> {
- * let result = chunk_text_with_type("Some text", 500, 50, true, ChunkerType::Text)?;
- * assert!(!result.chunks.is_empty());
- * # Ok(())
- * # }
- * ```
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-KREUZBERGChunkingResult *kreuzberg_chunk_text_with_type(const char *text,
-                                                        uintptr_t max_characters,
-                                                        uintptr_t overlap,
-                                                        int32_t trim,
-                                                        const KREUZBERGChunkerType *chunker_type);
 
 /**
  * Batch process multiple texts with the same configuration.
@@ -13869,18 +11649,6 @@ int32_t kreuzberg_download_model(const KREUZBERGEmbeddingModelType *model_type,
                                  const char *cache_dir);
 
 /**
- * Calculate smart DPI based on page dimensions, memory constraints, and target DPI
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_calculate_smart_dpi(double page_width,
-                                      double page_height,
-                                      int32_t target_dpi,
-                                      int32_t max_dimension,
-                                      double max_memory_mb);
-
-/**
  * Calculate optimal DPI with min/max constraints
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
@@ -13925,20 +11693,6 @@ int32_t kreuzberg_calculate_optimal_dpi(double page_width,
  */
 char *kreuzberg_detect_languages(const char *text,
                                  const KREUZBERGLanguageDetectionConfig *config);
-
-/**
- * Register the language detection processor with the global registry.
- *
- * This function should be called once at application startup to register
- * the language detection post-processor.
- *
- * **Note:** This is called automatically on first use.
- * Explicit calling is optional.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_register_language_detection_processor(void);
 
 /**
  * Extract keywords from text using the specified algorithm.
@@ -13995,149 +11749,6 @@ char *kreuzberg_extract_keywords(const char *text,
 char *kreuzberg_compute_hash(const char *data);
 
 /**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_validate_tesseract_version(uint32_t version);
-
-/**
- * Ensure ONNX Runtime is discoverable. Safe to call multiple times (no-op after first).
- *
- * When the `ort-bundled` feature is enabled the ORT binaries are embedded via the
- * official Microsoft release and no system library search is needed.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-void kreuzberg_ensure_ort_available(void);
-
-/**
- * Check if a language code is supported by PaddleOCR.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_language_supported(const char *lang);
-
-/**
- * Map a PaddleOCR language code to its script family.
- *
- * Script families group languages that share a single recognition model.
- * For example, French, German, and Spanish all use the `latin` rec model.
- * Chinese simplified, traditional, and Japanese share the `chinese` rec model.
- *
- * # Script Families (11, all PP-OCRv5)
- *
- * | Family | Languages |
- * |---|---|
- * | `english` | English |
- * | `chinese` | Chinese (simplified+traditional), Japanese |
- * | `latin` | French, German, Spanish, Italian, 40+ more |
- * | `korean` | Korean |
- * | `eslav` | Russian, Ukrainian, Belarusian |
- * | `thai` | Thai |
- * | `greek` | Greek |
- * | `arabic` | Arabic, Persian, Urdu |
- * | `devanagari` | Hindi, Marathi, Sanskrit, Nepali |
- * | `tamil` | Tamil |
- * | `telugu` | Telugu |
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_language_to_script_family(const char *paddle_lang);
-
-/**
- * Map Kreuzberg language codes to PaddleOCR language codes.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_map_language_code(const char *kreuzberg_code);
-
-/**
- * Apply Docling-style postprocessing heuristics to raw detections.
- *
- * This implements the key heuristics from `docling/utils/layout_postprocessor.py`:
- * 1. Per-class confidence thresholds
- * 2. Full-page picture removal (>90% page area)
- * 3. Overlap resolution (IoU > 0.8 or containment > 0.8)
- * 4. Cross-type overlap handling (KVR vs Table)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_apply_heuristics(const char *detections,
-                                 float page_width,
-                                 float page_height);
-
-/**
- * Standard greedy Non-Maximum Suppression.
- *
- * Sorts detections by confidence (descending), then iteratively removes
- * detections that have IoU > `iou_threshold` with any higher-confidence detection.
- *
- * This is required for YOLO models. RT-DETR is NMS-free.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_greedy_nms(const char *detections,
-                           float iou_threshold);
-
-/**
- * Initialize the global font cache.
- *
- * On first call, discovers and loads all system fonts. Subsequent calls are no-ops.
- * Caching is thread-safe via RwLock; concurrent reads during PDF processing are efficient.
- *
- * # Returns
- *
- * Ok if initialization succeeds or cache is already initialized, or PdfError if font discovery fails.
- *
- * # Performance
- *
- * - First call: 50-100ms (system font discovery + loading)
- * - Subsequent calls: < 1μs (no-op, just checks initialized flag)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_initialize_font_cache(void);
-
-/**
- * Get the number of cached fonts.
- *
- * Useful for diagnostics and testing.
- *
- * # Returns
- *
- * Number of fonts in the cache, or 0 if not initialized.
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-uintptr_t kreuzberg_cached_font_count(void);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_images_from_pdf(const uint8_t *pdf_bytes,
-                                        uintptr_t pdf_bytes_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_images_from_pdf_with_password(const uint8_t *pdf_bytes,
-                                                      uintptr_t pdf_bytes_len,
-                                                      const char *password);
-
-/**
  * Render a single PDF page to a PNG-encoded byte buffer.
  *
  * # Errors
@@ -14168,61 +11779,12 @@ uint8_t *kreuzberg_render_pdf_page_to_png(const uint8_t *pdf_bytes,
                                           const char *password);
 
 /**
- * Post-process a raw table grid to validate structure and clean up.
- *
- * Returns `None` if the table fails structural validation.
- *
- * When `layout_guided` is true, the layout model already confirmed this is
- * a table, so validation thresholds are relaxed:
- * - Minimum columns: 3 → 2
- * - Column sparsity: 75% → 95%
- * - Overall density: 40% → 15%
- * - Prose detection: reject if >70% cells >100 chars (vs >50% >60 chars)
- * - Prose detection: reject if avg cell >80 chars (vs >50 chars)
- * - Single-word cell: reject if >85% single-word (vs >70%)
- * - Content asymmetry: reject if one col >92% of text (vs >85%)
- * - Column-text-flow: applied equally (reject if >60% rows flow through)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_post_process_table(const char *table,
-                                   int32_t layout_guided,
-                                   int32_t allow_single_column);
-
-/**
- * Validate whether a reconstructed table grid represents a well-formed table
- * rather than multi-column prose or a repeated page element.
- *
- * Returns `true` if the grid looks like a real table, `false` if it should be
- * rejected and its content emitted as paragraph text instead.
- *
- * The checks catch cases the layout model misidentifies as tables:
- * - Multi-column prose split into a grid (detected via row coherence and column uniformity)
- * - Repeated page elements (headers/footers detected as tables on every page)
- * - Low-vocabulary repetitive content (same few words in every row)
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-int32_t kreuzberg_is_well_formed_table(const char *grid);
-
-/**
  * # Safety
  * Caller must ensure all pointer arguments are valid or null.
  * Returned pointers must be freed with the appropriate free function.
  */
 char *kreuzberg_extract_text_from_pdf(const uint8_t *pdf_bytes,
                                       uintptr_t pdf_bytes_len);
-
-/**
- * # Safety
- * Caller must ensure all pointer arguments are valid or null.
- * Returned pointers must be freed with the appropriate free function.
- */
-char *kreuzberg_extract_text_from_pdf_with_password(const uint8_t *pdf_bytes,
-                                                    uintptr_t pdf_bytes_len,
-                                                    const char *password);
 
 /**
  * Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation).

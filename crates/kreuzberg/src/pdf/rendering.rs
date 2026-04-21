@@ -146,7 +146,11 @@ impl PdfRenderer<'_> {
     }
 }
 
-pub(crate) fn render_page_to_image(pdf_bytes: &[u8], page_index: usize, options: &PageRenderOptions) -> Result<DynamicImage> {
+pub(crate) fn render_page_to_image(
+    pdf_bytes: &[u8],
+    page_index: usize,
+    options: &PageRenderOptions,
+) -> Result<DynamicImage> {
     let renderer = PdfRenderer::new()?;
     renderer.render_page_to_image(pdf_bytes, page_index, options)
 }
@@ -267,7 +271,11 @@ impl PdfPageIterator {
     /// # Errors
     ///
     /// Returns an error if the file cannot be read or the PDF is invalid.
-    pub(crate) fn from_file(path: impl AsRef<std::path::Path>, dpi: Option<i32>, password: Option<String>) -> Result<Self> {
+    pub(crate) fn from_file(
+        path: impl AsRef<std::path::Path>,
+        dpi: Option<i32>,
+        password: Option<String>,
+    ) -> Result<Self> {
         let pdf_bytes =
             std::fs::read(path.as_ref()).map_err(|e| PdfError::IOError(format!("Failed to read file: {}", e)))?;
         Self::new(pdf_bytes, dpi, password)

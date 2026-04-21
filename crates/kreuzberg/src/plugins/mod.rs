@@ -183,7 +183,9 @@ pub mod startup_validation;
 mod traits;
 mod validator;
 
-pub(crate) use extractor::{DocumentExtractor, clear_extractors, list_extractors, register_extractor, unregister_extractor};
+pub(crate) use extractor::{
+    DocumentExtractor, clear_extractors, list_extractors, register_extractor, unregister_extractor,
+};
 pub(crate) use ocr::{
     OcrBackend, OcrBackendType, clear_ocr_backends, list_ocr_backends, register_ocr_backend, unregister_ocr_backend,
 };

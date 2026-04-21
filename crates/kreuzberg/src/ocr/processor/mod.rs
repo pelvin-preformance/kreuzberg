@@ -26,7 +26,11 @@ impl OcrProcessor {
         Ok(Self { cache })
     }
 
-    pub(crate) fn process_image(&self, image_bytes: &[u8], config: &TesseractConfig) -> Result<OcrExtractionResult, OcrError> {
+    pub(crate) fn process_image(
+        &self,
+        image_bytes: &[u8],
+        config: &TesseractConfig,
+    ) -> Result<OcrExtractionResult, OcrError> {
         #[cfg(feature = "otel")]
         let span = crate::telemetry::spans::ocr_span("tesseract", &config.language);
         #[cfg(feature = "otel")]
@@ -118,7 +122,11 @@ impl OcrProcessor {
     ///
     /// This method processes OCR operations in parallel across CPU cores for improved throughput.
     /// Results are returned in the same order as the input file paths.
-    pub(crate) fn process_image_files_batch(&self, file_paths: Vec<String>, config: &TesseractConfig) -> Vec<BatchItemResult> {
+    pub(crate) fn process_image_files_batch(
+        &self,
+        file_paths: Vec<String>,
+        config: &TesseractConfig,
+    ) -> Vec<BatchItemResult> {
         execution::process_image_files_batch(file_paths, config, &self.cache)
     }
 }

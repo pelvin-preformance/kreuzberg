@@ -22,7 +22,10 @@ use super::page::PageStructure;
 mod additional_serde {
     use super::*;
 
-    pub(crate) fn serialize<S>(map: &AHashMap<Cow<'static, str>, serde_json::Value>, serializer: S) -> Result<S::Ok, S::Error>
+    pub(crate) fn serialize<S>(
+        map: &AHashMap<Cow<'static, str>, serde_json::Value>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
@@ -32,7 +35,9 @@ mod additional_serde {
         converted.serialize(serializer)
     }
 
-    pub(crate) fn deserialize<'de, D>(deserializer: D) -> Result<AHashMap<Cow<'static, str>, serde_json::Value>, D::Error>
+    pub(crate) fn deserialize<'de, D>(
+        deserializer: D,
+    ) -> Result<AHashMap<Cow<'static, str>, serde_json::Value>, D::Error>
     where
         D: Deserializer<'de>,
     {

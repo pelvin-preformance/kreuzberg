@@ -13,23 +13,6 @@ defmodule Kreuzberg.Native do
       ~w(aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu x86_64-pc-windows-gnu),
     nif_versions: ["2.16", "2.17"]
 
-  def is_cache_valid(_cache_path, _max_age_days), do: :erlang.nif_error(:nif_not_loaded)
-  def blake3_hash_bytes(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def blake3_hash_file(_path), do: :erlang.nif_error(:nif_not_loaded)
-  def get_available_disk_space(_path), do: :erlang.nif_error(:nif_not_loaded)
-  def fast_hash(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_cache_key(_key), do: :erlang.nif_error(:nif_not_loaded)
-
-  def filter_old_cache_entries(_cache_times, _current_time, _max_age_seconds),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def sanitize_namespace(_namespace), do: :erlang.nif_error(:nif_not_loaded)
-  def is_batch_mode, do: :erlang.nif_error(:nif_not_loaded)
-  def init_thread_pools(_budget), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_port(_port), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_host(_host), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_cors_origin(_origin), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_upload_size(_size), do: :erlang.nif_error(:nif_not_loaded)
   def validate_binarization_method(_method), do: :erlang.nif_error(:nif_not_loaded)
   def validate_token_reduction_level(_level), do: :erlang.nif_error(:nif_not_loaded)
   def validate_ocr_backend(_backend), do: :erlang.nif_error(:nif_not_loaded)
@@ -55,69 +38,21 @@ defmodule Kreuzberg.Native do
   def detect_mime_type_from_bytes(_content), do: :erlang.nif_error(:nif_not_loaded)
   def get_extensions_for_mime(_mime_type), do: :erlang.nif_error(:nif_not_loaded)
   def list_supported_formats, do: :erlang.nif_error(:nif_not_loaded)
-  def clear_processor_cache, do: :erlang.nif_error(:nif_not_loaded)
-  def is_page_text_blank(_text), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_yaml(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_toml(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_text(_text_bytes, _is_markdown), do: :erlang.nif_error(:nif_not_loaded)
-  def decompress_stream(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_hwp_text(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-  def estimate_content_capacity(_file_size, _format), do: :erlang.nif_error(:nif_not_loaded)
-  def estimate_html_markdown_capacity(_html_size), do: :erlang.nif_error(:nif_not_loaded)
-  def estimate_spreadsheet_capacity(_file_size), do: :erlang.nif_error(:nif_not_loaded)
-  def estimate_presentation_capacity(_file_size), do: :erlang.nif_error(:nif_not_loaded)
-
-  def estimate_table_markdown_capacity(_row_count, _col_count),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def parse_eml_content(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_msg_content(_data, _fallback_codepage), do: :erlang.nif_error(:nif_not_loaded)
 
   def extract_email_content(_data, _mime_type, _fallback_codepage),
     do: :erlang.nif_error(:nif_not_loaded)
 
-  def read_excel_file(_file_path), do: :erlang.nif_error(:nif_not_loaded)
-  def read_excel_bytes(_data, _file_extension), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_text_from_bytes(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_text(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-  def detect_table_page_numbers(_bytes), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_xml_svg(_xml_bytes, _preserve_whitespace), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_xml(_xml_bytes, _preserve_whitespace), do: :erlang.nif_error(:nif_not_loaded)
   def cells_to_text(_cells), do: :erlang.nif_error(:nif_not_loaded)
   def cells_to_markdown(_cells), do: :erlang.nif_error(:nif_not_loaded)
   def djot_to_html(_djot_source), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_title_from_content(_content), do: :erlang.nif_error(:nif_not_loaded)
-  def collect_iwa_paths(_content), do: :erlang.nif_error(:nif_not_loaded)
-  def read_iwa_file(_content, _path), do: :erlang.nif_error(:nif_not_loaded)
-  def decode_iwa_stream(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_text_from_proto(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def extract_metadata_from_zip(_content), do: :erlang.nif_error(:nif_not_loaded)
   def dedup_text(_texts), do: :erlang.nif_error(:nif_not_loaded)
-  def hex_digit_to_u8(_c), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_hex_byte(_h1, _h2), do: :erlang.nif_error(:nif_not_loaded)
   def normalize_whitespace(_s), do: :erlang.nif_error(:nif_not_loaded)
-  def parse_rtf_datetime(_segment), do: :erlang.nif_error(:nif_not_loaded)
   def register_default_extractors, do: :erlang.nif_error(:nif_not_loaded)
-  def unregister_extractor(_name), do: :erlang.nif_error(:nif_not_loaded)
-  def list_extractors, do: :erlang.nif_error(:nif_not_loaded)
-  def clear_extractors, do: :erlang.nif_error(:nif_not_loaded)
-  def unregister_ocr_backend(_name), do: :erlang.nif_error(:nif_not_loaded)
-  def list_ocr_backends, do: :erlang.nif_error(:nif_not_loaded)
-  def clear_ocr_backends, do: :erlang.nif_error(:nif_not_loaded)
   def list_post_processors, do: :erlang.nif_error(:nif_not_loaded)
-  def unregister_renderer(_name), do: :erlang.nif_error(:nif_not_loaded)
-  def list_renderers, do: :erlang.nif_error(:nif_not_loaded)
-  def clear_renderers, do: :erlang.nif_error(:nif_not_loaded)
-  def unregister_validator(_name), do: :erlang.nif_error(:nif_not_loaded)
-  def list_validators, do: :erlang.nif_error(:nif_not_loaded)
-  def clear_validators, do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_filename(_path), do: :erlang.nif_error(:nif_not_loaded)
-  def record_success_on_current_span, do: :erlang.nif_error(:nif_not_loaded)
   def sanitize_path(_path), do: :erlang.nif_error(:nif_not_loaded)
-  def from_utf8(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def is_valid_utf8(_bytes), do: :erlang.nif_error(:nif_not_loaded)
   def clean_extracted_text(_text), do: :erlang.nif_error(:nif_not_loaded)
-  def normalize_spaces(_text), do: :erlang.nif_error(:nif_not_loaded)
   def reduce_tokens(_text, _config, _language_hint), do: :erlang.nif_error(:nif_not_loaded)
   def batch_reduce_tokens(_texts, _config, _language_hint), do: :erlang.nif_error(:nif_not_loaded)
   def bold(_start, _end), do: :erlang.nif_error(:nif_not_loaded)
@@ -134,30 +69,9 @@ defmodule Kreuzberg.Native do
   def classify_uri(_url), do: :erlang.nif_error(:nif_not_loaded)
   def safe_decode(_byte_data, _encoding), do: :erlang.nif_error(:nif_not_loaded)
   def calculate_text_confidence(_text), do: :erlang.nif_error(:nif_not_loaded)
-  def is_markdown_header(_line), do: :erlang.nif_error(:nif_not_loaded)
-
-  def create_string_buffer_pool(_pool_size, _buffer_capacity),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def create_byte_buffer_pool(_pool_size, _buffer_capacity),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def acquire_string_buffer, do: :erlang.nif_error(:nif_not_loaded)
-  def table_to_markdown(_table), do: :erlang.nif_error(:nif_not_loaded)
-  def load_server_config(_config_path), do: :erlang.nif_error(:nif_not_loaded)
-  def openapi_json, do: :erlang.nif_error(:nif_not_loaded)
-
-  def serve_with_server_config_async(_extraction_config, _server_config),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def serve_default_async, do: :erlang.nif_error(:nif_not_loaded)
-  def detect_plain_text_boundaries(_text), do: :erlang.nif_error(:nif_not_loaded)
   def chunk_text(_text, _config, _page_boundaries), do: :erlang.nif_error(:nif_not_loaded)
 
   def chunk_text_with_heading_source(_text, _config, _page_boundaries, _heading_source),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunk_text_with_type(_text, _max_characters, _overlap, _trim, _chunker_type),
     do: :erlang.nif_error(:nif_not_loaded)
 
   def chunk_texts_batch(_texts, _config), do: :erlang.nif_error(:nif_not_loaded)
@@ -167,73 +81,29 @@ defmodule Kreuzberg.Native do
   def warm_model(_model_type, _cache_dir), do: :erlang.nif_error(:nif_not_loaded)
   def download_model(_model_type, _cache_dir), do: :erlang.nif_error(:nif_not_loaded)
 
-  def calculate_smart_dpi(_page_width, _page_height, _target_dpi, _max_dimension, _max_memory_mb),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def calculate_optimal_dpi(_page_width, _page_height, _target_dpi, _max_dimension, _min_dpi, _max_dpi),
     do: :erlang.nif_error(:nif_not_loaded)
 
   def detect_languages(_text, _config), do: :erlang.nif_error(:nif_not_loaded)
-  def register_language_detection_processor, do: :erlang.nif_error(:nif_not_loaded)
   def extract_keywords(_text, _config), do: :erlang.nif_error(:nif_not_loaded)
   def compute_hash(_data), do: :erlang.nif_error(:nif_not_loaded)
-  def validate_tesseract_version(_version), do: :erlang.nif_error(:nif_not_loaded)
-  def ensure_ort_available, do: :erlang.nif_error(:nif_not_loaded)
-  def language_to_script_family(_paddle_lang), do: :erlang.nif_error(:nif_not_loaded)
-  def initialize_font_cache, do: :erlang.nif_error(:nif_not_loaded)
-  def cached_font_count, do: :erlang.nif_error(:nif_not_loaded)
-  def extract_images_from_pdf(_pdf_bytes), do: :erlang.nif_error(:nif_not_loaded)
-
-  def extract_images_from_pdf_with_password(_pdf_bytes, _password),
-    do: :erlang.nif_error(:nif_not_loaded)
 
   def render_pdf_page_to_png(_pdf_bytes, _page_index, _dpi, _password),
     do: :erlang.nif_error(:nif_not_loaded)
 
-  def post_process_table(_table, _layout_guided, _allow_single_column),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def is_well_formed_table(_grid), do: :erlang.nif_error(:nif_not_loaded)
   def extract_text_from_pdf(_pdf_bytes), do: :erlang.nif_error(:nif_not_loaded)
-
-  def extract_text_from_pdf_with_password(_pdf_bytes, _password),
-    do: :erlang.nif_error(:nif_not_loaded)
-
   def serialize_to_toon(_result), do: :erlang.nif_error(:nif_not_loaded)
   def serialize_to_json(_result), do: :erlang.nif_error(:nif_not_loaded)
   def contentfilterconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def extractionconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-
-  def extractionconfig_with_file_overrides(_obj, _overrides),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def extractionconfig_validate(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def extractionconfig_effective_disable_ocr(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def extractionconfig_needs_image_processing(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def htmloutputconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def layoutdetectionconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def ocrqualitythresholds_default, do: :erlang.nif_error(:nif_not_loaded)
   def ocrconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def ocrconfig_validate(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrconfig_effective_thresholds(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def pageconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def pdfconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def hierarchyconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def postprocessorconfig_build_lookup_sets(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def postprocessorconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunkingconfig_with_chunker_type(_obj, _chunker_type),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunkingconfig_with_sizing(_obj, _sizing), do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunkingconfig_with_prepend_heading_context(_obj, _prepend),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunkingconfig_with_topic_threshold(_obj, _threshold),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def chunkingconfig_resolve_preset(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def chunkingconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def embeddingconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def treesitterconfig_default, do: :erlang.nif_error(:nif_not_loaded)
@@ -244,80 +114,12 @@ defmodule Kreuzberg.Native do
   def serverconfig_is_origin_allowed(_obj, _origin), do: :erlang.nif_error(:nif_not_loaded)
   def serverconfig_max_request_body_mb(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def serverconfig_max_multipart_field_mb(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def streamreader_position(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def streamreader_remaining(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def stringgrowthvalidator_current_size(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def iterationvalidator_current_count(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def depthvalidator_pop(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def depthvalidator_current_depth(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def entityvalidator_validate(_obj, _content), do: :erlang.nif_error(:nif_not_loaded)
-  def tablevalidator_current_cells(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def tokenreductionconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_with_capacity(_capacity), do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_push_node(_obj, _node), do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_add_child(_obj, _parent, _child), do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_validate(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_len(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def documentstructure_is_empty(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def documentstructure_default, do: :erlang.nif_error(:nif_not_loaded)
   def imagepreprocessingconfig_default, do: :erlang.nif_error(:nif_not_loaded)
   def tesseractconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def htmlmetadata_is_empty(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrconfidence_from_tesseract(_confidence), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrconfidence_from_paddle(_box_score, _text_score), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrrotation_from_paddle(_angle_index, _angle_score), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrelement_with_level(_obj, _level), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrelement_with_rotation(_obj, _rotation), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrelement_with_page_number(_obj, _page_number), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrelement_with_parent_id(_obj, _parent_id), do: :erlang.nif_error(:nif_not_loaded)
-  def ocrelement_with_metadata(_obj, _key, _value), do: :erlang.nif_error(:nif_not_loaded)
-  def uri_with_page(_obj, _page), do: :erlang.nif_error(:nif_not_loaded)
-  def pooledstring_as_str(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def pooledstring_drop(_obj), do: :erlang.nif_error(:nif_not_loaded)
   def yakeparams_default, do: :erlang.nif_error(:nif_not_loaded)
   def rakeparams_default, do: :erlang.nif_error(:nif_not_loaded)
   def keywordconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_yake, do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_rake, do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_max_keywords(_obj, _max), do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_min_score(_obj, _score), do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_ngram_range(_obj, _min, _max), do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_language(_obj, _lang), do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_yake_params(_obj, _params), do: :erlang.nif_error(:nif_not_loaded)
-  def keywordconfig_with_rake_params(_obj, _params), do: :erlang.nif_error(:nif_not_loaded)
-
-  def keyword_with_positions(_text, _score, _algorithm, _positions),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def tessdatamanager_cache_dir(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def tessdatamanager_is_language_cached(_obj, _lang), do: :erlang.nif_error(:nif_not_loaded)
-  def tessdatamanager_ensure_all_languages(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_cache_dir(_obj, _path), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_table_detection(_obj, _enable), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_angle_cls(_obj, _enable), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_det_db_thresh(_obj, _threshold), do: :erlang.nif_error(:nif_not_loaded)
-
-  def paddleocrconfig_with_det_db_box_thresh(_obj, _threshold),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def paddleocrconfig_with_det_db_unclip_ratio(_obj, _ratio),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def paddleocrconfig_with_det_limit_side_len(_obj, _length),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def paddleocrconfig_with_rec_batch_num(_obj, _batch_size),
-    do: :erlang.nif_error(:nif_not_loaded)
-
-  def paddleocrconfig_with_drop_score(_obj, _score), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_padding(_obj, _padding), do: :erlang.nif_error(:nif_not_loaded)
-  def paddleocrconfig_with_model_tier(_obj, _tier), do: :erlang.nif_error(:nif_not_loaded)
   def paddleocrconfig_default, do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_width(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_height(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_area(_obj), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_intersection_area(_obj, _other), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_iou(_obj, _other), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_containment_of(_obj, _other), do: :erlang.nif_error(:nif_not_loaded)
-  def bbox_page_coverage(_obj, _page_width, _page_height), do: :erlang.nif_error(:nif_not_loaded)
 end

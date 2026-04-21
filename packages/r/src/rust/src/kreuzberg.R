@@ -3,90 +3,6 @@
 #' @useDynLib kreuzberg, .registration = TRUE
 NULL
 
-#' Function
-#' @export
-is_cache_valid <- function(cache_path, max_age_days) {
-  .Call("kreuzberg_is_cache_valid", cache_path, max_age_days)
-}
-
-#' Hash arbitrary bytes with blake3, returning a 32-char hex string.
-#' @export
-blake3_hash_bytes <- function(data) {
-  .Call("kreuzberg_blake3_hash_bytes", data)
-}
-
-#' Hash a file's content with blake3 using streaming 64 KiB reads.
-#' @export
-blake3_hash_file <- function(path) {
-  .Call("kreuzberg_blake3_hash_file", path)
-}
-
-#' Function
-#' @export
-get_available_disk_space <- function(path) {
-  .Call("kreuzberg_get_available_disk_space", path)
-}
-
-#' Function
-#' @export
-fast_hash <- function(data) {
-  .Call("kreuzberg_fast_hash", data)
-}
-
-#' Function
-#' @export
-validate_cache_key <- function(key) {
-  .Call("kreuzberg_validate_cache_key", key)
-}
-
-#' Function
-#' @export
-filter_old_cache_entries <- function(cache_times, current_time, max_age_seconds) {
-  .Call("kreuzberg_filter_old_cache_entries", cache_times, current_time, max_age_seconds)
-}
-
-#' Validate and sanitize a cache namespace string.
-#' @export
-sanitize_namespace <- function(namespace) {
-  .Call("kreuzberg_sanitize_namespace", namespace)
-}
-
-#' Check if we're currently in batch processing mode.
-#' @export
-is_batch_mode <- function() {
-  .Call("kreuzberg_is_batch_mode")
-}
-
-#' Initialize the global Rayon thread pool with the given budget.
-#' @export
-init_thread_pools <- function(budget) {
-  .Call("kreuzberg_init_thread_pools", budget)
-}
-
-#' Validate a port number for server configuration.
-#' @export
-validate_port <- function(port) {
-  .Call("kreuzberg_validate_port", port)
-}
-
-#' Validate a host/IP address string for server configuration.
-#' @export
-validate_host <- function(host) {
-  .Call("kreuzberg_validate_host", host)
-}
-
-#' Validate a CORS (Cross-Origin Resource Sharing) origin URL.
-#' @export
-validate_cors_origin <- function(origin) {
-  .Call("kreuzberg_validate_cors_origin", origin)
-}
-
-#' Validate an upload size limit for server configuration.
-#' @export
-validate_upload_size <- function(size) {
-  .Call("kreuzberg_validate_upload_size", size)
-}
-
 #' Validate a binarization method string.
 #' @export
 validate_binarization_method <- function(method) {
@@ -237,154 +153,16 @@ list_supported_formats <- function() {
   .Call("kreuzberg_list_supported_formats")
 }
 
-#' Clear the processor cache (primarily for testing when registry changes).
-#' @export
-clear_processor_cache <- function() {
-  .Call("kreuzberg_clear_processor_cache")
-}
-
-#' Determine if a page's text content indicates a blank page.
-#' @export
-is_page_text_blank <- function(text) {
-  .Call("kreuzberg_is_page_text_blank", text)
-}
-
-#' Function
-#' @export
-parse_yaml <- function(data) {
-  .Call("kreuzberg_parse_yaml", data)
-}
-
-#' Function
-#' @export
-parse_toml <- function(data) {
-  .Call("kreuzberg_parse_toml", data)
-}
-
-#' Function
-#' @export
-parse_text <- function(text_bytes, is_markdown) {
-  .Call("kreuzberg_parse_text", text_bytes, is_markdown)
-}
-
-#' Transform an `ExtractionResult` into a `DocumentStructure`.
-#' @export
-transform_to_document_structure <- function(result) {
-  .Call("kreuzberg_transform_to_document_structure", result)
-}
-
 #' Transform an extraction result into semantic elements.
 #' @export
 transform_extraction_result_to_elements <- function(result) {
   .Call("kreuzberg_transform_extraction_result_to_elements", result)
 }
 
-#' Decompress a raw-deflate stream from an HWP section.
-#' @export
-decompress_stream <- function(data) {
-  .Call("kreuzberg_decompress_stream", data)
-}
-
-#' Extract all plain text from an HWP 5.0 document given its raw bytes.
-#' @export
-extract_hwp_text <- function(bytes) {
-  .Call("kreuzberg_extract_hwp_text", bytes)
-}
-
-#' Estimate the capacity needed for content extracted from a file.
-#' @export
-estimate_content_capacity <- function(file_size, format) {
-  .Call("kreuzberg_estimate_content_capacity", file_size, format)
-}
-
-#' Estimate capacity for HTML to Markdown conversion.
-#' @export
-estimate_html_markdown_capacity <- function(html_size) {
-  .Call("kreuzberg_estimate_html_markdown_capacity", html_size)
-}
-
-#' Estimate capacity for cell extraction from spreadsheets.
-#' @export
-estimate_spreadsheet_capacity <- function(file_size) {
-  .Call("kreuzberg_estimate_spreadsheet_capacity", file_size)
-}
-
-#' Estimate capacity for slide content extraction from presentations.
-#' @export
-estimate_presentation_capacity <- function(file_size) {
-  .Call("kreuzberg_estimate_presentation_capacity", file_size)
-}
-
-#' Estimate capacity for markdown table generation.
-#' @export
-estimate_table_markdown_capacity <- function(row_count, col_count) {
-  .Call("kreuzberg_estimate_table_markdown_capacity", row_count, col_count)
-}
-
-#' Parse .eml file content (RFC822 format)
-#' @export
-parse_eml_content <- function(data) {
-  .Call("kreuzberg_parse_eml_content", data)
-}
-
-#' Parse .msg file content (Outlook format).
-#' @export
-parse_msg_content <- function(data, fallback_codepage = NULL) {
-  .Call("kreuzberg_parse_msg_content", data, fallback_codepage)
-}
-
 #' Extract email content from either .eml or .msg format
 #' @export
 extract_email_content <- function(data, mime_type, fallback_codepage = NULL) {
   .Call("kreuzberg_extract_email_content", data, mime_type, fallback_codepage)
-}
-
-#' Function
-#' @export
-read_excel_file <- function(file_path) {
-  .Call("kreuzberg_read_excel_file", file_path)
-}
-
-#' Function
-#' @export
-read_excel_bytes <- function(data, file_extension) {
-  .Call("kreuzberg_read_excel_bytes", data, file_extension)
-}
-
-#' Extract text from DOCX bytes.
-#' @export
-extract_text_from_bytes <- function(bytes) {
-  .Call("kreuzberg_extract_text_from_bytes", bytes)
-}
-
-#' Extract text from DOCX bytes.
-#' @export
-extract_text <- function(bytes) {
-  .Call("kreuzberg_extract_text", bytes)
-}
-
-#' Detect explicit page break positions in document.xml and extract full text with page boundaries.
-#' @export
-detect_page_breaks_from_docx <- function(bytes) {
-  .Call("kreuzberg_detect_page_breaks_from_docx", bytes)
-}
-
-#' Compute the 1-based page number for each top-level table in the document.
-#' @export
-detect_table_page_numbers <- function(bytes) {
-  .Call("kreuzberg_detect_table_page_numbers", bytes)
-}
-
-#' Parse XML with optional SVG mode.
-#' @export
-parse_xml_svg <- function(xml_bytes, preserve_whitespace) {
-  .Call("kreuzberg_parse_xml_svg", xml_bytes, preserve_whitespace)
-}
-
-#' Function
-#' @export
-parse_xml <- function(xml_bytes, preserve_whitespace) {
-  .Call("kreuzberg_parse_xml", xml_bytes, preserve_whitespace)
 }
 
 #' Converts a 2D vector of cell strings into a GitHub-Flavored Markdown table.
@@ -405,76 +183,10 @@ djot_to_html <- function(djot_source) {
   .Call("kreuzberg_djot_to_html", djot_source)
 }
 
-#' Render inline content to djot markup.
-#' @export
-render_inline_content <- function(elements) {
-  .Call("kreuzberg_render_inline_content", elements)
-}
-
-#' Extract first heading as title from content.
-#' @export
-extract_title_from_content <- function(content) {
-  .Call("kreuzberg_extract_title_from_content", content)
-}
-
-#' Collects all .iwa file paths from a ZIP archive.
-#' @export
-collect_iwa_paths <- function(content) {
-  .Call("kreuzberg_collect_iwa_paths", content)
-}
-
-#' Read and Snappy-decompress a single `.iwa` file from the ZIP archive.
-#' @export
-read_iwa_file <- function(content, path) {
-  .Call("kreuzberg_read_iwa_file", content, path)
-}
-
-#' Decode an Apple IWA byte stream into the raw protobuf payload.
-#' @export
-decode_iwa_stream <- function(data) {
-  .Call("kreuzberg_decode_iwa_stream", data)
-}
-
-#' Extract all UTF-8 text strings from a raw protobuf byte slice.
-#' @export
-extract_text_from_proto <- function(data) {
-  .Call("kreuzberg_extract_text_from_proto", data)
-}
-
-#' Extract metadata from an iWork ZIP archive.
-#' @export
-extract_metadata_from_zip <- function(content) {
-  .Call("kreuzberg_extract_metadata_from_zip", content)
-}
-
 #' Deduplicate a list of text strings while preserving order.
 #' @export
 dedup_text <- function(texts) {
   .Call("kreuzberg_dedup_text", texts)
-}
-
-#' Evaluates native PDF text quality to determine if OCR fallback is needed.
-#' @export
-evaluate_native_text_for_ocr <- function(native_text, page_count = NULL, thresholds) {
-  .Call("kreuzberg_evaluate_native_text_for_ocr", native_text, page_count, thresholds)
-}
-
-#' Function
-#' @export
-evaluate_per_page_ocr <- function(native_text, boundaries = NULL, page_count = NULL, thresholds) {
-  .Call("kreuzberg_evaluate_per_page_ocr", native_text, boundaries, page_count, thresholds)
-}
-
-#' Convert a hex digit character to its numeric value.
-#' @export
-hex_digit_to_u8 <- function(c) {
-  .Call("kreuzberg_hex_digit_to_u8", c)
-}
-
-#' Parse a hex-encoded byte from two bytes.
-#' @export
-parse_hex_byte <- function(h1, h2) {
-  .Call("kreuzberg_parse_hex_byte", h1, h2)
 }
 
 #' Normalize whitespace in a string.
@@ -483,52 +195,10 @@ normalize_whitespace <- function(s) {
   .Call("kreuzberg_normalize_whitespace", s)
 }
 
-#' Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format.
-#' @export
-parse_rtf_datetime <- function(segment) {
-  .Call("kreuzberg_parse_rtf_datetime", segment)
-}
-
 #' Register all built-in extractors with the global registry.
 #' @export
 register_default_extractors <- function() {
   .Call("kreuzberg_register_default_extractors")
-}
-
-#' Unregister a document extractor by name.
-#' @export
-unregister_extractor <- function(name) {
-  .Call("kreuzberg_unregister_extractor", name)
-}
-
-#' List all registered extractors.
-#' @export
-list_extractors <- function() {
-  .Call("kreuzberg_list_extractors")
-}
-
-#' Clear all extractors from the global registry.
-#' @export
-clear_extractors <- function() {
-  .Call("kreuzberg_clear_extractors")
-}
-
-#' Unregister an OCR backend by name.
-#' @export
-unregister_ocr_backend <- function(name) {
-  .Call("kreuzberg_unregister_ocr_backend", name)
-}
-
-#' List all registered OCR backends.
-#' @export
-list_ocr_backends <- function() {
-  .Call("kreuzberg_list_ocr_backends")
-}
-
-#' Clear all OCR backends from the global registry.
-#' @export
-clear_ocr_backends <- function() {
-  .Call("kreuzberg_clear_ocr_backends")
 }
 
 #' List all registered post-processor names.
@@ -537,70 +207,16 @@ list_post_processors <- function() {
   .Call("kreuzberg_list_post_processors")
 }
 
-#' Unregister a renderer by name.
-#' @export
-unregister_renderer <- function(name) {
-  .Call("kreuzberg_unregister_renderer", name)
-}
-
-#' List all registered renderers.
-#' @export
-list_renderers <- function() {
-  .Call("kreuzberg_list_renderers")
-}
-
-#' Clear all renderers from the global registry and re-register built-in defaults.
-#' @export
-clear_renderers <- function() {
-  .Call("kreuzberg_clear_renderers")
-}
-
-#' Unregister a validator by name.
-#' @export
-unregister_validator <- function(name) {
-  .Call("kreuzberg_unregister_validator", name)
-}
-
-#' List all registered validators.
-#' @export
-list_validators <- function() {
-  .Call("kreuzberg_list_validators")
-}
-
-#' Clear all validators from the global registry.
-#' @export
-clear_validators <- function() {
-  .Call("kreuzberg_clear_validators")
-}
-
 #' Sanitize a file path to return only the filename (no directory).
 #' @export
 sanitize_filename <- function(path) {
   .Call("kreuzberg_sanitize_filename", path)
 }
 
-#' Record extraction success on the current span.
-#' @export
-record_success_on_current_span <- function() {
-  .Call("kreuzberg_record_success_on_current_span")
-}
-
 #' Sanitize a file path to return only the filename.
 #' @export
 sanitize_path <- function(path) {
   .Call("kreuzberg_sanitize_path", path)
-}
-
-#' Validates and converts bytes to string using SIMD when available.
-#' @export
-from_utf8 <- function(bytes) {
-  .Call("kreuzberg_from_utf8", bytes)
-}
-
-#' Validates and converts owned bytes to String using SIMD when available.
-#' @export
-string_from_utf8 <- function(bytes) {
-  .Call("kreuzberg_string_from_utf8", bytes)
 }
 
 #' Validates bytes as UTF-8 without conversion to string slice.
@@ -613,12 +229,6 @@ is_valid_utf8 <- function(bytes) {
 #' @export
 clean_extracted_text <- function(text) {
   .Call("kreuzberg_clean_extracted_text", text)
-}
-
-#' Function
-#' @export
-normalize_spaces <- function(text) {
-  .Call("kreuzberg_normalize_spaces", text)
 }
 
 #' Reduces token count in text while preserving meaning and structure.
@@ -717,78 +327,6 @@ calculate_text_confidence <- function(text) {
   .Call("kreuzberg_calculate_text_confidence", text)
 }
 
-#' Check whether a line is a markdown ATX header (`# ...` through `###### ...`).
-#' @export
-is_markdown_header <- function(line) {
-  .Call("kreuzberg_is_markdown_header", line)
-}
-
-#' Create a pre-configured string buffer pool for batch processing.
-#' @export
-create_string_buffer_pool <- function(pool_size, buffer_capacity) {
-  .Call("kreuzberg_create_string_buffer_pool", pool_size, buffer_capacity)
-}
-
-#' Create a pre-configured byte buffer pool for batch processing.
-#' @export
-create_byte_buffer_pool <- function(pool_size, buffer_capacity) {
-  .Call("kreuzberg_create_byte_buffer_pool", pool_size, buffer_capacity)
-}
-
-#' Acquire a string buffer from the global pool.
-#' @export
-acquire_string_buffer <- function() {
-  .Call("kreuzberg_acquire_string_buffer")
-}
-
-#' Convert a table grid to markdown format.
-#' @export
-table_to_markdown <- function(table) {
-  .Call("kreuzberg_table_to_markdown", table)
-}
-
-#' Load ServerConfig with proper precedence order.
-#' @export
-load_server_config <- function(config_path = NULL) {
-  .Call("kreuzberg_load_server_config", config_path)
-}
-
-#' Generate OpenAPI JSON schema.
-#' @export
-openapi_json <- function() {
-  .Call("kreuzberg_openapi_json")
-}
-
-#' Start the API server with explicit extraction config and server config.
-#' @export
-serve_with_server_config <- function(extraction_config, server_config) {
-  .Call("kreuzberg_serve_with_server_config", extraction_config, server_config)
-}
-
-#' Start the API server with default host and port.
-#' @export
-serve_default <- function() {
-  .Call("kreuzberg_serve_default")
-}
-
-#' Validates the consistency and correctness of page boundaries.
-#' @export
-validate_page_boundaries <- function(boundaries) {
-  .Call("kreuzberg_validate_page_boundaries", boundaries)
-}
-
-#' Detect structural boundaries in plain text.
-#' @export
-detect_plain_text_boundaries <- function(text) {
-  .Call("kreuzberg_detect_plain_text_boundaries", text)
-}
-
-#' Classify a single chunk based on its content and optional heading context.
-#' @export
-classify_chunk <- function(content, heading_context = NULL) {
-  .Call("kreuzberg_classify_chunk", content, heading_context)
-}
-
 #' Split text into chunks with optional page boundary tracking.
 #' @export
 chunk_text <- function(text, config, page_boundaries = NULL) {
@@ -801,12 +339,6 @@ chunk_text_with_heading_source <- function(text, config, page_boundaries = NULL,
   .Call("kreuzberg_chunk_text_with_heading_source", text, config, page_boundaries, heading_source)
 }
 
-#' Chunk text with explicit type specification.
-#' @export
-chunk_text_with_type <- function(text, max_characters, overlap, trim, chunker_type) {
-  .Call("kreuzberg_chunk_text_with_type", text, max_characters, overlap, trim, chunker_type)
-}
-
 #' Batch process multiple texts with the same configuration.
 #' @export
 chunk_texts_batch <- function(texts, config) {
@@ -817,12 +349,6 @@ chunk_texts_batch <- function(texts, config) {
 #' @export
 chunk_semantic <- function(text, config, page_boundaries = NULL) {
   .Call("kreuzberg_chunk_semantic", text, config, page_boundaries)
-}
-
-#' Validates that byte offsets in page boundaries fall on valid UTF-8 character boundaries.
-#' @export
-validate_utf8_boundaries <- function(text, boundaries) {
-  .Call("kreuzberg_validate_utf8_boundaries", text, boundaries)
 }
 
 #' L2-normalize a vector.
@@ -855,12 +381,6 @@ download_model <- function(model_type, cache_dir = NULL) {
   .Call("kreuzberg_download_model", model_type, cache_dir)
 }
 
-#' Calculate smart DPI based on page dimensions, memory constraints, and target DPI
-#' @export
-calculate_smart_dpi <- function(page_width, page_height, target_dpi, max_dimension, max_memory_mb) {
-  .Call("kreuzberg_calculate_smart_dpi", page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
 #' Calculate optimal DPI with min/max constraints
 #' @export
 calculate_optimal_dpi <- function(page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi) {
@@ -871,12 +391,6 @@ calculate_optimal_dpi <- function(page_width, page_height, target_dpi, max_dimen
 #' @export
 detect_languages <- function(text, config) {
   .Call("kreuzberg_detect_languages", text, config)
-}
-
-#' Register the language detection processor with the global registry.
-#' @export
-register_language_detection_processor <- function() {
-  .Call("kreuzberg_register_language_detection_processor")
 }
 
 #' Extract keywords from text using the specified algorithm.
@@ -891,106 +405,16 @@ compute_hash <- function(data) {
   .Call("kreuzberg_compute_hash", data)
 }
 
-#' Function
-#' @export
-validate_tesseract_version <- function(version) {
-  .Call("kreuzberg_validate_tesseract_version", version)
-}
-
-#' Ensure ONNX Runtime is discoverable. Safe to call multiple times (no-op after first).
-#' @export
-ensure_ort_available <- function() {
-  .Call("kreuzberg_ensure_ort_available")
-}
-
-#' Check if a language code is supported by PaddleOCR.
-#' @export
-is_language_supported <- function(lang) {
-  .Call("kreuzberg_is_language_supported", lang)
-}
-
-#' Map a PaddleOCR language code to its script family.
-#' @export
-language_to_script_family <- function(paddle_lang) {
-  .Call("kreuzberg_language_to_script_family", paddle_lang)
-}
-
-#' Map Kreuzberg language codes to PaddleOCR language codes.
-#' @export
-map_language_code <- function(kreuzberg_code) {
-  .Call("kreuzberg_map_language_code", kreuzberg_code)
-}
-
-#' Apply Docling-style postprocessing heuristics to raw detections.
-#' @export
-apply_heuristics <- function(detections, page_width, page_height) {
-  .Call("kreuzberg_apply_heuristics", detections, page_width, page_height)
-}
-
-#' Standard greedy Non-Maximum Suppression.
-#' @export
-greedy_nms <- function(detections, iou_threshold) {
-  .Call("kreuzberg_greedy_nms", detections, iou_threshold)
-}
-
-#' Initialize the global font cache.
-#' @export
-initialize_font_cache <- function() {
-  .Call("kreuzberg_initialize_font_cache")
-}
-
-#' Get the number of cached fonts.
-#' @export
-cached_font_count <- function() {
-  .Call("kreuzberg_cached_font_count")
-}
-
-#' Function
-#' @export
-extract_images_from_pdf <- function(pdf_bytes) {
-  .Call("kreuzberg_extract_images_from_pdf", pdf_bytes)
-}
-
-#' Function
-#' @export
-extract_images_from_pdf_with_password <- function(pdf_bytes, password) {
-  .Call("kreuzberg_extract_images_from_pdf_with_password", pdf_bytes, password)
-}
-
-#' Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by
-#' @export
-reextract_raw_images_via_pdfium <- function(pdf_bytes, images) {
-  .Call("kreuzberg_reextract_raw_images_via_pdfium", pdf_bytes, images)
-}
-
 #' Render a single PDF page to a PNG-encoded byte buffer.
 #' @export
 render_pdf_page_to_png <- function(pdf_bytes, page_index, dpi = NULL, password = NULL) {
   .Call("kreuzberg_render_pdf_page_to_png", pdf_bytes, page_index, dpi, password)
 }
 
-#' Post-process a raw table grid to validate structure and clean up.
-#' @export
-post_process_table <- function(table, layout_guided, allow_single_column) {
-  .Call("kreuzberg_post_process_table", table, layout_guided, allow_single_column)
-}
-
-#' Validate whether a reconstructed table grid represents a well-formed table
-#' @export
-is_well_formed_table <- function(grid) {
-  .Call("kreuzberg_is_well_formed_table", grid)
-}
-
 #' Function
 #' @export
 extract_text_from_pdf <- function(pdf_bytes) {
   .Call("kreuzberg_extract_text_from_pdf", pdf_bytes)
-}
-
-#' Function
-#' @export
-extract_text_from_pdf_with_password <- function(pdf_bytes, password) {
-  .Call("kreuzberg_extract_text_from_pdf_with_password", pdf_bytes, password)
 }
 
 #' Serialize an [`ExtractionResult`] to TOON (Token-Oriented Object Notation).

@@ -459,176 +459,6 @@ impl ExtractionConfig {
     fn cancel_token(&self) -> Option<String> {
         self.cancel_token.clone()
     }
-
-    fn with_file_overrides(&self, overrides: FileExtractionConfig) -> ExtractionConfig {
-        panic!("alef: with_file_overrides not auto-delegatable")
-    }
-
-    fn normalized(&self) -> ExtractionConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.normalized().into()
-    }
-
-    fn validate(&self) -> Result<(), Error> {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        let result = core_self.validate().map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-        Ok(result)
-    }
-
-    fn effective_disable_ocr(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.effective_disable_ocr()
-    }
-
-    fn needs_image_processing(&self) -> bool {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::ExtractionConfig {
-            use_cache: self.use_cache,
-            enable_quality_processing: self.enable_quality_processing,
-            ocr: self.ocr.clone().map(Into::into),
-            force_ocr: self.force_ocr,
-            force_ocr_pages: self.force_ocr_pages.clone(),
-            disable_ocr: self.disable_ocr,
-            chunking: self.chunking.clone().map(Into::into),
-            content_filter: self.content_filter.clone().map(Into::into),
-            images: self.images.clone().map(Into::into),
-            pdf_options: self.pdf_options.clone().map(Into::into),
-            token_reduction: self.token_reduction.clone().map(Into::into),
-            language_detection: self.language_detection.clone().map(Into::into),
-            pages: self.pages.clone().map(Into::into),
-            postprocessor: self.postprocessor.clone().map(Into::into),
-            html_options: Default::default(),
-            html_output: self.html_output.clone().map(Into::into),
-            extraction_timeout_secs: self.extraction_timeout_secs,
-            max_concurrent_extractions: self.max_concurrent_extractions,
-            result_format: Default::default(),
-            security_limits: Default::default(),
-            output_format: Default::default(),
-            layout: self.layout.clone().map(Into::into),
-            include_document_structure: self.include_document_structure,
-            acceleration: self.acceleration.clone().map(Into::into),
-            cache_namespace: self.cache_namespace.clone(),
-            cache_ttl_secs: self.cache_ttl_secs,
-            email: self.email.clone().map(Into::into),
-            concurrency: Default::default(),
-            max_archive_depth: self.max_archive_depth,
-            tree_sitter: self.tree_sitter.clone().map(Into::into),
-            structured_extraction: self.structured_extraction.clone().map(Into::into),
-            cancel_token: Default::default(),
-            ..Default::default()
-        };
-        core_self.needs_image_processing()
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -1643,75 +1473,6 @@ impl OcrConfig {
     fn vlm_prompt(&self) -> Option<String> {
         self.vlm_prompt.clone()
     }
-
-    fn validate(&self) -> Result<(), Error> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        let result = core_self.validate().map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-        Ok(result)
-    }
-
-    fn effective_thresholds(&self) -> OcrQualityThresholds {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_thresholds().into()
-    }
-
-    fn effective_pipeline(&self) -> Option<OcrPipelineConfig> {
-        let core_self = kreuzberg::OcrConfig {
-            enabled: self.enabled,
-            backend: self.backend.clone(),
-            language: self.language.clone(),
-            tesseract_config: self.tesseract_config.clone().map(Into::into),
-            output_format: Default::default(),
-            paddle_ocr_config: self
-                .paddle_ocr_config
-                .as_ref()
-                .and_then(|s| serde_json::from_str(s).ok()),
-            element_config: self.element_config.clone().map(Into::into),
-            quality_thresholds: self.quality_thresholds.clone().map(Into::into),
-            pipeline: self.pipeline.clone().map(Into::into),
-            auto_rotate: self.auto_rotate,
-            vlm_config: self.vlm_config.clone().map(Into::into),
-            vlm_prompt: self.vlm_prompt.clone(),
-        };
-        core_self.effective_pipeline()
-    }
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -1991,17 +1752,6 @@ impl PostProcessorConfig {
     fn disabled_set(&self) -> Option<String> {
         self.disabled_set.clone()
     }
-
-    fn build_lookup_sets(&self) -> () {
-        let core_self = kreuzberg::PostProcessorConfig {
-            enabled: self.enabled,
-            enabled_processors: self.enabled_processors.clone(),
-            disabled_processors: self.disabled_processors.clone(),
-            enabled_set: Default::default(),
-            disabled_set: Default::default(),
-        };
-        core_self.build_lookup_sets()
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -2088,59 +1838,6 @@ impl ChunkingConfig {
 
     fn topic_threshold(&self) -> Option<f32> {
         self.topic_threshold
-    }
-
-    fn with_chunker_type(&self, chunker_type: ChunkerType) -> ChunkingConfig {
-        panic!("alef: with_chunker_type not auto-delegatable")
-    }
-
-    fn with_sizing(&self, sizing: ChunkSizing) -> ChunkingConfig {
-        panic!("alef: with_sizing not auto-delegatable")
-    }
-
-    fn with_prepend_heading_context(&self, prepend: bool) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_prepend_heading_context(prepend).into()
-    }
-
-    fn with_topic_threshold(&self, threshold: f32) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.with_topic_threshold(threshold).into()
-    }
-
-    fn resolve_preset(&self) -> ChunkingConfig {
-        let core_self = kreuzberg::ChunkingConfig {
-            max_characters: self.max_characters,
-            overlap: self.overlap,
-            trim: self.trim,
-            chunker_type: self.chunker_type.clone().into(),
-            embedding: self.embedding.clone().map(Into::into),
-            preset: self.preset.clone(),
-            sizing: self.sizing.clone().into(),
-            prepend_heading_context: self.prepend_heading_context,
-            topic_threshold: self.topic_threshold,
-        };
-        core_self.resolve_preset().into()
     }
 }
 
@@ -2587,15 +2284,7 @@ impl magnus::TryConvert for StreamReader {
 }
 unsafe impl TryConvertOwned for StreamReader {}
 
-impl StreamReader {
-    fn position(&self) -> u64 {
-        self.inner.position()
-    }
-
-    fn remaining(&self) -> usize {
-        self.inner.remaining()
-    }
-}
+impl StreamReader {}
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 #[magnus::wrap(class = "Kreuzberg::ImageOcrResult")]
@@ -3787,11 +3476,7 @@ impl magnus::TryConvert for StringGrowthValidator {
 }
 unsafe impl TryConvertOwned for StringGrowthValidator {}
 
-impl StringGrowthValidator {
-    fn current_size(&self) -> usize {
-        self.inner.current_size()
-    }
-}
+impl StringGrowthValidator {}
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::IterationValidator")]
@@ -3809,11 +3494,7 @@ impl magnus::TryConvert for IterationValidator {
 }
 unsafe impl TryConvertOwned for IterationValidator {}
 
-impl IterationValidator {
-    fn current_count(&self) -> usize {
-        self.inner.current_count()
-    }
-}
+impl IterationValidator {}
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::DepthValidator")]
@@ -3831,15 +3512,7 @@ impl magnus::TryConvert for DepthValidator {
 }
 unsafe impl TryConvertOwned for DepthValidator {}
 
-impl DepthValidator {
-    fn pop(&self) -> () {
-        ()
-    }
-
-    fn current_depth(&self) -> usize {
-        self.inner.current_depth()
-    }
-}
+impl DepthValidator {}
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::EntityValidator")]
@@ -3857,17 +3530,7 @@ impl magnus::TryConvert for EntityValidator {
 }
 unsafe impl TryConvertOwned for EntityValidator {}
 
-impl EntityValidator {
-    fn validate(&self, content: String) -> Result<(), Error> {
-        self.inner.validate(&content).map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-        Ok(())
-    }
-}
+impl EntityValidator {}
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::TableValidator")]
@@ -3885,11 +3548,7 @@ impl magnus::TryConvert for TableValidator {
 }
 unsafe impl TryConvertOwned for TableValidator {}
 
-impl TableValidator {
-    fn current_cells(&self) -> usize {
-        self.inner.current_cells()
-    }
-}
+impl TableValidator {}
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 #[magnus::wrap(class = "Kreuzberg::OcrFallbackDecision")]
@@ -4456,61 +4115,6 @@ impl DocumentStructure {
 
     fn relationships(&self) -> Vec<DocumentRelationship> {
         self.relationships.clone()
-    }
-
-    fn push_node(&self, node: DocumentNode) -> u32 {
-        0
-    }
-
-    fn add_child(&self, parent: u32, child: u32) -> () {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.add_child(kreuzberg::NodeIndex(parent), kreuzberg::NodeIndex(child))
-    }
-
-    fn validate(&self) -> Result<(), Error> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        let result = core_self.validate().map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-        Ok(result)
-    }
-
-    fn get(&self, index: u32) -> Option<DocumentNode> {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.get(kreuzberg::NodeIndex(index))
-    }
-
-    fn len(&self) -> usize {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.len()
-    }
-
-    fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::DocumentStructure {
-            nodes: self.nodes.clone().into_iter().map(Into::into).collect(),
-            source_format: self.source_format.clone(),
-            relationships: self.relationships.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
     }
 }
 
@@ -7457,27 +7061,6 @@ impl HtmlMetadata {
     fn structured_data(&self) -> Vec<StructuredData> {
         self.structured_data.clone()
     }
-
-    fn is_empty(&self) -> bool {
-        let core_self = kreuzberg::HtmlMetadata {
-            title: self.title.clone(),
-            description: self.description.clone(),
-            keywords: self.keywords.clone(),
-            author: self.author.clone(),
-            canonical_url: self.canonical_url.clone(),
-            base_href: self.base_href.clone(),
-            language: self.language.clone(),
-            text_direction: self.text_direction.clone().map(Into::into),
-            open_graph: self.open_graph.clone().into_iter().collect(),
-            twitter_card: self.twitter_card.clone().into_iter().collect(),
-            meta_tags: self.meta_tags.clone().into_iter().collect(),
-            headers: self.headers.clone().into_iter().map(Into::into).collect(),
-            links: self.links.clone().into_iter().map(Into::into).collect(),
-            images: self.images.clone().into_iter().map(Into::into).collect(),
-            structured_data: self.structured_data.clone().into_iter().map(Into::into).collect(),
-        };
-        core_self.is_empty()
-    }
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
@@ -8418,56 +8001,6 @@ impl OcrElement {
     fn backend_metadata(&self) -> HashMap<String, String> {
         self.backend_metadata.clone()
     }
-
-    fn with_level(&self, level: OcrElementLevel) -> OcrElement {
-        panic!("alef: with_level not auto-delegatable")
-    }
-
-    fn with_rotation(&self, rotation: OcrRotation) -> OcrElement {
-        panic!("alef: with_rotation not auto-delegatable")
-    }
-
-    fn with_page_number(&self, page_number: usize) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self
-                .backend_metadata
-                .clone()
-                .into_iter()
-                .map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v))))
-                .collect(),
-        };
-        core_self.with_page_number(page_number).into()
-    }
-
-    fn with_parent_id(&self, parent_id: String) -> OcrElement {
-        let core_self = kreuzberg::OcrElement {
-            text: self.text.clone(),
-            geometry: self.geometry.clone().into(),
-            confidence: self.confidence.clone().into(),
-            level: self.level.clone().into(),
-            rotation: self.rotation.clone().map(Into::into),
-            page_number: self.page_number,
-            parent_id: self.parent_id.clone(),
-            backend_metadata: self
-                .backend_metadata
-                .clone()
-                .into_iter()
-                .map(|(k, v)| (k, serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v))))
-                .collect(),
-        };
-        core_self.with_parent_id(parent_id).into()
-    }
-
-    fn with_metadata(&self, key: String, value: String) -> OcrElement {
-        panic!("alef: with_metadata not auto-delegatable")
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -8936,22 +8469,12 @@ impl Uri {
     fn kind(&self) -> UriKind {
         self.kind.clone()
     }
-
-    fn with_page(&self, page: u32) -> Uri {
-        let core_self = kreuzberg::Uri {
-            url: self.url.clone(),
-            label: self.label.clone(),
-            page: self.page,
-            kind: self.kind.clone().into(),
-        };
-        core_self.with_page(page).into()
-    }
 }
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::StringBufferPool")]
 pub struct StringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 unsafe impl IntoValueFromNative for StringBufferPool {}
@@ -8969,7 +8492,7 @@ impl StringBufferPool {}
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::ByteBufferPool")]
 pub struct ByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 unsafe impl IntoValueFromNative for ByteBufferPool {}
@@ -8983,32 +8506,6 @@ impl magnus::TryConvert for ByteBufferPool {
 unsafe impl TryConvertOwned for ByteBufferPool {}
 
 impl ByteBufferPool {}
-
-#[derive(Clone)]
-#[magnus::wrap(class = "Kreuzberg::PooledString")]
-pub struct PooledString {
-    inner: Arc<kreuzberg::utils::string_pool::PooledString>,
-}
-
-unsafe impl IntoValueFromNative for PooledString {}
-
-impl magnus::TryConvert for PooledString {
-    fn try_convert(val: magnus::Value) -> Result<Self, magnus::Error> {
-        let r: &PooledString = magnus::TryConvert::try_convert(val)?;
-        Ok(r.clone())
-    }
-}
-unsafe impl TryConvertOwned for PooledString {}
-
-impl PooledString {
-    fn as_str(&self) -> String {
-        self.inner.as_str().into()
-    }
-
-    fn drop(&self) -> () {
-        ()
-    }
-}
 
 #[derive(Clone)]
 #[magnus::wrap(class = "Kreuzberg::TracingLayer")]
@@ -10465,74 +9962,6 @@ impl KeywordConfig {
     fn rake_params(&self) -> Option<RakeParams> {
         self.rake_params.clone()
     }
-
-    fn with_max_keywords(&self, max: usize) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_max_keywords(max).into()
-    }
-
-    fn with_min_score(&self, score: f32) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_min_score(score).into()
-    }
-
-    fn with_ngram_range(&self, min: usize, max: usize) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_ngram_range(min, max).into()
-    }
-
-    fn with_language(&self, lang: String) -> KeywordConfig {
-        #[allow(clippy::needless_update)]
-        let core_self = kreuzberg::KeywordConfig {
-            algorithm: self.algorithm.clone().into(),
-            max_keywords: self.max_keywords,
-            min_score: self.min_score,
-            ngram_range: Default::default(),
-            language: self.language.clone(),
-            yake_params: self.yake_params.clone().map(Into::into),
-            rake_params: self.rake_params.clone().map(Into::into),
-            ..Default::default()
-        };
-        core_self.with_language(lang).into()
-    }
-
-    fn with_yake_params(&self, params: YakeParams) -> KeywordConfig {
-        panic!("alef: with_yake_params not auto-delegatable")
-    }
-
-    fn with_rake_params(&self, params: RakeParams) -> KeywordConfig {
-        panic!("alef: with_rake_params not auto-delegatable")
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -10681,25 +10110,7 @@ impl magnus::TryConvert for TessdataManager {
 }
 unsafe impl TryConvertOwned for TessdataManager {}
 
-impl TessdataManager {
-    fn cache_dir(&self) -> String {
-        self.inner.cache_dir().to_string_lossy().to_string()
-    }
-
-    fn is_language_cached(&self, lang: String) -> bool {
-        self.inner.is_language_cached(&lang)
-    }
-
-    fn ensure_all_languages(&self) -> Result<usize, Error> {
-        let result = self.inner.ensure_all_languages().map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-        Ok(result)
-    }
-}
+impl TessdataManager {}
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[magnus::wrap(class = "Kreuzberg::PaddleOcrConfig")]
@@ -10826,204 +10237,6 @@ impl PaddleOcrConfig {
     fn model_tier(&self) -> String {
         self.model_tier.clone()
     }
-
-    fn with_cache_dir(&self, path: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_cache_dir(std::path::PathBuf::from(path)).into()
-    }
-
-    fn with_table_detection(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_table_detection(enable).into()
-    }
-
-    fn with_angle_cls(&self, enable: bool) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_angle_cls(enable).into()
-    }
-
-    fn with_det_db_thresh(&self, threshold: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_thresh(threshold).into()
-    }
-
-    fn with_det_db_box_thresh(&self, threshold: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_box_thresh(threshold).into()
-    }
-
-    fn with_det_db_unclip_ratio(&self, ratio: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_db_unclip_ratio(ratio).into()
-    }
-
-    fn with_det_limit_side_len(&self, length: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_det_limit_side_len(length).into()
-    }
-
-    fn with_rec_batch_num(&self, batch_size: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_rec_batch_num(batch_size).into()
-    }
-
-    fn with_drop_score(&self, score: f32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_drop_score(score).into()
-    }
-
-    fn with_padding(&self, padding: u32) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_padding(padding).into()
-    }
-
-    fn with_model_tier(&self, tier: String) -> PaddleOcrConfig {
-        let core_self = kreuzberg::PaddleOcrConfig {
-            language: self.language.clone(),
-            cache_dir: self.cache_dir.clone().map(Into::into),
-            use_angle_cls: self.use_angle_cls,
-            enable_table_detection: self.enable_table_detection,
-            det_db_thresh: self.det_db_thresh,
-            det_db_box_thresh: self.det_db_box_thresh,
-            det_db_unclip_ratio: self.det_db_unclip_ratio,
-            det_limit_side_len: self.det_limit_side_len,
-            rec_batch_num: self.rec_batch_num,
-            padding: self.padding,
-            drop_score: self.drop_score,
-            model_tier: self.model_tier.clone(),
-        };
-        core_self.with_model_tier(tier).into()
-    }
 }
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -11141,58 +10354,6 @@ impl BBox {
 
     fn y2(&self) -> f32 {
         self.y2
-    }
-
-    fn width(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.width()
-    }
-
-    fn height(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.height()
-    }
-
-    fn area(&self) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.area()
-    }
-
-    fn intersection_area(&self, other: BBox) -> f32 {
-        0
-    }
-
-    fn iou(&self, other: BBox) -> f32 {
-        0
-    }
-
-    fn containment_of(&self, other: BBox) -> f32 {
-        0
-    }
-
-    fn page_coverage(&self, page_width: f32, page_height: f32) -> f32 {
-        let core_self = kreuzberg::BBox {
-            x1: self.x1,
-            y1: self.y1,
-            x2: self.x2,
-            y2: self.y2,
-        };
-        core_self.page_coverage(page_width, page_height)
     }
 }
 
@@ -12170,51 +11331,6 @@ impl magnus::TryConvert for FracType {
 
 unsafe impl IntoValueFromNative for FracType {}
 unsafe impl TryConvertOwned for FracType {}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-pub enum OcrBackendType {
-    Tesseract,
-    EasyOCR,
-    PaddleOCR,
-    Custom,
-}
-
-impl Default for OcrBackendType {
-    fn default() -> Self {
-        Self::Tesseract
-    }
-}
-
-impl magnus::IntoValue for OcrBackendType {
-    fn into_value_with(self, handle: &Ruby) -> magnus::Value {
-        let sym = match self {
-            OcrBackendType::Tesseract => "tesseract",
-            OcrBackendType::EasyOCR => "easy_o_c_r",
-            OcrBackendType::PaddleOCR => "paddle_o_c_r",
-            OcrBackendType::Custom => "custom",
-        };
-        handle.to_symbol(sym).into_value_with(handle)
-    }
-}
-
-impl magnus::TryConvert for OcrBackendType {
-    fn try_convert(val: magnus::Value) -> Result<Self, magnus::Error> {
-        let s: String = magnus::TryConvert::try_convert(val)?;
-        match s.as_str() {
-            "tesseract" => Ok(OcrBackendType::Tesseract),
-            "easy_o_c_r" => Ok(OcrBackendType::EasyOCR),
-            "paddle_o_c_r" => Ok(OcrBackendType::PaddleOCR),
-            "custom" => Ok(OcrBackendType::Custom),
-            other => Err(magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_arg_error(),
-                format!("invalid OcrBackendType value: {other}"),
-            )),
-        }
-    }
-}
-
-unsafe impl IntoValueFromNative for OcrBackendType {}
-unsafe impl TryConvertOwned for OcrBackendType {}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum ReductionLevel {
@@ -13585,98 +12701,6 @@ impl magnus::TryConvert for LayoutClass {
 unsafe impl IntoValueFromNative for LayoutClass {}
 unsafe impl TryConvertOwned for LayoutClass {}
 
-fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data)
-}
-
-fn blake3_hash_file(path: String) -> Result<String, Error> {
-    let result = kreuzberg::cache::blake3_hash_file(std::path::Path::new(&path)).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn get_available_disk_space(path: String) -> Result<f64, Error> {
-    let result = kreuzberg::cache::get_available_disk_space(&path).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn fast_hash(data: Vec<u8>) -> u64 {
-    kreuzberg::cache::fast_hash(&data)
-}
-
-fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<usize> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace)
-}
-
-fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-fn init_thread_pools(budget: usize) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-fn validate_port(port: u16) -> Result<(), Error> {
-    let result = kreuzberg::core::config_validation::validate_port(port).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn validate_host(host: String) -> Result<(), Error> {
-    let result = kreuzberg::core::config_validation::validate_host(&host).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn validate_cors_origin(origin: String) -> Result<(), Error> {
-    let result = kreuzberg::core::config_validation::validate_cors_origin(&origin).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn validate_upload_size(size: usize) -> Result<(), Error> {
-    let result = kreuzberg::core::config_validation::validate_upload_size(size).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
 fn validate_binarization_method(method: String) -> Result<(), Error> {
     let result = kreuzberg::core::validate_binarization_method(&method).map_err(|e| {
         magnus::Error::new(
@@ -13990,59 +13014,6 @@ fn list_supported_formats() -> Vec<SupportedFormat> {
         .collect()
 }
 
-fn clear_processor_cache() -> Result<(), Error> {
-    let result = kreuzberg::core::pipeline::clear_processor_cache().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-fn parse_yaml(data: Vec<u8>) -> Result<StructuredDataResult, Error> {
-    let result = kreuzberg::extraction::parse_yaml(&data).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn parse_toml(data: Vec<u8>) -> Result<StructuredDataResult, Error> {
-    let result = kreuzberg::extraction::parse_toml(&data).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<TextExtractionResult, Error> {
-    let result = kreuzberg::extraction::parse_text(&text_bytes, is_markdown).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn transform_to_document_structure(result: String) -> DocumentStructure {
-    let result: ExtractionResult = {
-        let core: kreuzberg::ExtractionResult = serde_json::from_str(&result)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    panic!("alef: transform_to_document_structure not auto-delegatable")
-}
-
 fn transform_extraction_result_to_elements(result: String) -> Vec<Element> {
     let result: ExtractionResult = {
         let core: kreuzberg::ExtractionResult = serde_json::from_str(&result)
@@ -14052,152 +13023,12 @@ fn transform_extraction_result_to_elements(result: String) -> Vec<Element> {
     Vec::new()
 }
 
-fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, Error> {
-    let result = kreuzberg::extraction::hwp::reader::decompress_stream(&data).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, Error> {
-    let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn estimate_content_capacity(file_size: u64, format: String) -> usize {
-    kreuzberg::extraction::estimate_content_capacity(file_size, &format)
-}
-
-fn estimate_html_markdown_capacity(html_size: u64) -> usize {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size)
-}
-
-fn estimate_spreadsheet_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size)
-}
-
-fn estimate_presentation_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size)
-}
-
-fn estimate_table_markdown_capacity(row_count: usize, col_count: usize) -> usize {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count, col_count)
-}
-
-fn parse_eml_content(data: Vec<u8>) -> Result<EmailExtractionResult, Error> {
-    let result = kreuzberg::extraction::parse_eml_content(&data).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<EmailExtractionResult, Error> {
-    let result = kreuzberg::extraction::parse_msg_content(&data, fallback_codepage).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
 fn extract_email_content(
     data: Vec<u8>,
     mime_type: String,
     fallback_codepage: Option<u32>,
 ) -> Result<EmailExtractionResult, Error> {
     let result = kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn read_excel_file(file_path: String) -> Result<ExcelWorkbook, Error> {
-    let result = kreuzberg::extraction::read_excel_file(&file_path).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWorkbook, Error> {
-    let result = kreuzberg::extraction::read_excel_bytes(&data, &file_extension).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, Error> {
-    let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn extract_text(bytes: Vec<u8>) -> Result<String, Error> {
-    let result = kreuzberg::extraction::docx::extract_text(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn detect_page_breaks_from_docx(bytes: Vec<u8>) -> Result<Option<Vec<PageBoundary>>, Error> {
-    let result = kreuzberg::extraction::docx::detect_page_breaks_from_docx(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.map(|v| v.into_iter().map(Into::into).collect()))
-}
-
-fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<usize>, Error> {
-    let result = kreuzberg::extraction::docx::detect_table_page_numbers(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult, Error> {
-    let result = kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult, Error> {
-    let result = kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace).map_err(|e| {
         magnus::Error::new(
             unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
             e.to_string(),
@@ -14224,161 +13055,16 @@ fn djot_to_html(djot_source: String) -> Result<String, Error> {
     Ok(result)
 }
 
-fn render_inline_content(elements: Vec<InlineElement>) -> String {
-    kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements)
-}
-
-fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)
-}
-
-fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>, Error> {
-    let result = kreuzberg::extractors::iwork::collect_iwa_paths(&content).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>, Error> {
-    let result = kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, Error> {
-    let result = kreuzberg::extractors::iwork::decode_iwa_stream(&data).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
 fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
-}
-
-fn evaluate_native_text_for_ocr(
-    native_text: String,
-    page_count: Option<usize>,
-    thresholds: Option<String>,
-) -> OcrFallbackDecision {
-    let thresholds: OcrQualityThresholds = {
-        let core: kreuzberg::OcrQualityThresholds = serde_json::from_str(&thresholds)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    panic!("alef: evaluate_native_text_for_ocr not auto-delegatable")
-}
-
-fn evaluate_per_page_ocr(
-    native_text: String,
-    boundaries: Option<Vec<PageBoundary>>,
-    page_count: Option<usize>,
-    thresholds: Option<String>,
-) -> OcrFallbackDecision {
-    let thresholds: OcrQualityThresholds = {
-        let core: kreuzberg::OcrQualityThresholds = serde_json::from_str(&thresholds)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    panic!("alef: evaluate_per_page_ocr not auto-delegatable")
-}
-
-fn hex_digit_to_u8(c: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
 }
 
 fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s)
 }
 
-fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
-}
-
 fn register_default_extractors() -> Result<(), Error> {
     let result = kreuzberg::extractors::register_default_extractors().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn unregister_extractor(name: String) -> Result<(), Error> {
-    let result = kreuzberg::plugins::unregister_extractor(&name).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn list_extractors() -> Result<Vec<String>, Error> {
-    let result = kreuzberg::plugins::list_extractors().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn clear_extractors() -> Result<(), Error> {
-    let result = kreuzberg::plugins::clear_extractors().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn unregister_ocr_backend(name: String) -> Result<(), Error> {
-    let result = kreuzberg::plugins::unregister_ocr_backend(&name).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn list_ocr_backends() -> Result<Vec<String>, Error> {
-    let result = kreuzberg::plugins::list_ocr_backends().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn clear_ocr_backends() -> Result<(), Error> {
-    let result = kreuzberg::plugins::clear_ocr_backends().map_err(|e| {
         magnus::Error::new(
             unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
             e.to_string(),
@@ -14397,90 +13083,12 @@ fn list_post_processors() -> Result<Vec<String>, Error> {
     Ok(result)
 }
 
-fn unregister_renderer(name: String) -> Result<(), Error> {
-    let result = kreuzberg::plugins::unregister_renderer(&name).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers()
-}
-
-fn clear_renderers() -> Result<(), Error> {
-    let result = kreuzberg::plugins::clear_renderers().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn unregister_validator(name: String) -> Result<(), Error> {
-    let result = kreuzberg::plugins::unregister_validator(&name).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn list_validators() -> Result<Vec<String>, Error> {
-    let result = kreuzberg::plugins::list_validators().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn clear_validators() -> Result<(), Error> {
-    let result = kreuzberg::plugins::clear_validators().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
 fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(std::path::Path::new(&path)).into()
 }
 
-fn record_success_on_current_span() -> () {
-    kreuzberg::telemetry::spans::record_success_on_current_span()
-}
-
 fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(std::path::Path::new(&path))
-}
-
-fn from_utf8(bytes: Vec<u8>) -> Result<String, Error> {
-    let result = kreuzberg::text::utf8_validation::from_utf8(&bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn string_from_utf8(bytes: Vec<u8>) -> Result<String, Error> {
-    let result = kreuzberg::text::utf8_validation::string_from_utf8(bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
 }
 
 fn is_valid_utf8(bytes: Vec<u8>) -> bool {
@@ -14489,10 +13097,6 @@ fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 
 fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text)
-}
-
-fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text)
 }
 
 fn reduce_tokens(text: String, config: String, language_hint: Option<String>) -> Result<String, Error> {
@@ -14579,173 +13183,6 @@ fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-fn create_string_buffer_pool(pool_size: usize, buffer_capacity: usize) -> StringBufferPool {
-    StringBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-fn create_byte_buffer_pool(pool_size: usize, buffer_capacity: usize) -> ByteBufferPool {
-    ByteBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-fn acquire_string_buffer() -> PooledString {
-    PooledString {
-        inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()),
-    }
-}
-
-fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table)
-}
-
-fn load_server_config(config_path: Option<String>) -> Result<ServerConfig, Error> {
-    let result = kreuzberg::api::load_server_config(config_path.as_deref()).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
-fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json()
-}
-
-fn serve_with_server_config(extraction_config: String, server_config: String) -> Result<(), Error> {
-    let extraction_config: ExtractionConfig = {
-        let core: kreuzberg::ExtractionConfig = serde_json::from_str(&extraction_config)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    let server_config: ServerConfig = {
-        let core: kreuzberg::ServerConfig = serde_json::from_str(&server_config)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    let rt = tokio::runtime::Runtime::new().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::api::serve_with_server_config(extraction_config.into(), server_config.into()).await
-        })
-        .map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-    Ok(result)
-}
-
-fn serve_with_server_config_async(extraction_config: String, server_config: String) -> Result<(), Error> {
-    let extraction_config: ExtractionConfig = {
-        let core: kreuzberg::ExtractionConfig = serde_json::from_str(&extraction_config)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    let server_config: ServerConfig = {
-        let core: kreuzberg::ServerConfig = serde_json::from_str(&server_config)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    let rt = tokio::runtime::Runtime::new().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::api::serve_with_server_config(extraction_config.into(), server_config.into()).await
-        })
-        .map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-    Ok(result)
-}
-
-fn serve_default() -> Result<(), Error> {
-    let rt = tokio::runtime::Runtime::new().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    let result = rt
-        .block_on(async { kreuzberg::api::serve_default().await })
-        .map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-    Ok(result)
-}
-
-fn serve_default_async() -> Result<(), Error> {
-    let rt = tokio::runtime::Runtime::new().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    let result = rt
-        .block_on(async { kreuzberg::api::serve_default().await })
-        .map_err(|e| {
-            magnus::Error::new(
-                unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-                e.to_string(),
-            )
-        })?;
-    Ok(result)
-}
-
-fn validate_page_boundaries(boundaries: Vec<PageBoundary>) -> Result<(), Error> {
-    let result = kreuzberg::chunking::validate_page_boundaries(&boundaries).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn detect_plain_text_boundaries(text: String) -> Vec<DetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-fn classify_chunk(content: String, heading_context: Option<String>) -> ChunkType {
-    let heading_context: Option<HeadingContext> = heading_context
-        .as_deref()
-        .filter(|s| *s != "nil")
-        .map(|s| {
-            let core: kreuzberg::HeadingContext = serde_json::from_str(s).map_err(|e| {
-                magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string())
-            })?;
-            Ok::<_, magnus::Error>(core.into())
-        })
-        .transpose()?;
-    panic!("alef: classify_chunk not auto-delegatable")
-}
-
 fn chunk_text(
     text: String,
     config: String,
@@ -14779,28 +13216,6 @@ fn chunk_text_with_heading_source(
     ))
 }
 
-fn chunk_text_with_type(
-    text: String,
-    max_characters: usize,
-    overlap: usize,
-    trim: bool,
-    chunker_type: String,
-) -> Result<ChunkingResult, Error> {
-    let chunker_type: ChunkerType = {
-        let core: kreuzberg::ChunkerType = serde_json::from_str(&chunker_type)
-            .map_err(|e| magnus::Error::new(unsafe { Ruby::get_unchecked() }.exception_type_error(), e.to_string()))?;
-        core.into()
-    };
-    let result = kreuzberg::chunking::chunk_text_with_type(&text, max_characters, overlap, trim, chunker_type.into())
-        .map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into())
-}
-
 fn chunk_texts_batch(texts: Vec<String>, config: String) -> Result<Vec<ChunkingResult>, Error> {
     let config: ChunkingConfig = {
         let core: kreuzberg::ChunkingConfig = serde_json::from_str(&config)
@@ -14827,16 +13242,6 @@ fn chunk_semantic(
         unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
         "Not implemented: chunk_semantic",
     ))
-}
-
-fn validate_utf8_boundaries(text: String, boundaries: Vec<PageBoundary>) -> Result<(), Error> {
-    let result = kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
 }
 
 fn normalize(v: Vec<f32>) -> Vec<f32> {
@@ -14875,16 +13280,6 @@ fn download_model(model_type: String, cache_dir: Option<String>) -> Result<(), E
     ))
 }
 
-fn calculate_smart_dpi(
-    page_width: f64,
-    page_height: f64,
-    target_dpi: i32,
-    max_dimension: i32,
-    max_memory_mb: f64,
-) -> i32 {
-    kreuzberg::image::dpi::calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
 fn calculate_optimal_dpi(
     page_width: f64,
     page_height: f64,
@@ -14908,16 +13303,6 @@ fn detect_languages(text: String, config: String) -> Result<Option<Vec<String>>,
     ))
 }
 
-fn register_language_detection_processor() -> Result<(), Error> {
-    let result = kreuzberg::language_detection::register_language_detection_processor().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
 fn extract_keywords(text: String, config: String) -> Result<Vec<Keyword>, Error> {
     let config: KeywordConfig = {
         let core: kreuzberg::KeywordConfig = serde_json::from_str(&config)
@@ -14932,90 +13317,6 @@ fn extract_keywords(text: String, config: String) -> Result<Vec<Keyword>, Error>
 
 fn compute_hash(data: String) -> String {
     kreuzberg::ocr::compute_hash(&data)
-}
-
-fn validate_tesseract_version(version: u32) -> Result<(), Error> {
-    let result = kreuzberg::ocr::validate_tesseract_version(version).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn ensure_ort_available() -> () {
-    kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-fn is_language_supported(lang: String) -> bool {
-    kreuzberg::paddle_ocr::is_language_supported(&lang)
-}
-
-fn language_to_script_family(paddle_lang: String) -> String {
-    kreuzberg::paddle_ocr::language_to_script_family(&paddle_lang).into()
-}
-
-fn map_language_code(kreuzberg_code: String) -> Option<String> {
-    kreuzberg::paddle_ocr::map_language_code(&kreuzberg_code).map(Into::into)
-}
-
-fn apply_heuristics(detections: Vec<LayoutDetection>, page_width: f32, page_height: f32) -> Vec<LayoutDetection> {
-    kreuzberg::layout::postprocessing::heuristics::apply_heuristics(detections, page_width, page_height)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-fn greedy_nms(detections: Vec<LayoutDetection>, iou_threshold: f32) -> Vec<LayoutDetection> {
-    kreuzberg::layout::postprocessing::nms::greedy_nms(detections, iou_threshold)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-fn initialize_font_cache() -> Result<(), Error> {
-    let result = kreuzberg::pdf::initialize_font_cache().map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn cached_font_count() -> usize {
-    kreuzberg::pdf::cached_font_count()
-}
-
-fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<PdfImage>, Error> {
-    let result = kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<Vec<PdfImage>, Error> {
-    let result = kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-fn reextract_raw_images_via_pdfium(pdf_bytes: Vec<u8>, images: Vec<PdfImage>) -> Result<u32, Error> {
-    let result = kreuzberg::pdf::images::reextract_raw_images_via_pdfium(&pdf_bytes, &images).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
 }
 
 fn render_pdf_page_to_png(
@@ -15034,30 +13335,8 @@ fn render_pdf_page_to_png(
     Ok(result)
 }
 
-fn post_process_table(
-    table: Vec<Vec<String>>,
-    layout_guided: bool,
-    allow_single_column: bool,
-) -> Option<Vec<Vec<String>>> {
-    kreuzberg::pdf::table_reconstruct::post_process_table(table, layout_guided, allow_single_column)
-}
-
-fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
-    kreuzberg::pdf::table_reconstruct::is_well_formed_table(&grid)
-}
-
 fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String, Error> {
     let result = kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map_err(|e| {
-        magnus::Error::new(
-            unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
-            e.to_string(),
-        )
-    })?;
-    Ok(result)
-}
-
-fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String, Error> {
-    let result = kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| {
         magnus::Error::new(
             unsafe { Ruby::get_unchecked() }.exception_runtime_error(),
             e.to_string(),
@@ -15222,36 +13501,6 @@ impl From<kreuzberg::ExtractionConfig> for ExtractionConfig {
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
             cancel_token: val.cancel_token.as_ref().map(|v| format!("{v:?}")),
-        }
-    }
-}
-
-#[allow(clippy::needless_update)]
-impl From<FileExtractionConfig> for kreuzberg::FileExtractionConfig {
-    fn from(val: FileExtractionConfig) -> Self {
-        Self {
-            enable_quality_processing: val.enable_quality_processing,
-            ocr: val.ocr.map(Into::into),
-            force_ocr: val.force_ocr,
-            force_ocr_pages: val.force_ocr_pages,
-            disable_ocr: val.disable_ocr,
-            chunking: val.chunking.map(Into::into),
-            content_filter: val.content_filter.map(Into::into),
-            images: val.images.map(Into::into),
-            pdf_options: val.pdf_options.map(Into::into),
-            token_reduction: val.token_reduction.map(Into::into),
-            language_detection: val.language_detection.map(Into::into),
-            pages: val.pages.map(Into::into),
-            postprocessor: val.postprocessor.map(Into::into),
-            html_options: Default::default(),
-            result_format: Default::default(),
-            output_format: Default::default(),
-            include_document_structure: val.include_document_structure,
-            layout: val.layout.map(Into::into),
-            timeout_secs: val.timeout_secs,
-            tree_sitter: val.tree_sitter.map(Into::into),
-            structured_extraction: val.structured_extraction.map(Into::into),
-            ..Default::default()
         }
     }
 }
@@ -15838,19 +14087,8 @@ impl From<kreuzberg::ServerConfig> for ServerConfig {
     }
 }
 
-impl From<StructuredDataResult> for kreuzberg::extraction::StructuredDataResult {
-    fn from(val: StructuredDataResult) -> Self {
-        Self {
-            content: val.content,
-            format: Default::default(),
-            metadata: val.metadata.into_iter().collect(),
-            text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<kreuzberg::extraction::StructuredDataResult> for StructuredDataResult {
-    fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
+impl From<kreuzberg::extraction::structured::StructuredDataResult> for StructuredDataResult {
+    fn from(val: kreuzberg::extraction::structured::StructuredDataResult) -> Self {
         Self {
             content: val.content,
             format: format!("{:?}", val.format),
@@ -16050,17 +14288,6 @@ impl From<kreuzberg::extraction::OdtProperties> for OdtProperties {
             paragraph_count: val.paragraph_count,
             table_count: val.table_count,
             image_count: val.image_count,
-        }
-    }
-}
-
-impl From<OcrFallbackDecision> for kreuzberg::extractors::pdf::OcrFallbackDecision {
-    fn from(val: OcrFallbackDecision) -> Self {
-        Self {
-            stats: Default::default(),
-            avg_non_whitespace: val.avg_non_whitespace,
-            avg_alnum: val.avg_alnum,
-            fallback: val.fallback,
         }
     }
 }
@@ -16685,33 +14912,11 @@ impl From<kreuzberg::Element> for Element {
     }
 }
 
-impl From<ExcelWorkbook> for kreuzberg::ExcelWorkbook {
-    fn from(val: ExcelWorkbook) -> Self {
-        Self {
-            sheets: val.sheets.into_iter().map(Into::into).collect(),
-            metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::ExcelWorkbook> for ExcelWorkbook {
     fn from(val: kreuzberg::ExcelWorkbook) -> Self {
         Self {
             sheets: val.sheets.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
-impl From<ExcelSheet> for kreuzberg::ExcelSheet {
-    fn from(val: ExcelSheet) -> Self {
-        Self {
-            name: val.name,
-            markdown: val.markdown,
-            row_count: val.row_count,
-            col_count: val.col_count,
-            cell_count: val.cell_count,
-            table_cells: val.table_cells,
         }
     }
 }
@@ -16729,36 +14934,12 @@ impl From<kreuzberg::ExcelSheet> for ExcelSheet {
     }
 }
 
-impl From<XmlExtractionResult> for kreuzberg::XmlExtractionResult {
-    fn from(val: XmlExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            element_count: val.element_count,
-            unique_elements: val.unique_elements,
-        }
-    }
-}
-
 impl From<kreuzberg::XmlExtractionResult> for XmlExtractionResult {
     fn from(val: kreuzberg::XmlExtractionResult) -> Self {
         Self {
             content: val.content,
             element_count: val.element_count,
             unique_elements: val.unique_elements,
-        }
-    }
-}
-
-impl From<TextExtractionResult> for kreuzberg::TextExtractionResult {
-    fn from(val: TextExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            line_count: val.line_count,
-            word_count: val.word_count,
-            character_count: val.character_count,
-            headers: val.headers,
-            links: Default::default(),
-            code_blocks: Default::default(),
         }
     }
 }
@@ -18214,15 +16395,6 @@ impl From<kreuzberg::mcp::ChunkTextParams> for ChunkTextParams {
     }
 }
 
-impl From<DetectedBoundary> for kreuzberg::chunking::boundary_detection::DetectedBoundary {
-    fn from(val: DetectedBoundary) -> Self {
-        Self {
-            byte_offset: val.byte_offset,
-            is_header: val.is_header,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::boundary_detection::DetectedBoundary> for DetectedBoundary {
     fn from(val: kreuzberg::chunking::boundary_detection::DetectedBoundary) -> Self {
         Self {
@@ -18423,17 +16595,6 @@ impl From<kreuzberg::OrientationResult> for OrientationResult {
     }
 }
 
-impl From<BBox> for kreuzberg::BBox {
-    fn from(val: BBox) -> Self {
-        Self {
-            x1: val.x1,
-            y1: val.y1,
-            x2: val.x2,
-            y2: val.y2,
-        }
-    }
-}
-
 impl From<kreuzberg::BBox> for BBox {
     fn from(val: kreuzberg::BBox) -> Self {
         Self {
@@ -18441,16 +16602,6 @@ impl From<kreuzberg::BBox> for BBox {
             y1: val.y1,
             x2: val.x2,
             y2: val.y2,
-        }
-    }
-}
-
-impl From<LayoutDetection> for kreuzberg::LayoutDetection {
-    fn from(val: LayoutDetection) -> Self {
-        Self {
-            class: val.class.into(),
-            confidence: val.confidence,
-            bbox: val.bbox.into(),
         }
     }
 }
@@ -18517,22 +16668,6 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for HierarchyBlock {
             bbox: format!("{:?}", val.bbox),
             font_size: val.font_size,
             hierarchy_level: format!("{:?}", val.hierarchy_level),
-        }
-    }
-}
-
-impl From<PdfImage> for kreuzberg::pdf::PdfImage {
-    fn from(val: PdfImage) -> Self {
-        Self {
-            page_number: val.page_number,
-            image_index: val.image_index,
-            width: val.width,
-            height: val.height,
-            color_space: val.color_space,
-            bits_per_component: val.bits_per_component,
-            filters: val.filters,
-            data: val.data.into(),
-            decoded_format: val.decoded_format,
         }
     }
 }
@@ -18780,17 +16915,6 @@ impl From<kreuzberg::extraction::docx::math::FracType> for FracType {
             kreuzberg::extraction::docx::math::FracType::NoBar => Self::NoBar,
             kreuzberg::extraction::docx::math::FracType::Linear => Self::Linear,
             kreuzberg::extraction::docx::math::FracType::Skewed => Self::Skewed,
-        }
-    }
-}
-
-impl From<kreuzberg::plugins::OcrBackendType> for OcrBackendType {
-    fn from(val: kreuzberg::plugins::OcrBackendType) -> Self {
-        match val {
-            kreuzberg::plugins::OcrBackendType::Tesseract => Self::Tesseract,
-            kreuzberg::plugins::OcrBackendType::EasyOCR => Self::EasyOCR,
-            kreuzberg::plugins::OcrBackendType::PaddleOCR => Self::PaddleOCR,
-            kreuzberg::plugins::OcrBackendType::Custom => Self::Custom,
         }
     }
 }
@@ -19451,10 +17575,10 @@ impl From<kreuzberg::UriKind> for UriKind {
     }
 }
 
-impl From<kreuzberg::utils::PoolError> for PoolError {
-    fn from(val: kreuzberg::utils::PoolError) -> Self {
+impl From<kreuzberg::utils::pool::PoolError> for PoolError {
+    fn from(val: kreuzberg::utils::pool::PoolError) -> Self {
         match val {
-            kreuzberg::utils::PoolError::LockPoisoned => Self::LockPoisoned,
+            kreuzberg::utils::pool::PoolError::LockPoisoned => Self::LockPoisoned,
         }
     }
 }
@@ -19514,30 +17638,6 @@ impl From<kreuzberg::PaddleLanguage> for PaddleLanguage {
             kreuzberg::PaddleLanguage::Devanagari => Self::Devanagari,
             kreuzberg::PaddleLanguage::Tamil => Self::Tamil,
             kreuzberg::PaddleLanguage::Telugu => Self::Telugu,
-        }
-    }
-}
-
-impl From<LayoutClass> for kreuzberg::LayoutClass {
-    fn from(val: LayoutClass) -> Self {
-        match val {
-            LayoutClass::Caption => Self::Caption,
-            LayoutClass::Footnote => Self::Footnote,
-            LayoutClass::Formula => Self::Formula,
-            LayoutClass::ListItem => Self::ListItem,
-            LayoutClass::PageFooter => Self::PageFooter,
-            LayoutClass::PageHeader => Self::PageHeader,
-            LayoutClass::Picture => Self::Picture,
-            LayoutClass::SectionHeader => Self::SectionHeader,
-            LayoutClass::Table => Self::Table,
-            LayoutClass::Text => Self::Text,
-            LayoutClass::Title => Self::Title,
-            LayoutClass::DocumentIndex => Self::DocumentIndex,
-            LayoutClass::Code => Self::Code,
-            LayoutClass::CheckboxSelected => Self::CheckboxSelected,
-            LayoutClass::CheckboxUnselected => Self::CheckboxUnselected,
-            LayoutClass::Form => Self::Form,
-            LayoutClass::KeyValueRegion => Self::KeyValueRegion,
         }
     }
 }
@@ -19648,17 +17748,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         method!(ExtractionConfig::structured_extraction, 0),
     )?;
     class.define_method("cancel_token", method!(ExtractionConfig::cancel_token, 0))?;
-    class.define_method("with_file_overrides", method!(ExtractionConfig::with_file_overrides, 1))?;
-    class.define_method("normalized", method!(ExtractionConfig::normalized, 0))?;
-    class.define_method("validate", method!(ExtractionConfig::validate, 0))?;
-    class.define_method(
-        "effective_disable_ocr",
-        method!(ExtractionConfig::effective_disable_ocr, 0),
-    )?;
-    class.define_method(
-        "needs_image_processing",
-        method!(ExtractionConfig::needs_image_processing, 0),
-    )?;
 
     let class = module.define_class("FileExtractionConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(FileExtractionConfig::new, 1))?;
@@ -19855,9 +17944,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("auto_rotate", method!(OcrConfig::auto_rotate, 0))?;
     class.define_method("vlm_config", method!(OcrConfig::vlm_config, 0))?;
     class.define_method("vlm_prompt", method!(OcrConfig::vlm_prompt, 0))?;
-    class.define_method("validate", method!(OcrConfig::validate, 0))?;
-    class.define_method("effective_thresholds", method!(OcrConfig::effective_thresholds, 0))?;
-    class.define_method("effective_pipeline", method!(OcrConfig::effective_pipeline, 0))?;
 
     let class = module.define_class("PageConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(PageConfig::new, 3))?;
@@ -19903,7 +17989,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     )?;
     class.define_method("enabled_set", method!(PostProcessorConfig::enabled_set, 0))?;
     class.define_method("disabled_set", method!(PostProcessorConfig::disabled_set, 0))?;
-    class.define_method("build_lookup_sets", method!(PostProcessorConfig::build_lookup_sets, 0))?;
 
     let class = module.define_class("ChunkingConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(ChunkingConfig::new, 9))?;
@@ -19919,14 +18004,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         method!(ChunkingConfig::prepend_heading_context, 0),
     )?;
     class.define_method("topic_threshold", method!(ChunkingConfig::topic_threshold, 0))?;
-    class.define_method("with_chunker_type", method!(ChunkingConfig::with_chunker_type, 1))?;
-    class.define_method("with_sizing", method!(ChunkingConfig::with_sizing, 1))?;
-    class.define_method(
-        "with_prepend_heading_context",
-        method!(ChunkingConfig::with_prepend_heading_context, 1),
-    )?;
-    class.define_method("with_topic_threshold", method!(ChunkingConfig::with_topic_threshold, 1))?;
-    class.define_method("resolve_preset", method!(ChunkingConfig::resolve_preset, 0))?;
 
     let class = module.define_class("EmbeddingConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(EmbeddingConfig::new, 6))?;
@@ -19994,9 +18071,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("metadata", method!(StructuredDataResult::metadata, 0))?;
     class.define_method("text_fields", method!(StructuredDataResult::text_fields, 0))?;
 
-    let class = module.define_class("StreamReader", ruby.class_object())?;
-    class.define_method("position", method!(StreamReader::position, 0))?;
-    class.define_method("remaining", method!(StreamReader::remaining, 0))?;
+    let _class = module.define_class("StreamReader", ruby.class_object())?;
 
     let class = module.define_class("ImageOcrResult", ruby.class_object())?;
     class.define_singleton_method("new", function!(ImageOcrResult::new, 3))?;
@@ -20146,21 +18221,15 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
 
     let _class = module.define_class("ZipBombValidator", ruby.class_object())?;
 
-    let class = module.define_class("StringGrowthValidator", ruby.class_object())?;
-    class.define_method("current_size", method!(StringGrowthValidator::current_size, 0))?;
+    let _class = module.define_class("StringGrowthValidator", ruby.class_object())?;
 
-    let class = module.define_class("IterationValidator", ruby.class_object())?;
-    class.define_method("current_count", method!(IterationValidator::current_count, 0))?;
+    let _class = module.define_class("IterationValidator", ruby.class_object())?;
 
-    let class = module.define_class("DepthValidator", ruby.class_object())?;
-    class.define_method("pop", method!(DepthValidator::pop, 0))?;
-    class.define_method("current_depth", method!(DepthValidator::current_depth, 0))?;
+    let _class = module.define_class("DepthValidator", ruby.class_object())?;
 
-    let class = module.define_class("EntityValidator", ruby.class_object())?;
-    class.define_method("validate", method!(EntityValidator::validate, 1))?;
+    let _class = module.define_class("EntityValidator", ruby.class_object())?;
 
-    let class = module.define_class("TableValidator", ruby.class_object())?;
-    class.define_method("current_cells", method!(TableValidator::current_cells, 0))?;
+    let _class = module.define_class("TableValidator", ruby.class_object())?;
 
     let class = module.define_class("OcrFallbackDecision", ruby.class_object())?;
     class.define_singleton_method("new", function!(OcrFallbackDecision::new, 4))?;
@@ -20251,12 +18320,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("nodes", method!(DocumentStructure::nodes, 0))?;
     class.define_method("source_format", method!(DocumentStructure::source_format, 0))?;
     class.define_method("relationships", method!(DocumentStructure::relationships, 0))?;
-    class.define_method("push_node", method!(DocumentStructure::push_node, 1))?;
-    class.define_method("add_child", method!(DocumentStructure::add_child, 2))?;
-    class.define_method("validate", method!(DocumentStructure::validate, 0))?;
-    class.define_method("get", method!(DocumentStructure::get, 1))?;
-    class.define_method("len", method!(DocumentStructure::len, 0))?;
-    class.define_method("is_empty", method!(DocumentStructure::is_empty, 0))?;
 
     let class = module.define_class("DocumentRelationship", ruby.class_object())?;
     class.define_singleton_method("new", function!(DocumentRelationship::new, 3))?;
@@ -20704,7 +18767,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("links", method!(HtmlMetadata::links, 0))?;
     class.define_method("images", method!(HtmlMetadata::images, 0))?;
     class.define_method("structured_data", method!(HtmlMetadata::structured_data, 0))?;
-    class.define_method("is_empty", method!(HtmlMetadata::is_empty, 0))?;
 
     let class = module.define_class("OcrMetadata", ruby.class_object())?;
     class.define_singleton_method("new", function!(OcrMetadata::new, 6))?;
@@ -20826,11 +18888,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("page_number", method!(OcrElement::page_number, 0))?;
     class.define_method("parent_id", method!(OcrElement::parent_id, 0))?;
     class.define_method("backend_metadata", method!(OcrElement::backend_metadata, 0))?;
-    class.define_method("with_level", method!(OcrElement::with_level, 1))?;
-    class.define_method("with_rotation", method!(OcrElement::with_rotation, 1))?;
-    class.define_method("with_page_number", method!(OcrElement::with_page_number, 1))?;
-    class.define_method("with_parent_id", method!(OcrElement::with_parent_id, 1))?;
-    class.define_method("with_metadata", method!(OcrElement::with_metadata, 2))?;
 
     let class = module.define_class("OcrElementConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(OcrElementConfig::new, 4))?;
@@ -20897,15 +18954,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("label", method!(Uri::label, 0))?;
     class.define_method("page", method!(Uri::page, 0))?;
     class.define_method("kind", method!(Uri::kind, 0))?;
-    class.define_method("with_page", method!(Uri::with_page, 1))?;
 
     let _class = module.define_class("StringBufferPool", ruby.class_object())?;
 
     let _class = module.define_class("ByteBufferPool", ruby.class_object())?;
-
-    let class = module.define_class("PooledString", ruby.class_object())?;
-    class.define_method("as_str", method!(PooledString::as_str, 0))?;
-    class.define_method("drop", method!(PooledString::drop, 0))?;
 
     let _class = module.define_class("TracingLayer", ruby.class_object())?;
 
@@ -21126,12 +19178,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("language", method!(KeywordConfig::language, 0))?;
     class.define_method("yake_params", method!(KeywordConfig::yake_params, 0))?;
     class.define_method("rake_params", method!(KeywordConfig::rake_params, 0))?;
-    class.define_method("with_max_keywords", method!(KeywordConfig::with_max_keywords, 1))?;
-    class.define_method("with_min_score", method!(KeywordConfig::with_min_score, 1))?;
-    class.define_method("with_ngram_range", method!(KeywordConfig::with_ngram_range, 2))?;
-    class.define_method("with_language", method!(KeywordConfig::with_language, 1))?;
-    class.define_method("with_yake_params", method!(KeywordConfig::with_yake_params, 1))?;
-    class.define_method("with_rake_params", method!(KeywordConfig::with_rake_params, 1))?;
 
     let class = module.define_class("Keyword", ruby.class_object())?;
     class.define_singleton_method("new", function!(Keyword::new, 4))?;
@@ -21151,13 +19197,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("cells", method!(RecognizedTable::cells, 0))?;
     class.define_method("markdown", method!(RecognizedTable::markdown, 0))?;
 
-    let class = module.define_class("TessdataManager", ruby.class_object())?;
-    class.define_method("cache_dir", method!(TessdataManager::cache_dir, 0))?;
-    class.define_method("is_language_cached", method!(TessdataManager::is_language_cached, 1))?;
-    class.define_method(
-        "ensure_all_languages",
-        method!(TessdataManager::ensure_all_languages, 0),
-    )?;
+    let _class = module.define_class("TessdataManager", ruby.class_object())?;
 
     let class = module.define_class("PaddleOcrConfig", ruby.class_object())?;
     class.define_singleton_method("new", function!(PaddleOcrConfig::new, 12))?;
@@ -21176,29 +19216,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("padding", method!(PaddleOcrConfig::padding, 0))?;
     class.define_method("drop_score", method!(PaddleOcrConfig::drop_score, 0))?;
     class.define_method("model_tier", method!(PaddleOcrConfig::model_tier, 0))?;
-    class.define_method("with_cache_dir", method!(PaddleOcrConfig::with_cache_dir, 1))?;
-    class.define_method(
-        "with_table_detection",
-        method!(PaddleOcrConfig::with_table_detection, 1),
-    )?;
-    class.define_method("with_angle_cls", method!(PaddleOcrConfig::with_angle_cls, 1))?;
-    class.define_method("with_det_db_thresh", method!(PaddleOcrConfig::with_det_db_thresh, 1))?;
-    class.define_method(
-        "with_det_db_box_thresh",
-        method!(PaddleOcrConfig::with_det_db_box_thresh, 1),
-    )?;
-    class.define_method(
-        "with_det_db_unclip_ratio",
-        method!(PaddleOcrConfig::with_det_db_unclip_ratio, 1),
-    )?;
-    class.define_method(
-        "with_det_limit_side_len",
-        method!(PaddleOcrConfig::with_det_limit_side_len, 1),
-    )?;
-    class.define_method("with_rec_batch_num", method!(PaddleOcrConfig::with_rec_batch_num, 1))?;
-    class.define_method("with_drop_score", method!(PaddleOcrConfig::with_drop_score, 1))?;
-    class.define_method("with_padding", method!(PaddleOcrConfig::with_padding, 1))?;
-    class.define_method("with_model_tier", method!(PaddleOcrConfig::with_model_tier, 1))?;
 
     let class = module.define_class("ModelPaths", ruby.class_object())?;
     class.define_singleton_method("new", function!(ModelPaths::new, 4))?;
@@ -21218,13 +19235,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("y1", method!(BBox::y1, 0))?;
     class.define_method("x2", method!(BBox::x2, 0))?;
     class.define_method("y2", method!(BBox::y2, 0))?;
-    class.define_method("width", method!(BBox::width, 0))?;
-    class.define_method("height", method!(BBox::height, 0))?;
-    class.define_method("area", method!(BBox::area, 0))?;
-    class.define_method("intersection_area", method!(BBox::intersection_area, 1))?;
-    class.define_method("iou", method!(BBox::iou, 1))?;
-    class.define_method("containment_of", method!(BBox::containment_of, 1))?;
-    class.define_method("page_coverage", method!(BBox::page_coverage, 2))?;
 
     let class = module.define_class("LayoutDetection", ruby.class_object())?;
     class.define_singleton_method("new", function!(LayoutDetection::new, 3))?;
@@ -21310,20 +19320,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
 
     let _class = module.define_class("PdfUnifiedExtractionResult", ruby.class_object())?;
 
-    module.define_module_function("is_cache_valid", function!(is_cache_valid, 2))?;
-    module.define_module_function("blake3_hash_bytes", function!(blake3_hash_bytes, 1))?;
-    module.define_module_function("blake3_hash_file", function!(blake3_hash_file, 1))?;
-    module.define_module_function("get_available_disk_space", function!(get_available_disk_space, 1))?;
-    module.define_module_function("fast_hash", function!(fast_hash, 1))?;
-    module.define_module_function("validate_cache_key", function!(validate_cache_key, 1))?;
-    module.define_module_function("filter_old_cache_entries", function!(filter_old_cache_entries, 3))?;
-    module.define_module_function("sanitize_namespace", function!(sanitize_namespace, 1))?;
-    module.define_module_function("is_batch_mode", function!(is_batch_mode, 0))?;
-    module.define_module_function("init_thread_pools", function!(init_thread_pools, 1))?;
-    module.define_module_function("validate_port", function!(validate_port, 1))?;
-    module.define_module_function("validate_host", function!(validate_host, 1))?;
-    module.define_module_function("validate_cors_origin", function!(validate_cors_origin, 1))?;
-    module.define_module_function("validate_upload_size", function!(validate_upload_size, 1))?;
     module.define_module_function(
         "validate_binarization_method",
         function!(validate_binarization_method, 1),
@@ -21359,97 +19355,22 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("detect_mime_type_from_bytes", function!(detect_mime_type_from_bytes, 1))?;
     module.define_module_function("get_extensions_for_mime", function!(get_extensions_for_mime, 1))?;
     module.define_module_function("list_supported_formats", function!(list_supported_formats, 0))?;
-    module.define_module_function("clear_processor_cache", function!(clear_processor_cache, 0))?;
-    module.define_module_function("is_page_text_blank", function!(is_page_text_blank, 1))?;
-    module.define_module_function("parse_yaml", function!(parse_yaml, 1))?;
-    module.define_module_function("parse_toml", function!(parse_toml, 1))?;
-    module.define_module_function("parse_text", function!(parse_text, 2))?;
-    module.define_module_function(
-        "transform_to_document_structure",
-        function!(transform_to_document_structure, 1),
-    )?;
     module.define_module_function(
         "transform_extraction_result_to_elements",
         function!(transform_extraction_result_to_elements, 1),
     )?;
-    module.define_module_function("decompress_stream", function!(decompress_stream, 1))?;
-    module.define_module_function("extract_hwp_text", function!(extract_hwp_text, 1))?;
-    module.define_module_function("estimate_content_capacity", function!(estimate_content_capacity, 2))?;
-    module.define_module_function(
-        "estimate_html_markdown_capacity",
-        function!(estimate_html_markdown_capacity, 1),
-    )?;
-    module.define_module_function(
-        "estimate_spreadsheet_capacity",
-        function!(estimate_spreadsheet_capacity, 1),
-    )?;
-    module.define_module_function(
-        "estimate_presentation_capacity",
-        function!(estimate_presentation_capacity, 1),
-    )?;
-    module.define_module_function(
-        "estimate_table_markdown_capacity",
-        function!(estimate_table_markdown_capacity, 2),
-    )?;
-    module.define_module_function("parse_eml_content", function!(parse_eml_content, 1))?;
-    module.define_module_function("parse_msg_content", function!(parse_msg_content, 2))?;
     module.define_module_function("extract_email_content", function!(extract_email_content, 3))?;
-    module.define_module_function("read_excel_file", function!(read_excel_file, 1))?;
-    module.define_module_function("read_excel_bytes", function!(read_excel_bytes, 2))?;
-    module.define_module_function("extract_text_from_bytes", function!(extract_text_from_bytes, 1))?;
-    module.define_module_function("extract_text", function!(extract_text, 1))?;
-    module.define_module_function(
-        "detect_page_breaks_from_docx",
-        function!(detect_page_breaks_from_docx, 1),
-    )?;
-    module.define_module_function("detect_table_page_numbers", function!(detect_table_page_numbers, 1))?;
-    module.define_module_function("parse_xml_svg", function!(parse_xml_svg, 2))?;
-    module.define_module_function("parse_xml", function!(parse_xml, 2))?;
     module.define_module_function("cells_to_text", function!(cells_to_text, 1))?;
     module.define_module_function("cells_to_markdown", function!(cells_to_markdown, 1))?;
     module.define_module_function("djot_to_html", function!(djot_to_html, 1))?;
-    module.define_module_function("render_inline_content", function!(render_inline_content, 1))?;
-    module.define_module_function("extract_title_from_content", function!(extract_title_from_content, 1))?;
-    module.define_module_function("collect_iwa_paths", function!(collect_iwa_paths, 1))?;
-    module.define_module_function("read_iwa_file", function!(read_iwa_file, 2))?;
-    module.define_module_function("decode_iwa_stream", function!(decode_iwa_stream, 1))?;
-    module.define_module_function("extract_text_from_proto", function!(extract_text_from_proto, 1))?;
-    module.define_module_function("extract_metadata_from_zip", function!(extract_metadata_from_zip, 1))?;
     module.define_module_function("dedup_text", function!(dedup_text, 1))?;
-    module.define_module_function(
-        "evaluate_native_text_for_ocr",
-        function!(evaluate_native_text_for_ocr, 3),
-    )?;
-    module.define_module_function("evaluate_per_page_ocr", function!(evaluate_per_page_ocr, 4))?;
-    module.define_module_function("hex_digit_to_u8", function!(hex_digit_to_u8, 1))?;
-    module.define_module_function("parse_hex_byte", function!(parse_hex_byte, 2))?;
     module.define_module_function("normalize_whitespace", function!(normalize_whitespace, 1))?;
-    module.define_module_function("parse_rtf_datetime", function!(parse_rtf_datetime, 1))?;
     module.define_module_function("register_default_extractors", function!(register_default_extractors, 0))?;
-    module.define_module_function("unregister_extractor", function!(unregister_extractor, 1))?;
-    module.define_module_function("list_extractors", function!(list_extractors, 0))?;
-    module.define_module_function("clear_extractors", function!(clear_extractors, 0))?;
-    module.define_module_function("unregister_ocr_backend", function!(unregister_ocr_backend, 1))?;
-    module.define_module_function("list_ocr_backends", function!(list_ocr_backends, 0))?;
-    module.define_module_function("clear_ocr_backends", function!(clear_ocr_backends, 0))?;
     module.define_module_function("list_post_processors", function!(list_post_processors, 0))?;
-    module.define_module_function("unregister_renderer", function!(unregister_renderer, 1))?;
-    module.define_module_function("list_renderers", function!(list_renderers, 0))?;
-    module.define_module_function("clear_renderers", function!(clear_renderers, 0))?;
-    module.define_module_function("unregister_validator", function!(unregister_validator, 1))?;
-    module.define_module_function("list_validators", function!(list_validators, 0))?;
-    module.define_module_function("clear_validators", function!(clear_validators, 0))?;
     module.define_module_function("sanitize_filename", function!(sanitize_filename, 1))?;
-    module.define_module_function(
-        "record_success_on_current_span",
-        function!(record_success_on_current_span, 0),
-    )?;
     module.define_module_function("sanitize_path", function!(sanitize_path, 1))?;
-    module.define_module_function("from_utf8", function!(from_utf8, 1))?;
-    module.define_module_function("string_from_utf8", function!(string_from_utf8, 1))?;
     module.define_module_function("is_valid_utf8", function!(is_valid_utf8, 1))?;
     module.define_module_function("clean_extracted_text", function!(clean_extracted_text, 1))?;
-    module.define_module_function("normalize_spaces", function!(normalize_spaces, 1))?;
     module.define_module_function("reduce_tokens", function!(reduce_tokens, 3))?;
     module.define_module_function("batch_reduce_tokens", function!(batch_reduce_tokens, 3))?;
     module.define_module_function("bold", function!(bold, 2))?;
@@ -21466,75 +19387,24 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function("classify_uri", function!(classify_uri, 1))?;
     module.define_module_function("safe_decode", function!(safe_decode, 2))?;
     module.define_module_function("calculate_text_confidence", function!(calculate_text_confidence, 1))?;
-    module.define_module_function("is_markdown_header", function!(is_markdown_header, 1))?;
-    module.define_module_function("create_string_buffer_pool", function!(create_string_buffer_pool, 2))?;
-    module.define_module_function("create_byte_buffer_pool", function!(create_byte_buffer_pool, 2))?;
-    module.define_module_function("acquire_string_buffer", function!(acquire_string_buffer, 0))?;
-    module.define_module_function("table_to_markdown", function!(table_to_markdown, 1))?;
-    module.define_module_function("load_server_config", function!(load_server_config, 1))?;
-    module.define_module_function("openapi_json", function!(openapi_json, 0))?;
-    module.define_module_function("serve_with_server_config", function!(serve_with_server_config, 2))?;
-    module.define_module_function(
-        "serve_with_server_config_async",
-        function!(serve_with_server_config_async, 2),
-    )?;
-    module.define_module_function("serve_default", function!(serve_default, 0))?;
-    module.define_module_function("serve_default_async", function!(serve_default_async, 0))?;
-    module.define_module_function("validate_page_boundaries", function!(validate_page_boundaries, 1))?;
-    module.define_module_function(
-        "detect_plain_text_boundaries",
-        function!(detect_plain_text_boundaries, 1),
-    )?;
-    module.define_module_function("classify_chunk", function!(classify_chunk, 2))?;
     module.define_module_function("chunk_text", function!(chunk_text, 3))?;
     module.define_module_function(
         "chunk_text_with_heading_source",
         function!(chunk_text_with_heading_source, 4),
     )?;
-    module.define_module_function("chunk_text_with_type", function!(chunk_text_with_type, 5))?;
     module.define_module_function("chunk_texts_batch", function!(chunk_texts_batch, 2))?;
     module.define_module_function("chunk_semantic", function!(chunk_semantic, 3))?;
-    module.define_module_function("validate_utf8_boundaries", function!(validate_utf8_boundaries, 2))?;
     module.define_module_function("normalize", function!(normalize, 1))?;
     module.define_module_function("get_preset", function!(get_preset, 1))?;
     module.define_module_function("list_presets", function!(list_presets, 0))?;
     module.define_module_function("warm_model", function!(warm_model, 2))?;
     module.define_module_function("download_model", function!(download_model, 2))?;
-    module.define_module_function("calculate_smart_dpi", function!(calculate_smart_dpi, 5))?;
     module.define_module_function("calculate_optimal_dpi", function!(calculate_optimal_dpi, 6))?;
     module.define_module_function("detect_languages", function!(detect_languages, 2))?;
-    module.define_module_function(
-        "register_language_detection_processor",
-        function!(register_language_detection_processor, 0),
-    )?;
     module.define_module_function("extract_keywords", function!(extract_keywords, 2))?;
     module.define_module_function("compute_hash", function!(compute_hash, 1))?;
-    module.define_module_function("validate_tesseract_version", function!(validate_tesseract_version, 1))?;
-    module.define_module_function("ensure_ort_available", function!(ensure_ort_available, 0))?;
-    module.define_module_function("is_language_supported", function!(is_language_supported, 1))?;
-    module.define_module_function("language_to_script_family", function!(language_to_script_family, 1))?;
-    module.define_module_function("map_language_code", function!(map_language_code, 1))?;
-    module.define_module_function("apply_heuristics", function!(apply_heuristics, 3))?;
-    module.define_module_function("greedy_nms", function!(greedy_nms, 2))?;
-    module.define_module_function("initialize_font_cache", function!(initialize_font_cache, 0))?;
-    module.define_module_function("cached_font_count", function!(cached_font_count, 0))?;
-    module.define_module_function("extract_images_from_pdf", function!(extract_images_from_pdf, 1))?;
-    module.define_module_function(
-        "extract_images_from_pdf_with_password",
-        function!(extract_images_from_pdf_with_password, 2),
-    )?;
-    module.define_module_function(
-        "reextract_raw_images_via_pdfium",
-        function!(reextract_raw_images_via_pdfium, 2),
-    )?;
     module.define_module_function("render_pdf_page_to_png", function!(render_pdf_page_to_png, 4))?;
-    module.define_module_function("post_process_table", function!(post_process_table, 3))?;
-    module.define_module_function("is_well_formed_table", function!(is_well_formed_table, 1))?;
     module.define_module_function("extract_text_from_pdf", function!(extract_text_from_pdf, 1))?;
-    module.define_module_function(
-        "extract_text_from_pdf_with_password",
-        function!(extract_text_from_pdf_with_password, 2),
-    )?;
     module.define_module_function("serialize_to_toon", function!(serialize_to_toon, 1))?;
     module.define_module_function("serialize_to_json", function!(serialize_to_json, 1))?;
 

@@ -213,7 +213,10 @@ impl LayoutEngine {
     /// Timing note: `preprocess_ms` and `onnx_ms` in each `DetectTimings` are the
     /// amortized per-image share of the batch operation (total / N), not independent
     /// per-image measurements.
-    pub(crate) fn detect_batch(&mut self, images: &[&RgbImage]) -> Result<Vec<(DetectionResult, DetectTimings)>, LayoutError> {
+    pub(crate) fn detect_batch(
+        &mut self,
+        images: &[&RgbImage],
+    ) -> Result<Vec<(DetectionResult, DetectTimings)>, LayoutError> {
         if images.is_empty() {
             return Ok(Vec::new());
         }

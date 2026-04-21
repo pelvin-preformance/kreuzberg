@@ -616,90 +616,6 @@ impl WasmExtractionConfig {
     pub fn default() -> WasmExtractionConfig {
         kreuzberg::ExtractionConfig::default().into()
     }
-
-    /// Create a new `ExtractionConfig` by applying per-file overrides from a
-    /// [`FileExtractionConfig`]. Fields that are `Some` in the override replace the
-    /// corresponding field in `self`; `None` fields keep the original value.
-    ///
-    /// Batch-level fields (`max_concurrent_extractions`, `use_cache`, `acceleration`,
-    /// `security_limits`) are never affected by overrides.
-    ///
-    /// # Example
-    ///
-    /// ```rust
-    /// use kreuzberg::{ExtractionConfig, FileExtractionConfig};
-    ///
-    /// let base = ExtractionConfig::default();
-    /// let override_config = FileExtractionConfig {
-    ///     force_ocr: Some(true),
-    ///     ..Default::default()
-    /// };
-    /// let resolved = base.with_file_overrides(&override_config);
-    /// assert!(resolved.force_ocr);
-    /// ```
-    #[wasm_bindgen(js_name = "withFileOverrides")]
-    pub fn with_file_overrides(&self, _overrides: WasmFileExtractionConfig) -> WasmExtractionConfig {
-        panic!("alef: with_file_overrides not auto-delegatable")
-    }
-
-    /// Normalize configuration for implicit requirements.
-    ///
-    /// Currently handles:
-    /// - Auto-enabling `extract_pages` when `result_format` is `ElementBased`, because
-    ///   the element transformation requires per-page data to assign correct page numbers.
-    ///   Without this, all elements would incorrectly get `page_number=1`.
-    /// - Auto-enabling `extract_pages` when chunking is configured, because the chunker
-    ///   needs page boundaries to assign correct page numbers to chunks.
-    #[wasm_bindgen]
-    pub fn normalized(&self) -> WasmExtractionConfig {
-        kreuzberg::ExtractionConfig::from(self.clone())
-            .normalized()
-            .into_owned()
-            .into()
-    }
-
-    /// Validate the configuration, returning an error if any settings are invalid.
-    ///
-    /// Checks:
-    /// - OCR backend name is supported (catches typos early)
-    /// - VLM backend config is present when backend is "vlm"
-    /// - Pipeline stage backends and VLM configs are valid
-    /// - Structured extraction schema and LLM model are non-empty
-    #[allow(clippy::missing_errors_doc)]
-    #[wasm_bindgen]
-    pub fn validate(&self) -> Result<(), JsValue> {
-        let result = kreuzberg::ExtractionConfig::from(self.clone())
-            .validate()
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(result)
-    }
-
-    /// Returns the effective disable-OCR value, accounting for both the top-level
-    /// `disable_ocr` flag and the `ocr.enabled` shorthand on [`OcrConfig`].
-    ///
-    /// Setting `ocr.enabled = false` in configuration is treated as equivalent to
-    /// `disable_ocr = true`. This method is the single source of truth for whether
-    /// OCR should be skipped.
-    #[wasm_bindgen(js_name = "effectiveDisableOcr")]
-    pub fn effective_disable_ocr(&self) -> bool {
-        kreuzberg::ExtractionConfig::from(self.clone()).effective_disable_ocr()
-    }
-
-    /// Check if image processing is needed by examining OCR and image extraction settings.
-    ///
-    /// Returns `true` if either OCR is enabled or image extraction is configured,
-    /// indicating that image decompression and processing should occur.
-    /// Returns `false` if both are disabled, allowing optimization to skip unnecessary
-    /// image decompression for text-only extraction workflows.
-    ///
-    /// # Optimization Impact
-    /// For text-only extractions (no OCR, no image extraction), skipping image
-    /// decompression can improve CPU utilization by 5-10% by avoiding wasteful
-    /// image I/O and processing when results won't be used.
-    #[wasm_bindgen(js_name = "needsImageProcessing")]
-    pub fn needs_image_processing(&self) -> bool {
-        kreuzberg::ExtractionConfig::from(self.clone()).needs_image_processing()
-    }
 }
 
 /// Per-file extraction configuration overrides for batch processing.
@@ -2063,46 +1979,6 @@ impl WasmOcrConfig {
     pub fn default() -> WasmOcrConfig {
         kreuzberg::OcrConfig::default().into()
     }
-
-    /// Validates that the configured backend is supported.
-    ///
-    /// This method checks that the backend name is one of the supported OCR backends:
-    /// - tesseract
-    /// - easyocr
-    /// - paddleocr
-    ///
-    /// Typos in backend names are caught at configuration validation time, not at runtime.
-    /// Also validates pipeline stage backends when a pipeline is configured.
-    #[allow(clippy::missing_errors_doc)]
-    #[wasm_bindgen]
-    pub fn validate(&self) -> Result<(), JsValue> {
-        let result = kreuzberg::OcrConfig::from(self.clone())
-            .validate()
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(result)
-    }
-
-    /// Returns the effective quality thresholds, using configured values or defaults.
-    #[wasm_bindgen(js_name = "effectiveThresholds")]
-    pub fn effective_thresholds(&self) -> WasmOcrQualityThresholds {
-        kreuzberg::OcrConfig::from(self.clone()).effective_thresholds().into()
-    }
-
-    /// Returns the effective pipeline config.
-    ///
-    /// - If `pipeline` is explicitly set, returns it.
-    /// - If `paddle-ocr` is compiled in and the backend is the default
-    ///   (tesseract), auto-constructs `[tesseract @ 100, paddleocr @ 50]`.
-    /// - Otherwise returns `None` (single-backend mode).
-    ///
-    /// Explicit non-default backend selections are honored as-is — a silent
-    /// paddleocr fallback would mask errors from the chosen backend.
-    #[wasm_bindgen(js_name = "effectivePipeline")]
-    pub fn effective_pipeline(&self) -> Option<WasmOcrPipelineConfig> {
-        kreuzberg::OcrConfig::from(self.clone())
-            .effective_pipeline()
-            .map(Into::into)
-    }
 }
 
 /// Page extraction and tracking configuration.
@@ -2470,15 +2346,6 @@ impl WasmPostProcessorConfig {
         self.disabled_set = value;
     }
 
-    /// Pre-compute HashSets for O(1) processor name lookups.
-    ///
-    /// This method converts the enabled/disabled processor Vec to HashSet
-    /// for constant-time lookups in the pipeline.
-    #[wasm_bindgen(js_name = "buildLookupSets")]
-    pub fn build_lookup_sets(&self) -> () {
-        ()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[wasm_bindgen]
     pub fn default() -> WasmPostProcessorConfig {
@@ -2602,51 +2469,6 @@ impl WasmChunkingConfig {
     #[wasm_bindgen(setter, js_name = "topicThreshold")]
     pub fn set_topic_threshold(&mut self, value: Option<f32>) {
         self.topic_threshold = value;
-    }
-
-    /// Set the chunker type.
-    #[wasm_bindgen(js_name = "withChunkerType")]
-    pub fn with_chunker_type(&self, chunker_type: WasmChunkerType) -> WasmChunkingConfig {
-        let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-        kreuzberg::ChunkingConfig::from(self.clone())
-            .with_chunker_type(chunker_type_core)
-            .into()
-    }
-
-    /// Enable or disable prepending heading context to chunk content.
-    #[wasm_bindgen(js_name = "withPrependHeadingContext")]
-    pub fn with_prepend_heading_context(&self, prepend: bool) -> WasmChunkingConfig {
-        kreuzberg::ChunkingConfig::from(self.clone())
-            .with_prepend_heading_context(prepend)
-            .into()
-    }
-
-    /// Set the cosine similarity threshold for semantic topic boundary detection.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `threshold` is outside `[0.0, 1.0]`.
-    #[wasm_bindgen(js_name = "withTopicThreshold")]
-    pub fn with_topic_threshold(&self, threshold: f32) -> WasmChunkingConfig {
-        kreuzberg::ChunkingConfig::from(self.clone())
-            .with_topic_threshold(threshold)
-            .into()
-    }
-
-    /// Resolve a preset name into concrete chunking and embedding configuration.
-    ///
-    /// When `preset` is set (e.g., `"balanced"`), this overrides `max_characters` and
-    /// `overlap` from the preset definition, and configures the embedding model if
-    /// no embedding config was explicitly provided.
-    ///
-    /// If the preset name is not recognized, a warning is logged and the config
-    /// is returned unchanged.
-    ///
-    /// Requires the `embeddings` feature. Without it, this is a no-op that returns
-    /// the config unchanged.
-    #[wasm_bindgen(js_name = "resolvePreset")]
-    pub fn resolve_preset(&self) -> WasmChunkingConfig {
-        kreuzberg::ChunkingConfig::from(self.clone()).resolve_preset().into()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -3203,19 +3025,7 @@ pub struct WasmStreamReader {
 }
 
 #[wasm_bindgen]
-impl WasmStreamReader {
-    /// Current byte position within the stream.
-    #[wasm_bindgen]
-    pub fn position(&self) -> u64 {
-        self.inner.position()
-    }
-
-    /// Number of bytes remaining from the current position to the end.
-    #[wasm_bindgen]
-    pub fn remaining(&self) -> usize {
-        self.inner.remaining()
-    }
-}
+impl WasmStreamReader {}
 
 /// Result of OCR extraction from an image with optional page tracking.
 #[derive(Clone, Default)]
@@ -4723,13 +4533,7 @@ pub struct WasmStringGrowthValidator {
 }
 
 #[wasm_bindgen]
-impl WasmStringGrowthValidator {
-    /// Get current size.
-    #[wasm_bindgen(js_name = "currentSize")]
-    pub fn current_size(&self) -> usize {
-        self.inner.current_size()
-    }
-}
+impl WasmStringGrowthValidator {}
 
 /// Helper struct for validating iteration counts.
 #[derive(Clone)]
@@ -4739,13 +4543,7 @@ pub struct WasmIterationValidator {
 }
 
 #[wasm_bindgen]
-impl WasmIterationValidator {
-    /// Get current iteration count.
-    #[wasm_bindgen(js_name = "currentCount")]
-    pub fn current_count(&self) -> usize {
-        self.inner.current_count()
-    }
-}
+impl WasmIterationValidator {}
 
 /// Helper struct for validating nesting depth.
 #[derive(Clone)]
@@ -4755,19 +4553,7 @@ pub struct WasmDepthValidator {
 }
 
 #[wasm_bindgen]
-impl WasmDepthValidator {
-    /// Pop a level (decrease depth).
-    #[wasm_bindgen]
-    pub fn pop(&self) -> () {
-        ()
-    }
-
-    /// Get current depth.
-    #[wasm_bindgen(js_name = "currentDepth")]
-    pub fn current_depth(&self) -> usize {
-        self.inner.current_depth()
-    }
-}
+impl WasmDepthValidator {}
 
 /// Helper struct for validating entity/string length.
 #[derive(Clone)]
@@ -4777,21 +4563,7 @@ pub struct WasmEntityValidator {
 }
 
 #[wasm_bindgen]
-impl WasmEntityValidator {
-    /// Validate entity length.
-    ///
-    /// # Returns
-    /// * `Ok(())` if length is within limits
-    /// * `Err(SecurityError)` if length exceeds limit
-    #[allow(clippy::missing_errors_doc)]
-    #[wasm_bindgen]
-    pub fn validate(&self, content: String) -> Result<(), JsValue> {
-        self.inner
-            .validate(&content)
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(())
-    }
-}
+impl WasmEntityValidator {}
 
 /// Helper struct for validating table cell counts.
 #[derive(Clone)]
@@ -4801,13 +4573,7 @@ pub struct WasmTableValidator {
 }
 
 #[wasm_bindgen]
-impl WasmTableValidator {
-    /// Get current cell count.
-    #[wasm_bindgen(js_name = "currentCells")]
-    pub fn current_cells(&self) -> usize {
-        self.inner.current_cells()
-    }
-}
+impl WasmTableValidator {}
 
 #[derive(Clone, Default)]
 #[wasm_bindgen]
@@ -5575,65 +5341,6 @@ impl WasmDocumentStructure {
     #[wasm_bindgen(setter)]
     pub fn set_relationships(&mut self, value: Vec<WasmDocumentRelationship>) {
         self.relationships = value;
-    }
-
-    /// Create a `DocumentStructure` with pre-allocated capacity.
-    #[wasm_bindgen(js_name = "withCapacity")]
-    pub fn with_capacity(capacity: usize) -> WasmDocumentStructure {
-        kreuzberg::DocumentStructure::with_capacity(capacity).into()
-    }
-
-    /// Push a node and return its `NodeIndex`.
-    #[wasm_bindgen(js_name = "pushNode")]
-    pub fn push_node(&self, _node: WasmDocumentNode) -> u32 {
-        0
-    }
-
-    /// Add a child to an existing parent node.
-    ///
-    /// Updates both the parent's `children` list and the child's `parent` field.
-    ///
-    /// # Panics
-    ///
-    /// Panics if either index is out of bounds.
-    #[wasm_bindgen(js_name = "addChild")]
-    pub fn add_child(&self, _parent: u32, _child: u32) -> () {
-        ()
-    }
-
-    /// Validate all node indices are in bounds and parent-child relationships
-    /// are bidirectionally consistent.
-    ///
-    /// # Errors
-    ///
-    /// Returns a descriptive error string if validation fails.
-    #[allow(clippy::missing_errors_doc)]
-    #[wasm_bindgen]
-    pub fn validate(&self) -> Result<(), JsValue> {
-        let result = kreuzberg::DocumentStructure::from(self.clone())
-            .validate()
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(result)
-    }
-
-    /// Get a node by index.
-    #[wasm_bindgen]
-    pub fn get(&self, index: u32) -> Option<WasmDocumentNode> {
-        kreuzberg::DocumentStructure::from(self.clone())
-            .get(kreuzberg::NodeIndex(index))
-            .map(|v| v.clone().into())
-    }
-
-    /// Get the total number of nodes.
-    #[wasm_bindgen]
-    pub fn len(&self) -> usize {
-        kreuzberg::DocumentStructure::from(self.clone()).len()
-    }
-
-    /// Check if the document structure is empty.
-    #[wasm_bindgen(js_name = "isEmpty")]
-    pub fn is_empty(&self) -> bool {
-        kreuzberg::DocumentStructure::from(self.clone()).is_empty()
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -9502,12 +9209,6 @@ impl WasmHtmlMetadata {
         self.structured_data = value;
     }
 
-    /// Check if metadata is empty (no meaningful content extracted).
-    #[wasm_bindgen(js_name = "isEmpty")]
-    pub fn is_empty(&self) -> bool {
-        kreuzberg::HtmlMetadata::from(self.clone()).is_empty()
-    }
-
     #[allow(clippy::should_implement_trait)]
     #[wasm_bindgen]
     pub fn from(metadata: WasmHtmlMetadata) -> WasmHtmlMetadata {
@@ -10490,24 +10191,6 @@ impl WasmOcrConfidence {
     pub fn set_recognition(&mut self, value: f64) {
         self.recognition = value;
     }
-
-    /// Create confidence from Tesseract's single confidence value.
-    ///
-    /// Tesseract provides confidence as 0-100, which we normalize to 0.0-1.0.
-    #[wasm_bindgen(js_name = "fromTesseract")]
-    pub fn from_tesseract(confidence: f64) -> WasmOcrConfidence {
-        kreuzberg::OcrConfidence::from_tesseract(confidence).into()
-    }
-
-    /// Create confidence from PaddleOCR scores.
-    ///
-    /// Both scores should be in 0.0-1.0 range, but PaddleOCR may occasionally return
-    /// values slightly above 1.0 due to model calibration. This method clamps both
-    /// values to ensure they stay within the valid 0.0-1.0 range.
-    #[wasm_bindgen(js_name = "fromPaddle")]
-    pub fn from_paddle(box_score: f32, text_score: f32) -> WasmOcrConfidence {
-        kreuzberg::OcrConfidence::from_paddle(box_score, text_score).into()
-    }
 }
 
 /// Rotation information for an OCR element.
@@ -10546,26 +10229,6 @@ impl WasmOcrRotation {
     #[wasm_bindgen(setter)]
     pub fn set_confidence(&mut self, value: Option<f64>) {
         self.confidence = value;
-    }
-
-    /// Create rotation from PaddleOCR angle classification.
-    ///
-    /// PaddleOCR uses angle_index (0-3) representing 0, 90, 180, 270 degrees.
-    ///
-    /// # Arguments
-    ///
-    /// * `angle_index` - Must be in range 0..=3; invalid values return an error
-    /// * `angle_score` - Confidence score for rotation detection
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if `angle_index` is not in the valid range (0-3).
-    #[allow(clippy::missing_errors_doc)]
-    #[wasm_bindgen(js_name = "fromPaddle")]
-    pub fn from_paddle(angle_index: i32, angle_score: f32) -> Result<WasmOcrRotation, JsValue> {
-        let result = kreuzberg::OcrRotation::from_paddle(angle_index, angle_score)
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        Ok(result.into())
     }
 }
 
@@ -10690,44 +10353,6 @@ impl WasmOcrElement {
     #[wasm_bindgen(setter, js_name = "backendMetadata")]
     pub fn set_backend_metadata(&mut self, value: JsValue) {
         self.backend_metadata = value;
-    }
-
-    /// Set the hierarchical level.
-    #[wasm_bindgen(js_name = "withLevel")]
-    pub fn with_level(&self, level: WasmOcrElementLevel) -> WasmOcrElement {
-        let level_core: kreuzberg::OcrElementLevel = level.into();
-        kreuzberg::OcrElement::from(self.clone()).with_level(level_core).into()
-    }
-
-    /// Set rotation information.
-    #[wasm_bindgen(js_name = "withRotation")]
-    pub fn with_rotation(&self, rotation: WasmOcrRotation) -> WasmOcrElement {
-        let rotation_core: kreuzberg::OcrRotation = rotation.into();
-        kreuzberg::OcrElement::from(self.clone())
-            .with_rotation(rotation_core)
-            .into()
-    }
-
-    /// Set page number.
-    #[wasm_bindgen(js_name = "withPageNumber")]
-    pub fn with_page_number(&self, page_number: usize) -> WasmOcrElement {
-        kreuzberg::OcrElement::from(self.clone())
-            .with_page_number(page_number)
-            .into()
-    }
-
-    /// Set parent element ID.
-    #[wasm_bindgen(js_name = "withParentId")]
-    pub fn with_parent_id(&self, parent_id: String) -> WasmOcrElement {
-        kreuzberg::OcrElement::from(self.clone())
-            .with_parent_id(parent_id)
-            .into()
-    }
-
-    /// Add backend-specific metadata.
-    #[wasm_bindgen(js_name = "withMetadata")]
-    pub fn with_metadata(&self, _key: String, _value: JsValue) -> WasmOcrElement {
-        panic!("alef: with_metadata not auto-delegatable")
     }
 }
 
@@ -11394,55 +11019,13 @@ impl WasmUri {
     pub fn set_kind(&mut self, value: WasmUriKind) {
         self.kind = value;
     }
-
-    /// Create a new hyperlink URI, auto-classifying `mailto:` as Email and `#` as Anchor.
-    #[wasm_bindgen]
-    pub fn hyperlink(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::hyperlink(url, label).into()
-    }
-
-    /// Create a new image URI.
-    #[wasm_bindgen]
-    pub fn image(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::image(url, label).into()
-    }
-
-    /// Create a new citation URI (for DOIs, academic references).
-    #[wasm_bindgen]
-    pub fn citation(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::citation(url, label).into()
-    }
-
-    /// Create a new anchor/cross-reference URI.
-    #[wasm_bindgen]
-    pub fn anchor(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::anchor(url, label).into()
-    }
-
-    /// Create a new email URI.
-    #[wasm_bindgen]
-    pub fn email(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::email(url, label).into()
-    }
-
-    /// Create a new reference URI.
-    #[wasm_bindgen]
-    pub fn reference(url: String, label: Option<String>) -> WasmUri {
-        kreuzberg::Uri::reference(url, label).into()
-    }
-
-    /// Set the page number.
-    #[wasm_bindgen(js_name = "withPage")]
-    pub fn with_page(&self, page: u32) -> WasmUri {
-        kreuzberg::Uri::from(self.clone()).with_page(page).into()
-    }
 }
 
 /// Convenience type alias for a pooled String.
 #[derive(Clone)]
 #[wasm_bindgen]
 pub struct WasmStringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 #[wasm_bindgen]
@@ -11452,34 +11035,11 @@ impl WasmStringBufferPool {}
 #[derive(Clone)]
 #[wasm_bindgen]
 pub struct WasmByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 #[wasm_bindgen]
 impl WasmByteBufferPool {}
-
-/// RAII wrapper for a pooled string buffer.
-///
-/// Automatically returns the buffer to the pool when dropped.
-#[derive(Clone)]
-#[wasm_bindgen]
-pub struct WasmPooledString {
-    inner: Arc<kreuzberg::utils::string_pool::PooledString>,
-}
-
-#[wasm_bindgen]
-impl WasmPooledString {
-    /// Get immutable access to the underlying string buffer.
-    #[wasm_bindgen(js_name = "asStr")]
-    pub fn as_str(&self) -> String {
-        self.inner.as_str().into()
-    }
-
-    #[wasm_bindgen]
-    pub fn drop(&self) -> () {
-        ()
-    }
-}
 
 /// A [`tower::Layer`] that wraps each extraction in a semantic tracing span.
 #[derive(Clone)]
@@ -13243,66 +12803,6 @@ impl WasmKeywordConfig {
     pub fn default() -> WasmKeywordConfig {
         kreuzberg::KeywordConfig::default().into()
     }
-
-    /// Create a new configuration with YAKE algorithm.
-    #[wasm_bindgen]
-    pub fn yake() -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::yake().into()
-    }
-
-    /// Create a new configuration with RAKE algorithm.
-    #[wasm_bindgen]
-    pub fn rake() -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::rake().into()
-    }
-
-    /// Set maximum number of keywords to extract.
-    #[wasm_bindgen(js_name = "withMaxKeywords")]
-    pub fn with_max_keywords(&self, max: usize) -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::from(self.clone())
-            .with_max_keywords(max)
-            .into()
-    }
-
-    /// Set minimum score threshold.
-    #[wasm_bindgen(js_name = "withMinScore")]
-    pub fn with_min_score(&self, score: f32) -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::from(self.clone())
-            .with_min_score(score)
-            .into()
-    }
-
-    /// Set n-gram range.
-    #[wasm_bindgen(js_name = "withNgramRange")]
-    pub fn with_ngram_range(&self, min: usize, max: usize) -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::from(self.clone())
-            .with_ngram_range(min, max)
-            .into()
-    }
-
-    /// Set language for stopword filtering.
-    #[wasm_bindgen(js_name = "withLanguage")]
-    pub fn with_language(&self, lang: String) -> WasmKeywordConfig {
-        kreuzberg::KeywordConfig::from(self.clone()).with_language(lang).into()
-    }
-
-    /// Set YAKE-specific parameters.
-    #[wasm_bindgen(js_name = "withYakeParams")]
-    pub fn with_yake_params(&self, params: WasmYakeParams) -> WasmKeywordConfig {
-        let params_core: kreuzberg::YakeParams = params.into();
-        kreuzberg::KeywordConfig::from(self.clone())
-            .with_yake_params(params_core)
-            .into()
-    }
-
-    /// Set RAKE-specific parameters.
-    #[wasm_bindgen(js_name = "withRakeParams")]
-    pub fn with_rake_params(&self, params: WasmRakeParams) -> WasmKeywordConfig {
-        let params_core: kreuzberg::RakeParams = params.into();
-        kreuzberg::KeywordConfig::from(self.clone())
-            .with_rake_params(params_core)
-            .into()
-    }
 }
 
 /// Extracted keyword with metadata.
@@ -13370,18 +12870,6 @@ impl WasmKeyword {
     #[wasm_bindgen(setter)]
     pub fn set_positions(&mut self, value: Option<Vec<usize>>) {
         self.positions = value;
-    }
-
-    /// Create a new keyword with positions.
-    #[wasm_bindgen(js_name = "withPositions")]
-    pub fn with_positions(
-        text: String,
-        score: f32,
-        algorithm: WasmKeywordAlgorithm,
-        positions: Vec<usize>,
-    ) -> WasmKeyword {
-        let algorithm_core: kreuzberg::KeywordAlgorithm = algorithm.into();
-        kreuzberg::Keyword::with_positions(text, score, algorithm_core, positions).into()
     }
 }
 
@@ -14058,23 +13546,6 @@ impl Default for WasmFracType {
     }
 }
 
-/// OCR backend types.
-#[wasm_bindgen]
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum WasmOcrBackendType {
-    Tesseract = 0,
-    EasyOCR = 1,
-    PaddleOCR = 2,
-    Custom = 3,
-}
-
-#[allow(clippy::derivable_impls)]
-impl Default for WasmOcrBackendType {
-    fn default() -> Self {
-        Self::Tesseract
-    }
-}
-
 #[wasm_bindgen]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum WasmReductionLevel {
@@ -14533,212 +14004,6 @@ impl Default for WasmKeywordAlgorithm {
     fn default() -> Self {
         Self::Yake
     }
-}
-
-#[wasm_bindgen(js_name = "isCacheValid")]
-pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-/// Hash arbitrary bytes with blake3, returning a 32-char hex string.
-#[wasm_bindgen(js_name = "blake3HashBytes")]
-pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data)
-}
-
-/// Hash a file's content with blake3 using streaming 64 KiB reads.
-///
-/// Returns a 32-char hex string (128 bits of blake3 output).
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "blake3HashFile")]
-pub fn blake3_hash_file(path: String) -> Result<String, JsValue> {
-    let result = kreuzberg::cache::blake3_hash_file(std::path::Path::new(&path))
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "getAvailableDiskSpace")]
-pub fn get_available_disk_space(path: String) -> Result<f64, JsValue> {
-    let result = kreuzberg::cache::get_available_disk_space(&path).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-#[wasm_bindgen(js_name = "fastHash")]
-pub fn fast_hash(data: Vec<u8>) -> u64 {
-    kreuzberg::cache::fast_hash(&data)
-}
-
-#[wasm_bindgen(js_name = "validateCacheKey")]
-pub fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-#[wasm_bindgen(js_name = "filterOldCacheEntries")]
-pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<usize> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-/// Validate and sanitize a cache namespace string.
-///
-/// Namespace must be alphanumeric, hyphens, or underscores only, max 64 chars.
-/// Returns `None` if the input is invalid.
-#[wasm_bindgen(js_name = "sanitizeNamespace")]
-pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace)
-}
-
-/// Check if we're currently in batch processing mode.
-///
-/// Returns `false` if the task-local is not set (single-file mode).
-#[wasm_bindgen(js_name = "isBatchMode")]
-pub fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-/// Initialize the global Rayon thread pool with the given budget.
-///
-/// Safe to call multiple times — only the first call takes effect (subsequent
-/// calls are silently ignored).
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::core::config::concurrency::init_thread_pools;
-///
-/// init_thread_pools(4);
-/// init_thread_pools(2); // no-op: pool already initialized
-/// ```
-#[wasm_bindgen(js_name = "initThreadPools")]
-pub fn init_thread_pools(budget: usize) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-/// Validate a port number for server configuration.
-///
-/// Port must be in the range 1-65535. While ports 1-1023 are privileged and may require
-/// special permissions on some systems, they are still valid port numbers.
-///
-/// # Arguments
-///
-/// * `port` - The port number to validate
-///
-/// # Returns
-///
-/// `Ok(())` if the port is valid, or a `ValidationError` with details about valid ranges.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::core::config_validation::validate_port;
-///
-/// assert!(validate_port(8000).is_ok());
-/// assert!(validate_port(80).is_ok());
-/// assert!(validate_port(1).is_ok());
-/// assert!(validate_port(65535).is_ok());
-/// assert!(validate_port(0).is_err());
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validatePort")]
-pub fn validate_port(port: u16) -> Result<(), JsValue> {
-    let result =
-        kreuzberg::core::config_validation::validate_port(port).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Validate a host/IP address string for server configuration.
-///
-/// Accepts valid IPv4 addresses (e.g., "127.0.0.1", "0.0.0.0"), valid IPv6 addresses
-/// (e.g., "::1", "::"), and hostnames (e.g., "localhost", "example.com").
-///
-/// # Arguments
-///
-/// * `host` - The host/IP address string to validate
-///
-/// # Returns
-///
-/// `Ok(())` if the host is valid, or a `ValidationError` with details about valid formats.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::core::config_validation::validate_host;
-///
-/// assert!(validate_host("127.0.0.1").is_ok());
-/// assert!(validate_host("0.0.0.0").is_ok());
-/// assert!(validate_host("::1").is_ok());
-/// assert!(validate_host("::").is_ok());
-/// assert!(validate_host("localhost").is_ok());
-/// assert!(validate_host("example.com").is_ok());
-/// assert!(validate_host("").is_err());
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validateHost")]
-pub fn validate_host(host: String) -> Result<(), JsValue> {
-    let result =
-        kreuzberg::core::config_validation::validate_host(&host).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Validate a CORS (Cross-Origin Resource Sharing) origin URL.
-///
-/// Accepts valid HTTP/HTTPS URLs (e.g., "https://example.com") or the wildcard "*"
-/// to allow all origins. URLs must start with "http://" or "https://", or be exactly "*".
-///
-/// # Arguments
-///
-/// * `origin` - The CORS origin URL to validate
-///
-/// # Returns
-///
-/// `Ok(())` if the origin is valid, or a `ValidationError` with details about valid formats.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::core::config_validation::validate_cors_origin;
-///
-/// assert!(validate_cors_origin("https://example.com").is_ok());
-/// assert!(validate_cors_origin("http://localhost:3000").is_ok());
-/// assert!(validate_cors_origin("*").is_ok());
-/// assert!(validate_cors_origin("not-a-url").is_err());
-/// assert!(validate_cors_origin("ftp://example.com").is_err());
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validateCorsOrigin")]
-pub fn validate_cors_origin(origin: String) -> Result<(), JsValue> {
-    let result = kreuzberg::core::config_validation::validate_cors_origin(&origin)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Validate an upload size limit for server configuration.
-///
-/// Upload size must be greater than 0 (measured in bytes).
-///
-/// # Arguments
-///
-/// * `size` - The maximum upload size in bytes to validate
-///
-/// # Returns
-///
-/// `Ok(())` if the size is valid, or a `ValidationError` with details about constraints.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::core::config_validation::validate_upload_size;
-///
-/// assert!(validate_upload_size(1024).is_ok());
-/// assert!(validate_upload_size(1_000_000).is_ok());
-/// assert!(validate_upload_size(0).is_err());
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validateUploadSize")]
-pub fn validate_upload_size(size: usize) -> Result<(), JsValue> {
-    let result = kreuzberg::core::config_validation::validate_upload_size(size)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
 }
 
 /// Validate a binarization method string.
@@ -15581,67 +14846,6 @@ pub fn list_supported_formats() -> Vec<WasmSupportedFormat> {
         .collect()
 }
 
-/// Clear the processor cache (primarily for testing when registry changes).
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clearProcessorCache")]
-pub fn clear_processor_cache() -> Result<(), JsValue> {
-    let result = kreuzberg::core::pipeline::clear_processor_cache().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Determine if a page's text content indicates a blank page.
-///
-/// A page is blank if it has fewer than [`MIN_NON_WHITESPACE_CHARS`] non-whitespace characters.
-///
-/// # Arguments
-///
-/// * `text` - The extracted text content of the page
-///
-/// # Returns
-///
-/// `true` if the page is considered blank, `false` otherwise
-#[wasm_bindgen(js_name = "isPageTextBlank")]
-pub fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseYaml")]
-pub fn parse_yaml(data: Vec<u8>) -> Result<WasmStructuredDataResult, JsValue> {
-    let result = kreuzberg::extraction::parse_yaml(&data).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseToml")]
-pub fn parse_toml(data: Vec<u8>) -> Result<WasmStructuredDataResult, JsValue> {
-    let result = kreuzberg::extraction::parse_toml(&data).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseText")]
-pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<WasmTextExtractionResult, JsValue> {
-    let result =
-        kreuzberg::extraction::parse_text(&text_bytes, is_markdown).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-/// Transform an `ExtractionResult` into a `DocumentStructure`.
-///
-/// Processes pages (if available) or unified content to build a hierarchical tree:
-/// - Heading-driven section nesting via `Group` nodes
-/// - Table conversion from `Vec<Vec<String>>` to `TableGrid`
-/// - List detection and grouping into `List` containers
-/// - Image and page break nodes
-/// - Body/furniture content layer classification
-///
-/// The resulting structure is validated before returning.
-#[wasm_bindgen(js_name = "transformToDocumentStructure")]
-pub fn transform_to_document_structure(_result: WasmExtractionResult) -> WasmDocumentStructure {
-    panic!("alef: transform_to_document_structure not auto-delegatable")
-}
-
 /// Transform an extraction result into semantic elements.
 ///
 /// This function takes a reference to an ExtractionResult and generates
@@ -15669,172 +14873,6 @@ pub fn transform_extraction_result_to_elements(_result: WasmExtractionResult) ->
     Vec::new()
 }
 
-/// Decompress a raw-deflate stream from an HWP section.
-///
-/// HWP 5.0 compresses sections with raw deflate (no zlib header). Falls back
-/// to zlib if raw deflate fails, and returns the data as-is if both fail.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "decompressStream")]
-pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, JsValue> {
-    let result =
-        kreuzberg::extraction::hwp::reader::decompress_stream(&data).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Extract all plain text from an HWP 5.0 document given its raw bytes.
-///
-/// # Errors
-///
-/// Returns `HwpError` if the bytes do not form a valid HWP 5.0 compound file,
-/// if the document is password-encrypted, or if a critical parsing step fails.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractHwpText")]
-pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, JsValue> {
-    let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Estimate the capacity needed for content extracted from a file.
-///
-/// Returns an estimated byte capacity for a string buffer that will accumulate
-/// extracted content. The estimation is based on:
-/// - The original file size
-/// - The content type/format
-/// - Empirical ratios of final content size to original file size
-///
-/// # Arguments
-///
-/// * `file_size` - The size of the original file in bytes
-/// * `format` - The file format/extension (e.g., "txt", "html", "docx", "xlsx", "pptx")
-///
-/// # Returns
-///
-/// An estimated capacity in bytes suitable for `String::with_capacity()`
-///
-/// # Minimum Capacity
-///
-/// All estimates have a minimum of 64 bytes to prevent over-optimization for very
-/// small files where the overhead of capacity estimation outweighs benefits.
-///
-/// # Example
-///
-/// ```
-/// use kreuzberg::extraction::capacity::estimate_content_capacity;
-///
-/// // 1MB text file → expect ~950KB of extracted content
-/// let txt_cap = estimate_content_capacity(1_000_000, "txt");
-/// assert_eq!(txt_cap, 950_000);
-///
-/// // 1MB HTML → expect ~650KB of extracted markdown
-/// let html_cap = estimate_content_capacity(1_000_000, "html");
-/// assert_eq!(html_cap, 650_000);
-///
-/// // 1MB DOCX → expect ~450KB of extracted text
-/// let docx_cap = estimate_content_capacity(1_000_000, "docx");
-/// assert_eq!(docx_cap, 450_000);
-/// ```
-#[wasm_bindgen(js_name = "estimateContentCapacity")]
-pub fn estimate_content_capacity(file_size: u64, format: String) -> usize {
-    kreuzberg::extraction::estimate_content_capacity(file_size, &format)
-}
-
-/// Estimate capacity for HTML to Markdown conversion.
-///
-/// HTML documents typically convert to Markdown with 60-70% of the original size.
-/// This function estimates capacity specifically for HTML→Markdown conversion.
-///
-/// # Arguments
-///
-/// * `html_size` - The size of the HTML file in bytes
-///
-/// # Returns
-///
-/// An estimated capacity for the Markdown output
-#[wasm_bindgen(js_name = "estimateHtmlMarkdownCapacity")]
-pub fn estimate_html_markdown_capacity(html_size: u64) -> usize {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size)
-}
-
-/// Estimate capacity for cell extraction from spreadsheets.
-///
-/// When extracting cell data from Excel/ODS files, the extracted cells are typically
-/// 40% of the compressed file size (since the file is ZIP-compressed).
-///
-/// # Arguments
-///
-/// * `file_size` - Size of the spreadsheet file (XLSX, ODS, etc.)
-///
-/// # Returns
-///
-/// An estimated capacity for cell value accumulation
-#[wasm_bindgen(js_name = "estimateSpreadsheetCapacity")]
-pub fn estimate_spreadsheet_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size)
-}
-
-/// Estimate capacity for slide content extraction from presentations.
-///
-/// PPTX files when extracted have slide content at approximately 35% of the file size.
-/// This accounts for XML overhead, compression, and embedded assets.
-///
-/// # Arguments
-///
-/// * `file_size` - Size of the PPTX file in bytes
-///
-/// # Returns
-///
-/// An estimated capacity for slide content accumulation
-#[wasm_bindgen(js_name = "estimatePresentationCapacity")]
-pub fn estimate_presentation_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size)
-}
-
-/// Estimate capacity for markdown table generation.
-///
-/// Markdown tables have predictable size: ~12 bytes per cell on average
-/// (accounting for separators, pipes, padding, and cell content).
-///
-/// # Arguments
-///
-/// * `row_count` - Number of rows in the table
-/// * `col_count` - Number of columns in the table
-///
-/// # Returns
-///
-/// An estimated capacity for the markdown table output
-#[wasm_bindgen(js_name = "estimateTableMarkdownCapacity")]
-pub fn estimate_table_markdown_capacity(row_count: usize, col_count: usize) -> usize {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count, col_count)
-}
-
-/// Parse .eml file content (RFC822 format)
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseEmlContent")]
-pub fn parse_eml_content(data: Vec<u8>) -> Result<WasmEmailExtractionResult, JsValue> {
-    let result = kreuzberg::extraction::parse_eml_content(&data).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-/// Parse .msg file content (Outlook format).
-///
-/// Reads MSG files directly via the CFB (OLE Compound Document) format,
-/// extracting text properties and attachment metadata without the overhead
-/// of hex-encoding attachment binary data (which caused hangs on large files
-/// with the previous `msg_parser` dependency).
-///
-/// Some MSG files have FAT headers declaring more sectors than the file
-/// actually contains.  The strict `cfb` crate rejects these.  When that
-/// happens we pad the data with zero bytes so the sector count matches
-/// the FAT and retry – the real streams are still within the original
-/// data range and parse correctly.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseMsgContent")]
-pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<WasmEmailExtractionResult, JsValue> {
-    let result = kreuzberg::extraction::parse_msg_content(&data, fallback_codepage)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
 /// Extract email content from either .eml or .msg format
 #[allow(clippy::missing_errors_doc)]
 #[wasm_bindgen(js_name = "extractEmailContent")]
@@ -15844,59 +14882,6 @@ pub fn extract_email_content(
     fallback_codepage: Option<u32>,
 ) -> Result<WasmEmailExtractionResult, JsValue> {
     let result = kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "readExcelFile")]
-pub fn read_excel_file(file_path: String) -> Result<WasmExcelWorkbook, JsValue> {
-    let result = kreuzberg::extraction::read_excel_file(&file_path).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "readExcelBytes")]
-pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<WasmExcelWorkbook, JsValue> {
-    let result = kreuzberg::extraction::read_excel_bytes(&data, &file_extension)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-/// Extract text from DOCX bytes.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractTextFromBytes")]
-pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, JsValue> {
-    let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Extract text from DOCX bytes.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractText")]
-pub fn extract_text(bytes: Vec<u8>) -> Result<String, JsValue> {
-    let result = kreuzberg::extraction::docx::extract_text(&bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Parse XML with optional SVG mode.
-///
-/// In SVG mode, only text from SVG text-bearing elements (`<text>`, `<tspan>`,
-/// `<title>`, `<desc>`, `<textPath>`) is extracted, without element name prefixes.
-/// Attribute values are also omitted in SVG mode.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseXmlSvg")]
-pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<WasmXmlExtractionResult, JsValue> {
-    let result = kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "parseXml")]
-pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<WasmXmlExtractionResult, JsValue> {
-    let result = kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace)
         .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result.into())
 }
@@ -15931,125 +14916,11 @@ pub fn djot_to_html(djot_source: String) -> Result<String, JsValue> {
     Ok(result)
 }
 
-/// Render inline content to djot markup.
-#[wasm_bindgen(js_name = "renderInlineContent")]
-pub fn render_inline_content(elements: Vec<WasmInlineElement>) -> String {
-    let elements_core: Vec<_> = elements.into_iter().map(Into::into).collect();
-    kreuzberg::extractors::djot_format::rendering::render_inline_content(&elements_core)
-}
-
-/// Extract first heading as title from content.
-///
-/// Searches for the first level-1 heading (# Title) in the content
-/// and returns it as a potential title if no title was found in frontmatter.
-///
-/// # Arguments
-///
-/// * `content` - The document content to search
-///
-/// # Returns
-///
-/// Some(title) if a heading is found, None otherwise
-///
-/// # Examples
-///
-/// ```rust,ignore
-/// let content = "# My Document\n\nContent here";
-/// assert_eq!(extract_title_from_content(content), Some("My Document".to_string()));
-/// ```
-#[wasm_bindgen(js_name = "extractTitleFromContent")]
-pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)
-}
-
-/// Collects all .iwa file paths from a ZIP archive.
-///
-/// Opens the ZIP from `content`, iterates every entry, and returns the names of
-/// all entries whose path ends with `.iwa`. Entries that cannot be read are
-/// silently skipped (consistent with the per-extractor `filter_map` pattern).
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "collectIwaPaths")]
-pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>, JsValue> {
-    let result =
-        kreuzberg::extractors::iwork::collect_iwa_paths(&content).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Read and Snappy-decompress a single `.iwa` file from the ZIP archive.
-///
-/// Apple IWA files use a custom framing format:
-/// Each block in the file is: `[type: u8][length: u24 LE][payload: length bytes]`
-/// - type `0x00`: Snappy-compressed block → decompress payload with raw Snappy
-/// - type `0x01`: Uncompressed block → use payload as-is
-///
-/// Multiple blocks are concatenated to form the decompressed IWA stream.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "readIwaFile")]
-pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>, JsValue> {
-    let result =
-        kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Decode an Apple IWA byte stream into the raw protobuf payload.
-///
-/// IWA framing: each block = 1 byte type + 3 bytes LE length + N bytes payload
-/// - type 0x00 → Snappy-compressed, decompress with `snap::raw::Decoder`
-/// - type 0x01 → Uncompressed, use as-is
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "decodeIwaStream")]
-pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, JsValue> {
-    let result =
-        kreuzberg::extractors::iwork::decode_iwa_stream(&data).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Extract all UTF-8 text strings from a raw protobuf byte slice.
-///
-/// This uses a simple wire-format scanner without a full schema:
-/// - Field type 2 (length-delimited) with a valid UTF-8 payload of ≥3 bytes is
-///   treated as a text string candidate.
-/// - We skip binary blobs (non-UTF-8) and very short noise strings.
-///
-/// This approach avoids the need for `prost-build` and generated proto code while
-/// still extracting human-readable text reliably from iWork documents.
-#[wasm_bindgen(js_name = "extractTextFromProto")]
-pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-/// Extract metadata from an iWork ZIP archive.
-///
-/// Attempts to read `Metadata/Properties.plist` and
-/// `Metadata/BuildVersionHistory.plist` from the ZIP. These files are XML plists
-/// containing authorship and creation information. If the files cannot be read
-/// or parsed, an empty `Metadata` is returned.
-#[wasm_bindgen(js_name = "extractMetadataFromZip")]
-pub fn extract_metadata_from_zip(content: Vec<u8>) -> WasmMetadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
 /// Deduplicate a list of text strings while preserving order.
 /// Adjacent duplicates and near-duplicates are removed.
 #[wasm_bindgen(js_name = "dedupText")]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
-}
-
-/// Convert a hex digit character to its numeric value.
-///
-/// Returns None if the character is not a valid hex digit.
-#[wasm_bindgen(js_name = "hexDigitToU8")]
-pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-/// Parse a hex-encoded byte from two bytes.
-///
-/// Returns the decoded byte if both bytes are valid hex digits.
-#[wasm_bindgen(js_name = "parseHexByte")]
-pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
 }
 
 /// Normalize whitespace in a string.
@@ -16062,12 +14933,6 @@ pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
 #[wasm_bindgen(js_name = "normalizeWhitespace")]
 pub fn normalize_whitespace(s: String) -> String {
     kreuzberg::extractors::rtf::normalize_whitespace(&s)
-}
-
-/// Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format.
-#[wasm_bindgen(js_name = "parseRtfDatetime")]
-pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
 }
 
 /// Register all built-in extractors with the global registry.
@@ -16092,174 +14957,6 @@ pub fn parse_rtf_datetime(segment: String) -> Option<String> {
 #[wasm_bindgen(js_name = "registerDefaultExtractors")]
 pub fn register_default_extractors() -> Result<(), JsValue> {
     let result = kreuzberg::extractors::register_default_extractors().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Unregister a document extractor by name.
-///
-/// Removes the extractor from the global registry and calls its `shutdown()` method.
-///
-/// # Arguments
-///
-/// * `name` - Name of the extractor to unregister
-///
-/// # Returns
-///
-/// - `Ok(())` if the extractor was unregistered or didn't exist
-/// - `Err(...)` if the shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::unregister_extractor;
-///
-/// # tokio_test::block_on(async {
-/// unregister_extractor("custom-extractor")?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "unregisterExtractor")]
-pub fn unregister_extractor(name: String) -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::unregister_extractor(&name).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// List all registered extractors.
-///
-/// Returns the names of all extractors currently registered in the global registry.
-///
-/// # Returns
-///
-/// A vector of extractor names.
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::list_extractors;
-///
-/// # tokio_test::block_on(async {
-/// let extractors = list_extractors()?;
-/// for name in extractors {
-///     println!("Registered extractor: {}", name);
-/// }
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "listExtractors")]
-pub fn list_extractors() -> Result<Vec<String>, JsValue> {
-    let result = kreuzberg::plugins::list_extractors().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Clear all extractors from the global registry.
-///
-/// Removes all extractors and calls their `shutdown()` methods.
-///
-/// # Returns
-///
-/// - `Ok(())` if all extractors were cleared successfully
-/// - `Err(...)` if any shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::clear_extractors;
-///
-/// # tokio_test::block_on(async {
-/// clear_extractors()?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clearExtractors")]
-pub fn clear_extractors() -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::clear_extractors().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Unregister an OCR backend by name.
-///
-/// Removes the OCR backend from the global registry and calls its `shutdown()` method.
-///
-/// # Arguments
-///
-/// * `name` - Name of the OCR backend to unregister
-///
-/// # Returns
-///
-/// - `Ok(())` if the backend was unregistered or didn't exist
-/// - `Err(...)` if the shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::unregister_ocr_backend;
-///
-/// # tokio_test::block_on(async {
-/// unregister_ocr_backend("custom-ocr")?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "unregisterOcrBackend")]
-pub fn unregister_ocr_backend(name: String) -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::unregister_ocr_backend(&name).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// List all registered OCR backends.
-///
-/// Returns the names of all OCR backends currently registered in the global registry.
-///
-/// # Returns
-///
-/// A vector of OCR backend names.
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::list_ocr_backends;
-///
-/// # tokio_test::block_on(async {
-/// let backends = list_ocr_backends()?;
-/// for name in backends {
-///     println!("Registered OCR backend: {}", name);
-/// }
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "listOcrBackends")]
-pub fn list_ocr_backends() -> Result<Vec<String>, JsValue> {
-    let result = kreuzberg::plugins::list_ocr_backends().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Clear all OCR backends from the global registry.
-///
-/// Removes all OCR backends and calls their `shutdown()` methods.
-///
-/// # Returns
-///
-/// - `Ok(())` if all backends were cleared successfully
-/// - `Err(...)` if any shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::clear_ocr_backends;
-///
-/// # tokio_test::block_on(async {
-/// clear_ocr_backends()?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clearOcrBackends")]
-pub fn clear_ocr_backends() -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::clear_ocr_backends().map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result)
 }
 
@@ -16293,199 +14990,12 @@ pub fn list_post_processors() -> Result<Vec<String>, JsValue> {
     Ok(result)
 }
 
-/// Unregister a renderer by name.
-///
-/// Removes the renderer from the global registry.
-///
-/// # Arguments
-///
-/// * `name` - Name of the renderer to unregister
-///
-/// # Returns
-///
-/// - `Ok(())` if the renderer was unregistered or didn't exist
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "unregisterRenderer")]
-pub fn unregister_renderer(name: String) -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::unregister_renderer(&name).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// List all registered renderers.
-///
-/// Returns the names of all renderers currently registered in the global registry.
-///
-/// # Returns
-///
-/// A vector of renderer names.
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::list_renderers;
-///
-/// let renderers = list_renderers();
-/// for name in renderers {
-///     println!("Registered renderer: {}", name);
-/// }
-/// ```
-#[wasm_bindgen(js_name = "listRenderers")]
-pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers()
-}
-
-/// Clear all renderers from the global registry and re-register built-in defaults.
-///
-/// # Returns
-///
-/// - `Ok(())` if all renderers were cleared and defaults re-registered
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clearRenderers")]
-pub fn clear_renderers() -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::clear_renderers().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Unregister a validator by name.
-///
-/// Removes the validator from the global registry and calls its `shutdown()` method.
-///
-/// # Arguments
-///
-/// * `name` - Name of the validator to unregister
-///
-/// # Returns
-///
-/// - `Ok(())` if the validator was unregistered or didn't exist
-/// - `Err(...)` if the shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::unregister_validator;
-///
-/// # tokio_test::block_on(async {
-/// unregister_validator("min-length")?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "unregisterValidator")]
-pub fn unregister_validator(name: String) -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::unregister_validator(&name).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// List all registered validators.
-///
-/// Returns the names of all validators currently registered in the global registry.
-///
-/// # Returns
-///
-/// A vector of validator names.
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::list_validators;
-///
-/// # tokio_test::block_on(async {
-/// let validators = list_validators()?;
-/// for name in validators {
-///     println!("Registered validator: {}", name);
-/// }
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "listValidators")]
-pub fn list_validators() -> Result<Vec<String>, JsValue> {
-    let result = kreuzberg::plugins::list_validators().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Clear all validators from the global registry.
-///
-/// Removes all validators and calls their `shutdown()` methods.
-///
-/// # Returns
-///
-/// - `Ok(())` if all validators were cleared successfully
-/// - `Err(...)` if any shutdown method failed
-///
-/// # Example
-///
-/// ```rust
-/// use kreuzberg::plugins::clear_validators;
-///
-/// # tokio_test::block_on(async {
-/// clear_validators()?;
-/// # Ok::<(), kreuzberg::KreuzbergError>(())
-/// # });
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "clearValidators")]
-pub fn clear_validators() -> Result<(), JsValue> {
-    let result = kreuzberg::plugins::clear_validators().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
 /// Sanitize a file path to return only the filename (no directory).
 ///
 /// Prevents PII from appearing in traces.
 #[wasm_bindgen(js_name = "sanitizeFilename")]
 pub fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(std::path::Path::new(&path)).into()
-}
-
-/// Validates and converts bytes to string using SIMD when available.
-///
-/// This function attempts to use SIMD UTF-8 validation if the `simd-utf8` feature
-/// is enabled and the platform supports it. Otherwise, it falls back to the standard
-/// `std::str::from_utf8()` validation.
-///
-/// # Arguments
-///
-/// * `bytes` - The byte slice to validate and convert
-///
-/// # Returns
-///
-/// `Ok(&str)` if the bytes are valid UTF-8, `Err(std::str::Utf8Error)` otherwise.
-///
-/// # Safety
-///
-/// This function is safe and does not use any unsafe code directly. The underlying
-/// SIMD validation (when enabled) is contained within the simdutf8 crate and is safe.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "fromUtf8")]
-pub fn from_utf8(bytes: Vec<u8>) -> Result<String, JsValue> {
-    let result = kreuzberg::text::utf8_validation::from_utf8(&bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-/// Validates and converts owned bytes to String using SIMD when available.
-///
-/// This function converts bytes to an owned String, validating UTF-8 using SIMD
-/// when available. The caller's bytes are consumed to create the String.
-///
-/// # Arguments
-///
-/// * `bytes` - The byte vector to validate and convert
-///
-/// # Returns
-///
-/// `Ok(String)` if the bytes are valid UTF-8, `Err(std::string::FromUtf8Error)` otherwise.
-///
-/// # Performance
-///
-/// When enabled, SIMD validation significantly reduces the time spent on validation,
-/// especially for large text documents.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "stringFromUtf8")]
-pub fn string_from_utf8(bytes: Vec<u8>) -> Result<String, JsValue> {
-    let result =
-        kreuzberg::text::utf8_validation::string_from_utf8(bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
 }
 
 /// Validates bytes as UTF-8 without conversion to string slice.
@@ -16512,11 +15022,6 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 #[wasm_bindgen(js_name = "cleanExtractedText")]
 pub fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text)
-}
-
-#[wasm_bindgen(js_name = "normalizeSpaces")]
-pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text)
 }
 
 /// Reduces token count in text while preserving meaning and structure.
@@ -16700,273 +15205,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
     kreuzberg::utils::calculate_text_confidence(&text)
 }
 
-/// Check whether a line is a markdown ATX header (`# ...` through `###### ...`).
-#[wasm_bindgen(js_name = "isMarkdownHeader")]
-pub fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-/// Create a pre-configured string buffer pool for batch processing.
-///
-/// # Arguments
-///
-/// * `pool_size` - Maximum number of buffers to keep in the pool
-/// * `buffer_capacity` - Initial capacity for each buffer in bytes
-///
-/// # Returns
-///
-/// A pool configured for text accumulation with reasonable defaults.
-///
-/// # Example
-///
-/// ```rust,no_run
-/// use kreuzberg::utils::pool::create_string_buffer_pool;
-///
-/// let pool = create_string_buffer_pool(10, 8192);
-/// let mut buffer = pool.acquire().unwrap();
-/// buffer.push_str("content");
-/// ```
-#[wasm_bindgen(js_name = "createStringBufferPool")]
-pub fn create_string_buffer_pool(pool_size: usize, buffer_capacity: usize) -> WasmStringBufferPool {
-    WasmStringBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-/// Create a pre-configured byte buffer pool for batch processing.
-///
-/// # Arguments
-///
-/// * `pool_size` - Maximum number of buffers to keep in the pool
-/// * `buffer_capacity` - Initial capacity for each buffer in bytes
-///
-/// # Returns
-///
-/// A pool configured for binary data handling with reasonable defaults.
-///
-/// # Example
-///
-/// ```rust,no_run
-/// use kreuzberg::utils::pool::create_byte_buffer_pool;
-///
-/// let pool = create_byte_buffer_pool(10, 65536);
-/// let mut buffer = pool.acquire().unwrap();
-/// buffer.extend_from_slice(b"binary data");
-/// ```
-#[wasm_bindgen(js_name = "createByteBufferPool")]
-pub fn create_byte_buffer_pool(pool_size: usize, buffer_capacity: usize) -> WasmByteBufferPool {
-    WasmByteBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)),
-    }
-}
-
-/// Acquire a string buffer from the global pool.
-///
-/// The returned buffer is automatically returned to the pool when dropped.
-///
-/// # Example
-///
-/// ```rust,ignore
-/// let mut buffer = acquire_string_buffer();
-/// buffer.push_str("content");
-/// // Automatically returned to pool when buffer goes out of scope
-/// ```
-#[wasm_bindgen(js_name = "acquireStringBuffer")]
-pub fn acquire_string_buffer() -> WasmPooledString {
-    WasmPooledString {
-        inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()),
-    }
-}
-
-/// Load ServerConfig with proper precedence order.
-///
-/// This function implements the configuration hierarchy:
-/// 1. File (if provided)
-/// 2. Environment variables (via apply_env_overrides)
-/// 3. Defaults
-///
-/// The config file can be in flat format (server settings at root) or nested format
-/// (server settings under [server] section alongside other configs like [ocr]).
-///
-/// # Arguments
-///
-/// * `config_path` - Optional path to a ServerConfig file (TOML, YAML, or JSON)
-///
-/// # Returns
-///
-/// A configured ServerConfig with proper precedence applied.
-///
-/// # Errors
-///
-/// Returns an error if:
-/// - The config file path is provided but cannot be read
-/// - The config file contains invalid server configuration
-/// - Environment variable overrides contain invalid values
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::api::load_server_config;
-///
-/// # fn example() -> kreuzberg::Result<()> {
-/// // Load from file with env overrides
-/// let config = load_server_config(Some("server.toml"))?;
-///
-/// // Or use defaults with env overrides
-/// let config = load_server_config(None)?;
-/// # Ok(())
-/// # }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "loadServerConfig")]
-pub fn load_server_config(config_path: Option<String>) -> Result<WasmServerConfig, JsValue> {
-    let result =
-        kreuzberg::api::load_server_config(config_path.as_deref()).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
-/// Generate OpenAPI JSON schema.
-///
-/// Returns the complete OpenAPI 3.1 specification as a JSON string.
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::api::openapi::openapi_json;
-///
-/// let schema = openapi_json();
-/// println!("{}", schema);
-/// ```
-#[wasm_bindgen(js_name = "openapiJson")]
-pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json()
-}
-
-/// Start the API server with explicit extraction config and server config.
-///
-/// This function accepts a fully-configured ServerConfig, including CORS origins,
-/// size limits, host, and port. It respects all ServerConfig fields without
-/// re-parsing environment variables, making it ideal for CLI usage where
-/// configuration precedence has already been applied.
-///
-/// # Arguments
-///
-/// * `extraction_config` - Default extraction configuration for all requests
-/// * `server_config` - Server configuration including host, port, CORS, and size limits
-///
-/// # Examples
-///
-/// ```no_run
-/// use kreuzberg::{ExtractionConfig, api::serve_with_server_config, core::ServerConfig};
-///
-/// #[tokio::main]
-/// async fn main() -> kreuzberg::Result<()> {
-///     let extraction_config = ExtractionConfig::default();
-///     let mut server_config = ServerConfig::default();
-///     server_config.host = "0.0.0.0".to_string();
-///     server_config.port = 3000;
-///     server_config.cors_origins = vec!["https://example.com".to_string()];
-///
-///     serve_with_server_config(extraction_config, server_config).await?;
-///     Ok(())
-/// }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "serveWithServerConfig")]
-pub async fn serve_with_server_config(
-    extraction_config: WasmExtractionConfig,
-    server_config: WasmServerConfig,
-) -> Result<(), JsValue> {
-    let extraction_config_core: kreuzberg::ExtractionConfig = extraction_config.into();
-    let server_config_core: kreuzberg::ServerConfig = server_config.into();
-    let result = kreuzberg::api::serve_with_server_config(extraction_config_core, server_config_core)
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Start the API server with default host and port.
-///
-/// Defaults: host = "127.0.0.1", port = 8000
-///
-/// Uses config file discovery (searches current/parent directories for kreuzberg.toml/yaml/json).
-/// Validates plugins at startup to help diagnose configuration issues.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "serveDefault")]
-pub async fn serve_default() -> Result<(), JsValue> {
-    let result = kreuzberg::api::serve_default()
-        .await
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Validates the consistency and correctness of page boundaries.
-///
-/// # Validation Rules
-///
-/// 1. Boundaries must be sorted by byte_start (monotonically increasing)
-/// 2. Boundaries must not overlap (byte_end[i] <= byte_start[i+1])
-/// 3. Each boundary must have byte_start < byte_end
-///
-/// # Arguments
-///
-/// * `boundaries` - Page boundary markers to validate
-///
-/// # Returns
-///
-/// Returns `Ok(())` if all boundaries are valid.
-/// Returns `KreuzbergError::Validation` if any boundary is invalid.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validatePageBoundaries")]
-pub fn validate_page_boundaries(boundaries: Vec<WasmPageBoundary>) -> Result<(), JsValue> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    let result = kreuzberg::chunking::validate_page_boundaries(&boundaries_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Detect structural boundaries in plain text.
-///
-/// Iterates lines and checks each against heuristics for ALL-CAPS headers,
-/// numbered sections, and title lines. Returns boundaries sorted by byte offset.
-#[wasm_bindgen(js_name = "detectPlainTextBoundaries")]
-pub fn detect_plain_text_boundaries(text: String) -> Vec<WasmDetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-/// Classify a single chunk based on its content and optional heading context.
-///
-/// Rules are evaluated in priority order. The first matching rule determines
-/// the returned [`ChunkType`]. When no rule matches, [`ChunkType::Unknown`]
-/// is returned.
-///
-/// # Arguments
-///
-/// * `content` - The text content of the chunk (may be trimmed or raw).
-/// * `heading_context` - Optional heading hierarchy this chunk falls under
-///   (only available when using `ChunkerType::Markdown`).
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::chunking::classifier::classify_chunk;
-/// use kreuzberg::types::ChunkType;
-///
-/// assert_eq!(classify_chunk("# Introduction", None), ChunkType::Heading);
-/// assert_eq!(
-///     classify_chunk("The Investor shall subscribe for the Shares and agrees to pay the subscription price. The Company shall deliver the Share certificates upon receipt.", None),
-///     ChunkType::OperativeClause,
-/// );
-/// assert_eq!(classify_chunk("Some unrecognized text.", None), ChunkType::Unknown);
-/// ```
-#[wasm_bindgen(js_name = "classifyChunk")]
-pub fn classify_chunk(_content: String, _heading_context: Option<WasmHeadingContext>) -> WasmChunkType {
-    panic!("alef: classify_chunk not auto-delegatable")
-}
-
 /// Split text into chunks with optional page boundary tracking.
 ///
 /// This is the primary API function for chunking text. It supports both plain text
@@ -17026,49 +15264,6 @@ pub fn chunk_text_with_heading_source(
     Err(JsValue::from_str("Not implemented: chunk_text_with_heading_source"))
 }
 
-/// Chunk text with explicit type specification.
-///
-/// This is a convenience function that constructs a ChunkingConfig from individual
-/// parameters and calls `chunk_text`.
-///
-/// # Arguments
-///
-/// * `text` - The text to split into chunks
-/// * `max_characters` - Maximum characters per chunk
-/// * `overlap` - Character overlap between consecutive chunks
-/// * `trim` - Whether to trim whitespace from boundaries
-/// * `chunker_type` - Type of chunker to use (Text or Markdown)
-///
-/// # Returns
-///
-/// A ChunkingResult containing all chunks and their metadata.
-///
-/// # Examples
-///
-/// ```rust
-/// use kreuzberg::chunking::{chunk_text_with_type, ChunkerType};
-///
-/// # fn example() -> kreuzberg::Result<()> {
-/// let result = chunk_text_with_type("Some text", 500, 50, true, ChunkerType::Text)?;
-/// assert!(!result.chunks.is_empty());
-/// # Ok(())
-/// # }
-/// ```
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "chunkTextWithType")]
-pub fn chunk_text_with_type(
-    text: String,
-    max_characters: usize,
-    overlap: usize,
-    trim: bool,
-    chunker_type: WasmChunkerType,
-) -> Result<WasmChunkingResult, JsValue> {
-    let chunker_type_core: kreuzberg::ChunkerType = chunker_type.into();
-    let result = kreuzberg::chunking::chunk_text_with_type(&text, max_characters, overlap, trim, chunker_type_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into())
-}
-
 /// Batch process multiple texts with the same configuration.
 ///
 /// This convenience function applies the same chunking configuration to multiple
@@ -17119,50 +15314,6 @@ pub fn chunk_semantic(
     _page_boundaries: Option<Vec<WasmPageBoundary>>,
 ) -> Result<WasmChunkingResult, JsValue> {
     Err(JsValue::from_str("Not implemented: chunk_semantic"))
-}
-
-/// Validates that byte offsets in page boundaries fall on valid UTF-8 character boundaries.
-///
-/// This function ensures that all page boundary positions are at valid UTF-8 character
-/// boundaries within the text. This is CRITICAL to prevent text corruption when boundaries
-/// are created from language bindings or external sources, particularly with multibyte
-/// UTF-8 characters (emoji, CJK characters, combining marks, etc.).
-///
-/// **Performance Strategy**: Uses adaptive validation to optimize for different boundary counts:
-/// - **Small sets (≤10 boundaries)**: O(k) approach using Rust's native `is_char_boundary()` for each position
-/// - **Large sets (>10 boundaries)**: O(n) precomputation with O(1) lookups via BitVec
-///
-/// For typical PDF documents with 1-10 page boundaries, the fast path provides 30-50% faster
-/// validation than always precomputing. For documents with 100+ boundaries, batch precomputation
-/// is 2-4% faster overall due to amortized costs. This gives ~2-4% improvement across all scenarios.
-///
-/// # Arguments
-///
-/// * `text` - The text being chunked
-/// * `boundaries` - Page boundary markers to validate
-///
-/// # Returns
-///
-/// Returns `Ok(())` if all boundaries are at valid UTF-8 character boundaries.
-/// Returns `KreuzbergError::Validation` if any boundary is at an invalid position.
-///
-/// # UTF-8 Boundary Safety
-///
-/// Rust strings use UTF-8 encoding where characters can be 1-4 bytes. For example:
-/// - ASCII letters: 1 byte each
-/// - Emoji (🌍): 4 bytes but 1 character
-/// - CJK characters (中): 3 bytes but 1 character
-///
-/// This function checks that all byte_start and byte_end values are at character boundaries
-/// using an adaptive strategy: direct calls for small boundary sets, or precomputed BitVec
-/// for large sets.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "validateUtf8Boundaries")]
-pub fn validate_utf8_boundaries(text: String, boundaries: Vec<WasmPageBoundary>) -> Result<(), JsValue> {
-    let boundaries_core: Vec<_> = boundaries.into_iter().map(Into::into).collect();
-    let result = kreuzberg::chunking::validate_utf8_boundaries(&text, &boundaries_core)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
 }
 
 /// Get a preset by name.
@@ -17231,21 +15382,6 @@ pub fn detect_languages(_text: String, _config: WasmLanguageDetectionConfig) -> 
     Err(JsValue::from_str("Not implemented: detect_languages"))
 }
 
-/// Register the language detection processor with the global registry.
-///
-/// This function should be called once at application startup to register
-/// the language detection post-processor.
-///
-/// **Note:** This is called automatically on first use.
-/// Explicit calling is optional.
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "registerLanguageDetectionProcessor")]
-pub fn register_language_detection_processor() -> Result<(), JsValue> {
-    let result = kreuzberg::language_detection::register_language_detection_processor()
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
 /// Extract keywords from text using the specified algorithm.
 ///
 /// This is the unified entry point for keyword extraction. The algorithm
@@ -17288,56 +15424,6 @@ pub fn extract_keywords(_text: String, _config: WasmKeywordConfig) -> Result<Vec
     Err(JsValue::from_str("Not implemented: extract_keywords"))
 }
 
-/// Initialize the global font cache.
-///
-/// On first call, discovers and loads all system fonts. Subsequent calls are no-ops.
-/// Caching is thread-safe via RwLock; concurrent reads during PDF processing are efficient.
-///
-/// # Returns
-///
-/// Ok if initialization succeeds or cache is already initialized, or PdfError if font discovery fails.
-///
-/// # Performance
-///
-/// - First call: 50-100ms (system font discovery + loading)
-/// - Subsequent calls: < 1μs (no-op, just checks initialized flag)
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "initializeFontCache")]
-pub fn initialize_font_cache() -> Result<(), JsValue> {
-    let result = kreuzberg::pdf::initialize_font_cache().map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-/// Get the number of cached fonts.
-///
-/// Useful for diagnostics and testing.
-///
-/// # Returns
-///
-/// Number of fonts in the cache, or 0 if not initialized.
-#[wasm_bindgen(js_name = "cachedFontCount")]
-pub fn cached_font_count() -> usize {
-    kreuzberg::pdf::cached_font_count()
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractImagesFromPdf")]
-pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<WasmPdfImage>, JsValue> {
-    let result = kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractImagesFromPdfWithPassword")]
-pub fn extract_images_from_pdf_with_password(
-    pdf_bytes: Vec<u8>,
-    password: String,
-) -> Result<Vec<WasmPdfImage>, JsValue> {
-    let result = kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
 /// Render a single PDF page to a PNG-encoded byte buffer.
 ///
 /// # Errors
@@ -17374,14 +15460,6 @@ pub fn render_pdf_page_to_png(
 #[wasm_bindgen(js_name = "extractTextFromPdf")]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String, JsValue> {
     let result = kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    Ok(result)
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[wasm_bindgen(js_name = "extractTextFromPdfWithPassword")]
-pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String, JsValue> {
-    let result = kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password)
-        .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(result)
 }
 
@@ -17532,35 +15610,6 @@ impl From<kreuzberg::ExtractionConfig> for WasmExtractionConfig {
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
             cancel_token: val.cancel_token.as_ref().map(|v| format!("{v:?}")),
-        }
-    }
-}
-
-#[allow(clippy::needless_update)]
-impl From<WasmFileExtractionConfig> for kreuzberg::FileExtractionConfig {
-    fn from(val: WasmFileExtractionConfig) -> Self {
-        Self {
-            enable_quality_processing: val.enable_quality_processing,
-            ocr: val.ocr.map(Into::into),
-            force_ocr: val.force_ocr,
-            force_ocr_pages: val.force_ocr_pages,
-            disable_ocr: val.disable_ocr,
-            chunking: val.chunking.map(Into::into),
-            content_filter: val.content_filter.map(Into::into),
-            images: val.images.map(Into::into),
-            pdf_options: val.pdf_options.map(Into::into),
-            token_reduction: val.token_reduction.map(Into::into),
-            language_detection: val.language_detection.map(Into::into),
-            pages: val.pages.map(Into::into),
-            postprocessor: val.postprocessor.map(Into::into),
-            html_options: Default::default(),
-            result_format: Default::default(),
-            output_format: Default::default(),
-            include_document_structure: val.include_document_structure,
-            timeout_secs: val.timeout_secs,
-            tree_sitter: val.tree_sitter.map(Into::into),
-            structured_extraction: val.structured_extraction.map(Into::into),
-            ..Default::default()
         }
     }
 }
@@ -18100,19 +16149,8 @@ impl From<kreuzberg::ServerConfig> for WasmServerConfig {
     }
 }
 
-impl From<WasmStructuredDataResult> for kreuzberg::extraction::StructuredDataResult {
-    fn from(val: WasmStructuredDataResult) -> Self {
-        Self {
-            content: val.content,
-            format: Default::default(),
-            metadata: serde_wasm_bindgen::from_value(val.metadata.clone()).unwrap_or_default(),
-            text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<kreuzberg::extraction::StructuredDataResult> for WasmStructuredDataResult {
-    fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
+impl From<kreuzberg::extraction::structured::StructuredDataResult> for WasmStructuredDataResult {
+    fn from(val: kreuzberg::extraction::structured::StructuredDataResult) -> Self {
         Self {
             content: val.content,
             format: format!("{:?}", val.format),
@@ -18923,36 +16961,11 @@ impl From<kreuzberg::Element> for WasmElement {
     }
 }
 
-impl From<WasmExcelWorkbook> for kreuzberg::ExcelWorkbook {
-    fn from(val: WasmExcelWorkbook) -> Self {
-        Self {
-            sheets: val.sheets.into_iter().map(Into::into).collect(),
-            metadata: serde_wasm_bindgen::from_value(val.metadata.clone()).unwrap_or_default(),
-        }
-    }
-}
-
 impl From<kreuzberg::ExcelWorkbook> for WasmExcelWorkbook {
     fn from(val: kreuzberg::ExcelWorkbook) -> Self {
         Self {
             sheets: val.sheets.into_iter().map(Into::into).collect(),
             metadata: serde_wasm_bindgen::to_value(&val.metadata).unwrap_or(JsValue::NULL),
-        }
-    }
-}
-
-impl From<WasmExcelSheet> for kreuzberg::ExcelSheet {
-    fn from(val: WasmExcelSheet) -> Self {
-        Self {
-            name: val.name,
-            markdown: val.markdown,
-            row_count: val.row_count,
-            col_count: val.col_count,
-            cell_count: val.cell_count,
-            table_cells: val
-                .table_cells
-                .as_ref()
-                .and_then(|v| serde_wasm_bindgen::from_value(v.clone()).ok()),
         }
     }
 }
@@ -18973,36 +16986,12 @@ impl From<kreuzberg::ExcelSheet> for WasmExcelSheet {
     }
 }
 
-impl From<WasmXmlExtractionResult> for kreuzberg::XmlExtractionResult {
-    fn from(val: WasmXmlExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            element_count: val.element_count,
-            unique_elements: val.unique_elements,
-        }
-    }
-}
-
 impl From<kreuzberg::XmlExtractionResult> for WasmXmlExtractionResult {
     fn from(val: kreuzberg::XmlExtractionResult) -> Self {
         Self {
             content: val.content,
             element_count: val.element_count,
             unique_elements: val.unique_elements,
-        }
-    }
-}
-
-impl From<WasmTextExtractionResult> for kreuzberg::TextExtractionResult {
-    fn from(val: WasmTextExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            line_count: val.line_count,
-            word_count: val.word_count,
-            character_count: val.character_count,
-            headers: val.headers,
-            links: Default::default(),
-            code_blocks: Default::default(),
         }
     }
 }
@@ -20388,15 +18377,6 @@ impl From<kreuzberg::mcp::ChunkTextParams> for WasmChunkTextParams {
     }
 }
 
-impl From<WasmDetectedBoundary> for kreuzberg::chunking::boundary_detection::DetectedBoundary {
-    fn from(val: WasmDetectedBoundary) -> Self {
-        Self {
-            byte_offset: val.byte_offset,
-            is_header: val.is_header,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::boundary_detection::DetectedBoundary> for WasmDetectedBoundary {
     fn from(val: kreuzberg::chunking::boundary_detection::DetectedBoundary) -> Self {
         Self {
@@ -20562,22 +18542,6 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for WasmHierarchyBlock {
             bbox: format!("{:?}", val.bbox),
             font_size: val.font_size,
             hierarchy_level: format!("{:?}", val.hierarchy_level),
-        }
-    }
-}
-
-impl From<WasmPdfImage> for kreuzberg::pdf::PdfImage {
-    fn from(val: WasmPdfImage) -> Self {
-        Self {
-            page_number: val.page_number,
-            image_index: val.image_index,
-            width: val.width,
-            height: val.height,
-            color_space: val.color_space,
-            bits_per_component: val.bits_per_component,
-            filters: val.filters,
-            data: val.data.into(),
-            decoded_format: val.decoded_format,
         }
     }
 }
@@ -20756,17 +18720,6 @@ impl From<kreuzberg::extraction::docx::math::FracType> for WasmFracType {
             kreuzberg::extraction::docx::math::FracType::NoBar => Self::NoBar,
             kreuzberg::extraction::docx::math::FracType::Linear => Self::Linear,
             kreuzberg::extraction::docx::math::FracType::Skewed => Self::Skewed,
-        }
-    }
-}
-
-impl From<kreuzberg::plugins::OcrBackendType> for WasmOcrBackendType {
-    fn from(val: kreuzberg::plugins::OcrBackendType) -> Self {
-        match val {
-            kreuzberg::plugins::OcrBackendType::Tesseract => Self::Tesseract,
-            kreuzberg::plugins::OcrBackendType::EasyOCR => Self::EasyOCR,
-            kreuzberg::plugins::OcrBackendType::PaddleOCR => Self::PaddleOCR,
-            kreuzberg::plugins::OcrBackendType::Custom => Self::Custom,
         }
     }
 }
@@ -21423,10 +19376,10 @@ impl From<kreuzberg::UriKind> for WasmUriKind {
     }
 }
 
-impl From<kreuzberg::utils::PoolError> for WasmPoolError {
-    fn from(val: kreuzberg::utils::PoolError) -> Self {
+impl From<kreuzberg::utils::pool::PoolError> for WasmPoolError {
+    fn from(val: kreuzberg::utils::pool::PoolError) -> Self {
         match val {
-            kreuzberg::utils::PoolError::LockPoisoned => Self::LockPoisoned,
+            kreuzberg::utils::pool::PoolError::LockPoisoned => Self::LockPoisoned,
         }
     }
 }

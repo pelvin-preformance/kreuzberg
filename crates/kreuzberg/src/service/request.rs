@@ -38,7 +38,11 @@ impl ExtractionRequest {
     }
 
     /// Create a file-based extraction request with a MIME type hint.
-    pub(crate) fn file_with_mime(path: impl Into<PathBuf>, mime_hint: impl Into<String>, config: ExtractionConfig) -> Self {
+    pub(crate) fn file_with_mime(
+        path: impl Into<PathBuf>,
+        mime_hint: impl Into<String>,
+        config: ExtractionConfig,
+    ) -> Self {
         Self {
             source: ExtractionSource::File {
                 path: path.into(),

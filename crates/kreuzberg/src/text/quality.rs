@@ -124,7 +124,10 @@ where
     }
 }
 
-pub(crate) fn calculate_quality_score(text: &str, metadata: Option<&AHashMap<Cow<'static, str>, serde_json::Value>>) -> f64 {
+pub(crate) fn calculate_quality_score(
+    text: &str,
+    metadata: Option<&AHashMap<Cow<'static, str>, serde_json::Value>>,
+) -> f64 {
     if text.is_empty() || text.trim().is_empty() {
         return 0.0;
     }

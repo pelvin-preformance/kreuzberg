@@ -2481,7 +2481,7 @@ pub struct Uri {
 
 #[derive(Clone)]
 pub struct StringBufferPool {
-    inner: Arc<kreuzberg::utils::StringBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::StringBufferPool>,
 }
 
 // SAFETY: See gen_opaque_resource in alef-backend-rustler for rationale.
@@ -2491,23 +2491,13 @@ impl rustler::Resource for StringBufferPool {}
 
 #[derive(Clone)]
 pub struct ByteBufferPool {
-    inner: Arc<kreuzberg::utils::ByteBufferPool>,
+    inner: Arc<kreuzberg::utils::pool::ByteBufferPool>,
 }
 
 // SAFETY: See gen_opaque_resource in alef-backend-rustler for rationale.
 impl std::panic::RefUnwindSafe for ByteBufferPool {}
 
 impl rustler::Resource for ByteBufferPool {}
-
-#[derive(Clone)]
-pub struct PooledString {
-    inner: Arc<kreuzberg::utils::string_pool::PooledString>,
-}
-
-// SAFETY: See gen_opaque_resource in alef-backend-rustler for rationale.
-impl std::panic::RefUnwindSafe for PooledString {}
-
-impl rustler::Resource for PooledString {}
 
 #[derive(Clone)]
 pub struct TracingLayer {
@@ -3226,21 +3216,6 @@ impl Default for FracType {
 }
 
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, rustler::NifUnitEnum)]
-pub enum OcrBackendType {
-    Tesseract,
-    EasyOCR,
-    PaddleOCR,
-    Custom,
-}
-
-#[allow(clippy::derivable_impls)]
-impl Default for OcrBackendType {
-    fn default() -> Self {
-        Self::Tesseract
-    }
-}
-
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, rustler::NifUnitEnum)]
 pub enum ReductionLevel {
     Off,
     Light,
@@ -3714,82 +3689,6 @@ impl Default for LayoutClass {
 }
 
 #[rustler::nif]
-pub fn is_cache_valid(cache_path: String, max_age_days: f64) -> bool {
-    kreuzberg::cache::is_cache_valid(&cache_path, max_age_days)
-}
-
-#[rustler::nif]
-pub fn blake3_hash_bytes(data: Vec<u8>) -> String {
-    kreuzberg::cache::blake3_hash_bytes(&data).into()
-}
-
-#[rustler::nif]
-pub fn blake3_hash_file(path: String) -> Result<String, String> {
-    let result = kreuzberg::cache::blake3_hash_file(&std::path::PathBuf::from(path)).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn get_available_disk_space(path: String) -> Result<f64, String> {
-    let result = kreuzberg::cache::get_available_disk_space(&path).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn fast_hash(data: Vec<u8>) -> u64 {
-    kreuzberg::cache::fast_hash(&data)
-}
-
-#[rustler::nif]
-pub fn validate_cache_key(key: String) -> bool {
-    kreuzberg::cache::validate_cache_key(&key)
-}
-
-#[rustler::nif]
-pub fn filter_old_cache_entries(cache_times: Vec<f64>, current_time: f64, max_age_seconds: f64) -> Vec<usize> {
-    kreuzberg::cache::filter_old_cache_entries(&cache_times, current_time, max_age_seconds)
-}
-
-#[rustler::nif]
-pub fn sanitize_namespace(namespace: String) -> Option<String> {
-    kreuzberg::cache::sanitize_namespace(&namespace)
-}
-
-#[rustler::nif]
-pub fn is_batch_mode() -> bool {
-    kreuzberg::core::batch_mode::is_batch_mode()
-}
-
-#[rustler::nif]
-pub fn init_thread_pools(budget: usize) -> () {
-    kreuzberg::core::config::concurrency::init_thread_pools(budget)
-}
-
-#[rustler::nif]
-pub fn validate_port(port: u16) -> Result<(), String> {
-    let result = kreuzberg::core::config_validation::validate_port(port).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn validate_host(host: String) -> Result<(), String> {
-    let result = kreuzberg::core::config_validation::validate_host(&host).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn validate_cors_origin(origin: String) -> Result<(), String> {
-    let result = kreuzberg::core::config_validation::validate_cors_origin(&origin).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn validate_upload_size(size: usize) -> Result<(), String> {
-    let result = kreuzberg::core::config_validation::validate_upload_size(size).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
 pub fn validate_binarization_method(method: String) -> Result<(), String> {
     let result = kreuzberg::core::validate_binarization_method(&method).map_err(|e| e.to_string())?;
     Ok(result)
@@ -4031,84 +3930,6 @@ pub fn list_supported_formats() -> Vec<SupportedFormat> {
 }
 
 #[rustler::nif]
-pub fn clear_processor_cache() -> Result<(), String> {
-    let result = kreuzberg::core::pipeline::clear_processor_cache().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn is_page_text_blank(text: String) -> bool {
-    kreuzberg::extraction::blank_detection::is_page_text_blank(&text)
-}
-
-#[rustler::nif]
-pub fn parse_yaml(data: Vec<u8>) -> Result<StructuredDataResult, String> {
-    let result = kreuzberg::extraction::parse_yaml(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn parse_toml(data: Vec<u8>) -> Result<StructuredDataResult, String> {
-    let result = kreuzberg::extraction::parse_toml(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn parse_text(text_bytes: Vec<u8>, is_markdown: bool) -> Result<TextExtractionResult, String> {
-    let result = kreuzberg::extraction::parse_text(&text_bytes, is_markdown).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn decompress_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
-    let result = kreuzberg::extraction::hwp::reader::decompress_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn extract_hwp_text(bytes: Vec<u8>) -> Result<String, String> {
-    let result = kreuzberg::extraction::hwp::extract_hwp_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn estimate_content_capacity(file_size: u64, format: String) -> usize {
-    kreuzberg::extraction::estimate_content_capacity(file_size, &format)
-}
-
-#[rustler::nif]
-pub fn estimate_html_markdown_capacity(html_size: u64) -> usize {
-    kreuzberg::extraction::estimate_html_markdown_capacity(html_size)
-}
-
-#[rustler::nif]
-pub fn estimate_spreadsheet_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_spreadsheet_capacity(file_size)
-}
-
-#[rustler::nif]
-pub fn estimate_presentation_capacity(file_size: u64) -> usize {
-    kreuzberg::extraction::estimate_presentation_capacity(file_size)
-}
-
-#[rustler::nif]
-pub fn estimate_table_markdown_capacity(row_count: usize, col_count: usize) -> usize {
-    kreuzberg::extraction::estimate_table_markdown_capacity(row_count, col_count)
-}
-
-#[rustler::nif]
-pub fn parse_eml_content(data: Vec<u8>) -> Result<EmailExtractionResult, String> {
-    let result = kreuzberg::extraction::parse_eml_content(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn parse_msg_content(data: Vec<u8>, fallback_codepage: Option<u32>) -> Result<EmailExtractionResult, String> {
-    let result = kreuzberg::extraction::parse_msg_content(&data, fallback_codepage).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
 pub fn extract_email_content(
     data: Vec<u8>,
     mime_type: String,
@@ -4116,49 +3937,6 @@ pub fn extract_email_content(
 ) -> Result<EmailExtractionResult, String> {
     let result = kreuzberg::extraction::extract_email_content(&data, &mime_type, fallback_codepage)
         .map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn read_excel_file(file_path: String) -> Result<ExcelWorkbook, String> {
-    let result = kreuzberg::extraction::read_excel_file(&file_path).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn read_excel_bytes(data: Vec<u8>, file_extension: String) -> Result<ExcelWorkbook, String> {
-    let result = kreuzberg::extraction::read_excel_bytes(&data, &file_extension).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn extract_text_from_bytes(bytes: Vec<u8>) -> Result<String, String> {
-    let result = kreuzberg::extraction::docx::parser::extract_text_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn extract_text(bytes: Vec<u8>) -> Result<String, String> {
-    let result = kreuzberg::extraction::docx::extract_text(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn detect_table_page_numbers(bytes: Vec<u8>) -> Result<Vec<usize>, String> {
-    let result = kreuzberg::extraction::docx::detect_table_page_numbers(&bytes).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn parse_xml_svg(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult, String> {
-    let result =
-        kreuzberg::extraction::xml::parse_xml_svg(&xml_bytes, preserve_whitespace).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn parse_xml(xml_bytes: Vec<u8>, preserve_whitespace: bool) -> Result<XmlExtractionResult, String> {
-    let result = kreuzberg::extraction::parse_xml(&xml_bytes, preserve_whitespace).map_err(|e| e.to_string())?;
     Ok(result.into())
 }
 
@@ -4179,51 +3957,8 @@ pub fn djot_to_html(djot_source: String) -> Result<String, String> {
 }
 
 #[rustler::nif]
-pub fn extract_title_from_content(content: String) -> Option<String> {
-    kreuzberg::extractors::frontmatter_utils::extract_title_from_content(&content)
-}
-
-#[rustler::nif]
-pub fn collect_iwa_paths(content: Vec<u8>) -> Result<Vec<String>, String> {
-    let result = kreuzberg::extractors::iwork::collect_iwa_paths(&content).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn read_iwa_file(content: Vec<u8>, path: String) -> Result<Vec<u8>, String> {
-    let result = kreuzberg::extractors::iwork::read_iwa_file(&content, &path).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn decode_iwa_stream(data: Vec<u8>) -> Result<Vec<u8>, String> {
-    let result = kreuzberg::extractors::iwork::decode_iwa_stream(&data).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn extract_text_from_proto(data: Vec<u8>) -> Vec<String> {
-    kreuzberg::extractors::iwork::extract_text_from_proto(&data)
-}
-
-#[rustler::nif]
-pub fn extract_metadata_from_zip(content: Vec<u8>) -> Metadata {
-    kreuzberg::extractors::iwork::extract_metadata_from_zip(&content).into()
-}
-
-#[rustler::nif]
 pub fn dedup_text(texts: Vec<String>) -> Vec<String> {
     kreuzberg::extractors::iwork::dedup_text(texts)
-}
-
-#[rustler::nif]
-pub fn hex_digit_to_u8(c: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::hex_digit_to_u8(c)
-}
-
-#[rustler::nif]
-pub fn parse_hex_byte(h1: u8, h2: u8) -> Option<u8> {
-    kreuzberg::extractors::rtf::parse_hex_byte(h1, h2)
 }
 
 #[rustler::nif]
@@ -4232,49 +3967,8 @@ pub fn normalize_whitespace(s: String) -> String {
 }
 
 #[rustler::nif]
-pub fn parse_rtf_datetime(segment: String) -> Option<String> {
-    kreuzberg::extractors::rtf::parse_rtf_datetime(&segment)
-}
-
-#[rustler::nif]
 pub fn register_default_extractors() -> Result<(), String> {
     let result = kreuzberg::extractors::register_default_extractors().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn unregister_extractor(name: String) -> Result<(), String> {
-    let result = kreuzberg::plugins::unregister_extractor(&name).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn list_extractors() -> Result<Vec<String>, String> {
-    let result = kreuzberg::plugins::list_extractors().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn clear_extractors() -> Result<(), String> {
-    let result = kreuzberg::plugins::clear_extractors().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn unregister_ocr_backend(name: String) -> Result<(), String> {
-    let result = kreuzberg::plugins::unregister_ocr_backend(&name).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn list_ocr_backends() -> Result<Vec<String>, String> {
-    let result = kreuzberg::plugins::list_ocr_backends().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn clear_ocr_backends() -> Result<(), String> {
-    let result = kreuzberg::plugins::clear_ocr_backends().map_err(|e| e.to_string())?;
     Ok(result)
 }
 
@@ -4285,59 +3979,13 @@ pub fn list_post_processors() -> Result<Vec<String>, String> {
 }
 
 #[rustler::nif]
-pub fn unregister_renderer(name: String) -> Result<(), String> {
-    let result = kreuzberg::plugins::unregister_renderer(&name).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn list_renderers() -> Vec<String> {
-    kreuzberg::plugins::list_renderers()
-}
-
-#[rustler::nif]
-pub fn clear_renderers() -> Result<(), String> {
-    let result = kreuzberg::plugins::clear_renderers().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn unregister_validator(name: String) -> Result<(), String> {
-    let result = kreuzberg::plugins::unregister_validator(&name).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn list_validators() -> Result<Vec<String>, String> {
-    let result = kreuzberg::plugins::list_validators().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn clear_validators() -> Result<(), String> {
-    let result = kreuzberg::plugins::clear_validators().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
 pub fn sanitize_filename(path: String) -> String {
     kreuzberg::telemetry::conventions::sanitize_filename(&std::path::PathBuf::from(path)).into()
 }
 
 #[rustler::nif]
-pub fn record_success_on_current_span() -> () {
-    kreuzberg::telemetry::spans::record_success_on_current_span()
-}
-
-#[rustler::nif]
 pub fn sanitize_path(path: String) -> String {
     kreuzberg::telemetry::spans::sanitize_path(&std::path::PathBuf::from(path)).into()
-}
-
-#[rustler::nif]
-pub fn from_utf8(bytes: Vec<u8>) -> Result<String, String> {
-    let result = kreuzberg::text::utf8_validation::from_utf8(&bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
 }
 
 #[rustler::nif]
@@ -4348,11 +3996,6 @@ pub fn is_valid_utf8(bytes: Vec<u8>) -> bool {
 #[rustler::nif]
 pub fn clean_extracted_text(text: String) -> String {
     kreuzberg::text::clean_extracted_text(&text).into()
-}
-
-#[rustler::nif]
-pub fn normalize_spaces(text: String) -> String {
-    kreuzberg::text::normalize_spaces(&text).into()
 }
 
 #[rustler::nif]
@@ -4460,91 +4103,6 @@ pub fn calculate_text_confidence(text: String) -> f64 {
 }
 
 #[rustler::nif]
-pub fn is_markdown_header(line: String) -> bool {
-    kreuzberg::utils::markdown_utils::is_markdown_header(&line)
-}
-
-#[rustler::nif]
-pub fn create_string_buffer_pool(pool_size: usize, buffer_capacity: usize) -> ResourceArc<StringBufferPool> {
-    ResourceArc::new(StringBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_string_buffer_pool(pool_size, buffer_capacity)),
-    })
-}
-
-#[rustler::nif]
-pub fn create_byte_buffer_pool(pool_size: usize, buffer_capacity: usize) -> ResourceArc<ByteBufferPool> {
-    ResourceArc::new(ByteBufferPool {
-        inner: Arc::new(kreuzberg::utils::create_byte_buffer_pool(pool_size, buffer_capacity)),
-    })
-}
-
-#[rustler::nif]
-pub fn acquire_string_buffer() -> ResourceArc<PooledString> {
-    ResourceArc::new(PooledString {
-        inner: Arc::new(kreuzberg::utils::string_pool::acquire_string_buffer()),
-    })
-}
-
-#[rustler::nif]
-pub fn table_to_markdown(table: Vec<Vec<String>>) -> String {
-    kreuzberg::table_core::table_to_markdown(&table).into()
-}
-
-#[rustler::nif]
-pub fn load_server_config(config_path: Option<String>) -> Result<ServerConfig, String> {
-    let result = kreuzberg::api::load_server_config(config_path.as_deref()).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn openapi_json() -> String {
-    kreuzberg::api::openapi::openapi_json().into()
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn serve_with_server_config_async(
-    extraction_config: Option<String>,
-    server_config: Option<String>,
-) -> Result<(), String> {
-    let extraction_config_core: Option<kreuzberg::ExtractionConfig> = extraction_config
-        .map(|s| serde_json::from_str::<kreuzberg::ExtractionConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let server_config_core: Option<kreuzberg::ServerConfig> = server_config
-        .map(|s| serde_json::from_str::<kreuzberg::ServerConfig>(&s))
-        .transpose()
-        .map_err(|e| e.to_string())?;
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async {
-            kreuzberg::api::serve_with_server_config(
-                extraction_config_core.unwrap_or_default(),
-                server_config_core.unwrap_or_default(),
-            )
-            .await
-        })
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif(schedule = "DirtyCpu")]
-pub fn serve_default_async() -> Result<(), String> {
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    let result = rt
-        .block_on(async { kreuzberg::api::serve_default().await })
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn detect_plain_text_boundaries(text: String) -> Vec<DetectedBoundary> {
-    kreuzberg::chunking::boundary_detection::detect_plain_text_boundaries(&text)
-        .into_iter()
-        .map(Into::into)
-        .collect()
-}
-
-#[rustler::nif]
 pub fn chunk_text(
     text: String,
     config: Option<String>,
@@ -4581,19 +4139,6 @@ pub fn chunk_text_with_heading_source(
         heading_source.as_deref(),
     )
     .map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn chunk_text_with_type(
-    text: String,
-    max_characters: usize,
-    overlap: usize,
-    trim: bool,
-    chunker_type: ChunkerType,
-) -> Result<ChunkingResult, String> {
-    let result = kreuzberg::chunking::chunk_text_with_type(&text, max_characters, overlap, trim, chunker_type.into())
-        .map_err(|e| e.to_string())?;
     Ok(result.into())
 }
 
@@ -4648,17 +4193,6 @@ pub fn download_model(model_type: EmbeddingModelType, cache_dir: Option<String>)
 }
 
 #[rustler::nif]
-pub fn calculate_smart_dpi(
-    page_width: f64,
-    page_height: f64,
-    target_dpi: i32,
-    max_dimension: i32,
-    max_memory_mb: f64,
-) -> i32 {
-    kreuzberg::image::dpi::calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-}
-
-#[rustler::nif]
 pub fn calculate_optimal_dpi(
     page_width: f64,
     page_height: f64,
@@ -4673,12 +4207,6 @@ pub fn calculate_optimal_dpi(
 #[rustler::nif]
 pub fn detect_languages(text: String, config: LanguageDetectionConfig) -> Result<Option<Vec<String>>, String> {
     Err(String::from("Not implemented: detect_languages"))
-}
-
-#[rustler::nif]
-pub fn register_language_detection_processor() -> Result<(), String> {
-    let result = kreuzberg::language_detection::register_language_detection_processor().map_err(|e| e.to_string())?;
-    Ok(result)
 }
 
 #[rustler::nif]
@@ -4698,46 +4226,6 @@ pub fn compute_hash(data: String) -> String {
 }
 
 #[rustler::nif]
-pub fn validate_tesseract_version(version: u32) -> Result<(), String> {
-    let result = kreuzberg::ocr::validate_tesseract_version(version).map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn ensure_ort_available() -> () {
-    kreuzberg::ort_discovery::ensure_ort_available()
-}
-
-#[rustler::nif]
-pub fn language_to_script_family(paddle_lang: String) -> String {
-    kreuzberg::paddle_ocr::language_to_script_family(&paddle_lang).into()
-}
-
-#[rustler::nif]
-pub fn initialize_font_cache() -> Result<(), String> {
-    let result = kreuzberg::pdf::initialize_font_cache().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn cached_font_count() -> usize {
-    kreuzberg::pdf::cached_font_count()
-}
-
-#[rustler::nif]
-pub fn extract_images_from_pdf(pdf_bytes: Vec<u8>) -> Result<Vec<PdfImage>, String> {
-    let result = kreuzberg::pdf::extract_images_from_pdf(&pdf_bytes).map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif]
-pub fn extract_images_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<Vec<PdfImage>, String> {
-    let result = kreuzberg::pdf::images::extract_images_from_pdf_with_password(&pdf_bytes, &password)
-        .map_err(|e| e.to_string())?;
-    Ok(result.into_iter().map(Into::into).collect())
-}
-
-#[rustler::nif]
 pub fn render_pdf_page_to_png(
     pdf_bytes: Vec<u8>,
     page_index: usize,
@@ -4750,29 +4238,8 @@ pub fn render_pdf_page_to_png(
 }
 
 #[rustler::nif]
-pub fn post_process_table(
-    table: Vec<Vec<String>>,
-    layout_guided: bool,
-    allow_single_column: bool,
-) -> Option<Vec<Vec<String>>> {
-    kreuzberg::pdf::table_reconstruct::post_process_table(table, layout_guided, allow_single_column)
-}
-
-#[rustler::nif]
-pub fn is_well_formed_table(grid: Vec<Vec<String>>) -> bool {
-    kreuzberg::pdf::table_reconstruct::is_well_formed_table(&grid)
-}
-
-#[rustler::nif]
 pub fn extract_text_from_pdf(pdf_bytes: Vec<u8>) -> Result<String, String> {
     let result = kreuzberg::pdf::extract_text_from_pdf(&pdf_bytes).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn extract_text_from_pdf_with_password(pdf_bytes: Vec<u8>, password: String) -> Result<String, String> {
-    let result =
-        kreuzberg::pdf::text::extract_text_from_pdf_with_password(&pdf_bytes, &password).map_err(|e| e.to_string())?;
     Ok(result.into())
 }
 
@@ -4809,32 +4276,6 @@ pub fn extractionconfig_default() -> ExtractionConfig {
 }
 
 #[rustler::nif]
-pub fn extractionconfig_with_file_overrides(
-    obj: ExtractionConfig,
-    overrides: FileExtractionConfig,
-) -> ExtractionConfig {
-    panic!("alef: extractionconfig_with_file_overrides not auto-delegatable")
-}
-
-#[rustler::nif]
-pub fn extractionconfig_validate(obj: ExtractionConfig) -> Result<(), String> {
-    let result = kreuzberg::ExtractionConfig::from(obj)
-        .validate()
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn extractionconfig_effective_disable_ocr(obj: ExtractionConfig) -> bool {
-    kreuzberg::ExtractionConfig::from(obj).effective_disable_ocr()
-}
-
-#[rustler::nif]
-pub fn extractionconfig_needs_image_processing(obj: ExtractionConfig) -> bool {
-    kreuzberg::ExtractionConfig::from(obj).needs_image_processing()
-}
-
-#[rustler::nif]
 pub fn htmloutputconfig_default() -> HtmlOutputConfig {
     kreuzberg::HtmlOutputConfig::default().into()
 }
@@ -4855,17 +4296,6 @@ pub fn ocrconfig_default() -> OcrConfig {
 }
 
 #[rustler::nif]
-pub fn ocrconfig_validate(obj: OcrConfig) -> Result<(), String> {
-    let result = kreuzberg::OcrConfig::from(obj).validate().map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn ocrconfig_effective_thresholds(obj: OcrConfig) -> OcrQualityThresholds {
-    kreuzberg::OcrConfig::from(obj).effective_thresholds().into()
-}
-
-#[rustler::nif]
 pub fn pageconfig_default() -> PageConfig {
     kreuzberg::PageConfig::default().into()
 }
@@ -4881,44 +4311,8 @@ pub fn hierarchyconfig_default() -> HierarchyConfig {
 }
 
 #[rustler::nif]
-pub fn postprocessorconfig_build_lookup_sets(obj: PostProcessorConfig) -> () {
-    ()
-}
-
-#[rustler::nif]
 pub fn postprocessorconfig_default() -> PostProcessorConfig {
     kreuzberg::PostProcessorConfig::default().into()
-}
-
-#[rustler::nif]
-pub fn chunkingconfig_with_chunker_type(obj: ChunkingConfig, chunker_type: ChunkerType) -> ChunkingConfig {
-    kreuzberg::ChunkingConfig::from(obj)
-        .with_chunker_type(chunker_type.into())
-        .into()
-}
-
-#[rustler::nif]
-pub fn chunkingconfig_with_sizing(obj: ChunkingConfig, sizing: ChunkSizing) -> ChunkingConfig {
-    kreuzberg::ChunkingConfig::from(obj).with_sizing(sizing.into()).into()
-}
-
-#[rustler::nif]
-pub fn chunkingconfig_with_prepend_heading_context(obj: ChunkingConfig, prepend: bool) -> ChunkingConfig {
-    kreuzberg::ChunkingConfig::from(obj)
-        .with_prepend_heading_context(prepend)
-        .into()
-}
-
-#[rustler::nif]
-pub fn chunkingconfig_with_topic_threshold(obj: ChunkingConfig, threshold: f32) -> ChunkingConfig {
-    kreuzberg::ChunkingConfig::from(obj)
-        .with_topic_threshold(threshold)
-        .into()
-}
-
-#[rustler::nif]
-pub fn chunkingconfig_resolve_preset(obj: ChunkingConfig) -> ChunkingConfig {
-    kreuzberg::ChunkingConfig::from(obj).resolve_preset().into()
 }
 
 #[rustler::nif]
@@ -4972,87 +4366,8 @@ pub fn serverconfig_max_multipart_field_mb(obj: ServerConfig) -> usize {
 }
 
 #[rustler::nif]
-pub fn streamreader_position(resource: ResourceArc<StreamReader>) -> u64 {
-    resource.inner.as_ref().clone().position()
-}
-
-#[rustler::nif]
-pub fn streamreader_remaining(resource: ResourceArc<StreamReader>) -> usize {
-    resource.inner.as_ref().clone().remaining()
-}
-
-#[rustler::nif]
-pub fn stringgrowthvalidator_current_size(resource: ResourceArc<StringGrowthValidator>) -> usize {
-    resource.inner.as_ref().clone().current_size()
-}
-
-#[rustler::nif]
-pub fn iterationvalidator_current_count(resource: ResourceArc<IterationValidator>) -> usize {
-    resource.inner.as_ref().clone().current_count()
-}
-
-#[rustler::nif]
-pub fn depthvalidator_pop(resource: ResourceArc<DepthValidator>) -> () {
-    ()
-}
-
-#[rustler::nif]
-pub fn depthvalidator_current_depth(resource: ResourceArc<DepthValidator>) -> usize {
-    resource.inner.as_ref().clone().current_depth()
-}
-
-#[rustler::nif]
-pub fn entityvalidator_validate(resource: ResourceArc<EntityValidator>, content: String) -> Result<(), String> {
-    let result = resource
-        .inner
-        .as_ref()
-        .clone()
-        .validate(&content)
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn tablevalidator_current_cells(resource: ResourceArc<TableValidator>) -> usize {
-    resource.inner.as_ref().clone().current_cells()
-}
-
-#[rustler::nif]
 pub fn tokenreductionconfig_default() -> TokenReductionConfig {
     kreuzberg::TokenReductionConfig::default().into()
-}
-
-#[rustler::nif]
-pub fn documentstructure_with_capacity(capacity: usize) -> DocumentStructure {
-    kreuzberg::DocumentStructure::with_capacity(capacity).into()
-}
-
-#[rustler::nif]
-pub fn documentstructure_push_node(obj: DocumentStructure, node: DocumentNode) -> u32 {
-    0
-}
-
-#[rustler::nif]
-pub fn documentstructure_add_child(obj: DocumentStructure, parent: u32, child: u32) -> () {
-    ()
-}
-
-#[rustler::nif]
-pub fn documentstructure_validate(obj: DocumentStructure) -> Result<(), String> {
-    let result = kreuzberg::DocumentStructure::from(obj)
-        .validate()
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn documentstructure_len(obj: DocumentStructure) -> usize {
-    kreuzberg::DocumentStructure::from(obj).len()
-}
-
-#[rustler::nif]
-pub fn documentstructure_is_empty(obj: DocumentStructure) -> bool {
-    kreuzberg::DocumentStructure::from(obj).is_empty()
 }
 
 #[rustler::nif]
@@ -5071,67 +4386,6 @@ pub fn tesseractconfig_default() -> TesseractConfig {
 }
 
 #[rustler::nif]
-pub fn htmlmetadata_is_empty(obj: HtmlMetadata) -> bool {
-    kreuzberg::HtmlMetadata::from(obj).is_empty()
-}
-
-#[rustler::nif]
-pub fn ocrconfidence_from_tesseract(confidence: f64) -> OcrConfidence {
-    kreuzberg::OcrConfidence::from_tesseract(confidence).into()
-}
-
-#[rustler::nif]
-pub fn ocrconfidence_from_paddle(box_score: f32, text_score: f32) -> OcrConfidence {
-    kreuzberg::OcrConfidence::from_paddle(box_score, text_score).into()
-}
-
-#[rustler::nif]
-pub fn ocrrotation_from_paddle(angle_index: i32, angle_score: f32) -> Result<OcrRotation, String> {
-    let result = kreuzberg::OcrRotation::from_paddle(angle_index, angle_score).map_err(|e| e.to_string())?;
-    Ok(result.into())
-}
-
-#[rustler::nif]
-pub fn ocrelement_with_level(obj: OcrElement, level: OcrElementLevel) -> OcrElement {
-    kreuzberg::OcrElement::from(obj).with_level(level.into()).into()
-}
-
-#[rustler::nif]
-pub fn ocrelement_with_rotation(obj: OcrElement, rotation: OcrRotation) -> OcrElement {
-    kreuzberg::OcrElement::from(obj).with_rotation(rotation.into()).into()
-}
-
-#[rustler::nif]
-pub fn ocrelement_with_page_number(obj: OcrElement, page_number: usize) -> OcrElement {
-    kreuzberg::OcrElement::from(obj).with_page_number(page_number).into()
-}
-
-#[rustler::nif]
-pub fn ocrelement_with_parent_id(obj: OcrElement, parent_id: String) -> OcrElement {
-    kreuzberg::OcrElement::from(obj).with_parent_id(parent_id).into()
-}
-
-#[rustler::nif]
-pub fn ocrelement_with_metadata(obj: OcrElement, key: String, value: String) -> OcrElement {
-    panic!("alef: ocrelement_with_metadata not auto-delegatable")
-}
-
-#[rustler::nif]
-pub fn uri_with_page(obj: Uri, page: u32) -> Uri {
-    kreuzberg::Uri::from(obj).with_page(page).into()
-}
-
-#[rustler::nif]
-pub fn pooledstring_as_str(resource: ResourceArc<PooledString>) -> String {
-    resource.inner.as_ref().clone().as_str().into()
-}
-
-#[rustler::nif]
-pub fn pooledstring_drop(resource: ResourceArc<PooledString>) -> () {
-    ()
-}
-
-#[rustler::nif]
 pub fn yakeparams_default() -> YakeParams {
     kreuzberg::YakeParams::default().into()
 }
@@ -5147,188 +4401,8 @@ pub fn keywordconfig_default() -> KeywordConfig {
 }
 
 #[rustler::nif]
-pub fn keywordconfig_yake() -> KeywordConfig {
-    kreuzberg::KeywordConfig::yake().into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_rake() -> KeywordConfig {
-    kreuzberg::KeywordConfig::rake().into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_max_keywords(obj: KeywordConfig, max: usize) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj).with_max_keywords(max).into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_min_score(obj: KeywordConfig, score: f32) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj).with_min_score(score).into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_ngram_range(obj: KeywordConfig, min: usize, max: usize) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj).with_ngram_range(min, max).into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_language(obj: KeywordConfig, lang: String) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj).with_language(lang).into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_yake_params(obj: KeywordConfig, params: YakeParams) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj)
-        .with_yake_params(params.into())
-        .into()
-}
-
-#[rustler::nif]
-pub fn keywordconfig_with_rake_params(obj: KeywordConfig, params: RakeParams) -> KeywordConfig {
-    kreuzberg::KeywordConfig::from(obj)
-        .with_rake_params(params.into())
-        .into()
-}
-
-#[rustler::nif]
-pub fn keyword_with_positions(text: String, score: f32, algorithm: KeywordAlgorithm, positions: Vec<usize>) -> Keyword {
-    kreuzberg::Keyword::with_positions(text, score, algorithm.into(), positions).into()
-}
-
-#[rustler::nif]
-pub fn tessdatamanager_cache_dir(resource: ResourceArc<TessdataManager>) -> String {
-    resource
-        .inner
-        .as_ref()
-        .clone()
-        .cache_dir()
-        .to_string_lossy()
-        .to_string()
-}
-
-#[rustler::nif]
-pub fn tessdatamanager_is_language_cached(resource: ResourceArc<TessdataManager>, lang: String) -> bool {
-    resource.inner.as_ref().clone().is_language_cached(&lang)
-}
-
-#[rustler::nif]
-pub fn tessdatamanager_ensure_all_languages(resource: ResourceArc<TessdataManager>) -> Result<usize, String> {
-    let result = resource
-        .inner
-        .as_ref()
-        .clone()
-        .ensure_all_languages()
-        .map_err(|e| e.to_string())?;
-    Ok(result)
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_cache_dir(obj: PaddleOcrConfig, path: String) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_cache_dir(std::path::PathBuf::from(path))
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_table_detection(obj: PaddleOcrConfig, enable: bool) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_table_detection(enable)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_angle_cls(obj: PaddleOcrConfig, enable: bool) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj).with_angle_cls(enable).into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_det_db_thresh(obj: PaddleOcrConfig, threshold: f32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_det_db_thresh(threshold)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_det_db_box_thresh(obj: PaddleOcrConfig, threshold: f32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_det_db_box_thresh(threshold)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_det_db_unclip_ratio(obj: PaddleOcrConfig, ratio: f32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_det_db_unclip_ratio(ratio)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_det_limit_side_len(obj: PaddleOcrConfig, length: u32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_det_limit_side_len(length)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_rec_batch_num(obj: PaddleOcrConfig, batch_size: u32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj)
-        .with_rec_batch_num(batch_size)
-        .into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_drop_score(obj: PaddleOcrConfig, score: f32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj).with_drop_score(score).into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_padding(obj: PaddleOcrConfig, padding: u32) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj).with_padding(padding).into()
-}
-
-#[rustler::nif]
-pub fn paddleocrconfig_with_model_tier(obj: PaddleOcrConfig, tier: String) -> PaddleOcrConfig {
-    kreuzberg::PaddleOcrConfig::from(obj).with_model_tier(tier).into()
-}
-
-#[rustler::nif]
 pub fn paddleocrconfig_default() -> PaddleOcrConfig {
     kreuzberg::PaddleOcrConfig::default().into()
-}
-
-#[rustler::nif]
-pub fn bbox_width(obj: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).width()
-}
-
-#[rustler::nif]
-pub fn bbox_height(obj: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).height()
-}
-
-#[rustler::nif]
-pub fn bbox_area(obj: BBox) -> f32 {
-    kreuzberg::BBox::from(obj).area()
-}
-
-#[rustler::nif]
-pub fn bbox_intersection_area(obj: BBox, other: BBox) -> f32 {
-    0.0
-}
-
-#[rustler::nif]
-pub fn bbox_iou(obj: BBox, other: BBox) -> f32 {
-    0.0
-}
-
-#[rustler::nif]
-pub fn bbox_containment_of(obj: BBox, other: BBox) -> f32 {
-    0.0
-}
-
-#[rustler::nif]
-pub fn bbox_page_coverage(obj: BBox, page_width: f32, page_height: f32) -> f32 {
-    kreuzberg::BBox::from(obj).page_coverage(page_width, page_height)
 }
 
 impl From<AccelerationConfig> for kreuzberg::AccelerationConfig {
@@ -5463,36 +4537,6 @@ impl From<kreuzberg::ExtractionConfig> for ExtractionConfig {
             tree_sitter: val.tree_sitter.map(Into::into),
             structured_extraction: val.structured_extraction.map(Into::into),
             cancel_token: val.cancel_token.as_ref().map(|v| format!("{v:?}")),
-        }
-    }
-}
-
-#[allow(clippy::needless_update)]
-impl From<FileExtractionConfig> for kreuzberg::FileExtractionConfig {
-    fn from(val: FileExtractionConfig) -> Self {
-        Self {
-            enable_quality_processing: val.enable_quality_processing,
-            ocr: val.ocr.map(Into::into),
-            force_ocr: val.force_ocr,
-            force_ocr_pages: val.force_ocr_pages,
-            disable_ocr: val.disable_ocr,
-            chunking: val.chunking.map(Into::into),
-            content_filter: val.content_filter.map(Into::into),
-            images: val.images.map(Into::into),
-            pdf_options: val.pdf_options.map(Into::into),
-            token_reduction: val.token_reduction.map(Into::into),
-            language_detection: val.language_detection.map(Into::into),
-            pages: val.pages.map(Into::into),
-            postprocessor: val.postprocessor.map(Into::into),
-            html_options: Default::default(),
-            result_format: Default::default(),
-            output_format: Default::default(),
-            include_document_structure: val.include_document_structure,
-            layout: val.layout.map(Into::into),
-            timeout_secs: val.timeout_secs,
-            tree_sitter: val.tree_sitter.map(Into::into),
-            structured_extraction: val.structured_extraction.map(Into::into),
-            ..Default::default()
         }
     }
 }
@@ -6079,19 +5123,8 @@ impl From<kreuzberg::ServerConfig> for ServerConfig {
     }
 }
 
-impl From<StructuredDataResult> for kreuzberg::extraction::StructuredDataResult {
-    fn from(val: StructuredDataResult) -> Self {
-        Self {
-            content: val.content,
-            format: Default::default(),
-            metadata: val.metadata.into_iter().collect(),
-            text_fields: val.text_fields,
-        }
-    }
-}
-
-impl From<kreuzberg::extraction::StructuredDataResult> for StructuredDataResult {
-    fn from(val: kreuzberg::extraction::StructuredDataResult) -> Self {
+impl From<kreuzberg::extraction::structured::StructuredDataResult> for StructuredDataResult {
+    fn from(val: kreuzberg::extraction::structured::StructuredDataResult) -> Self {
         Self {
             content: val.content,
             format: format!("{:?}", val.format),
@@ -6291,17 +5324,6 @@ impl From<kreuzberg::extraction::OdtProperties> for OdtProperties {
             paragraph_count: val.paragraph_count,
             table_count: val.table_count,
             image_count: val.image_count,
-        }
-    }
-}
-
-impl From<OcrFallbackDecision> for kreuzberg::extractors::pdf::OcrFallbackDecision {
-    fn from(val: OcrFallbackDecision) -> Self {
-        Self {
-            stats: Default::default(),
-            avg_non_whitespace: val.avg_non_whitespace,
-            avg_alnum: val.avg_alnum,
-            fallback: val.fallback,
         }
     }
 }
@@ -6926,33 +5948,11 @@ impl From<kreuzberg::Element> for Element {
     }
 }
 
-impl From<ExcelWorkbook> for kreuzberg::ExcelWorkbook {
-    fn from(val: ExcelWorkbook) -> Self {
-        Self {
-            sheets: val.sheets.into_iter().map(Into::into).collect(),
-            metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
 impl From<kreuzberg::ExcelWorkbook> for ExcelWorkbook {
     fn from(val: kreuzberg::ExcelWorkbook) -> Self {
         Self {
             sheets: val.sheets.into_iter().map(Into::into).collect(),
             metadata: val.metadata.into_iter().collect(),
-        }
-    }
-}
-
-impl From<ExcelSheet> for kreuzberg::ExcelSheet {
-    fn from(val: ExcelSheet) -> Self {
-        Self {
-            name: val.name,
-            markdown: val.markdown,
-            row_count: val.row_count,
-            col_count: val.col_count,
-            cell_count: val.cell_count,
-            table_cells: val.table_cells,
         }
     }
 }
@@ -6970,36 +5970,12 @@ impl From<kreuzberg::ExcelSheet> for ExcelSheet {
     }
 }
 
-impl From<XmlExtractionResult> for kreuzberg::XmlExtractionResult {
-    fn from(val: XmlExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            element_count: val.element_count,
-            unique_elements: val.unique_elements,
-        }
-    }
-}
-
 impl From<kreuzberg::XmlExtractionResult> for XmlExtractionResult {
     fn from(val: kreuzberg::XmlExtractionResult) -> Self {
         Self {
             content: val.content,
             element_count: val.element_count,
             unique_elements: val.unique_elements,
-        }
-    }
-}
-
-impl From<TextExtractionResult> for kreuzberg::TextExtractionResult {
-    fn from(val: TextExtractionResult) -> Self {
-        Self {
-            content: val.content,
-            line_count: val.line_count,
-            word_count: val.word_count,
-            character_count: val.character_count,
-            headers: val.headers,
-            links: Default::default(),
-            code_blocks: Default::default(),
         }
     }
 }
@@ -8455,15 +7431,6 @@ impl From<kreuzberg::mcp::ChunkTextParams> for ChunkTextParams {
     }
 }
 
-impl From<DetectedBoundary> for kreuzberg::chunking::boundary_detection::DetectedBoundary {
-    fn from(val: DetectedBoundary) -> Self {
-        Self {
-            byte_offset: val.byte_offset,
-            is_header: val.is_header,
-        }
-    }
-}
-
 impl From<kreuzberg::chunking::boundary_detection::DetectedBoundary> for DetectedBoundary {
     fn from(val: kreuzberg::chunking::boundary_detection::DetectedBoundary) -> Self {
         Self {
@@ -8664,17 +7631,6 @@ impl From<kreuzberg::OrientationResult> for OrientationResult {
     }
 }
 
-impl From<BBox> for kreuzberg::BBox {
-    fn from(val: BBox) -> Self {
-        Self {
-            x1: val.x1,
-            y1: val.y1,
-            x2: val.x2,
-            y2: val.y2,
-        }
-    }
-}
-
 impl From<kreuzberg::BBox> for BBox {
     fn from(val: kreuzberg::BBox) -> Self {
         Self {
@@ -8682,16 +7638,6 @@ impl From<kreuzberg::BBox> for BBox {
             y1: val.y1,
             x2: val.x2,
             y2: val.y2,
-        }
-    }
-}
-
-impl From<LayoutDetection> for kreuzberg::LayoutDetection {
-    fn from(val: LayoutDetection) -> Self {
-        Self {
-            class: val.class.into(),
-            confidence: val.confidence,
-            bbox: val.bbox.into(),
         }
     }
 }
@@ -8758,22 +7704,6 @@ impl From<kreuzberg::pdf::hierarchy::HierarchyBlock> for HierarchyBlock {
             bbox: format!("{:?}", val.bbox),
             font_size: val.font_size,
             hierarchy_level: format!("{:?}", val.hierarchy_level),
-        }
-    }
-}
-
-impl From<PdfImage> for kreuzberg::pdf::PdfImage {
-    fn from(val: PdfImage) -> Self {
-        Self {
-            page_number: val.page_number,
-            image_index: val.image_index,
-            width: val.width,
-            height: val.height,
-            color_space: val.color_space,
-            bits_per_component: val.bits_per_component,
-            filters: val.filters,
-            data: val.data.into(),
-            decoded_format: val.decoded_format,
         }
     }
 }
@@ -9025,17 +7955,6 @@ impl From<kreuzberg::extraction::docx::math::FracType> for FracType {
             kreuzberg::extraction::docx::math::FracType::NoBar => Self::NoBar,
             kreuzberg::extraction::docx::math::FracType::Linear => Self::Linear,
             kreuzberg::extraction::docx::math::FracType::Skewed => Self::Skewed,
-        }
-    }
-}
-
-impl From<kreuzberg::plugins::OcrBackendType> for OcrBackendType {
-    fn from(val: kreuzberg::plugins::OcrBackendType) -> Self {
-        match val {
-            kreuzberg::plugins::OcrBackendType::Tesseract => Self::Tesseract,
-            kreuzberg::plugins::OcrBackendType::EasyOCR => Self::EasyOCR,
-            kreuzberg::plugins::OcrBackendType::PaddleOCR => Self::PaddleOCR,
-            kreuzberg::plugins::OcrBackendType::Custom => Self::Custom,
         }
     }
 }
@@ -9692,10 +8611,10 @@ impl From<kreuzberg::UriKind> for UriKind {
     }
 }
 
-impl From<kreuzberg::utils::PoolError> for PoolError {
-    fn from(val: kreuzberg::utils::PoolError) -> Self {
+impl From<kreuzberg::utils::pool::PoolError> for PoolError {
+    fn from(val: kreuzberg::utils::pool::PoolError) -> Self {
         match val {
-            kreuzberg::utils::PoolError::LockPoisoned => Self::LockPoisoned,
+            kreuzberg::utils::pool::PoolError::LockPoisoned => Self::LockPoisoned,
         }
     }
 }
@@ -9759,30 +8678,6 @@ impl From<kreuzberg::PaddleLanguage> for PaddleLanguage {
     }
 }
 
-impl From<LayoutClass> for kreuzberg::LayoutClass {
-    fn from(val: LayoutClass) -> Self {
-        match val {
-            LayoutClass::Caption => Self::Caption,
-            LayoutClass::Footnote => Self::Footnote,
-            LayoutClass::Formula => Self::Formula,
-            LayoutClass::ListItem => Self::ListItem,
-            LayoutClass::PageFooter => Self::PageFooter,
-            LayoutClass::PageHeader => Self::PageHeader,
-            LayoutClass::Picture => Self::Picture,
-            LayoutClass::SectionHeader => Self::SectionHeader,
-            LayoutClass::Table => Self::Table,
-            LayoutClass::Text => Self::Text,
-            LayoutClass::Title => Self::Title,
-            LayoutClass::DocumentIndex => Self::DocumentIndex,
-            LayoutClass::Code => Self::Code,
-            LayoutClass::CheckboxSelected => Self::CheckboxSelected,
-            LayoutClass::CheckboxUnselected => Self::CheckboxUnselected,
-            LayoutClass::Form => Self::Form,
-            LayoutClass::KeyValueRegion => Self::KeyValueRegion,
-        }
-    }
-}
-
 impl From<kreuzberg::LayoutClass> for LayoutClass {
     fn from(val: kreuzberg::LayoutClass) -> Self {
         match val {
@@ -9834,8 +8729,6 @@ fn on_load(env: rustler::Env, _info: rustler::Term) -> bool {
         .expect("Failed to register resource type StringBufferPool");
     env.register::<ByteBufferPool>()
         .expect("Failed to register resource type ByteBufferPool");
-    env.register::<PooledString>()
-        .expect("Failed to register resource type PooledString");
     env.register::<TracingLayer>()
         .expect("Failed to register resource type TracingLayer");
     env.register::<ApiDoc>()

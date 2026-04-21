@@ -8,24 +8,14 @@ from typing import TYPE_CHECKING
 import kreuzberg._kreuzberg as _rust
 
 if TYPE_CHECKING:
-    from ._kreuzberg import DocumentStructure, ServerConfig, TesseractConfig, AccelerationConfig, OcrElementConfig, TreeSitterConfig, RakeParams, OcrConfig, OcrFallbackDecision, ContentFilterConfig, YakeParams, PooledString, ChunkingConfig, SupportedFormat, ByteBufferPool, PdfConfig, OcrQualityThresholds, ExtractionResult, TextExtractionResult, ChunkingResult, EmailExtractionResult, PdfImage, LayoutDetection, TreeSitterProcessConfig, InlineElement, ImageExtractionConfig, LanguageDetectionConfig, ExcelWorkbook, LayoutDetectionConfig, HtmlOutputConfig, LlmConfig, PostProcessorConfig, XmlExtractionResult, PageConfig, TokenReductionConfig, TextAnnotation, Keyword, PageBoundary, HierarchyConfig, KeywordConfig, ImagePreprocessingConfig, Element, StructuredDataResult, DetectedBoundary, EmbeddingConfig, EmailConfig, StringBufferPool, HeadingContext, ExtractionConfig, Metadata
-    from .options import EmbeddingModelType, UriKind, ChunkType, ChunkerType
+    from ._kreuzberg import ExtractionConfig, PageConfig, EmbeddingConfig, LayoutDetectionConfig, ImageExtractionConfig, TreeSitterConfig, EmailExtractionResult, Keyword, TesseractConfig, TreeSitterProcessConfig, OcrElementConfig, EmailConfig, ChunkingResult, OcrConfig, OcrQualityThresholds, HtmlOutputConfig, Element, TextAnnotation, LanguageDetectionConfig, ContentFilterConfig, PdfConfig, TokenReductionConfig, SupportedFormat, Metadata, AccelerationConfig, KeywordConfig, DocumentStructure, YakeParams, RakeParams, ImagePreprocessingConfig, LlmConfig, ExtractionResult, HierarchyConfig, PostProcessorConfig, PageBoundary, ChunkingConfig
+    from .options import EmbeddingModelType, UriKind
 
 
-_TO_RUST_OCRELEMENTLEVEL_MAP = {
-    "word": _rust.OcrElementLevel.Word,
-    "line": _rust.OcrElementLevel.Line,
-    "block": _rust.OcrElementLevel.Block,
-    "page": _rust.OcrElementLevel.Page,
-}
-
-
-_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
-    "auto": _rust.ExecutionProviderType.Auto,
-    "cpu": _rust.ExecutionProviderType.Cpu,
-    "core_ml": _rust.ExecutionProviderType.CoreMl,
-    "cuda": _rust.ExecutionProviderType.Cuda,
-    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+_TO_RUST_PDFBACKEND_MAP = {
+    "pdfium": _rust.PdfBackend.Pdfium,
+    "pdf_oxide": _rust.PdfBackend.PdfOxide,
+    "auto": _rust.PdfBackend.Auto,
 }
 
 
@@ -39,25 +29,28 @@ _TO_RUST_TABLEMODEL_MAP = {
 }
 
 
+_TO_RUST_EXECUTIONPROVIDERTYPE_MAP = {
+    "auto": _rust.ExecutionProviderType.Auto,
+    "cpu": _rust.ExecutionProviderType.Cpu,
+    "core_ml": _rust.ExecutionProviderType.CoreMl,
+    "cuda": _rust.ExecutionProviderType.Cuda,
+    "tensor_rt": _rust.ExecutionProviderType.TensorRt,
+}
+
+
+_TO_RUST_HTMLTHEME_MAP = {
+    "default": _rust.HtmlTheme.Default,
+    "git_hub": _rust.HtmlTheme.GitHub,
+    "dark": _rust.HtmlTheme.Dark,
+    "light": _rust.HtmlTheme.Light,
+    "unstyled": _rust.HtmlTheme.Unstyled,
+}
+
+
 _TO_RUST_CODECONTENTMODE_MAP = {
     "chunks": _rust.CodeContentMode.Chunks,
     "raw": _rust.CodeContentMode.Raw,
     "structure": _rust.CodeContentMode.Structure,
-}
-
-
-_TO_RUST_CHUNKERTYPE_MAP = {
-    "text": _rust.ChunkerType.Text,
-    "markdown": _rust.ChunkerType.Markdown,
-    "yaml": _rust.ChunkerType.Yaml,
-    "semantic": _rust.ChunkerType.Semantic,
-}
-
-
-_TO_RUST_PDFBACKEND_MAP = {
-    "pdfium": _rust.PdfBackend.Pdfium,
-    "pdf_oxide": _rust.PdfBackend.PdfOxide,
-    "auto": _rust.PdfBackend.Auto,
 }
 
 
@@ -70,18 +63,25 @@ _TO_RUST_REDUCTIONLEVEL_MAP = {
 }
 
 
-_TO_RUST_KEYWORDALGORITHM_MAP = {
-    "yake": _rust.KeywordAlgorithm.Yake,
-    "rake": _rust.KeywordAlgorithm.Rake,
+_TO_RUST_CHUNKERTYPE_MAP = {
+    "text": _rust.ChunkerType.Text,
+    "markdown": _rust.ChunkerType.Markdown,
+    "yaml": _rust.ChunkerType.Yaml,
+    "semantic": _rust.ChunkerType.Semantic,
 }
 
 
-_TO_RUST_HTMLTHEME_MAP = {
-    "default": _rust.HtmlTheme.Default,
-    "git_hub": _rust.HtmlTheme.GitHub,
-    "dark": _rust.HtmlTheme.Dark,
-    "light": _rust.HtmlTheme.Light,
-    "unstyled": _rust.HtmlTheme.Unstyled,
+_TO_RUST_OCRELEMENTLEVEL_MAP = {
+    "word": _rust.OcrElementLevel.Word,
+    "line": _rust.OcrElementLevel.Line,
+    "block": _rust.OcrElementLevel.Block,
+    "page": _rust.OcrElementLevel.Page,
+}
+
+
+_TO_RUST_KEYWORDALGORITHM_MAP = {
+    "yake": _rust.KeywordAlgorithm.Yake,
+    "rake": _rust.KeywordAlgorithm.Rake,
 }
 
 
@@ -532,19 +532,6 @@ def _to_rust_token_reduction_config(
     )
 
 
-def _to_rust_server_config(value: ServerConfig | None) -> _rust.ServerConfig | None:
-    """Convert Python ServerConfig to Rust binding type."""
-    if value is None:
-        return None
-    return _rust.ServerConfig(
-        host=value.host,
-        port=value.port,
-        cors_origins=value.cors_origins,
-        max_request_body_bytes=value.max_request_body_bytes,
-        max_multipart_field_bytes=value.max_multipart_field_bytes,
-    )
-
-
 def _to_rust_yake_params(value: YakeParams | None) -> _rust.YakeParams | None:
     """Convert Python YakeParams to Rust binding type."""
     if value is None:
@@ -577,76 +564,6 @@ def _to_rust_keyword_config(value: KeywordConfig | None) -> _rust.KeywordConfig 
         yake_params=_to_rust_yake_params(value.yake_params),
         rake_params=_to_rust_rake_params(value.rake_params),
     )
-
-
-def is_cache_valid(cache_path: str, max_age_days: float) -> bool:
-    """Is cache valid."""
-    return _rust.is_cache_valid(cache_path, max_age_days)
-
-
-def blake3_hash_bytes(data: bytes) -> str:
-    """Hash arbitrary bytes with blake3, returning a 32-char hex string."""
-    return _rust.blake3_hash_bytes(data)
-
-
-def blake3_hash_file(path: str) -> str:
-    """Hash a file's content with blake3 using streaming 64 KiB reads."""
-    return _rust.blake3_hash_file(path)
-
-
-def get_available_disk_space(path: str) -> float:
-    """Get available disk space."""
-    return _rust.get_available_disk_space(path)
-
-
-def fast_hash(data: bytes) -> int:
-    """Fast hash."""
-    return _rust.fast_hash(data)
-
-
-def validate_cache_key(key: str) -> bool:
-    """Validate cache key."""
-    return _rust.validate_cache_key(key)
-
-
-def filter_old_cache_entries(cache_times: list[float], current_time: float, max_age_seconds: float) -> list[int]:
-    """Filter old cache entries."""
-    return _rust.filter_old_cache_entries(cache_times, current_time, max_age_seconds)
-
-
-def sanitize_namespace(namespace: str) -> str | None:
-    """Validate and sanitize a cache namespace string."""
-    return _rust.sanitize_namespace(namespace)
-
-
-def is_batch_mode() -> bool:
-    """Check if we're currently in batch processing mode."""
-    return _rust.is_batch_mode()
-
-
-def init_thread_pools(budget: int) -> None:
-    """Initialize the global Rayon thread pool with the given budget."""
-    return _rust.init_thread_pools(budget)
-
-
-def validate_port(port: int) -> None:
-    """Validate a port number for server configuration."""
-    return _rust.validate_port(port)
-
-
-def validate_host(host: str) -> None:
-    """Validate a host/IP address string for server configuration."""
-    return _rust.validate_host(host)
-
-
-def validate_cors_origin(origin: str) -> None:
-    """Validate a CORS (Cross-Origin Resource Sharing) origin URL."""
-    return _rust.validate_cors_origin(origin)
-
-
-def validate_upload_size(size: int) -> None:
-    """Validate an upload size limit for server configuration."""
-    return _rust.validate_upload_size(size)
 
 
 def validate_binarization_method(method: str) -> None:
@@ -782,131 +699,15 @@ def list_supported_formats() -> list[SupportedFormat]:
     return _rust.list_supported_formats()
 
 
-def clear_processor_cache() -> None:
-    """Clear the processor cache (primarily for testing when registry changes)."""
-    return _rust.clear_processor_cache()
-
-
-def is_page_text_blank(text: str) -> bool:
-    """Determine if a page's text content indicates a blank page."""
-    return _rust.is_page_text_blank(text)
-
-
-def parse_yaml(data: bytes) -> StructuredDataResult:
-    """Parse yaml."""
-    return _rust.parse_yaml(data)
-
-
-def parse_toml(data: bytes) -> StructuredDataResult:
-    """Parse toml."""
-    return _rust.parse_toml(data)
-
-
-def parse_text(text_bytes: bytes, is_markdown: bool) -> TextExtractionResult:
-    """Parse text."""
-    return _rust.parse_text(text_bytes, is_markdown)
-
-
-def transform_to_document_structure(result: ExtractionResult) -> DocumentStructure:
-    """Transform an `ExtractionResult` into a `DocumentStructure`."""
-    _rust_result = _to_rust_extraction_result(result)
-    return _rust.transform_to_document_structure(_rust_result)  # type: ignore[arg-type]
-
-
 def transform_extraction_result_to_elements(result: ExtractionResult) -> list[Element]:
     """Transform an extraction result into semantic elements."""
     _rust_result = _to_rust_extraction_result(result)
     return _rust.transform_extraction_result_to_elements(_rust_result)  # type: ignore[arg-type]
 
 
-def decompress_stream(data: bytes) -> bytes:
-    """Decompress a raw-deflate stream from an HWP section."""
-    return _rust.decompress_stream(data)
-
-
-def extract_hwp_text(bytes: bytes) -> str:
-    """Extract all plain text from an HWP 5.0 document given its raw bytes."""
-    return _rust.extract_hwp_text(bytes)
-
-
-def estimate_content_capacity(file_size: int, format: str) -> int:
-    """Estimate the capacity needed for content extracted from a file."""
-    return _rust.estimate_content_capacity(file_size, format)
-
-
-def estimate_html_markdown_capacity(html_size: int) -> int:
-    """Estimate capacity for HTML to Markdown conversion."""
-    return _rust.estimate_html_markdown_capacity(html_size)
-
-
-def estimate_spreadsheet_capacity(file_size: int) -> int:
-    """Estimate capacity for cell extraction from spreadsheets."""
-    return _rust.estimate_spreadsheet_capacity(file_size)
-
-
-def estimate_presentation_capacity(file_size: int) -> int:
-    """Estimate capacity for slide content extraction from presentations."""
-    return _rust.estimate_presentation_capacity(file_size)
-
-
-def estimate_table_markdown_capacity(row_count: int, col_count: int) -> int:
-    """Estimate capacity for markdown table generation."""
-    return _rust.estimate_table_markdown_capacity(row_count, col_count)
-
-
-def parse_eml_content(data: bytes) -> EmailExtractionResult:
-    """Parse .eml file content (RFC822 format)."""
-    return _rust.parse_eml_content(data)
-
-
-def parse_msg_content(data: bytes, fallback_codepage: int | None = None) -> EmailExtractionResult:
-    """Parse .msg file content (Outlook format)."""
-    return _rust.parse_msg_content(data, fallback_codepage)
-
-
 def extract_email_content(data: bytes, mime_type: str, fallback_codepage: int | None = None) -> EmailExtractionResult:
     """Extract email content from either .eml or .msg format."""
     return _rust.extract_email_content(data, mime_type, fallback_codepage)
-
-
-def read_excel_file(file_path: str) -> ExcelWorkbook:
-    """Read excel file."""
-    return _rust.read_excel_file(file_path)
-
-
-def read_excel_bytes(data: bytes, file_extension: str) -> ExcelWorkbook:
-    """Read excel bytes."""
-    return _rust.read_excel_bytes(data, file_extension)
-
-
-def extract_text_from_bytes(bytes: bytes) -> str:
-    """Extract text from DOCX bytes."""
-    return _rust.extract_text_from_bytes(bytes)
-
-
-def extract_text(bytes: bytes) -> str:
-    """Extract text from DOCX bytes."""
-    return _rust.extract_text(bytes)
-
-
-def detect_page_breaks_from_docx(bytes: bytes) -> list[PageBoundary] | None:
-    """Detect explicit page break positions in document.xml and extract full text with page boun."""
-    return _rust.detect_page_breaks_from_docx(bytes)
-
-
-def detect_table_page_numbers(bytes: bytes) -> list[int]:
-    """Compute the 1-based page number for each top-level table in the document."""
-    return _rust.detect_table_page_numbers(bytes)
-
-
-def parse_xml_svg(xml_bytes: bytes, preserve_whitespace: bool) -> XmlExtractionResult:
-    """Parse XML with optional SVG mode."""
-    return _rust.parse_xml_svg(xml_bytes, preserve_whitespace)
-
-
-def parse_xml(xml_bytes: bytes, preserve_whitespace: bool) -> XmlExtractionResult:
-    """Parse xml."""
-    return _rust.parse_xml(xml_bytes, preserve_whitespace)
 
 
 def cells_to_text(cells: list[list[str]]) -> str:
@@ -924,66 +725,9 @@ def djot_to_html(djot_source: str) -> str:
     return _rust.djot_to_html(djot_source)
 
 
-def render_inline_content(elements: list[InlineElement]) -> str:
-    """Render inline content to djot markup."""
-    return _rust.render_inline_content(elements)
-
-
-def extract_title_from_content(content: str) -> str | None:
-    """Extract first heading as title from content."""
-    return _rust.extract_title_from_content(content)
-
-
-def collect_iwa_paths(content: bytes) -> list[str]:
-    """Collects all .iwa file paths from a ZIP archive."""
-    return _rust.collect_iwa_paths(content)
-
-
-def read_iwa_file(content: bytes, path: str) -> bytes:
-    """Read and Snappy-decompress a single `.iwa` file from the ZIP archive."""
-    return _rust.read_iwa_file(content, path)
-
-
-def decode_iwa_stream(data: bytes) -> bytes:
-    """Decode an Apple IWA byte stream into the raw protobuf payload."""
-    return _rust.decode_iwa_stream(data)
-
-
-def extract_text_from_proto(data: bytes) -> list[str]:
-    """Extract all UTF-8 text strings from a raw protobuf byte slice."""
-    return _rust.extract_text_from_proto(data)
-
-
-def extract_metadata_from_zip(content: bytes) -> Metadata:
-    """Extract metadata from an iWork ZIP archive."""
-    return _rust.extract_metadata_from_zip(content)
-
-
 def dedup_text(texts: list[str]) -> list[str]:
     """Deduplicate a list of text strings while preserving order."""
     return _rust.dedup_text(texts)
-
-
-def evaluate_native_text_for_ocr(native_text: str, thresholds: OcrQualityThresholds, page_count: int | None = None) -> OcrFallbackDecision:
-    """Evaluates native PDF text quality to determine if OCR fallback is needed."""
-    _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
-    return _rust.evaluate_native_text_for_ocr(native_text, page_count, _rust_thresholds)  # type: ignore[arg-type]
-
-
-def evaluate_per_page_ocr(native_text: str, thresholds: OcrQualityThresholds, boundaries: list[PageBoundary] | None = None, page_count: int | None = None) -> OcrFallbackDecision:
-    """Evaluate per page ocr."""
-    _rust_thresholds = _to_rust_ocr_quality_thresholds(thresholds)
-    return _rust.evaluate_per_page_ocr(native_text, boundaries, page_count, _rust_thresholds)  # type: ignore[arg-type]
-
-
-def hex_digit_to_u8(c: int) -> int | None:
-    """Convert a hex digit character to its numeric value."""
-    return _rust.hex_digit_to_u8(c)
-
-
-def parse_hex_byte(h1: int, h2: int) -> int | None:
-    """Parse a hex-encoded byte from two bytes."""
-    return _rust.parse_hex_byte(h1, h2)
 
 
 def normalize_whitespace(s: str) -> str:
@@ -991,44 +735,9 @@ def normalize_whitespace(s: str) -> str:
     return _rust.normalize_whitespace(s)
 
 
-def parse_rtf_datetime(segment: str) -> str | None:
-    """Parse a `{\\creatim ...}` or `{\\revtim ...}` RTF info block into ISO 8601 format."""
-    return _rust.parse_rtf_datetime(segment)
-
-
 def register_default_extractors() -> None:
     """Register all built-in extractors with the global registry."""
     return _rust.register_default_extractors()
-
-
-def unregister_extractor(name: str) -> None:
-    """Unregister a document extractor by name."""
-    return _rust.unregister_extractor(name)
-
-
-def list_extractors() -> list[str]:
-    """List all registered extractors."""
-    return _rust.list_extractors()
-
-
-def clear_extractors() -> None:
-    """Clear all extractors from the global registry."""
-    return _rust.clear_extractors()
-
-
-def unregister_ocr_backend(name: str) -> None:
-    """Unregister an OCR backend by name."""
-    return _rust.unregister_ocr_backend(name)
-
-
-def list_ocr_backends() -> list[str]:
-    """List all registered OCR backends."""
-    return _rust.list_ocr_backends()
-
-
-def clear_ocr_backends() -> None:
-    """Clear all OCR backends from the global registry."""
-    return _rust.clear_ocr_backends()
 
 
 def list_post_processors() -> list[str]:
@@ -1036,59 +745,14 @@ def list_post_processors() -> list[str]:
     return _rust.list_post_processors()
 
 
-def unregister_renderer(name: str) -> None:
-    """Unregister a renderer by name."""
-    return _rust.unregister_renderer(name)
-
-
-def list_renderers() -> list[str]:
-    """List all registered renderers."""
-    return _rust.list_renderers()
-
-
-def clear_renderers() -> None:
-    """Clear all renderers from the global registry and re-register built-in defaults."""
-    return _rust.clear_renderers()
-
-
-def unregister_validator(name: str) -> None:
-    """Unregister a validator by name."""
-    return _rust.unregister_validator(name)
-
-
-def list_validators() -> list[str]:
-    """List all registered validators."""
-    return _rust.list_validators()
-
-
-def clear_validators() -> None:
-    """Clear all validators from the global registry."""
-    return _rust.clear_validators()
-
-
 def sanitize_filename(path: str) -> str:
     """Sanitize a file path to return only the filename (no directory)."""
     return _rust.sanitize_filename(path)
 
 
-def record_success_on_current_span() -> None:
-    """Record extraction success on the current span."""
-    return _rust.record_success_on_current_span()
-
-
 def sanitize_path(path: str) -> str:
     """Sanitize a file path to return only the filename."""
     return _rust.sanitize_path(path)
-
-
-def from_utf8(bytes: bytes) -> str:
-    """Validates and converts bytes to string using SIMD when available."""
-    return _rust.from_utf8(bytes)
-
-
-def string_from_utf8(bytes: bytes) -> str:
-    """Validates and converts owned bytes to String using SIMD when available."""
-    return _rust.string_from_utf8(bytes)
 
 
 def is_valid_utf8(bytes: bytes) -> bool:
@@ -1099,11 +763,6 @@ def is_valid_utf8(bytes: bytes) -> bool:
 def clean_extracted_text(text: str) -> str:
     """Clean extracted text."""
     return _rust.clean_extracted_text(text)
-
-
-def normalize_spaces(text: str) -> str:
-    """Normalize spaces."""
-    return _rust.normalize_spaces(text)
 
 
 def reduce_tokens(text: str, config: TokenReductionConfig, language_hint: str | None = None) -> str:
@@ -1188,68 +847,6 @@ def calculate_text_confidence(text: str) -> float:
     return _rust.calculate_text_confidence(text)
 
 
-def is_markdown_header(line: str) -> bool:
-    """Check whether a line is a markdown ATX header (`# ...` through `###### ...`)."""
-    return _rust.is_markdown_header(line)
-
-
-def create_string_buffer_pool(pool_size: int, buffer_capacity: int) -> StringBufferPool:
-    """Create a pre-configured string buffer pool for batch processing."""
-    return _rust.create_string_buffer_pool(pool_size, buffer_capacity)
-
-
-def create_byte_buffer_pool(pool_size: int, buffer_capacity: int) -> ByteBufferPool:
-    """Create a pre-configured byte buffer pool for batch processing."""
-    return _rust.create_byte_buffer_pool(pool_size, buffer_capacity)
-
-
-def acquire_string_buffer() -> PooledString:
-    """Acquire a string buffer from the global pool."""
-    return _rust.acquire_string_buffer()
-
-
-def table_to_markdown(table: list[list[str]]) -> str:
-    """Convert a table grid to markdown format."""
-    return _rust.table_to_markdown(table)
-
-
-def load_server_config(config_path: str | None = None) -> ServerConfig:
-    """Load ServerConfig with proper precedence order."""
-    return _rust.load_server_config(config_path)
-
-
-def openapi_json() -> str:
-    """Generate OpenAPI JSON schema."""
-    return _rust.openapi_json()
-
-
-def serve_with_server_config(extraction_config: ExtractionConfig, server_config: ServerConfig) -> None:
-    """Start the API server with explicit extraction config and server config."""
-    _rust_extraction_config = _to_rust_extraction_config(extraction_config)
-    _rust_server_config = _to_rust_server_config(server_config)
-    return _rust.serve_with_server_config(_rust_extraction_config, _rust_server_config)  # type: ignore[arg-type]
-
-
-def serve_default() -> None:
-    """Start the API server with default host and port."""
-    return _rust.serve_default()
-
-
-def validate_page_boundaries(boundaries: list[PageBoundary]) -> None:
-    """Validates the consistency and correctness of page boundaries."""
-    return _rust.validate_page_boundaries(boundaries)
-
-
-def detect_plain_text_boundaries(text: str) -> list[DetectedBoundary]:
-    """Detect structural boundaries in plain text."""
-    return _rust.detect_plain_text_boundaries(text)
-
-
-def classify_chunk(content: str, heading_context: HeadingContext | None = None) -> ChunkType:
-    """Classify a single chunk based on its content and optional heading context."""
-    return _rust.classify_chunk(content, heading_context)
-
-
 def chunk_text(text: str, config: ChunkingConfig, page_boundaries: list[PageBoundary] | None = None) -> ChunkingResult:
     """Split text into chunks with optional page boundary tracking."""
     _rust_config = _to_rust_chunking_config(config)
@@ -1262,11 +859,6 @@ def chunk_text_with_heading_source(text: str, config: ChunkingConfig, page_bound
     return _rust.chunk_text_with_heading_source(text, _rust_config, page_boundaries, heading_source)  # type: ignore[arg-type]
 
 
-def chunk_text_with_type(text: str, max_characters: int, overlap: int, trim: bool, chunker_type: ChunkerType) -> ChunkingResult:
-    """Chunk text with explicit type specification."""
-    return _rust.chunk_text_with_type(text, max_characters, overlap, trim, chunker_type)
-
-
 def chunk_texts_batch(texts: list[str], config: ChunkingConfig) -> list[ChunkingResult]:
     """Batch process multiple texts with the same configuration."""
     _rust_config = _to_rust_chunking_config(config)
@@ -1277,11 +869,6 @@ def chunk_semantic(text: str, config: ChunkingConfig, page_boundaries: list[Page
     """Split text into semantically coherent chunks."""
     _rust_config = _to_rust_chunking_config(config)
     return _rust.chunk_semantic(text, _rust_config, page_boundaries)  # type: ignore[arg-type]
-
-
-def validate_utf8_boundaries(text: str, boundaries: list[PageBoundary]) -> None:
-    """Validates that byte offsets in page boundaries fall on valid UTF-8 character boundaries."""
-    return _rust.validate_utf8_boundaries(text, boundaries)
 
 
 def normalize(v: list[float]) -> list[float]:
@@ -1309,11 +896,6 @@ def download_model(model_type: EmbeddingModelType, cache_dir: str | None = None)
     return _rust.download_model(model_type, cache_dir)
 
 
-def calculate_smart_dpi(page_width: float, page_height: float, target_dpi: int, max_dimension: int, max_memory_mb: float) -> int:
-    """Calculate smart DPI based on page dimensions, memory constraints, and target DPI."""
-    return _rust.calculate_smart_dpi(page_width, page_height, target_dpi, max_dimension, max_memory_mb)
-
-
 def calculate_optimal_dpi(page_width: float, page_height: float, target_dpi: int, max_dimension: int, min_dpi: int, max_dpi: int) -> int:
     """Calculate optimal DPI with min/max constraints."""
     return _rust.calculate_optimal_dpi(page_width, page_height, target_dpi, max_dimension, min_dpi, max_dpi)
@@ -1322,11 +904,6 @@ def calculate_optimal_dpi(page_width: float, page_height: float, target_dpi: int
 def detect_languages(text: str, config: LanguageDetectionConfig) -> list[str] | None:
     """Detect languages in text using whatlang."""
     return _rust.detect_languages(text, config)
-
-
-def register_language_detection_processor() -> None:
-    """Register the language detection processor with the global registry."""
-    return _rust.register_language_detection_processor()
 
 
 def extract_keywords(text: str, config: KeywordConfig) -> list[Keyword]:
@@ -1340,89 +917,14 @@ def compute_hash(data: str) -> str:
     return _rust.compute_hash(data)
 
 
-def validate_tesseract_version(version: int) -> None:
-    """Validate tesseract version."""
-    return _rust.validate_tesseract_version(version)
-
-
-def ensure_ort_available() -> None:
-    """Ensure ONNX Runtime is discoverable. Safe to call multiple times (no-op after first)."""
-    return _rust.ensure_ort_available()
-
-
-def is_language_supported(lang: str) -> bool:
-    """Check if a language code is supported by PaddleOCR."""
-    return _rust.is_language_supported(lang)
-
-
-def language_to_script_family(paddle_lang: str) -> str:
-    """Map a PaddleOCR language code to its script family."""
-    return _rust.language_to_script_family(paddle_lang)
-
-
-def map_language_code(kreuzberg_code: str) -> str | None:
-    """Map Kreuzberg language codes to PaddleOCR language codes."""
-    return _rust.map_language_code(kreuzberg_code)
-
-
-def apply_heuristics(detections: list[LayoutDetection], page_width: float, page_height: float) -> list[LayoutDetection]:
-    """Apply Docling-style postprocessing heuristics to raw detections."""
-    return _rust.apply_heuristics(detections, page_width, page_height)
-
-
-def greedy_nms(detections: list[LayoutDetection], iou_threshold: float) -> list[LayoutDetection]:
-    """Standard greedy Non-Maximum Suppression."""
-    return _rust.greedy_nms(detections, iou_threshold)
-
-
-def initialize_font_cache() -> None:
-    """Initialize the global font cache."""
-    return _rust.initialize_font_cache()
-
-
-def cached_font_count() -> int:
-    """Get the number of cached fonts."""
-    return _rust.cached_font_count()
-
-
-def extract_images_from_pdf(pdf_bytes: bytes) -> list[PdfImage]:
-    """Extract images from pdf."""
-    return _rust.extract_images_from_pdf(pdf_bytes)
-
-
-def extract_images_from_pdf_with_password(pdf_bytes: bytes, password: str) -> list[PdfImage]:
-    """Extract images from pdf with password."""
-    return _rust.extract_images_from_pdf_with_password(pdf_bytes, password)
-
-
-def reextract_raw_images_via_pdfium(pdf_bytes: bytes, images: list[PdfImage]) -> int:
-    """Re-extract images that have unusable formats (`"raw"`, `"ccitt"`, `"jbig2"`) by."""
-    return _rust.reextract_raw_images_via_pdfium(pdf_bytes, images)
-
-
 def render_pdf_page_to_png(pdf_bytes: bytes, page_index: int, dpi: int | None = None, password: str | None = None) -> bytes:
     """Render a single PDF page to a PNG-encoded byte buffer."""
     return _rust.render_pdf_page_to_png(pdf_bytes, page_index, dpi, password)
 
 
-def post_process_table(table: list[list[str]], layout_guided: bool, allow_single_column: bool) -> list[list[str]] | None:
-    """Post-process a raw table grid to validate structure and clean up."""
-    return _rust.post_process_table(table, layout_guided, allow_single_column)
-
-
-def is_well_formed_table(grid: list[list[str]]) -> bool:
-    """Validate whether a reconstructed table grid represents a well-formed table."""
-    return _rust.is_well_formed_table(grid)
-
-
 def extract_text_from_pdf(pdf_bytes: bytes) -> str:
     """Extract text from pdf."""
     return _rust.extract_text_from_pdf(pdf_bytes)
-
-
-def extract_text_from_pdf_with_password(pdf_bytes: bytes, password: str) -> str:
-    """Extract text from pdf with password."""
-    return _rust.extract_text_from_pdf_with_password(pdf_bytes, password)
 
 
 def serialize_to_toon(result: ExtractionResult) -> str:

@@ -885,7 +885,9 @@ pub(crate) async fn version_handler() -> Json<VersionResponse> {
     )
 )]
 #[cfg_attr(feature = "otel", tracing::instrument(name = "api.detect", skip(multipart)))]
-pub(crate) async fn detect_handler(MultipartApi(mut multipart): MultipartApi) -> Result<Json<DetectResponse>, ApiError> {
+pub(crate) async fn detect_handler(
+    MultipartApi(mut multipart): MultipartApi,
+) -> Result<Json<DetectResponse>, ApiError> {
     let mut file_data: Option<(Vec<u8>, Option<String>)> = None;
 
     while let Some(field) = multipart

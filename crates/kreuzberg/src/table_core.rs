@@ -213,7 +213,11 @@ fn remove_empty_rows_and_columns(table: Vec<Vec<String>>) -> Vec<Vec<String>> {
 /// 4. Combining words within the same cell
 ///
 /// Returns a `Vec<Vec<String>>` where each inner `Vec` is a row of cell texts.
-pub(crate) fn reconstruct_table(words: &[HocrWord], column_threshold: u32, row_threshold_ratio: f64) -> Vec<Vec<String>> {
+pub(crate) fn reconstruct_table(
+    words: &[HocrWord],
+    column_threshold: u32,
+    row_threshold_ratio: f64,
+) -> Vec<Vec<String>> {
     if words.is_empty() {
         return Vec::new();
     }

@@ -89,7 +89,13 @@ impl DocumentStructureBuilder {
     /// pushed after this heading will be nested under its `Group` node.
     ///
     /// Returns the `NodeIndex` of the `Group` node (not the heading child).
-    pub(crate) fn push_heading(&mut self, level: u8, text: &str, page: Option<u32>, bbox: Option<BoundingBox>) -> NodeIndex {
+    pub(crate) fn push_heading(
+        &mut self,
+        level: u8,
+        text: &str,
+        page: Option<u32>,
+        bbox: Option<BoundingBox>,
+    ) -> NodeIndex {
         // Pop sections at same or deeper level
         while self.section_stack.last().is_some_and(|(l, _)| *l >= level) {
             self.section_stack.pop();

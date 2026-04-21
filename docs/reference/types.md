@@ -1721,23 +1721,6 @@ A single backend stage in the OCR pipeline.
 
 ---
 
-#### OcrBackend
-
-Trait for OCR backend plugins.
-
-Implement this trait to add custom OCR capabilities. OCR backends can be:
-- Native Rust implementations (like Tesseract)
-- FFI bridges to Python libraries (like EasyOCR, PaddleOCR)
-- Cloud-based OCR services (Google Vision, AWS Textract, etc.)
-
-# Thread Safety
-
-OCR backends must be thread-safe (`Send + Sync`) to support concurrent processing.
-
-*Opaque type — fields are not directly accessible.*
-
----
-
 #### OcrRotation
 
 Rotation information for an OCR element.
@@ -2384,16 +2367,6 @@ Convenience type alias for a pooled Vec<u8>.
 
 ---
 
-#### PooledString
-
-RAII wrapper for a pooled string buffer.
-
-Automatically returns the buffer to the pool when dropped.
-
-*Opaque type — fields are not directly accessible.*
-
----
-
 #### ApiDoc
 
 OpenAPI documentation structure.
@@ -2885,3 +2858,4 @@ Timing breakdown for a single page.
 | `mapping_ms` | `f64` | — | Time to map pixel-space bounding boxes to PDF coordinate space. |
 
 ---
+
