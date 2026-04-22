@@ -1,0 +1,128 @@
+# What this does:
+#   - Runs daily at 02:00 UTC and syncs upstream Kreuzberg → your fork
+#   - If upstream has new commits, fast-forward merges and pushes
+#   - If there are conflicts (e.g. you made local changes), opens a
+#     draft PR so a human can review before merging
+#   - Tags each successfully synced upstream release in your fork
+#   - Sends a workflow summary showing what changed
+
+name: Sync Upstream Kreuzberg
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # Daily at 02:00 UTC
+  workflow_dispatch:        # Also triggerable manually
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    name: Sync from upstream
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git identity
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Add upstream remote
+        run: |
+          git remote add upstream https://github.com/Goldziher/kreuzberg.git || true
+          git fetch upstream --tags
+
+      - name: Check for new upstream commits
+        id: check
+        run: |
+          UPSTREAM_SHA=$(git rev-parse upstream/main)
+          FORK_SHA=$(git rev-parse origin/main)
+          echo "upstream_sha=$UPSTREAM_SHA" >> "$GITHUB_OUTPUT"
+          echo "fork_sha=$FORK_SHA"         >> "$GITHUB_OUTPUT"
+          if [ "$UPSTREAM_SHA" = "$FORK_SHA" ]; then
+            echo "in_sync=true"  >> "$GITHUB_OUTPUT"
+            echo "Fork is already up to date with upstream."
+          else
+            echo "in_sync=false" >> "$GITHUB_OUTPUT"
+            COMMITS=$(git log --oneline "$FORK_SHA..$UPSTREAM_SHA" | head -20)
+            echo "New upstream commits:"
+            echo "$COMMITS"
+            echo "new_commits<<EOF" >> "$GITHUB_OUTPUT"
+            echo "$COMMITS"         >> "$GITHUB_OUTPUT"
+            echo "EOF"              >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Attempt fast-forward merge
+        id: merge
+        if: steps.check.outputs.in_sync == 'false'
+        run: |
+          git checkout main
+          if git merge --ff-only upstream/main; then
+            echo "merge_result=success" >> "$GITHUB_OUTPUT"
+          else
+            echo "merge_result=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push synced main
+        if: >
+          steps.check.outputs.in_sync == 'false' &&
+          steps.merge.outputs.merge_result == 'success'
+        run: git push origin main
+
+      - name: Mirror upstream tags
+        if: >
+          steps.check.outputs.in_sync == 'false' &&
+          steps.merge.outputs.merge_result == 'success'
+        run: |
+          git push origin --tags --force
+
+      - name: Open draft PR on conflict
+        if: >
+          steps.check.outputs.in_sync == 'false' &&
+          steps.merge.outputs.merge_result == 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="sync/upstream-$(date +%Y%m%d)"
+          git checkout -b "$BRANCH"
+          git merge upstream/main --no-edit --strategy-option=theirs || true
+          git push origin "$BRANCH"
+          gh pr create \
+            --draft \
+            --title "chore: sync upstream Kreuzberg $(date +%Y-%m-%d)" \
+            --body "Automated upstream sync. Conflicts were detected — please review before merging.
+
+          **Upstream commits included:**
+          ${{ steps.check.outputs.new_commits }}
+
+          **Upstream:** https://github.com/Goldziher/kreuzberg
+          " \
+            --base main \
+            --head "$BRANCH"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          echo "## Kreuzberg Upstream Sync" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.check.outputs.in_sync }}" = "true" ]; then
+            echo "**Status:** Already up to date. No changes." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.merge.outputs.merge_result }}" = "success" ]; then
+            echo "**Status:** Synced successfully." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**New commits merged:**" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "${{ steps.check.outputs.new_commits }}" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**Status:** Conflicts detected — draft PR opened for review." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Upstream:** https://github.com/Goldziher/kreuzberg" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Fork SHA after sync:** $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
